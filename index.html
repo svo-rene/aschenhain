@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aschenhain</title>
+<meta name="claude:search" content="A first-person auto-shooter in the style of an action RPG, with blocky voxel graphics and a learning campaign through computer-science topics. Saved characters collect skill gems and support gems with sockets, gear and gold; auto-attacks fire on their own while active skills with drawbacks sit on keys. Knowledge shrines ask quiz questions and reward waves of guardians with loot, push-your-luck style.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="dn"></div>
+<div id="hud" hidden>
+  <div id="vig"></div>
+  <div id="cross"></div>
+  <div id="top"><span id="area"></span><span>Stufe <b id="lv">1</b></span><span>Kills <b id="kl">0</b></span><span>Gold <b id="gd">0</b></span></div>
+  <div id="goal"></div>
+  <div id="gear"></div>
+  <canvas id="radar" width="130" height="130"></canvas>
+  <div id="toast"></div>
+  <div id="banner"><h2 id="bt"></h2><div id="bs"></div></div>
+  <div id="hint" hidden>Ins Bild klicken, um die Maus zu fangen<br>(oder mit gedrückter Maustaste umsehen)</div>
+  <div id="bottom">
+    <div class="bar" id="xp"><i></i></div>
+    <div class="bar" id="hp"><i></i><span></span></div>
+    <div id="skills"></div>
+  </div>
+  <div id="tabh"></div>
+</div>
+
+<div class="ov" id="menu">
+  <div class="panel">
+    <h1>Aschenhain</h1>
+    <p>Ein First-Person-Autoshooter im Stil eines Action-RPGs. Deine Auto-Attacken feuern von selbst, aktive Skills liegen auf Tasten. Beides sind Gems, die du mit Support-Gems verstärkst. Jedes Gebiet ist ein Bereich der Informatik: Wissensschreine stellen Fragen, und richtige Antworten rufen Wächter mit guter Beute.</p>
+    <div class="keys">
+      <div><kbd>WASD</kbd> laufen · <kbd>Leer</kbd> springen</div>
+      <div><kbd>Maus</kbd> umsehen · <kbd>Esc</kbd> Pause</div>
+      <div><kbd>Q</kbd> <kbd>E</kbd> <kbd>R</kbd> <kbd>Rechtsklick</kbd>/<kbd>C</kbd> aktive Skills</div>
+      <div><kbd>⇧</kbd> Dash · <kbd>F</kbd> Trank</div>
+      <div><kbd>Tab</kbd> Gems · <kbd>T</kbd> Talente · <kbd>K</kbd> Werkbank</div>
+    </div>
+    <h3>Charaktere</h3>
+    <div class="chars" id="chars"></div>
+    <div class="newc"><input type="text" id="nn" maxlength="20" placeholder="Name des neuen Charakters" aria-label="Name des neuen Charakters"><button id="mk" class="mini">Erstellen</button></div>
+    <details>
+      <summary>Eigene Fragen</summary>
+      <p style="font-size:15px;margin-top:8px">Eine Frage pro Zeile: Frage ; richtige Antwort ; falsche ; falsche ; falsche. Eigene Fragen kommen in allen Gebieten vor.</p>
+      <textarea id="cq" spellcheck="false" placeholder="Was ist 2 hoch 4? ; 16 ; 8 ; 32 ; 6"></textarea>
+      <label><input type="checkbox" id="only"> Nur eigene Fragen verwenden</label>
+      <small id="cqn"></small>
+      <label><input type="checkbox" id="codeOn"> Code-Schreine mit echtem Python (einmal pro Gebiet)</label>
+    </details>
+    <details>
+      <summary>Spielstand sichern und laden</summary>
+      <p style="font-size:15px;margin-top:8px">Der Spielstand liegt nur in diesem Browser. Zum Sichern auf „Kopieren“ klicken und den Text in eine Datei mit der Endung .json einfügen. Zum Laden die Datei auswählen oder den Text einfügen. Charaktere mit gleichem Namen werden ersetzt, alle anderen bleiben.</p>
+      <div class="row" style="justify-content:flex-start"><button class="mini" id="exp">Kopieren</button><label class="mini" style="margin:0">Datei laden <input type="file" id="impf" accept=".json,application/json,text/plain"></label></div>
+      <textarea id="impt" spellcheck="false" placeholder="Gesicherten Spielstand hier einfügen"></textarea>
+      <div class="row" style="justify-content:flex-start;margin-top:8px"><button class="mini" id="imp">Text laden</button></div>
+      <small id="impm"></small>
+    </details>
+    <small>Prototyp · am besten mit Maus und Tastatur</small>
+  </div>
+</div>
+
+<div class="ov" id="char" hidden>
+  <div class="panel">
+    <h2 id="cn"></h2>
+    <p id="cinfo"></p>
+    <div class="row" style="justify-content:flex-start"><button id="gemsBtn">Gems</button><button id="treeBtn">Talentbaum</button><button id="craftBtn">Werkbank</button><button class="ghost" id="back">Zurück</button></div>
+    <h3>Gebiet wählen</h3>
+    <div class="areas" id="areas"></div>
+    <h3>Händler</h3>
+    <div class="shop" id="shop"></div>
+    <small id="shopm"></small>
+  </div>
+</div>
+
+<div class="ov center" id="gems" hidden>
+  <div class="wide">
+    <h2>Gems</h2>
+    <p id="gmsg" style="margin-inline:auto"></p>
+    <div class="gemwrap">
+      <div><h3>Auto-Attacken</h3><div id="gauto"></div><h3>Aktive Skills</h3><div id="gact"></div></div>
+      <div><h3>Vorrat</h3><div class="invl" id="ginv"></div></div>
+    </div>
+    <div class="row" style="margin-top:14px"><button id="gclose">Fertig</button></div>
+  </div>
+</div>
+
+<div class="ov center" id="tree" hidden>
+  <div class="wide">
+    <h2>Talentbaum</h2>
+    <div class="treewrap">
+      <div class="treebox"><svg id="tsvg" viewBox="-360 -360 720 720" role="img" aria-label="Talentbaum"></svg></div>
+      <div class="tside">
+        <p id="tpts" class="px"></p>
+        <div id="tinfo" class="tinfo"></div>
+        <h3>Aufstieg</h3>
+        <p id="apts" style="font-size:15px"></p>
+        <div id="asc" class="asc"></div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:14px"><button id="tclose">Fertig</button></div>
+  </div>
+</div>
+
+<div class="ov center" id="craft" hidden>
+  <div class="wide">
+    <h2>Werkbank</h2>
+    <p style="margin-inline:auto">Wähle eine Kugel und dann ein Ziel. Vorher kommt eine Frage: Ist die Antwort richtig, wirkt die Kugel. Ist sie falsch, ist die Kugel verbraucht.</p>
+    <div class="gemwrap">
+      <div><h3>Kugeln</h3><div id="corbs" class="invl"></div></div>
+      <div><h3 id="ctt">Ziel</h3><div id="ctgt"></div></div>
+    </div>
+    <p id="cmsg" style="margin:12px auto 0;color:var(--gold);font-weight:600;min-height:24px"></p>
+    <div class="row" style="margin-top:10px"><button id="cclose">Fertig</button></div>
+  </div>
+</div>
+
+<div class="ov center" id="code" hidden>
+  <div class="codebox">
+    <h2 id="kt">Code-Schrein</h2>
+    <p id="ka"></p>
+    <textarea id="ked" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Python-Code"></textarea>
+    <div class="row" style="justify-content:flex-start;margin:8px 0">
+      <button class="mini" id="krun">Ausführen</button><button class="mini" id="kchk">Prüfen</button><button class="mini" id="kgive">Aufgeben</button>
+      <small id="kstat"></small>
+    </div>
+    <div class="kout"><pre id="kout" aria-live="polite"></pre><ul id="ktests"></ul></div>
+    <small class="khint">Tab rückt ein · Strg+Enter führt aus · Python läuft mit Natter direkt im Browser</small>
+  </div>
+</div>
+
+<div class="ov center" id="pick" hidden>
+  <div style="width:100%;display:grid;justify-items:center">
+    <h2 id="pt"></h2>
+    <p id="pq"></p>
+    <div class="cards" id="cards"></div>
+  </div>
+</div>
+
+<div class="ov center" id="pause" hidden>
+  <div class="panel"><h2>Pausiert</h2><p style="margin-inline:auto">Die Gegner warten. Beute und Erfahrung sind schon gespeichert.</p>
+    <div class="row"><button id="resume">Weiter</button><button class="ghost" id="pgems">Gems</button><button class="ghost" id="ptree">Talente</button><button class="ghost" id="pcraft">Werkbank</button><button class="ghost" id="quit">Gebiet verlassen</button></div></div>
+</div>
+
+<div class="ov center" id="dead" hidden>
+  <div class="panel"><h2 id="dt">Gefallen</h2>
+    <div class="stats" id="final"></div>
+    <div class="row"><button id="again">Gebiet neu starten</button><button class="ghost" id="tochar">Zum Charakter</button></div><small id="best2"></small></div>
+</div>
+
+<script src="data.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
