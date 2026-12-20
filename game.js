@@ -107,7 +107,7 @@ $('imp').onclick=()=>importText($('impt').value);
 $('impf').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(importText);e.target.value=''});
 
 /* ================= Charakter-Bildschirm & Händler ================= */
-const SHOP=[{id:'reroll',c:40},{id:'aug',c:60},{id:'qual',c:90},{id:'map',c:100},{id:'sock',c:150},{id:'sup',n:'Zufälliger Verstärker',c:80},{id:'skill',n:'Zufällige Fähigkeit',d:'Bevorzugt eines, das du noch nicht hast',c:250}];
+const SHOP=[{id:'reroll',c:40},{id:'aug',c:60},{id:'qual',c:90},{id:'map',c:100},{id:'sock',c:150},{id:'sup',n:'Zufälliger Verstärker',c:80},{id:'skill',n:'Zufällige Fähigkeit',d:'Bevorzugt eine, die du noch nicht hast',c:250}];
 function openChar(id){C=fixChar(M.chars[id]);for(const n of Object.values(ATLAS.N))n.extra=(C.atlas.extra||{})[n.id]||[];state='char';['menu','dead','pause','pick','gems','tree','craft','kodex','code'].forEach(i=>$(i).hidden=true);$('hud').hidden=true;$('char').hidden=false;
   if(!scene.fog)buildWorld(0);renderChar()}
 function renderChar(){
@@ -119,6 +119,7 @@ function renderChar(){
   for(const [b,k] of [['gemsBtn','gems'],['treeBtn','tree'],['craftBtn','craft'],['laborBtn','labor']]){$(b).disabled=!unl(k);$(b).title='';$(b).innerHTML=esc(UNLN[k])+(unl(k)?'':' <small>🔒 '+lockTxt(k)+'</small>')}
   renderTrader();
   $('shop').innerHTML=SHOP.filter(s=>s.id==='sup'||s.id==='skill'?unl('gems'):unl('craft')).map(s=>{const o=ORBS[s.id];return `<div><span><b>${esc(s.n||o.n)}</b>${o?' · '+esc(o.d)+' <span style="opacity:.7">(hast du: '+C.orbs[s.id]+')</span>':s.d?' · '+s.d:''}</span><button data-buy="${s.id}" ${C.gold<s.c?'disabled':''}>${s.c} Gold</button></div>`}).join('');
+  $('shoph').hidden=!$('shop').children.length;
 }
 $('areas').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)startArea(+b.dataset.a,$('short').checked)});
 $('short').addEventListener('change',()=>{M.short=$('short').checked;save();renderChar()});
@@ -131,15 +132,18 @@ $('back').onclick=toMenu;
 /* Händler: feste Angebote (neu nach jedem Wächter), Rucksack anlegen oder verkaufen, Gems verkaufen */
 function restock(){const a=C.maxArea,own=owned(),free=GEMSK().filter(k=>!own.includes(k));
   C.stock={at:Object.values(C.bossK||{}).reduce((s,n)=>s+n,0),items:[genItem(1,a),genItem(2,a,'weapon'),genItem(R()<.5?1:2,a)],skill:pick(free.length?free:GEMSK()),sup:randGem(0)}}
-const buyP=it=>Math.max(60,sellP(it)*6);
+const buyP=it=>Math.max(60,Math.round((6+it.rar*14+(it.uid?80:0))*(it.sc||1))*6);
+const SKIC={arcane:'✦',fireball:'🔥',chainl:'⚡',arrow:'➶',xbow:'➹',slash:'⚔',nova:'❄',whirl:'🌀',meteor:'☄',aura:'♨',drain:'💧',rain:'☔',orb:'🔮'};
+const wHint=x=>{if(x.slot==='weapon'&&C.gear.weapon&&x.wt!==C.gear.weapon.wt)return '<br><small style="color:#ffb35a">⚠ Andere Waffenart: Anlegen ändert deinen Auto-Angriff zu „'+esc(SKILLS[WPN[x.wt].sk].n)+'“.</small>';
+  if(x.slot==='off'&&!offOk(x.wt,C.gear.weapon))return '<br><small style="color:#ffb35a">⚠ '+esc(equipErr(x))+'</small>';return ''};
 function renderTrader(){const bk=Object.values(C.bossK||{}).reduce((s,n)=>s+n,0);if(!C.stock||C.stock.at!==bk)restock();const S=C.stock;C.bag=C.bag||[];
-  const row=(txt,btn)=>`<div><span>${txt}</span>${btn}</div>`,b=(k,c,lbl)=>`<button data-tr="${k}" ${c>C.gold&&lbl.includes('Gold')&&!lbl.startsWith('Verkaufen')?'disabled':''}>${lbl}</button>`;
-  const it=x=>`<b style="color:${RC[x.rar]}">${esc(x.name)}</b> · ${esc(itype(x))} · ${esc(idesc(x))}<br><small style="opacity:.75">${esc(cmpTxt(x))}</small>`;
+  const row=(txt,btn)=>`<div><span>${txt}</span>${btn}</div>`,b=(k,c,lbl)=>{const no=c>C.gold&&lbl.includes('Gold')&&!lbl.startsWith('Verkaufen');return `<button data-tr="${k}" ${no?'disabled title="Dir fehlen '+(c-C.gold)+' Gold"':''}>${lbl}${no?'<br><small>fehlen '+(c-C.gold)+'</small>':''}</button>`};
+  const it=x=>`<b style="color:${RC[x.rar]}">${esc(x.name)}</b> · ${esc(itype(x))} · ${esc(idesc(x))}<br><small style="opacity:.75">${esc(cmpTxt(x))}</small>`+wHint(x);
   let h='<h4>Angebot (neu nach jedem besiegten Wächter)</h4>'+S.items.map((x,i)=>x?row(it(x),b('bi'+i,buyP(x),buyP(x)+' Gold')):'').join('');
   if(unl('gems')){if(S.skill)h+=row(`<b>${esc(SKILLS[S.skill].n)}</b> (Fähigkeit) · ${esc(SKILLS[S.skill].d)}`,b('bs',350,'350 Gold'));if(S.sup)h+=row(`<b>${esc(gemName(S.sup))}</b>`,b('bp',140,'140 Gold'))}
   if(bk>=1){const ns=['filter','buddy'].map(nextOf).filter(Boolean);if(ns.length)h+='<h4>Schriftrollen (Python-Labor)</h4>'+ns.map(s=>row(`📜 <b>${esc(s.n)}</b> · ${esc(s.x.split('. ')[0])}.`,b('sc'+SCR.indexOf(s),s.c,s.c+' Gold'))).join('')}
   h+='<h4>Rucksack ('+C.bag.length+' / '+bagMax()+')</h4>'+(C.bag.length?C.bag.map((x,i)=>row(it(x),b('eq'+i,0,'Anlegen')+b('sl'+i,0,'Verkaufen: '+sellP(x)+' Gold'))).join(''):'<p style="opacity:.7">Leer. Schwächere Beute landet hier.</p>');
-  const spare=C.inv.map((g,i)=>[g,i]).filter(([g])=>g);if(spare.length)h+='<h4>Fähigkeiten und Verstärker im Vorrat</h4>'+spare.map(([g,i])=>row(esc(gemName(g)),b('sg'+i,0,'Verkaufen: '+gemP(g)+' Gold'))).join('');
+  const spare=C.inv.map((g,i)=>[g,i]).filter(([g])=>g);if(spare.length&&unl('gems'))h+='<h4>Fähigkeiten und Verstärker im Vorrat</h4>'+spare.map(([g,i])=>row(esc(gemName(g)),b('sg'+i,0,'Verkaufen: '+gemP(g)+' Gold'))).join('');
   $('trader').innerHTML=h}
 $('trader').addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt||bt.disabled)return;const k=bt.dataset.tr,i=+k.slice(2),S=C.stock;let msg='';
   if(k.startsWith('bi')){const x=S.items[i];C.gold-=buyP(x);S.items[i]=null;if(equipErr(x)||x.slot==='weapon'&&C.gear.weapon&&C.gear.weapon.wt!==x.wt){toBag(x);msg='Gekauft: '+x.name+' (liegt im Rucksack)'}else{equip(x);msg='Gekauft und angelegt: '+x.name}}
@@ -322,7 +326,7 @@ function buildVM(){const wt=C&&C.gear&&C.gear.weapon?C.gear.weapon.wt:'stab',ot=
     vmString=box(.008,1.02,.008,0xeee8d8,0,0,-.2,vmW,1);vmArrow=new T.Group();vmArrow.position.set(.03,0,-.2);vmW.add(vmArrow);box(.018,.018,.72,0x9a7a52,0,0,.3,vmArrow);box(.04,.04,.07,0xc9ced8,0,0,.66,vmArrow);box(.05,.006,.12,0x9dff8a,0,0,-.02,vmArrow,1);plainTip(vmArrow,0,0,.7)}
   else if(wt==='armbrust'){vmW=vmGroup(vm,[.24,-.3,-.62],[-.05,.35,.05]);box(.09,.08,.62,0x5a3a22,0,0,0,vmW);box(.07,.12,.14,0x4a2e1c,0,-.08,.22,vmW);box(.66,.045,.05,0x6b6670,0,.02,-.28,vmW);
     vmString=box(.6,.008,.008,0xeee8d8,0,.04,-.2,vmW,1);vmBolt=box(.02,.02,.4,0xe0c890,0,.07,-.12,vmW);plainTip(vmW,0,.07,-.35)}
-  if(ot==='schild'){vmO=vmGroup(vm,[-.56,-.5,-.7],[0,.55,.1]);box(.4,.5,.06,0x6b4a2a,0,0,0,vmO);box(.5,.06,.07,0x8a8278,0,.27,0,vmO);box(.5,.06,.07,0x8a8278,0,-.27,0,vmO);box(.13,.13,.05,0xd8b04a,0,0,.04,vmO,1)}
+  if(ot==='schild'){vmO=vmGroup(vm,[-.64,-.6,-.74],[0,.55,.1]);box(.4,.5,.06,0x6b4a2a,0,0,0,vmO);box(.5,.06,.07,0x8a8278,0,.27,0,vmO);box(.5,.06,.07,0x8a8278,0,-.27,0,vmO);box(.13,.13,.05,0xd8b04a,0,0,.04,vmO,1)}
   else if(ot==='koecher'){vmO=vmGroup(vm,[-.62,-.62,-.5],[.3,0,.35]);box(.14,.42,.14,0x5a3a22,0,0,0,vmO);for(const x of [-.03,.03])box(.012,.14,.012,0x9a7a52,x,.27,0,vmO),box(.04,.05,.01,0x9dff8a,x,.36,0,vmO,1)}}
 function vmAnim(k,d){VMA.t=0;VMA.k=k;VMA.d=d}
 const ease=s=>s<0?0:s>1?1:s*s*(3-2*s);
@@ -379,7 +383,7 @@ function applyGems(){buildVM();
   if(P){P.auraOn=false;P.whirlT=0}
   renderBar()}
 function renderBar(){
-  const one=(id,key,g,small,lock)=>{const sk=g&&SKILLS[g.id];return `<div class="sk${small?' small':''}${lock?' lock':''}" id="${id}" title="${sk?esc(sk.n):''}" style="${sk?'border-color:'+sk.col+'80':''}"><span class="ab" style="color:${sk?sk.col:'#fff6'}">${lock?lock:sk?sk.ab:'–'}</span><div class="cd"></div><b>${key}</b></div>`};
+  const one=(id,key,g,small,lock)=>{const sk=g&&SKILLS[g.id];return `<div class="sk${small?' small':''}${lock?' lock':''}" id="${id}" title="${lock?'Wird ab Stufe '+lock+' frei':sk?esc(sk.n):'leer'}" style="${sk?'border-color:'+sk.col+'80':''}"><span class="ab" style="color:${sk?sk.col:'#fff6'}">${lock?'🔒<small>'+lock+'</small>':sk?(SKIC[g.id]||sk.ab):'–'}</span><div class="cd"></div><b>${key}</b></div>`};
   $('skills').innerHTML=C.auto.map((g,i)=>one('ska'+i,'A',g,1,C.lvl<AUTO_UNLOCK[i]?AUTO_UNLOCK[i]:0)).join('')+'<span class="sep"></span>'+
     one('skd','⇧',{id:'_dash'}&&null,0,0).replace('–','<svg viewBox="0 0 30 30" width="26"><polyline points="4,16 14,16 14,8 26,16 14,24 14,16" fill="#c9a8ff"/></svg>')+
     C.act.map((g,i)=>one('skq'+i,ACT_KEYS[i]==='RMB'?'RM':ACT_KEYS[i],g,0,0)).join('')+
@@ -388,7 +392,7 @@ function renderBar(){
 /* ---------- Gem-Fenster ---------- */
 let sel=null,gemsFrom='play';
 function locked_(k){if(unl(k))return false;toast(UNLN[k]+' gibt es '+lockTxt(k)+'.','#c9a8ff');return true}
-function openGems(from){if(from==='play'&&state!=='play'&&state!=='pause')return;if(locked_('gems'))return;gemsFrom=from;sel=null;$('gmsg').textContent='Klicke eine Fähigkeit oder einen Verstärker im Vorrat und dann einen Platz oder eine Fassung. Klick auf etwas Eingesetztes legt es zurück in den Vorrat. Neue Fassungen gibt es in der Werkbank mit der Fassungskugel.';
+function openGems(from){$('banner').style.opacity=0;if(from==='play'&&state!=='play'&&state!=='pause')return;if(locked_('gems'))return;gemsFrom=from;sel=null;$('gmsg').textContent='Klicke eine Fähigkeit oder einen Verstärker im Vorrat und dann einen Platz oder eine Fassung. Klick auf etwas Eingesetztes legt es zurück in den Vorrat. Neue Fassungen gibt es in der Werkbank mit der Fassungskugel.';
   if(from!=='char'){state='gems';document.exitPointerLock?.()}['char','pause','tree','craft'].forEach(i=>$(i).hidden=true);$('gems').hidden=false;renderGems()}
 function closeGems(){$('gems').hidden=true;save();if(gemsFrom==='char'){renderChar();$('char').hidden=false}else{applyGems();state='play';tryLock()}}
 $('gclose').onclick=closeGems;
@@ -450,7 +454,8 @@ function buildP(){
 /* Fragen ziehen: passender Anforderungsbereich, Leitner-Gewichtung (falsch beantwortete kommen öfter) */
 function drawQ(afb,ai=A){const c=customQs(),base=M.only&&c.length?c:c.concat(QS[ai]||[]);
   let pool=base.filter(q=>!afb||!q.afb||q.afb===afb);if(!pool.length)pool=base;if(!pool.length)pool=QS.flat();
-  const seen=run&&run.seenQ||new Set(),fresh=pool.filter(q=>!seen.has(q.id));if(fresh.length)pool=fresh;const w=pool.map(q=>{const b=C.box[q.id];return (b===undefined?3:[5,2,1][b]??.4)*(seen.has(q.id)?.05:1)});
+  const seen=run&&run.seenQ||new Set();let fresh=pool.filter(q=>!seen.has(q.id));
+  for(let k=(afb||1)-1;!fresh.length&&k>=1;k--)fresh=base.filter(q=>q.afb===k&&!seen.has(q.id));if(!fresh.length)fresh=base.filter(q=>!seen.has(q.id));if(fresh.length)pool=fresh;const w=pool.map(q=>{const b=C.box[q.id];return (b===undefined?3:[5,2,1][b]??.4)*(seen.has(q.id)?.05:1)});
   let r=R()*w.reduce((a,b)=>a+b,0);for(let i=0;i<pool.length;i++)if((r-=w[i])<=0){seen.add(pool[i].id);return pool[i]}return pool[0]}
 const AFBN={1:'★ Grundwissen',2:'★★ Anwenden',3:'★★★ Beurteilen'};
 const stAfb=s=>Math.min(3,shrAfb()+Math.floor(s/2));
@@ -466,9 +471,9 @@ function startArea(ai,short,node){
   ['menu','char','dead','pause','pick','gems','tree','craft'].forEach(i=>$(i).hidden=true);$('hud').hidden=false;
   enterArea(ai);state='play';tryLock()}
 const INTRO={
-  start:['Willkommen im Aschenhain','Lauf mit WASD, schau mit der Maus. Deine Auto-Attacke feuert von selbst auf nahe Gegner, Q löst deinen aktiven Skill aus, Shift weicht aus, F trinkt einen Heiltrank. Folge dem blauen Lichtstrahl zum Wissensschrein: Eine richtige Antwort ruft Wächter mit Beute herbei. Nach fünf Schreinen erscheint der Wächter des Gebiets. Mit jedem Schrein werden die Fragen anspruchsvoller. Stirbst du, bleiben gereinigte Schreine gereinigt.'],
+  start:['Willkommen im Aschenhain','WASD: laufen. Maus: schauen. Du greifst von selbst an.\n\nFolge dem blauen Lichtstrahl zum Wissensschrein und beantworte die Frage.\n\nNach fünf Schreinen erscheint der Wächter des Gebiets. Die Tasten für Spezialangriff (Q), Ausweichen (Shift) und Heiltrank (F) siehst du unten.'],
   gems:['Neu: Fähigkeiten (Taste Tab)','Auto-Fähigkeiten feuern von selbst, aktive Fähigkeiten löst du mit Q, E, R oder Rechtsklick aus. Verstärker steckst du in die Fassungen einer Fähigkeit, um sie zu verändern (z. B. mehr Geschosse). Alles, was du gefunden hast, liegt im Vorrat bereit. Jeder Wächter am Ende eines Gebiets lässt sicher eine Fähigkeit oder einen Verstärker fallen.'],
-  tree:['Neu: Talentbaum (Taste T)','Jede Stufe bringt einen Talentpunkt, den du hier verteilst. Du startest in der Mitte und lernst nur Knoten neben gelernten Knoten. Der Baum ist für alle Klassen gleich: Jeder Weg ist erlaubt. Besiegte Wächter lassen außerdem einen goldenen Aufstiegsschrein zurück.'],
+  tree:['Neu: Talentbaum (Taste T)','Jede Stufe bringt einen Talentpunkt. Klick einfach auf einen leuchtenden Punkt neben der Mitte und dann auf „Lernen“.\n\nWas weiter weg liegt, ist noch im Nebel und zeigt sich, wenn du näher kommst.'],
   labor:['Neu: Python-Labor (Taste L)','Deine erste Schriftrolle! Im Python-Labor programmierst du dein Spiel selbst, zum Beispiel einen Beutefilter oder einen Begleiter-Golem. Jede Schriftrolle schaltet ein neues Python-Werkzeug frei und erklärt es. Was noch gesperrt ist, kann dein Code noch nicht benutzen.'],
   craft:['Neu: Werkbank (Taste K)','Kugeln verändern Ausrüstung, Fähigkeiten und Karten. Bevor eine Kugel wirkt, beantwortest du eine Frage. Ist die Antwort falsch, ist die Kugel verbraucht.']};
 function intro(k){if(C.seen[k])return;C.seen[k]=1;save();const [t,d]=INTRO[k],open={gems:()=>openGems('play'),tree:()=>openTree('play'),craft:()=>openCraft('play'),labor:()=>openLabor('play')}[k];
@@ -519,7 +524,7 @@ function spawn(type,elite=0,boss=false,at,st=0){
   const lo=new T.Mesh(BOX,emat(D.body));lo.scale.set(bw*s*.9,2.1*s,.5*s);lo.position.y=1.05*s;lo.visible=false;g.add(lo);scene.add(g);
   const e0=A===0&&!run.atlas?.75:1,tk=boss?0:Math.min(tA,A?300:150),am=e0*(1+A*.75)*run.atlasK*(run.mods&&run.mods.includes('zaeh')?1.4:1)*(boss&&run.atlas&&run.atlas.ev==='zitadelle'?2:1),hm=am*(1+tk*.002)*(boss?(A===0?10:16+2*A):elite===2?6:elite===1?2.8:1)*(1+.6*st);
   const e={g,type,D,pm,legs:[l1,l2],arms:[a1,a2],hp:D.hp*hm,max:D.hp*hm,spd:D.spd*(elite?1.1:1)*(1+A*.05)*(1+st*.04)*(run.mods&&run.mods.includes('schnell')?1.2:1),dmg:D.dmg*e0*(1+A*.35)*(1+tk*.001)*(1+.2*(run.atlasK-1))*(elite?1.3:1)*(boss?1.4:1)*(1+.25*st),
-    r:.45*s,kd:.9*s+.8,h:2.2*s,lo,id:++EID,elite,xp:D.xp*(elite===2?8:elite===1?3:1)*(boss?15:1)*(st?2:1)*(1+A*.5),anim:R()*9,atk:0,hitT:0,slowT:0,bladeT:0,boss,st,dots:[],dotN:0,dotT:0};
+    r:.45*s,kd:1.0*s+1.2,h:2.2*s,lo,id:++EID,elite,xp:D.xp*(elite===2?8:elite===1?3:1)*(boss?6:1)*(st?2:1)*(1+A*.5),anim:R()*9,atk:0,hitT:0,slowT:0,bladeT:0,boss,st,dots:[],dotN:0,dotT:0};
   if(elite&&!boss){giveAffixes(e,elite===2?2:1);if(run.mods&&run.mods.includes('feuer')&&!e.aff.includes('brennend')){e.aff.push('brennend');e.fireT=1}}
   if(boss){e.bt=3;e.castT=0;e.bn=AREAS[A].boss||'Wächter';const lb=label(e.bn,'#ff6a5e',420);lb.position.y=e.h+.9;g.add(lb);e.lbl=lb;$('bossbar').hidden=false;$('bossname').textContent=e.bn}
   enemies.push(e);return e;
@@ -595,7 +600,8 @@ const score=it=>it?Object.entries(istats(it)).reduce((s,[k,v])=>s+v*({arm:1,life
 const idesc=it=>Object.entries(istats(it)).map(([k,v])=>'+'+String(v).replace('.',',')+AFF[k][3]+' '+AFF[k][0]).join(', ')+(it.ue?' · '+it.ue:'')+(it.q?' · geläutert '+it.q+'/3':'');
 function calcG(){const G={arm:0,life:0,dmg:0,spd:0,regen:0,crit:0};for(const s in C.gear)for(const [k,v] of Object.entries(istats(C.gear[s])))G[k]+=v;P.G=G;P.hp=Math.min(P.hp,MX());
   $('gear').innerHTML=Object.keys(SLOTS).map(s=>{const it=C.gear[s];return it?`<div style="color:${RC[it.rar]}">${esc(it.name)} <span style="opacity:.75">${esc(idesc(it))}</span></div>`:''}).join('')+
-    (Object.keys(C.asc).length?`<div style="color:var(--gold)">Aufstieg: ${ASCT.filter(c=>c.nodes.some(n=>C.asc[n[0]])).map(c=>c.n).join(', ')}</div>`:'')+(ARM()?`<div>Schadensreduktion ${Math.round(ARM()/(ARM()+100)*100)} %</div>`:'')}
+    (Object.keys(C.asc).length?`<div style="color:var(--gold)">Aufstieg: ${ASCT.filter(c=>c.nodes.some(n=>C.asc[n[0]])).map(c=>c.n).join(', ')}</div>`:'')+(ARM()?`<div>Schadensreduktion ${Math.round(ARM()/(ARM()+100)*100)} %</div>`:'');
+  const ge=$('gear');ge.classList.remove('quiet');clearTimeout(calcG.t);calcG.t=setTimeout(()=>ge.classList.add('quiet'),6000)}
 function cmpTxt(it){const a=istats(it),cur=C.gear[it.slot],b=cur?istats(cur):{},out=[];
   for(const k of new Set([...Object.keys(a),...Object.keys(b)])){const d=rnd(k,(a[k]||0)-(b[k]||0));if(d)out.push((d>0?'▲ +':'▼ ')+String(d).replace('.',',')+AFF[k][3]+' '+AFF[k][0])}
   return out.length?out.join('  '):'gleichwertig'}
@@ -611,7 +617,7 @@ function syncWeapon(){const w=C.gear.weapon;if(!w)return;const sk=WPN[w.wt].sk,a
   let sup=[null];if(a&&a.wpn){sup=a.sup.map(s=>{if(s&&!fits(s,sk)){C.inv.push({s});return null}return s})}else if(a)C.inv.push(a);
   C.auto[0]={id:sk,sup,wpn:1};if(P&&state!=='char'&&state!=='menu')applyGems()}
 function toBag(it){C.bag=C.bag||[];C.bag.push(it);if(C.bag.length>bagMax()){let w=0;C.bag.forEach((b,i)=>{if(score(b)<score(C.bag[w]))w=i});const [m]=C.bag.splice(w,1),g=sellP(m);C.gold+=g;if(run)run.gold+=g;toast('Rucksack voll: '+m.name+' eingeschmolzen, +'+g+' Gold',RC[m.rar])}}
-const sellP=it=>Math.round((6+it.rar*14+(it.uid?80:0))*(it.sc||1)),gemP=g=>g.s?25:60;
+const sellP=it=>Math.round((12+it.rar*30+(it.uid?120:0))*(it.sc||1)),gemP=g=>g.s?40:90;
 function randOrb(){let r=R()*Object.values(ORBS).reduce((a,o)=>a+o.w,0);for(const [k,o] of Object.entries(ORBS)){if((r-=o.w)<=0)return k}return 'aug'}
 function gainOrb(k){C.orbs[k]++;sfx('item');toast(ORBS[k].n+(unl('craft')?' · K für die Werkbank':' · nutzbar '+lockTxt('craft')),ORBS[k].col)}
 function gainScr(id){sfx('item');if(hasS(id)){C.gold+=100;toast('Schriftrolle schon bekannt: +100 Gold','#f0e0b0');return}const first=!unl('labor');C.scr.push(id);save();
@@ -763,7 +769,7 @@ function addBlade(){blades.push(box(.9,.12,.25,0xd8d8e8,0,-5,0,scene,1))}
 
 /* ================= Auswahl: Stufenaufstieg, Fragen, Aufstieg ================= */
 let offer=[];
-function openPick(title,text,opts){state='pick';offer=opts;$('pt').textContent=title;$('pq').textContent=text;
+function openPick(title,text,opts){$('loottip').hidden=true;state='pick';offer=opts;$('pt').textContent=title;$('pq').textContent=text;
   $('cards').innerHTML=opts.map((o,i)=>`<button class="card ${o.cls||RN[o.r||0]}" data-i="${i}"><kbd>${i+1}</kbd><h3>${esc(o.n)}</h3>${o.d?`<p>${esc(o.d)}</p>`:''}</button>`).join('');
   $('pick').hidden=false;$('hint').hidden=true;document.exitPointerLock?.()}
 function closePick(){$('pick').hidden=true;state='play';save();tryLock()}
@@ -775,7 +781,7 @@ function levelUp(){C.xp-=nextXp(C.lvl);C.lvl++;sfx('lvl');{const q=new V3(P.x,P.
   else toast('Stufe '+C.lvl+'! +1 Talentpunkt · Taste T','#f2c14e');if(!C.seen.tree)soon('tree')}
 function offerGem(){if(state!=='play'||enc){later.push({t:1,f:offerGem});return}const own=owned(),ids=shuffle(GEMSK().filter(k=>!own.includes(k))).slice(0,3);
   openPick('Wähle eine neue Fähigkeit','Der Wächter hinterlässt drei Fähigkeiten, eine darfst du behalten. Du setzt sie gleich mit Tab ein. Die anderen findest du später oder kaufst sie beim Händler.',
-    ids.map(id=>({n:SKILLS[id].n+(SKILLS[id].auto?' · Auto':' · aktiv'),d:SKILLS[id].d,f:()=>{C.inv.push({id,sup:[null]});save();closePick();toast('Neue Fähigkeit: '+SKILLS[id].n,'#3fe0b0');soon('gems',.8)}})))}
+    ids.map(id=>({n:SKILLS[id].n+(SKILLS[id].auto?' · Auto':' · aktiv'),d:SKILLS[id].d+(SKILLS[id].minus?' Nachteil: '+SKILLS[id].minus:''),f:()=>{C.inv.push({id,sup:[null]});save();closePick();toast('Neue Fähigkeit: '+SKILLS[id].n,'#3fe0b0');soon('gems',.8)}})))}
 function soon(k,t=1.2){later.push({t,f:()=>{if(state==='play'&&!enc)intro(k);else if(!C.seen[k])soon(k,1)}})}
 function openQuiz(kind){const afb=kind==='asc'?2:stAfb(enc?enc.stage:0),q=drawQ(afb),right=q.r;run.asked++;
   const st=kind==='asc'?'Aufstiegsprüfung':'Wissensschrein '+(done+1)+' von '+run.shrN+(enc.stage?' · Wagnis '+enc.stage:'');
@@ -784,13 +790,13 @@ function answer(ok,q,kind){const right=q.r;learn(q,ok);
   if(kind==='asc'){
     if(ok){run.correct++;sfx('lvl');showMerk(q);C.xp+=Math.ceil(nextXp(C.lvl)*.3);return openAsc()}
     sfx('wrong');return openPick('Leider falsch','Richtig wäre: „'+right+'“. Der Aufstieg bleibt diesmal verwehrt, das Portal öffnet sich trotzdem.'+merke(q),[{n:'Weiter',f:()=>{closePick();openPortal()}}])}
-  if(ok){run.correct++;sfx('lvl');showMerk(q);C.xp+=Math.ceil(nextXp(C.lvl)*.15);closePick();return startWave()}
+  if(ok){run.correct++;sfx('lvl');if(enc)enc.merkQ=q;else showMerk(q);C.xp+=Math.ceil(nextXp(C.lvl)*.15);closePick();return startWave()}
   sfx('wrong');
   if(enc.stage===0&&!enc.retry){enc.retry=1;return openPick('Leider falsch','Richtig wäre: „'+right+'“.'+merke(q)+'\n\nDer Schrein gibt dir eine zweite Chance mit einer anderen Frage.',[{n:'Zweite Frage',r:2,f:()=>openQuiz('quiz')}])}
   if(enc.stage===0){endEnc();return openPick('Leider falsch','Richtig wäre: „'+right+'“.'+merke(q)+'\n\nDer Schrein erlischt und erscheint gleich woanders neu. Ein paar Gegner kriechen heraus.',
     [{n:'Kämpfen',f:()=>{closePick();for(let i=0;i<2+A;i++)spawn(poolType(),0,false,{x:P.x+rand(-12,12),z:P.z+rand(-12,12)});shrineT=6}}])}
   const lost=enc.gold,li=enc.items.length+enc.gems.length+enc.orbs.length;shrineDone();endEnc();
-  openPick('Leider falsch','Richtig wäre: „'+right+'“.'+merke(q)+'\n\nDer Schatz ist verloren ('+lost+' Gold'+(li?' und '+li+(li===1?' weiterer Schatz':' weitere Schätze'):'')+')'. Der Schrein bleibt aber gereinigt, denn die erste Frage hattest du richtig.',[{n:'Weiter',f:closePick}])}
+  openPick('Leider falsch','Richtig wäre: „'+right+'“.'+merke(q)+'\n\nDer Schatz ist verloren ('+lost+' Gold'+(li?' und '+li+(li===1?' weiterer Schatz':' weitere Schätze'):'')+'). Der Schrein bleibt aber gereinigt, denn die erste Frage hattest du richtig.',[{n:'Weiter',f:closePick}])}
 function openAsc(){const all=ASCT.reduce((n,c)=>n+c.nodes.length,0);
   if(C.ascE>=all){C.gold+=150;return openPick('Aufstieg vollendet','Alle Aufstiegsknoten sind schon verdient. Du bekommst 150 Gold.',[{n:'Weiter',f:()=>{closePick();openPortal()}}])}
   C.ascE=Math.min(all,C.ascE+2);save();
@@ -807,15 +813,15 @@ function startWave(){const s=++enc.stage,n=A?5+3*s+A:3+2*s;enc.mobs=[];enc.activ
   for(let i=0;i<n;i++){const a=i/n*TAU,d=rand(6,10);enc.mobs.push(spawn(poolType(),R()<.08+.1*s?(R()<.04*s?2:1):0,false,{x:enc.x+Math.cos(a)*d,z:enc.z+Math.sin(a)*d},s))}
   if(s>=4)enc.mobs.push(spawn('brute',s===5?2:1,false,{x:enc.x,z:enc.z},s));
   banner(s>1?'Wagnis '+(s-1):'Schrein-Prüfung',n+' Wächter erheben sich')}
-function waveCleared(){const s=enc.stage;enc.active=false;sfx('item');
-  enc.gold+=Math.round((15+10*s*s)*(1+A*.5));
+function waveCleared(){const s=enc.stage;enc.active=false;sfx('item');if(enc.merkQ){showMerk(enc.merkQ);enc.merkQ=null}
+  enc.gold+=Math.round((10+5*s*s)*(1+A*.5));
   // Beute-Treppe: 1 meist weiß · 2 blau/gelb · 3 Gems · 4 Seltenes und Kugeln · 5 legendär
   if(s===1)enc.items.push(genItem(R()<.75?0:1));
   if(s===2)enc.items.push(genItem(R()<.6?1:2));
   if(s===3){enc.items.push(genItem(R()<.4?1:2));enc.gems.push(randGem(.5))}
   if(s===4){enc.items.push(genItem(2));enc.orbs.push(randOrb());if(R()<.5)enc.orbs.push(randOrb())}
   if(s===5){enc.items.push(R()<.25?genUnique(A):genItem(2));enc.gems.push(randGem(.6));enc.orbs.push('map')}
-  const loot=enc.gold+' Gold, '+enc.items.length+(enc.items.length>1?' Gegenstände':' Gegenstand')+' ('+enc.items.map(i=>i.uid?'LEGENDÄR: '+i.name:['weiß','blau','gelb'][i.rar]).join(', ')+')'+
+  const loot=enc.gold+' Gold, '+enc.items.length+(enc.items.length>1?' Gegenstände':' Gegenstand')+' ('+enc.items.map(i=>i.uid?'einzigartig: '+i.name:['normal (weiß)','magisch (blau)','selten (gelb)'][i.rar]).join(', ')+')'+
     (enc.gems.length?', '+enc.gems.map(gemName).join(', '):'')+(enc.orbs.length?', '+enc.orbs.map(k=>ORBS[k].n).join(', '):'');
   const opts=[{n:'Schatz sichern',d:loot+'. Der Schrein gilt als gereinigt.',r:1,f:()=>{
     C.gold+=enc.gold;run.gold+=enc.gold;sfx('gold');enc.items.forEach(gainItem);enc.gems.forEach(g=>C.inv.push(g));enc.orbs.forEach(k=>C.orbs[k]++);
@@ -830,7 +836,7 @@ const NATTER='https://cdn.jsdelivr.net/npm/@natterjs/web@0.2.0/dist/natter-web.j
 let NAT=null,natP=null,kc=null;
 function loadNatter(){if(NAT)return Promise.resolve(NAT);if(!natP)natP=import(NATTER).then(m=>NAT=m,e=>{natP=null;throw e});return natP}
 function openCode(x,z){codeUsed=true;run.codeN++;C.codeDone=C.codeDone||[];
-  const tasks=CODE[A],open=tasks.filter(t=>!C.codeDone.includes(t.f)),t=pick(open.length?open:tasks);
+  const tasks=CODE[A],open=tasks.filter(t=>!C.codeDone.includes(t.f)),t=A===0?(open[0]||tasks[0]):pick(open.length?open:tasks);
   kc={t,x,z,hints:0,runner:null,busy:false,tok:'§'+Math.random().toString(36).slice(2,8)};
   state='code';document.exitPointerLock?.();$('hint').hidden=true;
   $('khint').disabled=false;$('kt').textContent='Code-Schrein · '+AREAS[A].topic;$('ka').textContent=t.a;$('khint').hidden=!(t.h&&t.h.length);$('khint').textContent='Tipp 1 (−25 % Beute)';$('khints').innerHTML='';
@@ -886,6 +892,7 @@ function codeWon(){const k=closeCode();if(!k)return;C.codeDone=C.codeDone||[];if
   burst(new V3(k.x,ht(k.x,k.z)+1,k.z),0x3fe0b0,40,6);
   openPick('Code-Schrein gemeistert!','Alle Tests bestanden'+(k.hints?' (mit '+k.hints+' Tipp'+(k.hints>1?'s':'')+')':'')+'. Belohnung: '+g+' Gold, '+its.length+(its.length>1?' Gegenstände, ':' Gegenstand, ')+gemName(gm)+', '+ob.map(o=>ORBS[o].n).join(', ')+' und viel Erfahrung. Der Schrein gilt als gereinigt.',[{n:'Weiter',r:2,f:closePick}])}
 function giveCode(){const k=closeCode();if(!k)return;sfx('wrong');
+  if(A===0){openPick('Code-Schrein übersprungen','Kein Problem: Im ersten Gebiet gibt es dafür keine Strafe. Gleich erscheint ein normaler Wissensschrein. Dein Code bleibt gespeichert, du kannst es später noch einmal versuchen.',[{n:'Weiter',f:()=>{closePick();shrineT=4}}]);return}
   openPick('Code-Schrein aufgegeben','Der Schrein verdirbt: Eine Elite-Horde bricht hervor. Gleich erscheint ein normaler Wissensschrein. Dein Code bleibt gespeichert, du kannst die Aufgabe im nächsten Durchlauf erneut versuchen.',
     [{n:'Kämpfen',f:()=>{closePick();for(let i=0;i<3+A;i++)spawn(poolType(),1,false,{x:P.x+rand(-12,12),z:P.z+rand(-12,12)});shrineT=8}}])}
 $('khint').onclick=()=>{if(!kc||!kc.t.h)return;const h=kc.t.h[kc.hints];if(!h)return;kc.hints++;$('khints').insertAdjacentHTML('beforeend','<p>💡 '+esc(h)+'</p>');
@@ -1053,7 +1060,7 @@ $('pcraft').onclick=()=>{$('pause').hidden=true;state='play';openCraft('play')};
 $('plabor').onclick=()=>{$('pause').hidden=true;state='play';openLabor('play')};
 $('pkodex').onclick=()=>{$('pause').hidden=true;state='play';openKodex('play')};
 $('quit').onclick=()=>{save();clearArea();if(run&&run.atlas){$('pause').hidden=true;openAtlas()}else openChar(C.id)};
-function end(won){state='dead';document.exitPointerLock?.();$('pause').hidden=true;$('code').hidden=true;$('pick').hidden=true;if(kc)closeCode();
+function end(won){state='dead';document.exitPointerLock?.();$('merk').classList.remove('on');$('banner').style.opacity=0;$('pause').hidden=true;$('code').hidden=true;$('pick').hidden=true;if(kc)closeCode();
   if(!won){C.deaths++;C.xp=Math.max(0,C.xp-Math.floor(nextXp(C.lvl)*.1))}save();
   $('again').textContent=won==='atlas'||run.atlas?'Zum Atlas':'Gebiet neu starten';
   $('dt').textContent=won==='atlas'?'Atlas-Knoten gemeistert: '+run.atlas.name:won==='short'?'Kurzrunde geschafft: '+AREAS[A].n:won?'Der Aschenhain ist befreit':'Gefallen in '+AREAS[A].n;
@@ -1136,16 +1143,17 @@ function pyCls(tr){const fl=tr==='filter',args=fl?['name','platz','seltenheit','
     args.map(a=>'        '+(on.has(a)?'self.'+a+' = '+a:'pass')).join('\n')+'\n\n    def __getattr__(self, a):\n        if a in _SPERRE:\n            raise NochGesperrt(_SPERRE[a])\n        raise AttributeError(a)\n\n'}
 const defCode=tr=>{const own=SCR.filter(s=>s.tr===tr&&hasS(s.id));return own.length?own[own.length-1].ex:''};
 /* führt Python aus und liefert die Zeilen mit Kennung tok */
-async function pyRun(src,ms=2000){const N=await loadNatter();let out='',err='';
+async function pyRun(src,ms=2000,off=0){const N=await loadNatter();let out='',err='';
   const r=N.createRunner({onOutput:t=>{out+=t},onError:(e,{source})=>{try{const d=N.describeError(e,{lang:'de',source});err=d.title+(d.line&&!/Zeile/.test(d.title)?' (Zeile '+d.line+')':'')+': '+d.text}catch(x){err=String(e&&e.message||e)}},onInput:()=>{err='input() geht hier nicht.';r.stop()}});
   const to=setTimeout(()=>{err=err||'Abgebrochen nach '+ms/1000+' s. Läuft eine Schleife endlos?';r.stop()},ms);
-  try{await r.run(src,{seed:3})}catch(e){err=err||e.message}clearTimeout(to);return {out,err}}
+  try{await r.run(src,{seed:3})}catch(e){err=err||e.message}clearTimeout(to);
+  if(err){err=err.replace(/Zeile (\d+)/g,(m,n)=>n-off>0?'Zeile '+(n-off):'deinem Code').replace(/NochGesperrt/g,'Noch gesperrt').replace('Noch gesperrt in deinem Code','Noch gesperrt')}return {out,err}}
 const filterOn=()=>!!(C&&C.py.filterOn&&hasS('f1')&&NAT);
 let fq=[],fBusy=false;
 function queueFilter(o){o.pending=1;o.m.children.forEach(c=>{if(c.scale.y>3)c.visible=false});fq.push(o);if(!fBusy)setTimeout(flushFilter,250)}
 async function flushFilter(){if(fBusy||!fq.length)return;fBusy=true;const batch=fq.splice(0,20),tok='§F'+Math.random().toString(36).slice(2,7);
   const src=pyCls('filter')+(C.py.filter||defCode('filter'))+'\n\n__L = ['+batch.map(o=>pyItem(o.v)).join(', ')+']\nfor __i in range(len(__L)):\n    print("'+tok+'", __i, behalten(__L[__i]) == True, sep="|")\n';
-  const {out,err}=await pyRun(src);fBusy=false;
+  const {out,err}=await pyRun(src,2000,pyCls('filter').split('\n').length-1);fBusy=false;
   if(err){C.py.filterOn=false;save();toast('Beutefilter ausgeschaltet: '+err,'#ff8a7a');batch.forEach(o=>{o.pending=0;o.m.children.forEach(c=>c.visible=true)});return}
   const res={};for(const l of out.split('\n'))if(l.startsWith(tok+'|')){const [,i,v]=l.split('|');res[i]=v==='True'}
   let n=0,g=0;batch.forEach((o,i)=>{o.pending=0;if(o.got||!drops.includes(o))return;if(res[i]===false){o.got=1;n++;const gg=3+o.v.rar*6+A*3;g+=gg;C.gold+=gg;run.gold+=gg;burst(o.m.position.clone(),0x8a8278,6,2)}else o.m.children.forEach(c=>c.visible=true)});
@@ -1170,7 +1178,7 @@ function updBuddy(dt){const b=buddy,p=b.g.position,f=fwd2(),hx=P.x-f.z*1.6-f.x*1
 async function buddyThink(){const b=buddy,p=b.g.position;const list=enemies.filter(e=>!e.dead).map(e=>[Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z),e]).filter(a=>a[0]<20).sort((a,c)=>a[0]-c[0]).slice(0,12);
   if(!list.length){b.tgt=null;return}b.busy=true;const tok='§B'+Math.random().toString(36).slice(2,7);
   const src=pyCls('buddy')+(C.py.buddy||defCode('buddy'))+'\n\n__L = ['+list.map(([d,e],i)=>`Gegner(${i}, ${Math.round(d*10)/10}, ${Math.ceil(e.hp)}, ${Math.ceil(e.max)}, ${pyB(e.elite)}, ${pyB(e.boss)}, ${pyS(e.type)})`).join(', ')+']\n__z = ziel(__L)\nprint("'+tok+'", __z.nr if isinstance(__z, Gegner) else -1, sep="|")\n';
-  const {out,err}=await pyRun(src,1500);if(buddy!==b)return;b.busy=false;
+  const {out,err}=await pyRun(src,1500,pyCls('buddy').split('\n').length-1);if(buddy!==b)return;b.busy=false;
   if(err){if(!b.err)toast('Begleiter verwirrt: '+err+' · Er nimmt jetzt einfach den nächsten Gegner.','#ff8a7a');b.err=1;b.dt=6;return}
   b.err=0;const m=out.split('\n').find(l=>l.startsWith(tok+'|')),i=m?+m.split('|')[1]:-1;b.tgt=list[i]?list[i][1]:null}
 let laborFrom='play',ltab='filter';
@@ -1201,19 +1209,19 @@ $('ltest').onclick=()=>{C.py[ltab]=$('led').value;labTest()};
 async function labTest(){const lo=$('lout');lo.innerHTML='<p>Python läuft …</p>';let N;try{N=await loadNatter()}catch(e){lo.innerHTML='<p class="minus">Python konnte nicht geladen werden (kein Internet?).</p>';return false}
   const code=$('led').value,tok='§L'+Math.random().toString(36).slice(2,7);
   if(ltab==='filter'){const its=[genItem(0,A),genItem(1,A),genItem(2,A),genItem(2,A),genUnique(A)];
-    const {out,err}=await pyRun(pyCls('filter')+code+'\n\n__L = ['+its.map(pyItem).join(', ')+']\nfor __i in range(len(__L)):\n    print("'+tok+'", __i, behalten(__L[__i]), sep="|")\n');
+    const {out,err}=await pyRun(pyCls('filter')+code+'\n\n__L = ['+its.map(pyItem).join(', ')+']\nfor __i in range(len(__L)):\n    print("'+tok+'", __i, behalten(__L[__i]), sep="|")\n',2000,pyCls('filter').split('\n').length-1);
     const own=out.split('\n').filter(l=>l&&!l.startsWith(tok)).join('\n');
-    if(err){lo.innerHTML=(own?'<pre>'+esc(own)+'</pre>':'')+'<p class="minus">'+esc(err)+'</p>';return false}
+    if(err){lo.innerHTML=(own?'<p style="opacity:.75">Deine Ausgabe mit print:</p><pre>'+esc(own)+'</pre>':'')+'<p class="minus">'+esc(err)+'</p>';return false}
     const res={};for(const l of out.split('\n'))if(l.startsWith(tok+'|')){const [,i,v]=l.split('|');res[i]=v}
     const bad=its.findIndex((_,i)=>res[i]!=='True'&&res[i]!=='False');
-    lo.innerHTML=(own?'<pre>'+esc(own)+'</pre>':'')+'<p>Probelauf mit fünf Gegenständen:</p><ul>'+its.map((it,i)=>`<li>${res[i]==='True'?'✔ behalten':res[i]==='False'?'✘ verschrotten':'⚠ '+esc(res[i]||'keine Antwort')} · <b style="color:${RC[it.rar]}">${esc(it.name)}</b> (${PYRAR[it.rar]}, ${esc(PYSLOT[it.slot])}, ${esc(idesc(it))})</li>`).join('')+'</ul>'+
+    lo.innerHTML=(own?'<p style="opacity:.75">Deine Ausgabe mit print:</p><pre>'+esc(own)+'</pre>':'')+'<p>Probelauf mit fünf Gegenständen:</p><ul>'+its.map((it,i)=>`<li>${res[i]==='True'?'✔ behalten':res[i]==='False'?'✘ verschrotten':'⚠ '+esc(res[i]||'keine Antwort')} · <b style="color:${RC[it.rar]}">${esc(it.name)}</b> (${PYRAR[it.rar]}, ${esc(PYSLOT[it.slot])}, ${esc(idesc(it))})</li>`).join('')+'</ul>'+
       (bad>=0?'<p class="minus">behalten muss True oder False zurückgeben.</p>':'');return bad<0}
-  const foes=[[0,6.5,30,30,false,false,'zombie'],[1,12,8,45,false,false,'hexer'],[2,9,90,120,true,false,'skel'],[3,3.2,16,16,false,false,'imp']];
-  const {out,err}=await pyRun(pyCls('buddy')+code+'\n\n__L = ['+foes.map(f=>`Gegner(${f[0]}, ${f[1]}, ${f[2]}, ${f[3]}, ${pyB(f[4])}, ${pyB(f[5])}, ${pyS(f[6])})`).join(', ')+']\n__z = ziel(__L)\nprint("'+tok+'", __z.nr if isinstance(__z, Gegner) else -1, sep="|")\n');
+  const foes=[[0,3.2,16,16,false,false,'imp'],[1,6.5,30,30,false,false,'zombie'],[2,9,90,120,true,false,'skel'],[3,12,8,45,false,false,'hexer']];
+  const {out,err}=await pyRun(pyCls('buddy')+code+'\n\n__L = ['+foes.map(f=>`Gegner(${f[0]}, ${f[1]}, ${f[2]}, ${f[3]}, ${pyB(f[4])}, ${pyB(f[5])}, ${pyS(f[6])})`).join(', ')+']\n__z = ziel(__L)\nprint("'+tok+'", __z.nr if isinstance(__z, Gegner) else -1, sep="|")\n',2000,pyCls('buddy').split('\n').length-1);
   const own=out.split('\n').filter(l=>l&&!l.startsWith(tok)).join('\n');
-  if(err){lo.innerHTML=(own?'<pre>'+esc(own)+'</pre>':'')+'<p class="minus">'+esc(err)+'</p>';return false}
+  if(err){lo.innerHTML=(own?'<p style="opacity:.75">Deine Ausgabe mit print:</p><pre>'+esc(own)+'</pre>':'')+'<p class="minus">'+esc(err)+'</p>';return false}
   const m=out.split('\n').find(l=>l.startsWith(tok+'|')),i=m?+m.split('|')[1]:-1;
-  lo.innerHTML=(own?'<pre>'+esc(own)+'</pre>':'')+'<p>Probelauf mit vier Gegnern:</p><ul>'+foes.map(f=>`<li>${f[0]===i?'🎯 ':''}${esc(f[6])}: ${f[1]} m entfernt, Leben ${f[2]} / ${f[3]}${f[4]?', Elite':''}</li>`).join('')+'</ul>'+
+  lo.innerHTML=(own?'<p style="opacity:.75">Deine Ausgabe mit print:</p><pre>'+esc(own)+'</pre>':'')+'<p>Probelauf mit vier Gegnern:</p><ul>'+foes.map(f=>`<li>${f[0]===i?'🎯 ':''}${esc(f[6])}: ${f[1]} m entfernt, Leben ${f[2]} / ${f[3]}${f[4]?', Elite':''}</li>`).join('')+'</ul>'+
     (i<0?'<p class="minus">ziel muss einen Gegner aus der Liste zurückgeben.</p>':'<p>Dein Golem würde auf den markierten Gegner schießen.</p>');return i>=0}
 $('led').addEventListener('keydown',e=>{const ta=e.target;if(e.key==='Tab'){e.preventDefault();ta.setRangeText('    ',ta.selectionStart,ta.selectionEnd,'end')}
   else if(e.key==='Enter'&&!e.ctrlKey){e.preventDefault();const a=ta.selectionStart,v=ta.value,ls=v.lastIndexOf('\n',a-1)+1,line=v.slice(ls,a),ind=line.match(/^ */)[0]+(/:\s*$/.test(line)?'    ':'');ta.setRangeText('\n'+ind,a,ta.selectionEnd,'end')}});
@@ -1360,7 +1368,7 @@ function update(dt){
   {let best=null,bd=7;for(const o of drops)if(o.kind==='item'){const d=Math.hypot(P.x-o.m.position.x,P.z-o.m.position.z);if(d<bd){bd=d;best=o}}
     const lt=$('loottip');if(best){const it=best.v;lt.hidden=false;lt.innerHTML=`<b style="color:${RC[it.rar]}">${esc(it.name)}</b> · ${esc(SLOTS[it.slot][0])}<br>`+esc(cmpTxt(it)).replace(/▲[^▲▼]*/g,m=>'<span class="up">'+m+'</span>').replace(/▼[^▲▼]*/g,m=>'<span class="down">'+m+'</span>')+(it.lore?'<br><i>'+esc(it.lore)+'</i>':'')}else lt.hidden=true}
   let touch=null;for(const s of shrines){s.top.rotation.y+=dt*2;s.top.position.y=1.7+Math.sin(tA*3)*.15;if(Math.hypot(P.x-s.x,P.z-s.z)<1.7)touch=s}
-  if(portal){portal.ring.rotation.z+=dt*2;if(R()<.6){const a=R()*TAU;spark(new V3(portal.x+Math.cos(a)*1.5,portal.g.position.y+1.9+Math.sin(a)*1.5,portal.z),0xffffff,1,.6,{grav:0,life:.5,size:.1})}if(Math.hypot(P.x-portal.x,P.z-portal.z)<1.8){if(A===AREAS.length-1){C.atlas.open=true;save();return end(true)}return enterArea(A+1)}}
+  if(portal){portal.ring.rotation.z+=dt*2;if(R()<.6){const a=R()*TAU;spark(new V3(portal.x+Math.cos(a)*1.5,portal.g.position.y+1.9+Math.sin(a)*1.5,portal.z),0xffffff,1,.6,{grav:0,life:.5,size:.1})}portal.age=(portal.age||0)+dt;if(Math.hypot(P.x-portal.x,P.z-portal.z)<1.8&&portal.age>2.5&&!later.length){for(const o of drops)if(!o.got){o.got=1;if(o.kind==='xp')C.xp+=o.v;else if(o.kind==='gold'){C.gold+=o.v;run.gold+=o.v}else if(o.kind==='gem')gainGem(o.v);else if(o.kind==='orb')gainOrb(o.v);else if(o.kind==='scr')gainScr(o.v);else gainItem(o.v)}if(A===AREAS.length-1){C.atlas.open=true;save();return end(true)}return enterArea(A+1)}}
   if(touch){scene.remove(touch.g);shrines.splice(shrines.indexOf(touch),1);hud();return touch.kind==='asc'?openQuiz('asc'):touch.kind==='code'?openCode(touch.x,touch.z):startEnc(touch.x,touch.z)}
   if(C.xp>=nextXp(C.lvl))levelUp();
   if((hudT-=dt)<=0){hudT=.08;hud();radar()}
@@ -1397,5 +1405,5 @@ function frame(now){let dt=Math.min(.05,(now-prev)/1000);prev=now;clock+=dt;
   sky.position.copy(cam.position);stars.position.copy(cam.position);sunDisc.position.copy(cam.position).addScaledVector(SUND,200);
   renderer.render(scene,cam);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-window.__aschenhain={get P(){return P},get C(){return C},get enc(){return enc},get shrines(){return shrines},get state(){return state},get enemies(){return enemies},QS,SKF,RT,startArea,openGems,openCode,loadNatter,runCode,get kc(){return kc},spawnShrine,spawn,poolType,get done(){return done},ATLAS,openAtlas,openLabor,labTest,get buddy(){return buddy},flushFilter,get drops(){return drops},get run(){return run},UNIQ,genUnique,gainItem,openKodex,buildCode,viewBuild,end,get fps(){return fpsA},choose,startEnc,deErr,kill,renderChar,newChar,equip,get mins(){return mins},get offer(){return offer},get phase(){return phase},get tA(){return tA},unl,get PR(){return PR},SPK,DEB,ht};
+window.__aschenhain={get P(){return P},get C(){return C},get enc(){return enc},get shrines(){return shrines},get state(){return state},get enemies(){return enemies},QS,SKF,RT,startArea,openGems,openCode,loadNatter,runCode,get kc(){return kc},spawnShrine,spawn,poolType,get done(){return done},ATLAS,openAtlas,openLabor,labTest,get buddy(){return buddy},flushFilter,get drops(){return drops},get run(){return run},UNIQ,genUnique,gainItem,openKodex,buildCode,viewBuild,end,get fps(){return fpsA},choose,startEnc,deErr,kill,renderChar,newChar,equip,get mins(){return mins},get offer(){return offer},get phase(){return phase},get tA(){return tA},get portal(){return portal},get later(){return later},get A(){return A},unl,get PR(){return PR},SPK,DEB,ht};
 }

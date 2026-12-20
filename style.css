@@ -11,6 +11,7 @@ h1,h2,h3,button,.px{font-family:"Pixelify Sans",system-ui,sans-serif}
 #top{position:absolute;top:10px;left:12px;right:150px;display:flex;flex-wrap:wrap;gap:4px 18px;font:700 17px "Pixelify Sans",sans-serif;text-shadow:0 2px 0 #000}
 #top b{color:var(--gold)}
 #goal{position:absolute;top:40px;left:12px;right:150px;font:700 15px "Pixelify Sans",sans-serif;color:var(--cyan);text-shadow:0 2px 0 #000}
+#gear.quiet>div{display:none}#gear.quiet>div:last-child{display:block;opacity:.7}
 #gear{position:absolute;top:64px;left:12px;font-size:13px;line-height:1.45;text-shadow:0 1px 0 #000,0 0 3px #000;max-width:min(300px,45vw)}
 #radar{position:absolute;top:10px;right:10px;width:130px;height:130px;border-radius:50%;background:#0007;border:2px solid #ffffff30}
 #bottom{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));display:grid;gap:8px}
