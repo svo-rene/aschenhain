@@ -126,8 +126,8 @@ label.mini:focus-within{outline:3px solid #fff;outline-offset:3px}
 #tsvg circle.fog{opacity:.7}
 #tsvg circle.dim{opacity:.85}
 #tsvg text.dim{fill:#f3ecff66}
-#tsvg text.q{font:700 15px 'Pixelify Sans',sans-serif;fill:#f3ecff40}
-#tsvg text{font:600 13px system-ui,sans-serif;fill:#f3ecffcc;pointer-events:none;text-anchor:middle}
+#tsvg text.q{font:700 17px 'Pixelify Sans',sans-serif;fill:#f3ecff40}
+#tsvg text{font:600 17px system-ui,sans-serif;fill:#f3ecffcc;pointer-events:none;text-anchor:middle}
 .tinfo{background:#1d1629;border-radius:10px;padding:12px;min-height:120px;margin-bottom:6px}
 .tinfo h4{margin:0 0 4px;font:700 20px "Pixelify Sans",sans-serif}
 .tinfo p{margin:0 0 10px;font-size:15px}
@@ -189,3 +189,5 @@ details.build{background:#1d1629;border-radius:8px;padding:8px 12px;margin:10px 
 #lrow[hidden],#led[hidden]{display:none!important}
 #ldoc p.scr{max-width:none}
 .clsp{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:8px}.clsb{display:flex;flex-direction:column;gap:4px;text-align:left;background:#1d1629;color:#eee;border:2px solid #3a2f4d;border-radius:8px;padding:8px 12px;font-size:14px;box-shadow:none}.clsb b{font-size:17px;color:#f2c14e}.clsb.on{border-color:#f2c14e;background:#2b2140}
+
+.focuslb{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 14px;margin:6px 0}.focuslb label{font-size:15px;cursor:pointer}#focusAfb{font:inherit;background:#1d1629;color:inherit;border:1px solid #4a4058;border-radius:6px;padding:2px 6px}

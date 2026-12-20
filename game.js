@@ -114,7 +114,8 @@ function renderChar(){
   $('cn').textContent=C.name;
   const tp=treePts(),ap=ascPts(),orbN=Object.values(C.orbs).reduce((a,b)=>a+b,0);
   $('cinfo').textContent=`${CLS[C.cls]?CLS[C.cls].n+' · ':''}Stufe ${C.lvl} · ${C.gold} Gold · ${orbN} Kugeln · ${C.deaths} Tode · Kodex ${Object.keys(C.kodex).length} / ${QS.flat().filter(q=>q.m).length}`+(C.easy?` · entspannt: ${Math.round((1-easyK())*100)} % weniger Schaden`:'')+(tp?` · ${tp} freie Talentpunkte`:'')+(ap?` · ${ap} freie Aufstiegspunkte`:'');
-  $('atlasBtn').hidden=!C.atlas.open;$('short').checked=!!M.short;$('easy').checked=!!C.easy;const sh=!!M.short;
+  $('atlasBtn').hidden=!C.atlas.open;$('short').checked=!!M.short;$('easy').checked=!!C.easy;C.focus=C.focus||{lb:[],afb:''};$('focusLb').innerHTML=AREAS.map((r,i)=>`<label><input type="checkbox" data-flb="${i}" ${C.focus.lb.includes(i)?'checked':''}> ${esc(r.topic)}</label>`).join('');$('focusAfb').value=C.focus.afb||'';
+  if(C.focus.lb.length||C.focus.afb)$('focusBox').open=true;const sh=!!M.short;
   $('areas').innerHTML=AREAS.map((a,i)=>`<button data-a="${i}" ${i>C.maxArea&&!sh?'disabled':''}><i style="background:#${a.cry.toString(16).padStart(6,'0')}"></i>${i+1} · ${esc(a.n)}${C.mapLvl[i]?' <b style="color:#ff6a5e">Karte +'+C.mapLvl[i]+'</b>':''}<span>${esc(a.topic)}${i>C.maxArea?sh?' · noch nicht erreicht':' · gesperrt':''}</span></button>`).join('');
   for(const [b,k] of [['gemsBtn','gems'],['treeBtn','tree'],['craftBtn','craft'],['laborBtn','labor']]){$(b).disabled=!unl(k);$(b).title='';$(b).innerHTML=esc(UNLN[k])+(unl(k)?'':' <small>🔒 '+lockTxt(k)+'</small>')}
   renderTrader();
@@ -123,6 +124,8 @@ function renderChar(){
 }
 $('areas').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)startArea(+b.dataset.a,$('short').checked)});
 $('short').addEventListener('change',()=>{M.short=$('short').checked;save();renderChar()});
+$('focusLb').addEventListener('change',e=>{const i=+e.target.dataset.flb;if(isNaN(i))return;const s=new Set(C.focus.lb);e.target.checked?s.add(i):s.delete(i);C.focus.lb=[...s].sort((a,b)=>a-b);save();renderChar()});
+$('focusAfb').addEventListener('change',()=>{C.focus.afb=$('focusAfb').value;save();renderChar()});
 $('easy').addEventListener('change',()=>{C.easy=$('easy').checked;save();renderChar()});
 $('kodexBtn').onclick=()=>openKodex('char');
 $('shop').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const s=SHOP.find(x=>x.id===b.dataset.buy);C.gold-=s.c;
@@ -452,13 +455,15 @@ function buildP(){
   calcG();P.hp=MX();P.flask=P.flaskMax;applyGems();
 }
 /* Fragen ziehen: passender Anforderungsbereich, Leitner-Gewichtung (falsch beantwortete kommen öfter) */
-function drawQ(afb,ai=A){const c=customQs(),base=M.only&&c.length?c:c.concat(QS[ai]||[]);
+function drawQ(afb,ai=A){const c=customQs(),F=C&&C.focus||{lb:[]},own=F.lb&&F.lb.length?F.lb.flatMap(i=>QS[i]||[]):(QS[ai]||[]),base=M.only&&c.length?c:c.concat(own);
+  if(F.afb==='1')afb=1;else if(F.afb==='2')afb=Math.min(afb||2,2);else if(F.afb==='3')afb=3;
   let pool=base.filter(q=>!afb||!q.afb||q.afb===afb);if(!pool.length)pool=base;if(!pool.length)pool=QS.flat();
   const seen=run&&run.seenQ||new Set();let fresh=pool.filter(q=>!seen.has(q.id));
-  for(let k=(afb||1)-1;!fresh.length&&k>=1;k--)fresh=base.filter(q=>q.afb===k&&!seen.has(q.id));if(!fresh.length)fresh=base.filter(q=>!seen.has(q.id));if(fresh.length)pool=fresh;const w=pool.map(q=>{const b=C.box[q.id];return (b===undefined?3:[5,2,1][b]??.4)*(seen.has(q.id)?.05:1)});
-  let r=R()*w.reduce((a,b)=>a+b,0);for(let i=0;i<pool.length;i++)if((r-=w[i])<=0){seen.add(pool[i].id);return pool[i]}return pool[0]}
+  for(let k=(afb||1)-1;!fresh.length&&k>=1;k--)fresh=base.filter(q=>q.afb===k&&!seen.has(q.id));if(!fresh.length)fresh=base.filter(q=>!seen.has(q.id));if(fresh.length)pool=fresh;C.qLast=C.qLast||{};C.qN=C.qN||0;const w=pool.map(q=>{const b=C.box[q.id],l=C.qLast[q.id];return (b===undefined?3:[5,2,1][b]??.4)*(seen.has(q.id)?.05:1)*(l===undefined?1:Math.min(1,.08+(C.qN-l)/(pool.length*1.5)))});
+  let r=R()*w.reduce((a,b)=>a+b,0);const take=q=>{seen.add(q.id);C.qLast[q.id]=++C.qN;return q};for(let i=0;i<pool.length;i++)if((r-=w[i])<=0)return take(pool[i]);return take(pool[0])}
 const AFBN={1:'★ Grundwissen',2:'★★ Anwenden',3:'★★★ Beurteilen'};
-const stAfb=s=>Math.min(3,shrAfb()+Math.floor(s/2));
+const focAfb=a=>{const f=C&&C.focus&&C.focus.afb;return f==='1'?1:f==='2'?Math.min(a,2):f==='3'?3:a};
+const stAfb=s=>focAfb(Math.min(3,shrAfb()+Math.floor(s/2)));
 function showMerk(q){if(!q.m)return;const el=$('merk');el.innerHTML='<b>✓ Richtig!</b> Merke: '+esc(q.m);el.classList.add('on');clearTimeout(showMerk.t);showMerk.t=setTimeout(()=>el.classList.remove('on'),Math.max(6000,q.m.length*60))}
 function learn(q,ok){if(ok){const first=!C.kodex[q.id];C.box[q.id]=(C.box[q.id]||0)+1;if(first&&q.m){C.kodex[q.id]=1;setTimeout(()=>toast('Neuer Merksatz im Kodex (J)','#f2c14e'),900)}}
   else{C.box[q.id]=0;if(run)run.wrong.push(q)}}
@@ -934,11 +939,31 @@ const TN={},TE=[];
     add(p+'d',2.85,a-.3,'s',S.spur2,S.col,s);add(p+'e',3.75,a-.33,'s',S.spur2,S.col,s);add(p+'f',4.7,a-.34,'n',S.spur2N,S.col,s);
     add('r'+s,2.05,a+TAU/12,'s',RINGN,'#f3ecff',s);
     TE.push(['start',p+1],[p+1,p+2],[p+2,p+3],[p+3,p+4],[p+4,p+5],[p+5,p+6],[p+2,p+'a'],[p+'a',p+'b'],[p+'b',p+'c'],[p+2,p+'d'],[p+'d',p+'e'],[p+'e',p+'f'],['r'+s,p+2],['r'+s,'s'+((s+1)%6)+'_2'])})})();
+/* Äußerer Ring: je Gebiet drei Knoten zum Thema, versiegelt bis zum ersten Sieg über den Wächter dieses Gebiets. */
+const RINGA=[[['+3 % Tempo der Auto-Attacken',{as:.03}],['Volladdierer','+8 % Schaden für alles, +8 % Tempo der Auto-Attacken',{'inc.all':.08,as:.08}]],
+  [['−3 % Abklingzeit',{cdr:.03}],['Rekursion','−10 % Abklingzeit, +1 Geschoss oder Ziel',{cdr:.1,proj:1}]],
+  [['+10 maximales Leben',{life:10}],['Balancierter Baum','+8 % mehr Leben, +20 Rüstung',{lifeMul:.08,arm:20}]],
+  [['+5 % Schaden für alles',{'inc.all':.05}],['Vererbung','+12 % Schaden für alles',{'inc.all':.12}]],
+  [['+8 % Kettenschaden',{'inc.chain':.08}],['Endlicher Automat','Ketten springen 1-mal öfter, +10 % Kettenschaden',{chain:1,'inc.chain':.1}]],
+  [['+4 % Laufgeschwindigkeit',{spd:.04}],['Routing','+8 % Laufgeschwindigkeit, +10 % Radius',{spd:.08,area:.1}]],
+  [['+2 % Krit-Chance',{crit:.02}],['Verschlüsselung','+6 % Krit-Chance, 10 % weniger erlittener Schaden',{crit:.06,taken:-.1}]],
+  [['+1 Leben pro Sekunde',{regen:1}],['Normalform','+3 Leben pro Sekunde, +2 Leben pro Kill',{regen:3,kill:2}]],
+  [['+10 % Schaden über Zeit',{'inc.dot':.1}],['Lernrate','+15 % Schaden über Zeit, +10 % Flächenschaden',{'inc.dot':.15,'inc.area':.1}]]];
+const RR=7.5,RING=[];
+(()=>{const deg=Math.PI/180;RINGA.forEach(([sm,nt],k)=>{const c=k*40*deg,col='#'+AREAS[k].cry.toString(16).padStart(6,'0');
+    [[-11,'s',sm],[0,'n',nt],[11,'s',sm]].forEach(([o,kind,spec],j)=>{const id='o'+k+'_'+j,a=c+o*deg;
+      TN[id]={id,x:Math.sin(a)*RR*52,y:-Math.cos(a)*RR*52,k:kind,col,ring:k,n:spec[0],d:kind==='s'?'':spec[1],fx:kind==='s'?spec[1]:spec[2]};RING.push(id)})});
+  RING.forEach((id,i)=>TE.push([id,RING[(i+1)%RING.length]]));
+  SECTORS.forEach((S,s)=>['c','f'].forEach(q=>{const n=TN['s'+s+'_'+q],a=Math.atan2(n.x,-n.y),id='g'+s+q;
+    TN[id]={id,x:Math.sin(a)*6.15*52,y:-Math.cos(a)*6.15*52,k:'s',col:'#f3ecff',sec:s,n:RINGN[0],d:'',fx:RINGN[1]};TE.push([n.id,id]);
+    let best=null,bd=1e9;for(const r of RING){const d=Math.hypot(TN[r].x-TN[id].x,TN[r].y-TN[id].y);if(d<bd){bd=d;best=r}}TE.push([id,best])}))})();
+const tWhere=n=>n.sec!==undefined?SECTORS[n.sec].n:n.ring!==undefined?'Äußerer Ring: '+AREAS[n.ring].topic:'';
+const sealed=id=>TN[id]&&TN[id].ring!==undefined&&!(C&&C.bossK&&C.bossK[TN[id].ring]);
 const NB={};for(const [a,b] of TE){(NB[a]=NB[a]||[]).push(b);(NB[b]=NB[b]||[]).push(a)}
 const treePts=()=>C?C.lvl-1-C.tree.length:0;
 const ascPts=()=>C?C.ascE-Object.keys(C.asc).length:0;
 const has=id=>id==='start'||C.tree.includes(id);
-const canTake=id=>!has(id)&&NB[id].some(has);
+const canTake=id=>!has(id)&&!sealed(id)&&NB[id].some(has);
 function canDrop(id){if(!C.tree.includes(id))return false;const rest=new Set(C.tree.filter(x=>x!==id)),seen=new Set(['start']),q=['start'];
   while(q.length){const c=q.pop();for(const n of NB[c])if(rest.has(n)&&!seen.has(n)){seen.add(n);q.push(n)}}return [...rest].every(x=>seen.has(x))}
 let tsel='start',treeFrom='play';
@@ -952,17 +977,20 @@ function treeDist(){const D={},q=[];for(const id in TN)if(has(id)){D[id]=0;q.pus
   for(let i=0;i<q.length;i++){const c=q[i];for(const n of NB[c]||[])if(D[n]===undefined){D[n]=D[c]+1;q.push(n)}}return D}
 function renderTree(){const D=treeDist(),fd=id=>D[id]===undefined?9:D[id];
   const L=TE.map(([a,b])=>{const f=Math.max(fd(a),fd(b));return `<line x1="${TN[a].x}" y1="${TN[a].y}" x2="${TN[b].x}" y2="${TN[b].y}" class="${has(a)&&has(b)?'on':f>=3?'fog':''}"/>`}).join('');
-  const N=Object.values(TN).map(n=>{const r={s:9,n:15,k:21,start:14}[n.k],on=has(n.id),av=canTake(n.id),f=fd(n.id),fog=f>=3,dim=f===2;
+  const N=Object.values(TN).map(n=>{const r={s:9,n:15,k:21,start:14}[n.k],on=has(n.id),av=canTake(n.id),sl=sealed(n.id),f=sl?9:fd(n.id),fog=f>=3,dim=f===2;
     return `<circle cx="${n.x}" cy="${n.y}" r="${r}" data-n="${n.id}" tabindex="0" role="button" aria-label="${fog?'Unbekannter Knoten im Nebel':esc(n.n)}" class="${tsel===n.id?'selc':''}${fog?' fog':dim?' dim':''}"
-      fill="${on?n.col:av?'#3a2e4e':fog?'#120e18':'#1d1629'}" stroke="${on?'#f2c14e':av?n.col:fog?'#2a2234':dim?n.col+'66':'#4a4058'}"/>`+(fog&&n.k!=='s'?`<text class="q" x="${n.x}" y="${n.y+5}">?</text>`:'')}).join('');
-  const lab=Object.values(TN).filter(n=>(n.k==='n'||n.k==='k')&&fd(n.id)<3).map(n=>`<text class="${fd(n.id)===2?'dim':''}" x="${n.x}" y="${n.y+(n.y>=0?(n.k==='k'?38:30):-(n.k==='k'?28:22))}">${esc(n.n)}</text>`).join('');
-  const sec=SECTORS.map((S,s)=>{const a=s/6*TAU;return `<text x="${Math.sin(a)*6.15*52+(Math.sin(a)>.1?-8:Math.sin(a)<-.1?8:0)}" y="${-Math.cos(a)*6.15*52+(Math.cos(a)>0?-44:56)}" style="fill:${S.col};font:700 15px 'Pixelify Sans',sans-serif">${esc(S.n)}</text>`}).join('');
+      fill="${on?n.col:av?'#3a2e4e':fog?'#120e18':'#1d1629'}" stroke="${on?'#f2c14e':av?n.col:fog?'#2a2234':dim?n.col+'66':'#4a4058'}"/>`+(fog&&n.k!=='s'?`<text class="q" x="${n.x}" y="${n.y+5}">${sl?'🔒':'?'}</text>`:'')}).join('');
+  const lab=Object.values(TN).filter(n=>(n.k==='n'||n.k==='k')&&(fd(n.id)<3&&!sealed(n.id)||n.ring!==undefined)).map(n=>{let x=n.x,y=n.y+(n.y>=0?(n.k==='k'?38:30):-(n.k==='k'?28:22));
+    if(n.ring!==undefined){const a=Math.atan2(n.x,-n.y);x=Math.sin(a)*(RR*52+34);y=-Math.cos(a)*(RR*52+34)+5}
+    const sl=sealed(n.id),t=sl?'🔒 '+AREAS[n.ring].n:fd(n.id)<3?n.n:'?';return `<text class="${sl||fd(n.id)>=2?'dim':''}" x="${x}" y="${y}">${esc(t)}</text>`}).join('');
+  const sec=SECTORS.map((S,s)=>{const a=s/6*TAU;return `<text x="${Math.sin(a)*9.3*52}" y="${-Math.cos(a)*9.3*52+5}" style="fill:${S.col};font:700 22px 'Pixelify Sans',sans-serif">${esc(S.n)}</text>`}).join('');
   $('tsvg').innerHTML=L+N+lab+sec;
   $('tpts').innerHTML=`Talentpunkte frei: <b style="color:var(--gold)">${treePts()}</b> <span style="font:14px system-ui;opacity:.75">· 1 pro Stufe</span>`;
   const n=TN[tsel],on=has(n.id),kind={s:'Kleiner Knoten',n:'Großer Knoten',k:'Schlüsselstein',start:'Startpunkt'}[n.k],sf=fd(n.id);
-  if(sf>=2){$('tinfo').innerHTML=sf>=3?`<h4>???</h4><p style="opacity:.75">${kind} im Nebel</p><p>Was hier liegt, siehst du erst, wenn du dich herangelernt hast. Lerne Knoten in der Nähe, dann lichtet sich der Nebel.</p>`
-      :`<h4 style="color:${n.col}">${n.k==='s'?'Kleiner Knoten':esc(n.n)}</h4><p style="opacity:.75">${n.k==='s'?'':kind+' · '}${esc(SECTORS[n.sec].n)}</p><p>Die genaue Wirkung siehst du, sobald du einen Nachbarknoten gelernt hast.</p>`}
-  else $('tinfo').innerHTML=`<h4 style="color:${n.col}">${esc(n.n)}</h4><p style="opacity:.75">${kind}${n.sec!==undefined?' · '+esc(SECTORS[n.sec].n):''}</p>${n.d?`<p>${esc(n.d)}</p>`:''}
+  if(sealed(n.id)){$('tinfo').innerHTML=`<h4>🔒 Versiegelt</h4><p style="opacity:.75">Äußerer Ring · ${esc(AREAS[n.ring].n)} (${esc(AREAS[n.ring].topic)})</p><p>Besiege den Wächter von ${esc(AREAS[n.ring].n)}, dann löst sich dieser Teil des Rings aus dem Nebel.</p>`}
+  else if(sf>=2){$('tinfo').innerHTML=sf>=3?`<h4>???</h4><p style="opacity:.75">${kind} im Nebel</p><p>Was hier liegt, siehst du erst, wenn du dich herangelernt hast. Lerne Knoten in der Nähe, dann lichtet sich der Nebel.</p>`
+      :`<h4 style="color:${n.col}">${n.k==='s'?'Kleiner Knoten':esc(n.n)}</h4><p style="opacity:.75">${n.k==='s'?'':kind+' · '}${esc(tWhere(n))}</p><p>Die genaue Wirkung siehst du, sobald du einen Nachbarknoten gelernt hast.</p>`}
+  else $('tinfo').innerHTML=`<h4 style="color:${n.col}">${esc(n.n)}</h4><p style="opacity:.75">${kind}${tWhere(n)?' · '+esc(tWhere(n)):''}</p>${n.d?`<p>${esc(n.d)}</p>`:''}
     ${n.id==='start'?'':on?`<button class="mini ghost" data-tact="drop" ${canDrop(n.id)?'':'disabled'}>Verlernen</button>${canDrop(n.id)?'':'<p style="font-size:13px;opacity:.7;margin-top:6px">Erst die Knoten dahinter verlernen.</p>'}`
       :`<button class="mini" data-tact="take" ${canTake(n.id)&&treePts()>0?'':'disabled'}>Lernen (1 Punkt)</button>${canTake(n.id)?'':'<p style="font-size:13px;opacity:.7;margin-top:6px">Nur Knoten neben gelernten Knoten lassen sich lernen.</p>'}`}`;
   $('apts').innerHTML=`Aufstiegspunkte frei: <b style="color:var(--gold)">${ascPts()}</b> · 2 pro bestandener Aufstiegsprüfung. Aufstiegswege lassen sich frei mischen.`;
