@@ -108,22 +108,29 @@
   </div>
 </div>
 
-<div class="ov center" id="tree" hidden>
-  <div class="wide">
-    <h2>Talentbaum</h2>
-    <div class="treewrap">
+<div class="ov" id="tree" hidden>
+  <div class="panel win twin">
+    <div class="thead">
+      <div class="tabs" id="ttabs"></div>
+      <span id="tpts" class="num"></span>
+      <button class="mini" id="trecb" hidden>💡 Empfehlung lernen</button>
+      <input id="tsearch" type="search" placeholder="Suchen, z. B. Leben" aria-label="Talente durchsuchen">
+      <label class="opt" id="thelpl" title="Empfehlung für deine Klasse und Wegvorschau beim Überfahren"><input type="checkbox" id="thelp"> Hilfe</label>
+      <span id="tres"></span>
+      <button id="tclose">Fertig</button>
+    </div>
+    <div class="tbody" id="tpane">
       <div class="treebox"><svg id="tsvg" viewBox="-540 -540 1080 1080" role="img" aria-label="Talentbaum"></svg></div>
       <div class="tside">
-        <p id="tpts" class="px"></p>
-        <label class="opt" style="font-size:15px"><input type="checkbox" id="thelp"> Hilfe: Empfehlung, Suche und Wegvorschau</label>
-        <div id="thelpbox"><input id="tsearch" type="search" placeholder="Suchen, z. B. Leben oder Feuer" aria-label="Talente durchsuchen"><p id="trec"></p><p id="thov"></p></div>
         <div id="tinfo" class="tinfo"></div>
-        <h3>Aufstieg</h3>
-        <p id="apts" style="font-size:15px"></p>
-        <div id="asc" class="asc"></div>
+        <p id="trec"></p>
+        <div id="tmore"></div>
       </div>
     </div>
-    <div class="row" style="margin-top:14px"><button id="tclose">Fertig</button></div>
+    <div id="apane" hidden>
+      <p id="apts"></p>
+      <div id="asc" class="asc"></div>
+    </div>
   </div>
 </div>
 

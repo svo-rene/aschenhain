@@ -261,3 +261,24 @@ body.ovl #merk,body.ovl #loottip,body.ovl #gear,body.ovl #banner,body.ovl #toast
 .mini{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}.ibar h3{white-space:nowrap}
 #idet .row{margin:0 0 8px}
 .tt .tn,#itip .tn{font:700 16px system-ui,-apple-system,"Segoe UI",sans-serif}
+/* Talentbaum-Fenster: Der Baum füllt das Fenster, oben eine schmale Kopfleiste, rechts nur das Nötigste */
+.panel.twin{width:min(1500px,100%);padding:8px 12px}
+#tree{padding:8px;align-items:start}
+.thead{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}.thead .opt{margin:0;font-size:14px;white-space:nowrap}.thead #tclose{margin-left:auto;min-height:38px;padding:6px 20px}
+#tpts{font-size:15px;white-space:nowrap}#tpts b{font-size:26px;line-height:1;color:var(--gold);vertical-align:-3px}#tpts b.hot{display:inline-block;animation:ptpulse 1.1s ease-in-out infinite}
+@keyframes ptpulse{50%{transform:scale(1.25);text-shadow:0 0 12px #f2c14e}}
+@media (prefers-reduced-motion:reduce){#tpts b.hot{animation:none}}
+.thead #tsearch{width:170px;margin:0}#tres{font-size:13px;opacity:.7;white-space:nowrap}.lockl{font-size:13px;opacity:.6;white-space:nowrap}.mini.tab.hot{box-shadow:0 0 0 2px var(--gold)}
+.tbody{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:12px;margin-top:8px;text-align:left}.tbody[hidden],#apane[hidden]{display:none}
+.tbody .treebox{display:grid;place-items:center}#tsvg{width:100%;height:auto;max-height:calc(100vh - 96px);max-width:calc(100vh - 96px)}
+.tside{max-height:calc(100vh - 96px);overflow:auto}.tinfo.hov{outline:1px dashed #ffffff40}.tinfo .way{color:#7dff7a}
+.tdet{margin:6px 0 0;padding:4px 10px;background:#1d1629;border-radius:8px}.tdet summary{font:600 14px system-ui,sans-serif;min-height:0;padding:3px 0}.tdet p{font-size:13.5px;margin:4px 0 6px}
+#tsvg circle.hitfog{stroke:#fff;stroke-width:4;stroke-dasharray:3 4;opacity:1}
+#tsvg circle.hov{stroke:#7dff7a;stroke-width:5}#tsvg line.hov{stroke:#7dff7a99;stroke-width:5}
+#apane{margin-top:10px;text-align:left}#apts{font-size:15px;max-width:none}
+@media(max-width:700px){.tbody{grid-template-columns:1fr}}
+#apane .asc{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}.asc .an.can{border-color:var(--gold);box-shadow:0 0 0 2px #f2c14e55}
+/* Talentfenster: „Fertig“ bleibt immer oben rechts, auch wenn die Kopfzeile umbricht */
+.thead{position:relative;padding-right:118px;min-height:40px}.thead #tclose{position:absolute;right:0;top:0;margin:0}
+@media (max-width:1100px){.thead{gap:6px 8px}.thead #tsearch{width:120px}#tpts b{font-size:22px}.thead #trecb{padding:4px 8px}}
+#pausetag{top:auto;bottom:6px}
