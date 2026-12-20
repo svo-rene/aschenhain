@@ -43,6 +43,8 @@ const SKILLS={
   arcane:{n:'Arkane Pfeile',ab:'AP',auto:1,col:'#c58bff',cd:.6,tags:['proj','bolt'],d:'Zielsuchende Geschosse auf die nächsten Gegner.'},
   fireball:{n:'Feuerball',ab:'FB',auto:1,col:'#ff8a2a',cd:1.4,tags:['proj','area','fire'],d:'Explodierende Kugel auf den nächsten Gegner.',minus:'Langsamer als Arkane Pfeile.'},
   chainl:{n:'Kettenblitz',ab:'KB',auto:1,col:'#bfe6ff',cd:1.6,tags:['chain'],d:'Blitz, der von Gegner zu Gegner springt.'},
+  arrow:{n:'Pfeilschuss',ab:'PS',auto:1,wpn:1,col:'#9dff8a',cd:.55,tags:['proj'],d:'Schneller Pfeil, der einen Gegner durchschlägt. Kommt vom Bogen.'},
+  xbow:{n:'Armbrustbolzen',ab:'AB',auto:1,wpn:1,col:'#e0c890',cd:1.15,tags:['proj'],d:'Harter Bolzen, der zwei Gegner durchschlägt. Kommt von der Armbrust.',minus:'Feuert seltener.'},
   slash:{n:'Schwerthieb',ab:'SH',auto:1,col:'#e8e8ff',cd:.8,tags:['melee','area'],d:'Breiter Hieb vor dir, hoher Schaden.',minus:'Trifft nur, was direkt vor dir steht.'},
   nova:{n:'Frostnova',ab:'FN',col:'#9fe3ff',cd:7,tags:['area','cold'],d:'Eisring um dich: Schaden, verlangsamt, stößt zurück.'},
   whirl:{n:'Wirbelklinge',ab:'WK',col:'#e8e8ff',cd:8,tags:['melee','area'],noEcho:1,d:'3 Sekunden lang wirbelst du und triffst alles um dich.',minus:'Du bist dabei 30 % langsamer.'},

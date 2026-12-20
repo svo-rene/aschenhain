@@ -17,7 +17,7 @@ const SCR=[
   ex:'def behalten(g):\n    if g.seltenheit == "normal":\n        return False\n    return True\n'},
  {id:'f2',tr:'filter',n:'Wahrheitswerte: g.besser',c:250,a:['besser'],x:'g.besser ist ein Wahrheitswert (bool): True, wenn der Gegenstand besser ist als dein angelegter, sonst False. Bedingungen verknüpfst du mit or (mindestens eine ist wahr), and (beide sind wahr) und not (das Gegenteil). Ein Vergleich wie g.seltenheit == "selten" ist selbst schon ein Wahrheitswert, den du direkt zurückgeben kannst.',
   ex:'def behalten(g):\n    if g.besser:\n        return True\n    return g.seltenheit == "selten" or g.seltenheit == "einzigartig"\n'},
- {id:'f3',tr:'filter',n:'Texte und Listen: g.platz und g.name',c:350,a:['platz','name'],x:'g.platz ist ein Text (str): "helm", "brust", "stiefel" oder "ring". g.name ist der Name des Gegenstands. Mit in prüfst du, ob ein Wert in einer Liste vorkommt (g.platz in ["ring", "helm"]) oder ob ein Teiltext in einem Text steht ("Ring" in g.name). != heißt „ungleich“.',
+ {id:'f3',tr:'filter',n:'Texte und Listen: g.platz und g.name',c:350,a:['platz','name'],x:'g.platz ist ein Text (str): "waffe", "nebenhand", "helm", "brust", "stiefel" oder "ring". g.name ist der Name des Gegenstands. Mit in prüfst du, ob ein Wert in einer Liste vorkommt (g.platz in ["ring", "helm"]) oder ob ein Teiltext in einem Text steht ("Ring" in g.name). != heißt „ungleich“.',
   ex:'def behalten(g):\n    if g.besser:\n        return True\n    if g.platz in ["ring", "helm"]:\n        return g.seltenheit != "normal"\n    return g.seltenheit == "einzigartig"\n'},
  {id:'f4',tr:'filter',n:'Dictionaries: g.werte',c:450,a:['werte'],x:'g.werte ist ein Dictionary: Es ordnet Schlüsseln Werte zu, z. B. g.werte["leben"]. Mögliche Schlüssel sind ruestung, leben, schaden, tempo, regeneration und krit. Nicht jeder Gegenstand hat jeden Schlüssel, und ein fehlender Schlüssel löst einen KeyError aus. g.werte.get("schaden", 0) liefert stattdessen 0, wenn der Schlüssel fehlt.',
   ex:'def behalten(g):\n    if g.besser:\n        return True\n    if g.werte.get("schaden", 0) >= 10:\n        return True\n    return g.werte.get("leben", 0) + g.werte.get("ruestung", 0) >= 40\n'},
@@ -31,6 +31,22 @@ const SCRI=Object.fromEntries(SCR.map(s=>[s.id,s])),hasS=id=>!!(C&&C.scr&&C.scr.
 const nextOf=tr=>SCR.find(s=>s.tr===tr&&!hasS(s.id));
 function nextScr(){const c=['filter','buddy'].map(nextOf).filter(Boolean);return c.length?pick(c).id:null}
 
+/* Waffen: Die Hauptwaffe bringt die erste Auto-Attacke mit. h:2 = zweihändig, q:1 = mit Köcher */
+const WPN={schwert:{n:'Schwert',sk:'slash',h:1,nm:['Eisenschwert','Glutklinge','Bitschneide']},
+  zweihand:{n:'Zweihandschwert',sk:'slash',h:2,m:{dmg:1.6,rate:.72,area:1.35},nm:['Großschwert','Aschenhammer','Torbrecher']},
+  zauberstab:{n:'Zauberstab',sk:'arcane',h:1,nm:['Funkenrute','Leuchtzweig','Eschenrute']},
+  stab:{n:'Stab',sk:'fireball',h:2,nm:['Wanderstab','Glutstab','Runenstab']},
+  bogen:{n:'Bogen',sk:'arrow',h:2,q:1,nm:['Kurzbogen','Eibenbogen','Sturmbogen']},
+  armbrust:{n:'Armbrust',sk:'xbow',h:2,q:1,nm:['Handarmbrust','Bolzenwerfer','Stahlarmbrust']}};
+const OFF={schild:{n:'Schild',nm:['Holzschild','Turmschild','Runenschild'],base:[['arm',8,16],['life',6,14]]},koecher:{n:'Köcher',nm:['Lederköcher','Federköcher','Glutköcher'],base:[['dmg',4,8],['crit',1,3]]}};
+const offOk=(ot,w)=>!w||(ot==='schild'?WPN[w.wt].h===1:!!WPN[w.wt].q);
+const itype=it=>it.wt?(WPN[it.wt]||OFF[it.wt]).n:SLOTS[it.slot][0];
+/* Klassen: Startwaffe und ein fester Bonus. Fähigkeiten, Talente und Aufstieg stehen allen offen. */
+const CLS={ritter:{n:'Ritter',w:'schwert',o:'schild',fx:{lifeMul:.3},d:'Schwert und Schild. +30 % Leben und 6 Plätze mehr im Rucksack.'},
+  magier:{n:'Magier',w:'stab',fx:{cdr:.2},d:'Stab mit Feuerball. Aktive Fähigkeiten laden 20 % schneller.'},
+  golem:{n:'Golemancer',w:'zauberstab',d:'Zauberstab mit arkanen Pfeilen. Ein Steingolem kämpft mit, ab Stufe 10 ein zweiter. Golems machen 50 % mehr Schaden.'},
+  pfad:{n:'Pfadfinderin',w:'bogen',o:'koecher',fx:{spd:.15},d:'Bogen und Köcher. 15 % schneller unterwegs.'}};
+const bagMax=()=>12+(C&&C.cls==='ritter'?6:0);
 const lockTxt=k=>k==='labor'?'mit der ersten Schriftrolle':k==='gems'?'nach dem ersten Wächter':'ab Gebiet '+(UNL[k]+1);
 
 /* ================= Speicherstand ================= */
@@ -41,8 +57,8 @@ const save=()=>{try{localStorage.setItem('aschenhain-v2',JSON.stringify(M))}catc
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>M);
 let C=null;
-function newChar(name){const id='c'+Date.now().toString(36)+Math.floor(R()*1e4);
-  M.chars[id]=fixChar({id,name,auto:[{id:'arcane',sup:[null]},null,null,null],act:[{id:'nova',sup:[null]},null,null,null],inv:[{s:'multi'}],orbs:{aug:1,map:1}});
+function newChar(name,cls='ritter'){const id='c'+Date.now().toString(36)+Math.floor(R()*1e4),K=CLS[cls],gear={weapon:genItem(0,0,'weapon',K.w)};if(K.o)gear.off=genItem(0,0,'off',K.o);
+  M.chars[id]=fixChar({id,name,cls,gear,auto:[{id:WPN[K.w].sk,sup:[null],wpn:1},null,null,null],act:[{id:'nova',sup:[null]},null,null,null],inv:[{s:WPN[K.w].sk==='slash'?'brut':'multi'}],orbs:{aug:1,map:1}});
   save();return id}
 function fixChar(c){c.auto=c.auto||[null,null,null,null];c.act=c.act||[null,null,null,null];c.inv=c.inv||[];c.gear=c.gear||{};c.asc=c.asc||{};c.tree=c.tree||[];
   c.lvl=c.lvl||1;c.xp=c.xp||0;c.gold=c.gold||0;c.maxArea=c.maxArea||0;c.deaths=c.deaths||0;c.mapLvl=c.mapLvl||{};
@@ -60,16 +76,19 @@ function customQs(){return M.custom.split('\n').map(l=>l.split(';').map(s=>s.tri
 let delArm=null;
 function renderMenu(){
   const cs=Object.values(M.chars);
-  $('chars').innerHTML=cs.length?cs.map(c=>`<div><span><b>${esc(c.name)}</b> · Stufe ${c.lvl} · Gebiet ${c.maxArea+1}: ${esc(AREAS[Math.min(c.maxArea,AREAS.length-1)].n)}</span><span class="row">
+  $('chars').innerHTML=cs.length?cs.map(c=>`<div><span><b>${esc(c.name)}</b>${c.cls&&CLS[c.cls]?' · '+CLS[c.cls].n:''} · Stufe ${c.lvl} · Gebiet ${c.maxArea+1}: ${esc(AREAS[Math.min(c.maxArea,AREAS.length-1)].n)}</span><span class="row">
     <button class="mini" data-play="${esc(c.id)}">Spielen</button><button class="mini ghost" data-del="${esc(c.id)}">${delArm===c.id?'Wirklich löschen?':'Löschen'}</button></span></div>`).join('')
     :'<div><span>Noch kein Charakter. Gib unten einen Namen ein.</span></div>';
   if($('cq').value!==M.custom)$('cq').value=M.custom;$('only').checked=!!M.only;$('codeOn').checked=M.code!==false;$('gfxLow').checked=M.gfx==='low';$('shakeOff').checked=M.shake===false;if($('nn').value!==M.draft)$('nn').value=M.draft||'';
-  const n=customQs().length;$('cqn').textContent=n?n+(n>1?' eigene Fragen erkannt':' eigene Frage erkannt'):'';
+  renderCls();const n=customQs().length;$('cqn').textContent=n?n+(n>1?' eigene Fragen erkannt':' eigene Frage erkannt'):'';
 }
 $('chars').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.play){delArm=null;openChar(b.dataset.play)}
   else if(b.dataset.del){if(delArm===b.dataset.del){delete M.chars[b.dataset.del];delArm=null;save()}else delArm=b.dataset.del;renderMenu()}});
-$('mk').onclick=()=>{const n=$('nn').value.trim()||'Held';const id=newChar(n);M.draft='';$('nn').value='';save();openChar(id)};
+let selCls='ritter';
+function renderCls(){$('clsp').innerHTML=Object.entries(CLS).map(([k,c])=>`<button class="clsb${selCls===k?' on':''}" data-cls="${k}"><b>${esc(c.n)}</b><span>${esc(c.d)}</span></button>`).join('')}
+$('clsp').addEventListener('click',e=>{const b=e.target.closest('[data-cls]');if(b){selCls=b.dataset.cls;renderCls()}});
+$('mk').onclick=()=>{const n=$('nn').value.trim()||'Held';const id=newChar(n,selCls);M.draft='';$('nn').value='';save();openChar(id)};
 $('nn').addEventListener('input',()=>{M.draft=$('nn').value;save()});
 $('nn').addEventListener('keydown',e=>{if(e.key==='Enter')$('mk').click()});
 $('cq').addEventListener('input',()=>{M.custom=$('cq').value;save();renderMenu()});
@@ -94,7 +113,7 @@ function openChar(id){C=fixChar(M.chars[id]);for(const n of Object.values(ATLAS.
 function renderChar(){
   $('cn').textContent=C.name;
   const tp=treePts(),ap=ascPts(),orbN=Object.values(C.orbs).reduce((a,b)=>a+b,0);
-  $('cinfo').textContent=`Stufe ${C.lvl} · ${C.gold} Gold · ${orbN} Kugeln · ${C.deaths} Tode · Kodex ${Object.keys(C.kodex).length} / ${QS.flat().filter(q=>q.m).length}`+(C.easy?` · entspannt: ${Math.round((1-easyK())*100)} % weniger Schaden`:'')+(tp?` · ${tp} freie Talentpunkte`:'')+(ap?` · ${ap} freie Aufstiegspunkte`:'');
+  $('cinfo').textContent=`${CLS[C.cls]?CLS[C.cls].n+' · ':''}Stufe ${C.lvl} · ${C.gold} Gold · ${orbN} Kugeln · ${C.deaths} Tode · Kodex ${Object.keys(C.kodex).length} / ${QS.flat().filter(q=>q.m).length}`+(C.easy?` · entspannt: ${Math.round((1-easyK())*100)} % weniger Schaden`:'')+(tp?` · ${tp} freie Talentpunkte`:'')+(ap?` · ${ap} freie Aufstiegspunkte`:'');
   $('atlasBtn').hidden=!C.atlas.open;$('short').checked=!!M.short;$('easy').checked=!!C.easy;const sh=!!M.short;
   $('areas').innerHTML=AREAS.map((a,i)=>`<button data-a="${i}" ${i>C.maxArea&&!sh?'disabled':''}><i style="background:#${a.cry.toString(16).padStart(6,'0')}"></i>${i+1} · ${esc(a.n)}${C.mapLvl[i]?' <b style="color:#ff6a5e">Karte +'+C.mapLvl[i]+'</b>':''}<span>${esc(a.topic)}${i>C.maxArea?sh?' · noch nicht erreicht':' · gesperrt':''}</span></button>`).join('');
   for(const [b,k] of [['gemsBtn','gems'],['treeBtn','tree'],['craftBtn','craft'],['laborBtn','labor']]){$(b).disabled=!unl(k);$(b).title='';$(b).innerHTML=esc(UNLN[k])+(unl(k)?'':' <small>🔒 '+lockTxt(k)+'</small>')}
@@ -110,24 +129,24 @@ $('shop').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
   save();renderChar();$('shopm').textContent=msg});
 $('back').onclick=toMenu;
 /* Händler: feste Angebote (neu nach jedem Wächter), Rucksack anlegen oder verkaufen, Gems verkaufen */
-function restock(){const a=C.maxArea,own=owned(),free=Object.keys(SKILLS).filter(k=>!own.includes(k));
-  C.stock={at:Object.values(C.bossK||{}).reduce((s,n)=>s+n,0),items:[genItem(1,a),genItem(2,a),genItem(R()<.5?1:2,a)],skill:pick(free.length?free:Object.keys(SKILLS)),sup:randGem(0)}}
+function restock(){const a=C.maxArea,own=owned(),free=GEMSK().filter(k=>!own.includes(k));
+  C.stock={at:Object.values(C.bossK||{}).reduce((s,n)=>s+n,0),items:[genItem(1,a),genItem(2,a,'weapon'),genItem(R()<.5?1:2,a)],skill:pick(free.length?free:GEMSK()),sup:randGem(0)}}
 const buyP=it=>Math.max(60,sellP(it)*6);
 function renderTrader(){const bk=Object.values(C.bossK||{}).reduce((s,n)=>s+n,0);if(!C.stock||C.stock.at!==bk)restock();const S=C.stock;C.bag=C.bag||[];
   const row=(txt,btn)=>`<div><span>${txt}</span>${btn}</div>`,b=(k,c,lbl)=>`<button data-tr="${k}" ${c>C.gold&&lbl.includes('Gold')&&!lbl.startsWith('Verkaufen')?'disabled':''}>${lbl}</button>`;
-  const it=x=>`<b style="color:${RC[x.rar]}">${esc(x.name)}</b> · ${esc(SLOTS[x.slot][0])} · ${esc(idesc(x))}<br><small style="opacity:.75">${esc(cmpTxt(x))}</small>`;
+  const it=x=>`<b style="color:${RC[x.rar]}">${esc(x.name)}</b> · ${esc(itype(x))} · ${esc(idesc(x))}<br><small style="opacity:.75">${esc(cmpTxt(x))}</small>`;
   let h='<h4>Angebot (neu nach jedem besiegten Wächter)</h4>'+S.items.map((x,i)=>x?row(it(x),b('bi'+i,buyP(x),buyP(x)+' Gold')):'').join('');
   if(unl('gems')){if(S.skill)h+=row(`<b>${esc(SKILLS[S.skill].n)}</b> (Fähigkeit) · ${esc(SKILLS[S.skill].d)}`,b('bs',350,'350 Gold'));if(S.sup)h+=row(`<b>${esc(gemName(S.sup))}</b>`,b('bp',140,'140 Gold'))}
   if(bk>=1){const ns=['filter','buddy'].map(nextOf).filter(Boolean);if(ns.length)h+='<h4>Schriftrollen (Python-Labor)</h4>'+ns.map(s=>row(`📜 <b>${esc(s.n)}</b> · ${esc(s.x.split('. ')[0])}.`,b('sc'+SCR.indexOf(s),s.c,s.c+' Gold'))).join('')}
-  h+='<h4>Rucksack ('+C.bag.length+' / '+BAGMAX+')</h4>'+(C.bag.length?C.bag.map((x,i)=>row(it(x),b('eq'+i,0,'Anlegen')+b('sl'+i,0,'Verkaufen: '+sellP(x)+' Gold'))).join(''):'<p style="opacity:.7">Leer. Schwächere Beute landet hier.</p>');
+  h+='<h4>Rucksack ('+C.bag.length+' / '+bagMax()+')</h4>'+(C.bag.length?C.bag.map((x,i)=>row(it(x),b('eq'+i,0,'Anlegen')+b('sl'+i,0,'Verkaufen: '+sellP(x)+' Gold'))).join(''):'<p style="opacity:.7">Leer. Schwächere Beute landet hier.</p>');
   const spare=C.inv.map((g,i)=>[g,i]).filter(([g])=>g);if(spare.length)h+='<h4>Fähigkeiten und Verstärker im Vorrat</h4>'+spare.map(([g,i])=>row(esc(gemName(g)),b('sg'+i,0,'Verkaufen: '+gemP(g)+' Gold'))).join('');
   $('trader').innerHTML=h}
 $('trader').addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt||bt.disabled)return;const k=bt.dataset.tr,i=+k.slice(2),S=C.stock;let msg='';
-  if(k.startsWith('bi')){const x=S.items[i];C.gold-=buyP(x);S.items[i]=null;const cur=C.gear[x.slot];C.gear[x.slot]=x;if(cur)toBag(cur);msg='Gekauft und angelegt: '+x.name}
+  if(k.startsWith('bi')){const x=S.items[i];C.gold-=buyP(x);S.items[i]=null;if(equipErr(x)||x.slot==='weapon'&&C.gear.weapon&&C.gear.weapon.wt!==x.wt){toBag(x);msg='Gekauft: '+x.name+' (liegt im Rucksack)'}else{equip(x);msg='Gekauft und angelegt: '+x.name}}
   else if(k==='bs'){C.gold-=350;C.inv.push({id:S.skill,sup:[null]});msg='Gekauft: '+SKILLS[S.skill].n+'. Mit Tab einsetzen.';S.skill=null}
   else if(k==='bp'){C.gold-=140;C.inv.push(S.sup);msg='Gekauft: '+gemName(S.sup);S.sup=null}
   else if(k.startsWith('sc')){const s=SCR[i];C.gold-=s.c;C.scr.push(s.id);msg='Gekauft: Schriftrolle „'+s.n+'“. Im Python-Labor unter „Schriftrollen“ nachlesen.'}
-  else if(k.startsWith('eq')){const x=C.bag.splice(i,1)[0],cur=C.gear[x.slot];C.gear[x.slot]=x;if(cur)C.bag.push(cur);msg='Angelegt: '+x.name}
+  else if(k.startsWith('eq')){const x=C.bag[i],er=equipErr(x);if(er)msg=er;else{C.bag.splice(i,1);equip(x);msg='Angelegt: '+x.name+(x.slot==='weapon'?' · Auto-Attacke: '+SKILLS[WPN[x.wt].sk].n:'')}}
   else if(k.startsWith('sl')){const x=C.bag.splice(i,1)[0];C.gold+=sellP(x);msg=x.name+' verkauft: +'+sellP(x)+' Gold'}
   else if(k.startsWith('sg')){const g=C.inv.splice(i,1)[0];C.gold+=gemP(g);msg=gemName(g)+' verkauft: +'+gemP(g)+' Gold'}
   save();renderChar();$('shopm').textContent=msg});
@@ -317,10 +336,12 @@ const DEFG={m:mods({sup:[]}),id:'none',sk:{tags:[]}};
 const gemName=g=>g.s?SUPS[g.s].n+' (Verstärker)':SKILLS[g.id].n;
 const fits=(s,id)=>!SUPS[s].tag||SUPS[s].tag.split('|').some(t=>SKILLS[id].tags.includes(t));
 function owned(){return [...C.auto,...C.act,...C.inv].filter(g=>g&&g.id).map(g=>g.id)}
-function randGem(pSkill){if(R()<pSkill){const own=owned(),free=Object.keys(SKILLS).filter(k=>!own.includes(k));return {id:pick(free.length?free:Object.keys(SKILLS)),sup:[null]}}
+const GEMSK=()=>Object.keys(SKILLS).filter(k=>!SKILLS[k].wpn);
+function randGem(pSkill){if(R()<pSkill){const own=owned(),free=GEMSK().filter(k=>!own.includes(k));return {id:pick(free.length?free:GEMSK()),sup:[null]}}
   return {s:pick(Object.keys(SUPS))}}
 function applyGems(){
   RT.auto=C.auto.map((g,i)=>g&&C.lvl>=AUTO_UNLOCK[i]?{g,sk:SKILLS[g.id],m:mods(g),t:.3+i*.2,id:g.id}:null);
+  {const w=C.gear.weapon,r=RT.auto[0];if(r&&C.auto[0].wpn&&w&&WPN[w.wt].m)for(const [k,v] of Object.entries(WPN[w.wt].m))r.m[k]*=v}
   RT.act=C.act.map(g=>g?{g,sk:SKILLS[g.id],m:mods(g),t:0,cdMax:1,id:g.id}:null);
   if(P){P.auraOn=false;P.whirlT=0}
   renderBar()}
@@ -343,8 +364,8 @@ function renderGems(){
   const slot=(type,i)=>{const g=C[type][i],w=type+':'+i,key=type==='auto'?'Auto '+(i+1):ACT_KEYS[i]==='RMB'?'Rechtsklick':ACT_KEYS[i];
     if(type==='auto'&&C.lvl<AUTO_UNLOCK[i])return `<div class="slot lockd"><button class="gemb" disabled><b>${key}</b>ab Stufe ${AUTO_UNLOCK[i]}</button></div>`;
     if(!g)return `<div class="slot"><button class="gemb" data-slot="${w}"><b>${key}</b><span style="opacity:.6">leer</span></button></div>`;
-    const sk=SKILLS[g.id];
-    return `<div class="slot" style="border-color:${sk.col}60"><button class="gemb" data-slot="${w}"><b style="background:${sk.col}40">${key}</b>${esc(sk.n)}</button>
+    const sk=SKILLS[g.id],wl=g.wpn&&C.gear.weapon?' <small style="opacity:.75">(Waffe: '+esc(itype(C.gear.weapon))+')</small>':'';
+    return `<div class="slot" style="border-color:${sk.col}60"><button class="gemb" data-slot="${w}"><b style="background:${sk.col}40">${key}</b>${esc(sk.n)}${wl}</button>
       <p>${esc(sk.d)}${sk.minus?' <span class="minus">'+esc(sk.minus)+'</span>':''}</p>
       <div class="socks">${g.sup.map((s,j)=>`<button class="sock${s?' on':''}" data-sock="${w}:${j}" title="${s?esc(SUPS[s].p+' / '+SUPS[s].m):''}">${s?esc(SUPS[s].n):'leere Fassung'}</button>`).join('')}
 </div></div>`};
@@ -353,11 +374,16 @@ function renderGems(){
   $('ginv').innerHTML=C.inv.length?C.inv.map((g,i)=>g.s?`<button class="inv sp4${sel===i?' sel':''}" data-inv="${i}"><h4>${esc(SUPS[g.s].n)}</h4>Verstärker · ${supHtml(g.s)}</button>`
     :`<button class="inv sk4${sel===i?' sel':''}" data-inv="${i}"><h4 style="color:${SKILLS[g.id].col}">${esc(SKILLS[g.id].n)}</h4>${SKILLS[g.id].auto?'Auto-Attacke':'Aktiver Skill'} · ${esc(SKILLS[g.id].d)}${SKILLS[g.id].minus?' <span class="minus">'+esc(SKILLS[g.id].minus)+'</span>':''} · ${g.sup.length} Fassung${g.sup.length>1?'en':''}</button>`).join('')
     :'<p style="opacity:.7">Leer. Fähigkeiten und Verstärker gibt es aus Schreinen, von Wächtern, seltenen Gegnern und beim Händler.</p>';
+  const ws=(C.bag||[]).map((x,i)=>[x,i]).filter(([x])=>x.slot==='weapon'||x.slot==='off'),cw=C.gear.weapon,co=C.gear.off;
+  $('gweap').innerHTML='<p>Hauptwaffe: '+(cw?`<b style="color:${RC[cw.rar]}">${esc(cw.name)}</b> (${esc(itype(cw))} · ${esc(SKILLS[WPN[cw.wt].sk].n)})`:'keine')+(co?` · Nebenhand: <b style="color:${RC[co.rar]}">${esc(co.name)}</b> (${esc(itype(co))})`:'')+'</p>'+
+    (ws.length?ws.map(([x,i])=>`<button class="inv" data-weq="${i}"><h4 style="color:${RC[x.rar]}">${esc(x.name)}</h4>${esc(itype(x))}${x.slot==='weapon'?' · Auto-Attacke: '+esc(SKILLS[WPN[x.wt].sk].n):''} · ${esc(idesc(x))}</button>`).join(''):'<p style="opacity:.7">Keine weiteren Waffen im Rucksack.</p>')
 }
 $('gems').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const msg=t=>$('gmsg').textContent=t;const it=sel!==null?C.inv[sel]:null;
   if(b.dataset.inv!==undefined){const i=+b.dataset.inv;sel=sel===i?null:i;msg(sel===null?'':C.inv[sel].s?'Jetzt eine Fassung einer passenden Fähigkeit anklicken.':'Jetzt einen '+(SKILLS[C.inv[sel].id].auto?'Auto-Platz':'aktiven Platz')+' anklicken.')}
+  else if(b.dataset.weq!==undefined){const x=C.bag[+b.dataset.weq],er=equipErr(x);if(er)msg(er);else{C.bag.splice(+b.dataset.weq,1);equip(x);if(gemsFrom!=='char')refreshP();msg('Angelegt: '+x.name+(x.slot==='weapon'?'. Deine erste Auto-Attacke ist jetzt '+SKILLS[WPN[x.wt].sk].n+'.':''))}}
   else if(b.dataset.slot){const [type,i]=b.dataset.slot.split(':');const cur=C[type][i];
-    if(it&&it.s)msg('Verstärker kommen in eine Fassung, nicht auf einen Platz.');
+    if(cur&&cur.wpn&&!(it&&it.s))msg('Dieser Platz gehört deiner Waffe. Wechsle die Waffe, um die erste Auto-Attacke zu ändern. Verstärker kannst du einsetzen.');
+    else if(it&&it.s)msg('Verstärker kommen in eine Fassung, nicht auf einen Platz.');
     else if(it){if(!!SKILLS[it.id].auto!==(type==='auto'))return msg(SKILLS[it.id].auto?'Das ist eine Auto-Attacke. Sie gehört auf einen Auto-Platz.':'Das ist ein aktiver Skill. Er gehört auf Q, E, R oder Rechtsklick.');
       C[type][i]=it;C.inv.splice(sel,1);if(cur)C.inv.push(cur);sel=null;msg(SKILLS[it.id].n+' eingesetzt.')}
     else if(cur){C.inv.push(cur);C[type][i]=null;msg(SKILLS[cur.id].n+' liegt wieder im Vorrat.')}}
@@ -381,6 +407,7 @@ function buildP(){
      inc:{all:0,fire:0,chain:0,area:0,proj:0,melee:0,cold:0,dot:0,bolt:0},
      flask:3,flaskMax:3,flaskKills:0,inv:0,dashT:0,dx:0,dz:0,bob:0,frostT:4,whirlT:0,whirlTick:0,auraOn:false,auraTick:0,G:{arm:0,life:0,dmg:0,spd:0,regen:0,crit:0},K:C.asc};
   for(const id of C.tree)if(TN[id])applyFx(TN[id].fx);
+  if(CLS[C.cls]&&CLS[C.cls].fx)applyFx(CLS[C.cls].fx);
   for(const c of ASCT)for(const [id,,,fx] of c.nodes)if(C.asc[id]&&fx)applyFx(fx);
   P.U={};for(const s in C.gear){const g=C.gear[s];if(g&&g.uid&&UNIQ[g.uid]){P.U[g.uid]=1;if(UNIQ[g.uid].fx)applyFx(UNIQ[g.uid].fx)}}
   if(C.asc.blade){addBlade();addBlade()}
@@ -413,9 +440,9 @@ const INTRO={
   craft:['Neu: Werkbank (Taste K)','Kugeln verändern Ausrüstung, Fähigkeiten und Karten. Bevor eine Kugel wirkt, beantwortest du eine Frage. Ist die Antwort falsch, ist die Kugel verbraucht.']};
 function intro(k){if(C.seen[k])return;C.seen[k]=1;save();const [t,d]=INTRO[k],open={gems:()=>openGems('play'),tree:()=>openTree('play'),craft:()=>openCraft('play'),labor:()=>openLabor('play')}[k];
   openPick(t,d,open?[{n:'Jetzt ansehen',r:2,f:()=>{closePick();open()}},{n:'Später',f:closePick}]:[{n:'Los geht’s',r:2,f:closePick}])}
-function enterArea(ai){if(buddy){scene.remove(buddy.g);buddy=null}
+function enterArea(ai){if(buddy){scene.remove(buddy.g);buddy=null}for(const m of mins)scene.remove(m.g);mins=[];
   if(run&&run.start!==ai)run.map=0;clearArea();A=ai;buildWorld(ai);P.x=0;P.z=5;P.gy=0;P.yaw=0;P.pitch=0;tA=0;spawnT=2;done=keepP()&&C.prog&&C.prog[ai]||0;if(done>=run.shrN)done=run.shrN;run.codeN=run.codeAt.filter(i=>i<done).length;codeUsed=false;phase='shrines';shrineT=5;
-  if(ai>C.maxArea&&!run.short)C.maxArea=ai;save();if(C.py.buddyOn&&hasS('b1'))makeBuddy();
+  if(ai>C.maxArea&&!run.short)C.maxArea=ai;save();if(C.py.buddyOn&&hasS('b1'))makeBuddy();syncMins();
   {let t=1.2;for(const k of ['start','gems','tree','craft','labor'])if(!C.seen[k]&&(k==='start'||unl(k)&&(k!=='tree'||C.lvl>1))){later.push({t,f:()=>{if(state==='play')intro(k);else C.seen[k]=0}});t+=.3}}
   banner('Gebiet '+(ai+1)+': '+AREAS[ai].n,done?done+' von '+run.shrN+' Schreinen sind schon gereinigt':AREAS[ai].topic)}
 const keepP=()=>!!run&&!run.short&&!run.atlas;
@@ -499,7 +526,7 @@ function bossAct(e){const p=e.g.position,hp=e.hp/e.max,k=pick(hp<.5?['stampf','s
 function poolType(){const d=tA+A*40,p=['zombie','zombie','skel'];if(d>25)p.push('skel','imp');if(d>50)p.push('imp','imp');if(d>80)p.push('hexer');if(d>110)p.push('brute');return pick(p)}
 
 /* ---------- Beute ---------- */
-const SLOTS={helm:['Helm',[['arm',6,12],['life',5,15]]],chest:['Brustpanzer',[['arm',14,26]]],boots:['Stiefel',[['arm',4,9],['spd',3,6]]],ring:['Ring',[['dmg',4,8]]]};
+const SLOTS={weapon:['Waffe',[['dmg',8,14]]],off:['Nebenhand',[]],helm:['Helm',[['arm',6,12],['life',5,15]]],chest:['Brustpanzer',[['arm',14,26]]],boots:['Stiefel',[['arm',4,9],['spd',3,6]]],ring:['Ring',[['dmg',4,8]]]};
 const AFF={arm:['Rüstung',6,16,''],life:['Leben',10,25,''],dmg:['Schaden',5,12,' %'],spd:['Tempo',4,8,' %'],regen:['Regeneration',.5,1.5,'/s'],crit:['Krit',2,5,' %']};
 const INAMES={helm:['Eisenhaube','Aschenhelm','Rabenmaske'],chest:['Kettenhemd','Schuppenpanzer','Grabwams'],boots:['Wanderstiefel','Schattentreter','Glutsohlen'],ring:['Knochenring','Mondring','Funkenreif']};
 const PRE=['Des Bitfürsten','Der Schleife','Des Compilers','Des Routers','Der Chiffre','Des Schlüssels'];
@@ -524,10 +551,10 @@ function genUnique(lbA){const ks=Object.keys(UNIQ),own=Object.values(C.gear).fil
   let pool=ks.filter(k=>UNIQ[k].lb===lbA&&!own.includes(k));if(!pool.length||R()<.35)pool=ks.filter(k=>!own.includes(k));if(!pool.length)pool=ks;
   const k=pick(pool),U=UNIQ[k],sc=1+A*.5,base={};for(const [a,v] of Object.entries(U.base))base[a]=rnd(a,v*(a==='crit'||a==='spd'?1:sc));
   return {slot:U.slot,rar:3,base,aff:[],q:0,sc,name:U.n,uid:k,lore:U.lore,ue:U.e}}
-function genItem(rar,lvlA){const slot=pick(Object.keys(SLOTS)),sc=(1+(lvlA??A)*.5+(lvlA===undefined?tA/200:0))*(1+rar*.25),base={},aff=[];
-  for(const [k,a,b] of SLOTS[slot][1])base[k]=rnd(k,(base[k]||0)+rand(a,b)*sc);
+function genItem(rar,lvlA,slot_,wt_){const slot=slot_||pick(Object.keys(SLOTS)),wt=slot==='weapon'?wt_||pick(Object.keys(WPN)):slot==='off'?wt_||pick(Object.keys(OFF)):null,sc=(1+(lvlA??A)*.5+(lvlA===undefined?tA/200:0))*(1+rar*.25),base={},aff=[];
+  const k2=slot==='weapon'&&WPN[wt].h===2?1.5:1;for(const [k,a,b] of slot==='off'?OFF[wt].base:SLOTS[slot][1])base[k]=rnd(k,(base[k]||0)+rand(a,b)*sc*k2);
   for(let i=0;i<rar;i++)aff.push(rollAff(sc));
-  const it={slot,rar,base,aff,q:0,sc,name:pick(INAMES[slot])};setRar(it);return it}
+  const it={slot,rar,base,aff,q:0,sc,name:wt?pick((WPN[wt]||OFF[wt]).nm):pick(INAMES[slot])};if(wt)it.wt=wt;setRar(it);return it}
 function setRar(it){if(it.uid)return;it.rar=Math.min(2,it.aff.length);if(it.rar===2&&!it.name.includes(':'))it.name=pick(PRE)+': '+it.name}
 function istats(it){if(!it.base){it.base=it.stats||{};it.aff=[];it.q=0;it.sc=1;delete it.stats}
   const st={};for(const [k,v] of [...Object.entries(it.base),...it.aff])st[k]=(st[k]||0)+v;for(const k in st)st[k]=rnd(k,st[k]*(1+.1*(it.q||0)));return st}
@@ -539,12 +566,18 @@ function calcG(){const G={arm:0,life:0,dmg:0,spd:0,regen:0,crit:0};for(const s i
 function cmpTxt(it){const a=istats(it),cur=C.gear[it.slot],b=cur?istats(cur):{},out=[];
   for(const k of new Set([...Object.keys(a),...Object.keys(b)])){const d=rnd(k,(a[k]||0)-(b[k]||0));if(d)out.push((d>0?'▲ +':'▼ ')+String(d).replace('.',',')+AFF[k][3]+' '+AFF[k][0])}
   return out.length?out.join('  '):'gleichwertig'}
+const fitsGear=it=>it.slot==='weapon'?!C.gear.weapon||C.gear.weapon.wt===it.wt:it.slot==='off'?offOk(it.wt,C.gear.weapon)&&(!C.gear.off||C.gear.off.wt===it.wt):true;
 function gainItem(it){const cur=C.gear[it.slot];sfx('item');
-  if(score(it)>score(cur)){const ct=cmpTxt(it);C.gear[it.slot]=it;if(it.uid||cur&&cur.uid)refreshP();else calcG();toast('Angelegt: '+it.name+' · '+(it.uid?it.ue:ct),RC[it.rar]);if(it.uid)banner(it.name,it.lore)}
+  if(fitsGear(it)&&score(it)>score(cur)){const ct=cmpTxt(it);C.gear[it.slot]=it;if(it.uid||cur&&cur.uid)refreshP();else calcG();toast('Angelegt: '+it.name+' · '+(it.uid?it.ue:ct),RC[it.rar]);if(it.uid)banner(it.name,it.lore)}
   else{toBag(it);toast(it.name+' → Rucksack (verkaufen beim Händler)',RC[it.rar])}
-  if(score(it)>score(cur)&&cur)toBag(cur)}
-const BAGMAX=12;
-function toBag(it){C.bag=C.bag||[];C.bag.push(it);if(C.bag.length>BAGMAX){let w=0;C.bag.forEach((b,i)=>{if(score(b)<score(C.bag[w]))w=i});const [m]=C.bag.splice(w,1),g=sellP(m);C.gold+=g;if(run)run.gold+=g;toast('Rucksack voll: '+m.name+' eingeschmolzen, +'+g+' Gold',RC[m.rar])}}
+  if(fitsGear(it)&&score(it)>score(cur)&&cur)toBag(cur)}
+function equip(it){const cur=C.gear[it.slot];C.gear[it.slot]=it;if(cur)toBag(cur);
+  if(it.slot==='weapon'){const o=C.gear.off;if(o&&!offOk(o.wt,it)){C.gear.off=null;toBag(o)}syncWeapon()}}
+const equipErr=it=>it.slot==='off'&&!offOk(it.wt,C.gear.weapon)?(it.wt==='schild'?'Ein Schild passt nur zu Einhandwaffen.':'Ein Köcher passt nur zu Bogen oder Armbrust.'):'';
+function syncWeapon(){const w=C.gear.weapon;if(!w)return;const sk=WPN[w.wt].sk,a=C.auto[0];if(a&&a.wpn&&a.id===sk)return;
+  let sup=[null];if(a&&a.wpn){sup=a.sup.map(s=>{if(s&&!fits(s,sk)){C.inv.push({s});return null}return s})}else if(a)C.inv.push(a);
+  C.auto[0]={id:sk,sup,wpn:1};if(P&&state!=='char'&&state!=='menu')applyGems()}
+function toBag(it){C.bag=C.bag||[];C.bag.push(it);if(C.bag.length>bagMax()){let w=0;C.bag.forEach((b,i)=>{if(score(b)<score(C.bag[w]))w=i});const [m]=C.bag.splice(w,1),g=sellP(m);C.gold+=g;if(run)run.gold+=g;toast('Rucksack voll: '+m.name+' eingeschmolzen, +'+g+' Gold',RC[m.rar])}}
 const sellP=it=>Math.round((6+it.rar*14+(it.uid?80:0))*(it.sc||1)),gemP=g=>g.s?25:60;
 function randOrb(){let r=R()*Object.values(ORBS).reduce((a,o)=>a+o.w,0);for(const [k,o] of Object.entries(ORBS)){if((r-=o.w)<=0)return k}return 'aug'}
 function gainOrb(k){C.orbs[k]++;sfx('item');toast(ORBS[k].n+(unl('craft')?' · K für die Werkbank':' · nutzbar '+lockTxt('craft')),ORBS[k].col)}
@@ -633,7 +666,9 @@ function beam(a,b,col){const pts=[a];for(let j=1;j<4;j++){const q=a.clone().lerp
 const BOLTM=mat(0xffe8ff,1),FIREM=mat(0xffc06a,1),EPM=mat(0xb8ffb0,1),ARRM=mat(0x9dff8a,1),ORBM=mat(0xd8f4ff,1);
 const GA=glow(0xb07bff,1).material,GF=glow(0xff7a2a,1).material,GE=glow(0x7dff7a,1).material,GO=glow(0x7ad8ff,1).material,FIREG=new T.SphereGeometry(.28,8,6);
 const gsp=(m,size)=>{const q=new T.Sprite(m);q.scale.setScalar(size);return q};
-function bolt(g,e,base,kind){const o=muzzle(),sp=kind==='fire'?24:30,v=chest(e).sub(o).normalize().multiplyScalar(sp);
+function bolt(g,e,base,kind){const o=muzzle(),ar=kind==='arrow'||kind==='xbow',sp=kind==='fire'?24:ar?44:30,v=chest(e).sub(o).normalize().multiplyScalar(sp);
+  if(ar){const m=new T.Mesh(BOX,kind==='xbow'?FIREM:ARRM);m.scale.set(.07,.07,kind==='xbow'?.8:.65);m.position.copy(o);m.lookAt(o.clone().add(v));scene.add(m);
+    bolts.push({m,v,sp,life:1.2,dmg:dmgOf(g,base),pierce:g.m.pierce+P.pierce+(kind==='xbow'?2:1),chain:g.m.chain,hit:new Set(),k:kind,g,ar:1});return}
   const m=kind==='fire'?new T.Mesh(FIREG,FIREM):new T.Mesh(BOX,BOLTM);if(kind!=='fire')m.scale.setScalar(.16);m.add(kind==='fire'?gsp(GF,2.6):gsp(GA,7));m.position.copy(o);scene.add(m);
   bolts.push({m,v,sp,life:1.3,dmg:dmgOf(g,base),pierce:g.m.pierce+P.pierce,chain:kind==='fire'?0:g.m.chain,hit:new Set(),k:kind,g})}
 function explodeAt(p,r,dmg,g,fire,second){if(!second)sfx('fire');
@@ -655,6 +690,8 @@ function ring(x,z,r,col,life,grow){const m=new T.Mesh(RINGG,ADD(col));m.material
   addFx(m,life,(o,k)=>{o.scale.setScalar(grow?1+(1-k)*(r-1):r);o.material.opacity=grow?k:.4+.4*Math.sin(k*30)},'mat')}
 const SKF={
   arcane(g){const ts=targets(Math.max(1,1+g.m.proj+P.proj),24);if(!ts.length)return false;ts.forEach(e=>bolt(g,e,12,'arcane'));sfx('shot');kick=Math.max(kick,.6)},
+  arrow(g){const ts=targets(Math.max(1,1+g.m.proj+P.proj),26);if(!ts.length)return false;ts.forEach(e=>bolt(g,e,14,'arrow'));sfx('shot');kick=Math.max(kick,.5)},
+  xbow(g){const ts=targets(Math.max(1,1+Math.floor((g.m.proj+P.proj)/2)),28);if(!ts.length)return false;ts.forEach(e=>bolt(g,e,36,'xbow'));sfx('shot');kick=1},
   fireball(g){const ts=targets(Math.max(1,1+Math.floor((g.m.proj+P.proj)/2)),22);if(!ts.length)return false;ts.forEach(e=>bolt(g,e,30,'fire'));sfx('fire');kick=1},
   chainl(g){const t=targets(1,22)[0];if(!t)return false;chainFrom(t,3+P.chain+g.m.chain,muzzle(),g,26);kick=1},
   slash(g){const f=fwd2(),r=3.4*g.m.area*P.area;let any=false;
@@ -698,9 +735,10 @@ function closePick(){$('pick').hidden=true;state='play';save();tryLock()}
 function choose(i){if(state==='pick'&&offer[i])offer[i].f()}
 $('cards').addEventListener('click',e=>{const b=e.target.closest('.card');if(b)choose(+b.dataset.i)});
 function levelUp(){C.xp-=nextXp(C.lvl);C.lvl++;sfx('lvl');{const q=new V3(P.x,P.gy+.2,P.z);spark(q,0xf2c14e,40,1.2,{up:7,grav:2,life:1,size:.14});flash(q,0xf2c14e,3,.5)}save();
+  if(C.lvl===10)syncMins();
   if(AUTO_UNLOCK.includes(C.lvl)){applyGems();toast('Stufe '+C.lvl+'! Neuer Auto-Platz frei (Tab) und +1 Talentpunkt (T)','#3fe0b0')}
   else toast('Stufe '+C.lvl+'! +1 Talentpunkt · Taste T','#f2c14e');if(!C.seen.tree)soon('tree')}
-function offerGem(){if(state!=='play'||enc){later.push({t:1,f:offerGem});return}const own=owned(),ids=shuffle(Object.keys(SKILLS).filter(k=>!own.includes(k))).slice(0,3);
+function offerGem(){if(state!=='play'||enc){later.push({t:1,f:offerGem});return}const own=owned(),ids=shuffle(GEMSK().filter(k=>!own.includes(k))).slice(0,3);
   openPick('Wähle eine neue Fähigkeit','Der Wächter hinterlässt drei Fähigkeiten, eine darfst du behalten. Du setzt es gleich mit Tab ein. Die anderen findest du später oder kaufst sie beim Händler.',
     ids.map(id=>({n:SKILLS[id].n+(SKILLS[id].auto?' · Auto':' · aktiv'),d:SKILLS[id].d,f:()=>{C.inv.push({id,sup:[null]});save();closePick();toast('Neue Fähigkeit: '+SKILLS[id].n,'#3fe0b0');soon('gems',.8)}})))}
 function soon(k,t=1.2){later.push({t,f:()=>{if(state==='play'&&!enc)intro(k);else if(!C.seen[k])soon(k,1)}})}
@@ -1038,7 +1076,7 @@ $('aside').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 /* ================= Python-Labor: Beutefilter und Begleiter ================= */
 const PYDOC={filter:'Schreibe behalten(g). Für jeden Gegenstand, der fällt, entscheidet deine Funktion: True bleibt liegen, False wird sofort zu Gold. Vorsicht: Was du wegfilterst, ist weg.',
 buddy:'Schreibe ziel(gegner). gegner ist eine Liste der Gegner in Reichweite, nach Abstand sortiert. Deine Funktion gibt einen davon zurück, und der Golem schießt auf ihn.'};
-const PYSLOT={helm:'helm',chest:'brust',boots:'stiefel',ring:'ring'},PYRAR=['normal','magisch','selten','einzigartig'],PYAFF={arm:'ruestung',life:'leben',dmg:'schaden',spd:'tempo',regen:'regeneration',crit:'krit'};
+const PYSLOT={weapon:'waffe',off:'nebenhand',helm:'helm',chest:'brust',boots:'stiefel',ring:'ring'},PYRAR=['normal','magisch','selten','einzigartig'],PYAFF={arm:'ruestung',life:'leben',dmg:'schaden',spd:'tempo',regen:'regeneration',crit:'krit'};
 const pyS=t=>JSON.stringify(String(t)),pyB=b=>b?'True':'False';
 function pyItem(it){const st=istats(it),w='{'+Object.entries(st).map(([k,v])=>pyS(PYAFF[k])+': '+v).join(', ')+'}';
   return `Gegenstand(${pyS(it.name)}, ${pyS(PYSLOT[it.slot])}, ${pyS(PYRAR[it.rar])}, ${w}, ${pyB(score(it)>score(C.gear[it.slot]))})`}
@@ -1064,7 +1102,14 @@ async function flushFilter(){if(fBusy||!fq.length)return;fBusy=true;const batch=
   let n=0,g=0;batch.forEach((o,i)=>{o.pending=0;if(o.got||!drops.includes(o))return;if(res[i]===false){o.got=1;n++;const gg=3+o.v.rar*6+A*3;g+=gg;C.gold+=gg;run.gold+=gg;burst(o.m.position.clone(),0x8a8278,6,2)}else o.m.children.forEach(c=>c.visible=true)});
   if(n)toast('Beutefilter: '+n+' verschrottet (+'+g+' Gold)','#c9b89a');if(fq.length)setTimeout(flushFilter,250)}
 /* Begleiter-Golem */
-let buddy=null;
+let buddy=null,mins=[];const golK=()=>C.cls==='golem'?1.5:1;
+function syncMins(){const want=C.cls==='golem'?(C.lvl>=10?2:1):0;while(mins.length<want){const g=new T.Group();box(.8,.9,.6,0x6e675c,0,1,0,g);box(.55,.5,.5,0x8a8274,0,1.7,0,g);box(.34,.1,.05,0xffb35a,0,1.75,.26,g,1);box(.25,.7,.25,0x5d574e,-.55,.9,0,g);box(.25,.7,.25,0x5d574e,.55,.9,0,g);
+  g.position.set(P.x,P.gy,P.z+2);scene.add(g);mins.push({g,t:1})}while(mins.length>want)scene.remove(mins.pop().g)}
+function updMin(b,k,dt){const p=b.g.position,f=fwd2(),s=k?-1:1,hx=P.x+f.z*1.8*s-f.x*(1.4+k),hz_=P.z-f.x*1.8*s-f.z*(1.4+k),d=Math.hypot(hx-p.x,hz_-p.z);
+  if(d>.3){const sp=Math.min(d*3,P.spd*1.3)*dt;p.x+=(hx-p.x)/d*sp;p.z+=(hz_-p.z)/d*sp}if(d>14){p.x=hx;p.z=hz_}p.y=ht(p.x,p.z);
+  let t=null,bd=16;for(const e of nearList(p.x,p.z,16)){if(e.dead)continue;const dd=Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z);if(dd<bd){bd=dd;t=e}}
+  if(t)b.g.rotation.y=Math.atan2(t.g.position.x-p.x,t.g.position.z-p.z);
+  if((b.t-=dt)<=0&&t){b.t=.9;beam(new V3(p.x,p.y+1.7,p.z),chest(t),0xffb35a);damage(t,9*DM()*LV()*(1+P.inc.all)*golK(),'#ffcf8a')}}
 function makeBuddy(){const g=new T.Group();box(.7,.8,.5,0x6a7a8a,0,.9,0,g);box(.5,.45,.45,0x8a9aaa,0,1.55,0,g);box(.32,.1,.05,0x7dff7a,0,1.6,.24,g,1);box(.2,.55,.2,0x5a6a7a,-.48,.85,0,g);box(.2,.55,.2,0x5a6a7a,.48,.85,0,g);
   g.position.set(P.x+1.5,P.gy,P.z+1.5);scene.add(g);buddy={g,t:1,dt:0,tgt:null,busy:false,err:0};loadNatter().catch(()=>{})}
 function updBuddy(dt){const b=buddy,p=b.g.position,f=fwd2(),hx=P.x-f.z*1.6-f.x*1.2,hz_=P.z+f.x*1.6-f.z*1.2,d=Math.hypot(hx-p.x,hz_-p.z);
@@ -1072,7 +1117,7 @@ function updBuddy(dt){const b=buddy,p=b.g.position,f=fwd2(),hx=P.x-f.z*1.6-f.x*1
   if(b.tgt&&(b.tgt.dead||Math.hypot(b.tgt.g.position.x-p.x,b.tgt.g.position.z-p.z)>22))b.tgt=null;
   if((b.dt-=dt)<=0&&!b.busy&&NAT){b.dt=1;buddyThink()}
   const t=b.tgt||(b.err?targets(1,18)[0]:null);if(t)b.g.rotation.y=Math.atan2(t.g.position.x-p.x,t.g.position.z-p.z);
-  if((b.t-=dt)<=0&&t){b.t=.75;const from=new V3(p.x,p.y+1.6,p.z);beam(from,chest(t),0x7dff7a);burst(chest(t),0x7dff7a,3,2);damage(t,10*DM()*LV()*(1+P.inc.all),'#9dff8a')}}
+  if((b.t-=dt)<=0&&t){b.t=.75;const from=new V3(p.x,p.y+1.6,p.z);beam(from,chest(t),0x7dff7a);burst(chest(t),0x7dff7a,3,2);damage(t,10*DM()*LV()*(1+P.inc.all)*golK(),'#9dff8a')}}
 async function buddyThink(){const b=buddy,p=b.g.position;const list=enemies.filter(e=>!e.dead).map(e=>[Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z),e]).filter(a=>a[0]<20).sort((a,c)=>a[0]-c[0]).slice(0,12);
   if(!list.length){b.tgt=null;return}b.busy=true;const tok='§B'+Math.random().toString(36).slice(2,7);
   const src=pyCls('buddy')+(C.py.buddy||defCode('buddy'))+'\n\n__L = ['+list.map(([d,e],i)=>`Gegner(${i}, ${Math.round(d*10)/10}, ${Math.ceil(e.hp)}, ${Math.ceil(e.max)}, ${pyB(e.elite)}, ${pyB(e.boss)}, ${pyS(e.type)})`).join(', ')+']\n__z = ziel(__L)\nprint("'+tok+'", __z.nr if isinstance(__z, Gegner) else -1, sep="|")\n';
@@ -1200,7 +1245,7 @@ function update(dt){
   orbs=orbs.filter(o=>{if(o.life>0)return true;scene.remove(o.m);return false});
   for(const l of later)if((l.t-=dt)<=0)l.f();later=later.filter(l=>l.t>0);
   kick=Math.max(0,kick-dt*6);vm.position.z=-.75+kick*.1;vm.position.y=-.44+Math.sin(P.bob*.5)*.02;gem.rotation.y+=dt*3;
-  if(buddy)updBuddy(dt);
+  if(buddy)updBuddy(dt);for(let k=0;k<mins.length;k++)updMin(mins[k],k,dt);
   // Kampagne
   if(phase==='shrines'){if(done>=run.shrN&&!enc&&tA>3){phase='boss';for(const m of enemies)if(!m.dead&&!m.elite&&Math.hypot(m.g.position.x-P.x,m.g.position.z-P.z)>8){m.dead=true;scene.remove(m.g);puff(chest(m),0x8a8aa0,2,.3)}
       spawn('brute',2,true);banner('Der Wächter erscheint','Die anderen Gegner ziehen sich zurück. Besiege ihn, um das Gebiet abzuschließen')}
@@ -1240,7 +1285,7 @@ function update(dt){
   blades.forEach((b,i)=>{const a=tA*3.2+i/blades.length*TAU;b.position.set(P.x+Math.cos(a)*2.4,P.gy+1,P.z+Math.sin(a)*2.4);b.rotation.y=-a;
     for(const e of enemies)if(!e.dead&&e.bladeT<=0&&Math.hypot(e.g.position.x-b.position.x,e.g.position.z-b.position.z)<e.r+.6){e.bladeT=.35;damage(e,dmgOf({m:DEFG.m,sk:{tags:['melee']}},14)*1.5,'#e8e8ff')}});
   // Geschosse
-  for(const b of bolts){b.m.position.addScaledVector(b.v,dt);b.life-=dt;b.m.rotation.x+=dt*8;b.m.rotation.y+=dt*6;const p=b.m.position;if(R()<.75)spark(p,b.k==='fire'?pick([0xff8a2a,0xffc04a]):0xb07bff,1,.5,{grav:b.k==='fire'?-2:0,life:.3,size:b.k==='fire'?.17:.1});
+  for(const b of bolts){b.m.position.addScaledVector(b.v,dt);b.life-=dt;if(!b.ar){b.m.rotation.x+=dt*8;b.m.rotation.y+=dt*6}const p=b.m.position;if(R()<(b.ar?.35:.75))spark(p,b.k==='fire'?pick([0xff8a2a,0xffc04a]):b.ar?0xd9ffc8:0xb07bff,1,.5,{grav:b.k==='fire'?-2:0,life:.3,size:b.k==='fire'?.17:.1});
     if(b.k==='fire'){let boom=p.y<ht(p.x,p.z)+.15||b.life<=0;if(!boom)for(const e of nearList(p.x,p.z,3))if(!e.dead&&p.y-e.g.position.y<e.h+.3&&Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z)<e.r+.4){boom=true;break}
       if(boom){explodeAt(p.clone(),2.6*b.g.m.area*P.area,b.dmg,b.g,true);b.life=0}continue}
     for(const e of nearList(p.x,p.z,3)){if(e.dead||b.hit.has(e))continue;if(p.y-e.g.position.y<e.h+.2&&Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z)<e.r+.3){b.hit.add(e);hit(e,b.dmg,'#e0c8ff',b.g);burst(p,0xc58bff,3,2);
@@ -1302,5 +1347,5 @@ function frame(now){let dt=Math.min(.05,(now-prev)/1000);prev=now;clock+=dt;
   sky.position.copy(cam.position);stars.position.copy(cam.position);sunDisc.position.copy(cam.position).addScaledVector(SUND,200);
   renderer.render(scene,cam);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-window.__aschenhain={get P(){return P},get C(){return C},get enc(){return enc},get shrines(){return shrines},get state(){return state},get enemies(){return enemies},QS,SKF,RT,startArea,openGems,openCode,loadNatter,runCode,get kc(){return kc},spawnShrine,spawn,poolType,get done(){return done},ATLAS,openAtlas,openLabor,labTest,get buddy(){return buddy},flushFilter,get drops(){return drops},get run(){return run},UNIQ,genUnique,gainItem,openKodex,buildCode,viewBuild,end,get fps(){return fpsA},choose,startEnc,deErr,kill,renderChar,get offer(){return offer},get phase(){return phase},get tA(){return tA},unl,get PR(){return PR},SPK,DEB,ht};
+window.__aschenhain={get P(){return P},get C(){return C},get enc(){return enc},get shrines(){return shrines},get state(){return state},get enemies(){return enemies},QS,SKF,RT,startArea,openGems,openCode,loadNatter,runCode,get kc(){return kc},spawnShrine,spawn,poolType,get done(){return done},ATLAS,openAtlas,openLabor,labTest,get buddy(){return buddy},flushFilter,get drops(){return drops},get run(){return run},UNIQ,genUnique,gainItem,openKodex,buildCode,viewBuild,end,get fps(){return fpsA},choose,startEnc,deErr,kill,renderChar,newChar,equip,get mins(){return mins},get offer(){return offer},get phase(){return phase},get tA(){return tA},unl,get PR(){return PR},SPK,DEB,ht};
 }
