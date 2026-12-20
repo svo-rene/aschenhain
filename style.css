@@ -54,7 +54,7 @@ small{display:block;margin-top:12px;opacity:.75;font-size:13px}
 .areas button{text-align:left;background:#251c34;color:var(--ink);border:2px solid #ffffff25;border-bottom-width:4px;font-size:17px;padding:8px 12px;line-height:1.2}
 .areas button span{display:block;font:14px system-ui,sans-serif;opacity:.8}
 .areas button i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}
-.shop{display:grid;gap:8px}
+.shop{display:grid;gap:8px}.shop h4{margin:10px 0 0;color:#f2c14e;font-size:15px}.shop span{flex:1 1 300px}
 .shop div{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;background:#1d1629;padding:8px 12px;border-radius:8px}
 .shop button{font-size:15px;min-height:44px;padding:6px 14px}
 details{margin-top:14px;background:#1d1629;border-radius:8px;padding:8px 12px}
