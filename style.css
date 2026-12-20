@@ -30,6 +30,7 @@ h1,h2,h3,button,.px{font-family:"Pixelify Sans",system-ui,sans-serif}
 #vig{position:absolute;inset:0;box-shadow:inset 0 0 140px 50px #d0161699;opacity:0;transition:opacity .3s}
 #hint{position:absolute;left:50%;top:62%;transform:translateX(-50%);background:#000a;padding:6px 12px;border-radius:6px;font-size:14px;text-align:center}
 #hint[hidden]{display:none}
+#merk{position:absolute;left:50%;bottom:118px;transform:translate(-50%,10px);width:min(640px,88vw);padding:10px 14px;background:#0d1420e6;border:1px solid #3fe0b066;border-left:4px solid #3fe0b0;border-radius:8px;font:15px/1.4 system-ui,sans-serif;color:#e8f3ef;opacity:0;pointer-events:none;transition:opacity .4s,transform .4s}#merk.on{opacity:1;transform:translate(-50%,0)}#merk b{color:#3fe0b0;margin-right:4px}
 #toast{position:absolute;left:50%;top:22%;transform:translateX(-50%);font:700 18px "Pixelify Sans",sans-serif;text-shadow:0 2px 0 #000,0 0 6px #000;text-align:center;opacity:0;transition:opacity .4s;width:min(600px,90vw)}
 #banner{position:absolute;left:50%;top:32%;transform:translate(-50%,-50%);text-align:center;opacity:0;transition:opacity .6s;width:min(700px,92vw);text-shadow:0 3px 0 #000,0 0 12px #000}
 #banner h2{margin:0}#banner div{font:700 20px "Pixelify Sans",sans-serif}

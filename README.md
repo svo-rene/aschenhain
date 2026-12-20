@@ -9,17 +9,20 @@ Die Angriffe feuern von selbst, du läufst, weichst aus und setzt Fähigkeiten m
 
 ## Worum es geht
 
-- **Sechs Gebiete**, je ein Lernbereich: Daten & Rechner, Algorithmen & Logik, Programmieren, Netze & Internet, Sicherheit & Datenschutz, Datenbanken & Tabellen.
-- **Wissensschreine:** Eine richtige Antwort ruft Wächter mit Beute herbei. Danach entscheidest du: Schatz sichern oder noch eine Frage wagen (stärkere Gegner, bessere Beute). Eine falsche Antwort kostet den ganzen Schatz.
-- **Code-Schreine:** einmal pro Gebiet eine echte Python-Aufgabe. Der Code läuft mit [Natter](https://github.com/wi-wissen/natter) direkt im Browser und wird mit Testfällen geprüft.
+- **Neun Gebiete**, gekoppelt an die Lernbereiche des Kurses. Jedes Gebiet hat fünf Schreine und am Ende einen Wächter, der besonders gute Gems und Gegenstände fallen lässt. Gebiet 1 ist zum Reinkommen gedacht.
+- **Wissensschreine:** Eine richtige Antwort ruft Wächter mit Beute herbei, und der Merksatz zur Frage wird kurz eingeblendet. Die Fragen werden von Schrein zu Schrein anspruchsvoller (★ Grundwissen, ★★ Anwenden, ★★★ Beurteilen). Danach entscheidest du: Schatz sichern oder noch eine Frage wagen (stärkere Gegner, bessere Beute). Wer dabei falsch antwortet, verliert nur den Schatz. Bei der ersten Frage gibt es eine zweite Chance.
+- **Fortschritt bleibt:** Nach einem Tod bleiben gereinigte Schreine gereinigt.
+- **Code-Schreine:** einmal pro Gebiet eine echte Python-Aufgabe. Der Code läuft mit [Natter](https://github.com/wi-wissen/natter) direkt im Browser und wird mit Testfällen geprüft. Verlangt die Aufgabe einen eigenen Lösungsweg, sind Abkürzungen wie `int(bits, 2)` gesperrt.
 - **Gems:** vier Auto-Attacken, aktive Fähigkeiten mit Vor- und Nachteilen, Unterstützungs-Gems.
-- **Talentbaum ohne Klassen**, Aufstiegsklassen frei kombinierbar.
+- **Talentbaum ohne Klassen** von Anfang an: Jede Stufe bringt einen Punkt. Aufstiegsklassen frei kombinierbar.
+- **Python-Labor** (ab Gebiet 4): eigener Beutefilter und ein programmierbarer Begleiter.
+- **Atlas** als Endgame, **Kurzrunde** (ca. 15 Minuten) und **entspannter Modus**.
 - **Werkbank:** Kugeln verändern Gegenstände, Gems und Karten, wirken aber nur nach einer richtig beantworteten Frage.
 - **Eigene Fragen** der Lehrkraft (im Hauptmenü), Spielstand als JSON sichern und laden.
 
 ## Steuerung
 
-WASD laufen · Maus zielen · Q/E/R/rechte Maustaste Fähigkeiten · Shift Ausweichen · F Trank · Tab Gems · T Talente · K Werkbank · Esc Pause
+WASD laufen · Maus zielen · Q/E/R/rechte Maustaste Fähigkeiten · Shift Ausweichen · F Trank · Tab Gems · T Talente · K Werkbank · L Labor · J Kodex · Esc Pause
 
 ## Technik
 
