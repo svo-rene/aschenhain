@@ -33,17 +33,13 @@
   <div id="tabh"></div>
 </div>
 
+<div id="pausetag" hidden>⏸ Pausiert</div>
 <div class="ov" id="menu">
   <div class="panel">
     <h1>Aschenhain</h1>
     <p>Ein First-Person-Autoshooter im Stil eines Action-RPGs. Deine Auto-Attacken feuern von selbst, aktive Fähigkeiten liegen auf Tasten. Beide kannst du mit Verstärkern verändern. Neun Akte mit je fünf kleinen Gebieten und einem Boss führen durch die Informatik: Wissensschreine stellen Fragen, und richtige Antworten rufen Wächter mit guter Beute.</p>
-    <div class="keys">
-      <div><kbd>WASD</kbd> laufen · <kbd>Leer</kbd> springen</div>
-      <div><kbd>Maus</kbd> umsehen · <kbd>Esc</kbd> Pause</div>
-      <div><kbd>Q</kbd> <kbd>E</kbd> <kbd>R</kbd> <kbd>Rechtsklick</kbd>/<kbd>C</kbd> aktive Fähigkeiten</div>
-      <div><kbd>⇧</kbd> Dash · <kbd>F</kbd> Trank</div>
-      <div><kbd>Tab</kbd> Fähigkeiten · <kbd>T</kbd> Talente · <kbd>K</kbd> Werkbank · <kbd>J</kbd> Kodex · <kbd>L</kbd> Python-Labor</div>
-    </div>
+    <div class="keys" id="keyhelp"></div>
+    <p style="margin:6px 0 0"><button class="mini ghost" id="mkeys">⌨ Tastenbelegung ändern</button></p>
     <h3>Charaktere</h3>
     <div class="chars" id="chars"></div>
     <div class="clsp" id="clsp"></div>
@@ -77,7 +73,7 @@
   <div class="panel">
     <h2 id="cn"></h2>
     <p id="cinfo"></p>
-    <div class="row" style="justify-content:flex-start"><button id="gemsBtn">Fähigkeiten</button><button id="treeBtn">Talentbaum</button><button id="craftBtn">Werkbank</button><button id="laborBtn">Python-Labor</button><button id="kodexBtn">Kodex</button><button id="atlasBtn" hidden>Atlas</button><button class="ghost" id="back">Zurück</button></div>
+    <div class="row" style="justify-content:flex-start"><button id="invBtn">Inventar</button><button id="shopBtn">Händler</button><button id="gemsBtn">Fähigkeiten</button><button id="treeBtn">Talentbaum</button><button id="craftBtn">Werkbank</button><button id="laborBtn">Python-Labor</button><button id="kodexBtn">Kodex</button><button id="atlasBtn" hidden>Atlas</button><button class="ghost" id="back">Zurück</button></div>
     <label class="opt"><input type="checkbox" id="easy"> Entspannter Modus: 30 % weniger Schaden, mit jedem Tod 2 % weniger (bis 60 %)</label>
     <section class="focus" id="focusBox">
       <h3>Gezielt üben: Themen wählen</h3>
@@ -97,11 +93,6 @@
       <textarea id="bcode" spellcheck="false" placeholder="AH1-…" aria-label="Build-Code"></textarea>
       <div id="bview"></div>
     </details>
-    <h3>Händler</h3>
-    <div class="shop" id="trader"></div>
-    <h4 id="shoph">Kugeln und Zufallsware</h4>
-    <div class="shop" id="shop"></div>
-    <small id="shopm"></small>
   </div>
 </div>
 
@@ -207,7 +198,44 @@
 
 <div class="ov center" id="pause" hidden>
   <div class="panel"><h2>Pausiert</h2><p style="margin-inline:auto">Die Gegner warten. Beute und Erfahrung sind schon gespeichert.</p>
-    <div class="row"><button id="resume">Weiter</button><button class="ghost" id="pgems">Fähigkeiten</button><button class="ghost" id="ptree">Talente</button><button class="ghost" id="pcraft">Werkbank</button><button class="ghost" id="plabor">Labor</button><button class="ghost" id="pkodex">Kodex</button><button class="ghost" id="quit">Ins Lager (Händler)</button></div></div>
+    <div class="row"><button id="resume">Weiter</button><button class="ghost" id="pinv">Inventar</button><button class="ghost" id="pgems">Fähigkeiten</button><button class="ghost" id="ptree">Talente</button><button class="ghost" id="pcraft">Werkbank</button><button class="ghost" id="plabor">Labor</button><button class="ghost" id="pkodex">Kodex</button><button class="ghost" id="pkeys">Tastenbelegung</button><button class="ghost" id="quit">Ins Lager (Händler)</button></div></div>
+</div>
+
+<div class="ov" id="inv" hidden>
+  <div class="panel win">
+    <div class="whead"><div class="tabs" id="itabs"></div><span id="igold" class="num"></span><button id="iclose">Schließen</button></div>
+    <div class="invcols">
+      <div id="ileft">
+        <div id="ichar">
+          <div id="ihead"></div>
+          <div class="dollrow"><div id="idoll"></div><div id="istats"></div></div>
+        </div>
+        <div id="ishop" hidden>
+          <div class="shop" id="trader"></div>
+          <h4 id="shoph">Kugeln und Zufallsware</h4>
+          <div class="shop" id="shop"></div>
+          <small id="shopm"></small>
+        </div>
+      </div>
+      <div id="iright">
+        <div class="ibar"><h3>Rucksack <span id="ibagn" class="num"></span></h3><span><button class="mini ghost" id="isellall" hidden>Alles ohne ★ verkaufen</button> <button class="mini ghost" id="isort">Sortieren</button></span></div>
+        <div id="ibag"></div>
+        <div id="icur"></div>
+        <div id="idet"></div>
+        <p id="imsg" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="itip" hidden></div>
+
+<div class="ov center" id="keysov" hidden>
+  <div class="panel">
+    <div class="whead"><h2>Tastenbelegung</h2><button id="kbclose">Fertig</button></div>
+    <p id="kbmsg" aria-live="polite"></p>
+    <div id="kblist"></div>
+    <div class="row" style="justify-content:flex-start"><button class="ghost mini" id="kbreset">Standard wiederherstellen</button></div>
+  </div>
 </div>
 
 <div class="ov center" id="dead" hidden>
