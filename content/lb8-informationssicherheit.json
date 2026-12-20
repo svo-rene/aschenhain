@@ -1,0 +1,396 @@
+{
+ "lb": "lb8-informationssicherheit",
+ "fragen": [
+  {
+   "q": "Welches Schutzziel stellt sicher, dass nur Berechtigte eine Information lesen können?",
+   "r": "Vertraulichkeit",
+   "f": [
+    "Integrität",
+    "Verfügbarkeit",
+    "Authentizität"
+   ],
+   "afb": 1,
+   "m": "Vertraulichkeit heißt: Nur Berechtigte können die Information lesen. Integrität meint unveränderte Daten, Verfügbarkeit nutzbare Systeme.",
+   "thema": "8-1-sicherheitsziele"
+  },
+  {
+   "q": "Wie heißt das Prinzip, nach dem die Sicherheit eines Verfahrens nur vom geheimen Schlüssel abhängen darf?",
+   "r": "Kerckhoffs-Prinzip",
+   "f": [
+    "Shannon-Prinzip",
+    "Falltür-Prinzip",
+    "Diffusionsprinzip"
+   ],
+   "afb": 1,
+   "m": "Kerckhoffs-Prinzip: Das Verfahren darf bekannt sein, geheim bleibt nur der Schlüssel. Deshalb sind AES und RSA öffentlich und weltweit geprüft.",
+   "thema": "8-2-uebersicht-kryptologie"
+  },
+  {
+   "q": "Was leistet Steganographie?",
+   "r": "Sie versteckt, dass es die Nachricht überhaupt gibt",
+   "f": [
+    "Sie macht die Nachricht mit einem Schlüssel unlesbar",
+    "Sie gewinnt den Klartext ohne Kenntnis des Schlüssels",
+    "Sie berechnet einen Prüfwert fester Länge"
+   ],
+   "afb": 1,
+   "m": "Steganographie ist keine Verschlüsselung: Sie versteckt die Existenz einer Nachricht, z. B. in einem Bild.",
+   "thema": "8-2-uebersicht-kryptologie"
+  },
+  {
+   "q": "Wie groß ist die Blockgröße bei AES?",
+   "r": "immer 128 Bit",
+   "f": [
+    "128, 192 oder 256 Bit je nach Schlüssel",
+    "immer 256 Bit",
+    "immer 64 Bit"
+   ],
+   "afb": 1,
+   "m": "AES verschlüsselt immer Blöcke von 128 Bit. Wählbar ist nur die Schlüssellänge (128, 192 oder 256 Bit), die die Rundenzahl bestimmt.",
+   "thema": "8-7-aes"
+  },
+  {
+   "q": "Alice will Bob asymmetrisch eine geheime Nachricht schicken. Womit verschlüsselt sie?",
+   "r": "mit Bobs öffentlichem Schlüssel",
+   "f": [
+    "mit Bobs privatem Schlüssel",
+    "mit ihrem eigenen privaten Schlüssel",
+    "mit ihrem eigenen öffentlichen Schlüssel"
+   ],
+   "afb": 1,
+   "m": "Verschlüsselt wird mit dem öffentlichen Schlüssel des Empfängers. Nur der Empfänger kann dann mit seinem privaten Schlüssel entschlüsseln.",
+   "thema": "8-8-asymmetrische-verfahren"
+  },
+  {
+   "q": "Wie heißt die Eigenschaft: Eine winzige Änderung der Eingabe ändert etwa die Hälfte der Bits des Hashwerts?",
+   "r": "Lawineneffekt",
+   "f": [
+    "Kollisionsresistenz",
+    "Einwegeigenschaft",
+    "Konfusion"
+   ],
+   "afb": 1,
+   "m": "Lawineneffekt: Schon ein geändertes Zeichen ändert etwa die Hälfte der Hashbits. So fällt jede Manipulation sofort auf.",
+   "thema": "8-12-hashfunktionen"
+  },
+  {
+   "q": "Was besagt die 3-2-1-Regel der Datensicherung?",
+   "r": "3 Kopien, 2 Speichermedien, 1 Kopie an einem anderen Ort",
+   "f": [
+    "3 Festplatten, 2 Server, 1 RAID-Verbund im Haus",
+    "3 Sicherungen pro Woche, 2 pro Tag, 1 pro Stunde",
+    "3 Kopien, 2 Orte, 1 Kopie auf derselben Festplatte"
+   ],
+   "afb": 1,
+   "m": "3-2-1-Regel: mindestens 3 Kopien (Original und zwei Sicherungen) auf 2 verschiedenen Medien, davon 1 an einem anderen Ort.",
+   "thema": "8-15-datensicherung-raid"
+  },
+  {
+   "q": "Zu welchem Faktor gehört ein Fingerabdruck bei der Authentifizierung?",
+   "r": "Sein",
+   "f": [
+    "Wissen",
+    "Besitz",
+    "Können"
+   ],
+   "afb": 1,
+   "m": "Die drei Faktoren heißen Wissen (Passwort, PIN), Besitz (Smartphone, Chipkarte) und Sein (biometrisches Merkmal wie der Fingerabdruck).",
+   "thema": "7-12-authentifizierung"
+  },
+  {
+   "q": "Wie heißt der Angriff, bei dem die angreifende Person nur Geheimtexte kennt?",
+   "r": "Ciphertext-only-Angriff",
+   "f": [
+    "Known-Plaintext-Angriff",
+    "Chosen-Plaintext-Angriff",
+    "Man-in-the-Middle-Angriff"
+   ],
+   "afb": 1,
+   "m": "Ciphertext-only: nur Geheimtexte. Known-Plaintext: zusätzlich einige Klartext-Geheimtext-Paare. Chosen-Plaintext: eigene Klartexte verschlüsseln lassen.",
+   "thema": "8-6-kryptoanalyse"
+  },
+  {
+   "q": "Welche Seite authentifiziert sich beim Aufruf einer normalen HTTPS-Webseite per Zertifikat?",
+   "r": "der Server",
+   "f": [
+    "der Client",
+    "beide Seiten gleichzeitig",
+    "der Router des Clients"
+   ],
+   "afb": 1,
+   "m": "Bei TLS weist sich der Server mit einem Zertifikat aus. Der Browser prüft die Kette bis zu einem vertrauenswürdigen Root-Zertifikat.",
+   "thema": "7-11-tls-vpn"
+  },
+  {
+   "q": "Was ergibt INFO mit der Caesar-Verschlüsselung und dem Schlüssel 3?",
+   "r": "LQIR",
+   "f": [
+    "FKCL",
+    "LQIQ",
+    "MRJS"
+   ],
+   "afb": 2,
+   "m": "Caesar verschiebt jeden Buchstaben um den Schlüssel nach rechts: I→L, N→Q, F→I, O→R. Am Ende des Alphabets geht es bei A weiter (modulo 26).",
+   "thema": "8-3-symmetrische-verfahren"
+  },
+  {
+   "q": "10 Personen wollen paarweise symmetrisch verschlüsselt kommunizieren. Wie viele Schlüssel braucht man?",
+   "r": "45",
+   "f": [
+    "90",
+    "20",
+    "100"
+   ],
+   "afb": 2,
+   "m": "Jedes Paar braucht einen eigenen Schlüssel: n·(n−1)/2 = 10·9/2 = 45. Das ist das Schlüsselverteilungsproblem symmetrischer Verfahren.",
+   "thema": "8-3-symmetrische-verfahren"
+  },
+  {
+   "q": "Kasiski-Test: Wiederholte Folgen haben die Abstände 12, 18 und 30. Welche Schlüssellänge ist am wahrscheinlichsten?",
+   "r": "6",
+   "f": [
+    "180",
+    "12",
+    "4"
+   ],
+   "afb": 2,
+   "m": "Die Abstände sind Vielfache der Schlüssellänge. Kandidaten sind die gemeinsamen Teiler, vor allem der ggT: ggT(12, 18, 30) = 6, nicht ein Vielfaches.",
+   "thema": "8-4-kasiski-test"
+  },
+  {
+   "q": "RSA mit p = 3 und q = 11: Wie groß ist φ(n)?",
+   "r": "20",
+   "f": [
+    "33",
+    "32",
+    "14"
+   ],
+   "afb": 2,
+   "m": "n = p · q = 33, aber φ(n) = (p − 1) · (q − 1) = 2 · 10 = 20. Mit φ(n) bestimmt man e und d.",
+   "thema": "8-9-rsa"
+  },
+  {
+   "q": "Diffie-Hellman mit p = 23, g = 5 und dem geheimen a = 4. Welchen Wert A sendet Alice?",
+   "r": "4",
+   "f": [
+    "20",
+    "9",
+    "2"
+   ],
+   "afb": 2,
+   "m": "A = g^a mod p = 5^4 mod 23 = 625 mod 23 = 4. Nicht g · a rechnen, sondern potenzieren und dann den Rest bei Division durch p nehmen.",
+   "thema": "8-10-diffie-hellman"
+  },
+  {
+   "q": "Ein Angreifer legt den Webserver der Schule mit massenhaften Anfragen lahm. Welches Schutzziel ist vorrangig verletzt?",
+   "r": "Verfügbarkeit",
+   "f": [
+    "Vertraulichkeit",
+    "Integrität",
+    "Verbindlichkeit"
+   ],
+   "afb": 2,
+   "m": "Bei einem DDoS-Angriff wird nichts gelesen oder verändert, aber der Server ist für Berechtigte nicht mehr nutzbar: Die Verfügbarkeit ist verletzt.",
+   "thema": "8-1-sicherheitsziele"
+  },
+  {
+   "q": "Alice signiert ein Dokument digital. Womit prüft Bob die Signatur?",
+   "r": "mit Alices öffentlichem Schlüssel",
+   "f": [
+    "mit Alices privatem Schlüssel",
+    "mit seinem eigenen privaten Schlüssel",
+    "mit seinem eigenen öffentlichen Schlüssel"
+   ],
+   "afb": 2,
+   "m": "Signiert wird mit dem privaten Schlüssel des Absenders, geprüft mit dessen öffentlichem Schlüssel. So kann jeder prüfen, aber nur Alice signieren.",
+   "thema": "8-13-digitale-signatur"
+  },
+  {
+   "q": "Eine Webseite verlangt ein Passwort und eine Sicherheitsfrage. Ist das eine Zwei-Faktor-Authentifizierung?",
+   "r": "Nein, beides gehört zum Faktor Wissen",
+   "f": [
+    "Ja, es sind zwei verschiedene Nachweise",
+    "Ja, die Sicherheitsfrage zählt als Besitz",
+    "Nein, 2FA braucht immer einen Fingerabdruck"
+   ],
+   "afb": 2,
+   "m": "2FA verlangt Nachweise aus zwei verschiedenen Kategorien. Passwort und Sicherheitsfrage sind beides Wissen, also keine 2FA.",
+   "thema": "8-14-authentifizierung"
+  },
+  {
+   "q": "Ein One-Time-Pad-Schlüssel wird für zwei Nachrichten verwendet. Was folgt daraus?",
+   "r": "Die perfekte Sicherheit geht verloren",
+   "f": [
+    "Die perfekte Sicherheit bleibt erhalten",
+    "Nur der Schlüssel wird dadurch länger",
+    "Die Nachrichten werden doppelt sicher"
+   ],
+   "afb": 2,
+   "m": "Das One-Time-Pad ist nur perfekt sicher, wenn der Schlüssel zufällig, so lang wie die Nachricht, geheim und nur einmal verwendet wird. Jede Verletzung zerstört das.",
+   "thema": "8-5-one-time-pad"
+  },
+  {
+   "q": "Eine Firma spiegelt alle Daten per RAID 1 auf zwei Platten. Ist sie damit gegen Erpressersoftware geschützt?",
+   "r": "Nein, jede Änderung landet sofort auf beiden Platten",
+   "f": [
+    "Ja, es gibt ja zwei identische Kopien",
+    "Ja, solange beide Platten intakt bleiben",
+    "Nein, weil RAID 1 die Daten verschlüsselt"
+   ],
+   "afb": 3,
+   "m": "RAID ist keine Datensicherung: Es schützt nur vor Plattenausfall. Verschlüsselt Schadsoftware die Daten, betrifft das sofort alle Platten. Nötig ist eine Offline-Sicherung.",
+   "thema": "8-15-datensicherung-raid"
+  },
+  {
+   "q": "Warum verschlüsselt man große Dateien hybrid statt nur mit RSA?",
+   "r": "AES ist schnell, RSA löst nur die Schlüsselverteilung",
+   "f": [
+    "RSA kann nur Texte, aber keine Dateien lesen",
+    "AES ist sicherer als jedes asymmetrische Verfahren",
+    "Hybrid spart den öffentlichen Schlüssel ganz ein"
+   ],
+   "afb": 3,
+   "m": "Hybrid: Die Daten werden schnell symmetrisch (z. B. AES) verschlüsselt, nur der kurze Sitzungsschlüssel asymmetrisch. So verbindet man Tempo und einfache Schlüsselverteilung.",
+   "thema": "8-11-hybride-verfahren"
+  },
+  {
+   "q": "Warum sichert ein MAC keine Verbindlichkeit, eine digitale Signatur aber schon?",
+   "r": "Auch der Empfänger kennt den MAC-Schlüssel",
+   "f": [
+    "Ein MAC hängt nicht vom Inhalt der Daten ab",
+    "Ein MAC ist kürzer als eine Signatur",
+    "Ein MAC wird mit dem öffentlichen Schlüssel erzeugt"
+   ],
+   "afb": 3,
+   "m": "Ein MAC entsteht mit einem gemeinsamen geheimen Schlüssel. Der Empfänger hätte ihn also selbst erzeugen können. Den privaten Signaturschlüssel hat nur der Absender.",
+   "thema": "8-13-digitale-signatur"
+  },
+  {
+   "q": "Diffie-Hellman ohne Authentifizierung: Was kann ein Angreifer tun, der sich aktiv dazwischenschaltet?",
+   "r": "Er vereinbart mit beiden je einen eigenen Schlüssel",
+   "f": [
+    "Nichts, er scheitert am diskreten Logarithmus",
+    "Er erfährt nur p und g und sonst nichts",
+    "Er kann mitlesen, aber nichts verändern"
+   ],
+   "afb": 3,
+   "m": "Diffie-Hellman schützt nur vor passiven Lauschern. Ein Man-in-the-Middle tauscht A und B gegen eigene Werte. Darum signiert in TLS der Server seinen DH-Wert.",
+   "thema": "8-10-diffie-hellman"
+  },
+  {
+   "q": "Schulbuch-RSA verschlüsselt jeden Buchstaben einzeln und immer gleich. Wie ist das zu beurteilen?",
+   "r": "unsicher, weil Häufigkeitsanalyse möglich ist",
+   "f": [
+    "sicher, weil Faktorisieren schwer ist",
+    "sicher, solange n mehr als 3000 Bit hat",
+    "unsicher, weil e öffentlich bekannt ist"
+   ],
+   "afb": 3,
+   "m": "Gleicher Buchstabe, gleicher Geheimtext: Das ist eine monoalphabetische Substitution und mit Häufigkeitsanalyse zu brechen. Darum nutzt man zufälliges Padding (OAEP).",
+   "thema": "8-9-rsa"
+  }
+ ],
+ "code": [
+  {
+   "f": "caesar",
+   "a": "Schreibe caesar(text, k), die einen Text aus Großbuchstaben mit der Caesar-Verschlüsselung um k Stellen verschiebt (A = 0 … Z = 25, modulo 26). Andere Zeichen wie Leerzeichen bleiben unverändert. Gib den Geheimtext zurück.",
+   "s": "def caesar(text, k):\n    # dein Code\n    return text\n",
+   "t": [
+    [
+     "caesar('INFO', 3)",
+     "'LQIR'"
+    ],
+    [
+     "caesar('XYZ', 3)",
+     "'ABC'"
+    ],
+    [
+     "caesar('A B', 1)",
+     "'B C'"
+    ],
+    [
+     "caesar('', 5)",
+     "''"
+    ],
+    [
+     "caesar('HALLO', 26)",
+     "'HALLO'"
+    ]
+   ],
+   "h": [
+    "Wandle jeden Buchstaben mit ord(z) - 65 in eine Zahl von 0 bis 25 um und am Ende mit chr(... + 65) zurück.",
+    "Neue Zahl = (alte Zahl + k) % 26. Prüfe vorher mit 'A' <= z <= 'Z', ob es überhaupt ein Buchstabe ist."
+   ],
+   "l": "def caesar(text, k):\n    ergebnis = ''\n    for z in text:\n        if 'A' <= z <= 'Z':\n            n = (ord(z) - 65 + k) % 26\n            ergebnis = ergebnis + chr(n + 65)\n        else:\n            ergebnis = ergebnis + z\n    return ergebnis\n"
+  },
+  {
+   "f": "vigenere",
+   "a": "Schreibe vigenere(text, schluessel) für Texte aus Großbuchstaben. Jeder Buchstabe des Schlüsselworts gibt die Verschiebung an (A = 0, B = 1 …), das Schlüsselwort wird wiederholt. Gib den Geheimtext zurück.",
+   "s": "def vigenere(text, schluessel):\n    # dein Code\n    return ''\n",
+   "t": [
+    [
+     "vigenere('ABC', 'B')",
+     "'BCD'"
+    ],
+    [
+     "vigenere('INFORMATIK', 'LK')",
+     "'TXQYCWLDTU'"
+    ],
+    [
+     "vigenere('AAAA', 'ABC')",
+     "'ABCA'"
+    ],
+    [
+     "vigenere('', 'KEY')",
+     "''"
+    ]
+   ],
+   "h": [
+    "Der i-te Textbuchstabe wird mit dem Schlüsselbuchstaben an Position i % len(schluessel) verschoben.",
+    "Verschiebung v = ord(schluessel[i % len(schluessel)]) - 65, dann wie bei Caesar: chr((ord(text[i]) - 65 + v) % 26 + 65)."
+   ],
+   "l": "def vigenere(text, schluessel):\n    ergebnis = ''\n    for i in range(len(text)):\n        v = ord(schluessel[i % len(schluessel)]) - 65\n        n = (ord(text[i]) - 65 + v) % 26\n        ergebnis = ergebnis + chr(n + 65)\n    return ergebnis\n"
+  },
+  {
+   "f": "kasiski",
+   "a": "Schreibe kasiski(text): Suche alle Paare von Positionen i < j, an denen dieselbe Folge aus 3 Zeichen beginnt (text[i:i+3] == text[j:j+3]). Gib den ggT aller Abstände j − i zurück, oder 0, wenn es keine Wiederholung gibt.",
+   "s": "def kasiski(text):\n    # dein Code\n    return -1\n",
+   "t": [
+    [
+     "kasiski('ABCXXABCYYABC')",
+     "5"
+    ],
+    [
+     "kasiski('ABCABCABC')",
+     "3"
+    ],
+    [
+     "kasiski('ABCDEF')",
+     "0"
+    ],
+    [
+     "kasiski('')",
+     "0"
+    ],
+    [
+     "kasiski('QWEABCDEFQWEGHIQWE')",
+     "3"
+    ]
+   ],
+   "h": [
+    "Zwei verschachtelte Schleifen über i und j finden alle Wiederholungen. Den ggT berechnest du schrittweise: g = ggT(g, abstand), Start mit g = 0.",
+    "Für den ggT gilt der euklidische Algorithmus: solange b != 0: a, b = b, a % b. Und ggT(0, x) = x – deshalb klappt der Start mit 0."
+   ],
+   "l": "def ggt(a, b):\n    while b != 0:\n        a, b = b, a % b\n    return a\n\ndef kasiski(text):\n    g = 0\n    for i in range(len(text) - 2):\n        for j in range(i + 1, len(text) - 2):\n            if text[i:i+3] == text[j:j+3]:\n                g = ggt(g, j - i)\n    return g\n"
+  }
+ ],
+ "hueter": {
+  "name": "Kryptarion, Wächter der verschlossenen Truhen",
+  "zeilen": [
+   "Mein Schloss ist öffentlich bekannt, nur der Schlüssel nicht. Kerckhoffs hätte seine Freude an mir.",
+   "Wer mir zum Beweis seinen privaten Schlüssel schickt, hat das Prinzip der Signatur noch nicht verstanden.",
+   "Meine Schätze liegen nach der 3-2-1-Regel: drei Truhen, zwei Höhlen, eine davon hinter dem Berg.",
+   "Ändere ein einziges Bit an meinem Siegel, und die Hälfte meines Hashwerts schlägt Alarm."
+  ]
+ }
+}

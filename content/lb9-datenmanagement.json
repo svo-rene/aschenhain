@@ -1,0 +1,392 @@
+{
+ "lb": "lb9-datenmanagement",
+ "fragen": [
+  {
+   "q": "Woraus besteht eine Datenbank?",
+   "r": "aus Datenbasis und Datenbankmanagementsystem",
+   "f": [
+    "aus Tabellen und einer Tabellenkalkulation",
+    "aus Primärschlüsseln und Fremdschlüsseln",
+    "aus CSV-Dateien und einem Texteditor"
+   ],
+   "afb": 1,
+   "m": "Eine Datenbank besteht aus der Datenbasis mit den eigentlichen Daten und dem DBMS, das die Daten verwaltet und den Zugriff regelt.",
+   "thema": "1-1-datenbanken"
+  },
+  {
+   "q": "Welche Eigenschaft muss ein Primärschlüssel haben?",
+   "r": "Jeder Wert kommt nur einmal vor",
+   "f": [
+    "Er muss immer eine Zahl sein",
+    "Er verweist auf eine andere Tabelle",
+    "Er besteht immer aus zwei Spalten"
+   ],
+   "afb": 1,
+   "m": "Ein Primärschlüssel ist eindeutig (unique) und nie NULL. So identifiziert er jeden Datensatz. Auf andere Tabellen verweist der Fremdschlüssel.",
+   "thema": "1-2-relationale-db"
+  },
+  {
+   "q": "Wofür steht der Platzhalter _ bei LIKE?",
+   "r": "für genau ein Zeichen",
+   "f": [
+    "für beliebig viele Zeichen",
+    "für mindestens ein Zeichen",
+    "für genau ein Leerzeichen"
+   ],
+   "afb": 1,
+   "m": "Bei LIKE steht _ für genau ein Zeichen, % für beliebig viele (auch null). Die Platzhalter wirken nur mit LIKE, nicht mit =.",
+   "thema": "1-4-sql-where"
+  },
+  {
+   "q": "Wie heißt die Anomalie, bei der durch Löschen ungewollt andere wichtige Informationen verloren gehen?",
+   "r": "Löschanomalie",
+   "f": [
+    "Änderungsanomalie",
+    "Einfügeanomalie",
+    "Redundanzanomalie"
+   ],
+   "afb": 1,
+   "m": "Löschanomalie: Mit einem Datensatz verschwinden auch andere Informationen. Ursache ist redundante, schlecht strukturierte Speicherung.",
+   "thema": "1-13-normalisierung"
+  },
+  {
+   "q": "Wann ist eine Relation in der ersten Normalform?",
+   "r": "wenn jede Spalte nur atomare Werte enthält",
+   "f": [
+    "wenn es keine transitiven Abhängigkeiten gibt",
+    "wenn der Primärschlüssel nur ein Attribut hat",
+    "wenn jede Tabelle einen Fremdschlüssel hat"
+   ],
+   "afb": 1,
+   "m": "1NF: nur atomare Werte, ein Datentyp je Spalte, eindeutige Spaltennamen. Transitive Abhängigkeiten betreffen erst die 3NF.",
+   "thema": "1-14-erste-normalform"
+  },
+  {
+   "q": "Wofür steht das P im CAP-Theorem?",
+   "r": "Partitionstoleranz",
+   "f": [
+    "Persistenz",
+    "Primärschlüssel",
+    "Performanz"
+   ],
+   "afb": 1,
+   "m": "CAP: Consistency (Konsistenz), Availability (Verfügbarkeit), Partition Tolerance (das System arbeitet weiter, auch wenn Nachrichten zwischen Knoten verloren gehen).",
+   "thema": "2-1-cap"
+  },
+  {
+   "q": "Was bedeutet Atomarität bei ACID?",
+   "r": "Eine Transaktion läuft ganz oder gar nicht ab",
+   "f": [
+    "Jede Spalte enthält nur atomare Werte",
+    "Alle Knoten zeigen denselben Wert",
+    "Eine Transaktion bleibt dauerhaft gespeichert"
+   ],
+   "afb": 1,
+   "m": "Atomarität: Eine Transaktion wird vollständig oder gar nicht ausgeführt. Bei einem Fehler werden alle Änderungen zurückgenommen.",
+   "thema": "2-1-cap"
+  },
+  {
+   "q": "Welche Phase folgt im Data Life Cycle des Kurses auf die Archivierung?",
+   "r": "Löschung",
+   "f": [
+    "Speicherung",
+    "Erstellung",
+    "Nutzung und Weitergabe"
+   ],
+   "afb": 1,
+   "m": "Die fünf Phasen: Erstellung, Speicherung, Nutzung und Weitergabe, Archivierung, Löschung. Gelöscht wird, wenn Zweck und Fristen erfüllt sind.",
+   "thema": "3-1-data-life-cycle"
+  },
+  {
+   "q": "Was wird in Python aus einem JSON-Array?",
+   "r": "eine list",
+   "f": [
+    "ein dict",
+    "ein tuple",
+    "ein str"
+   ],
+   "afb": 1,
+   "m": "Ein JSON-Array [ ] wird in Python zu einer list, ein JSON-Objekt { } zu einem dict.",
+   "thema": "3-10-json"
+  },
+  {
+   "q": "Was beschreibt eine Korrelation?",
+   "r": "Zwei Variablen ändern sich in Beziehung zueinander",
+   "f": [
+    "Eine Variable verursacht nachweislich die andere",
+    "Eine Stichprobe ist nicht repräsentativ",
+    "Eine Messmethode verzerrt die Daten"
+   ],
+   "afb": 1,
+   "m": "Korrelation heißt nur: Zwei Größen ändern sich gemeinsam. Kausalität bedeutet, dass eine die andere nachweislich verursacht.",
+   "thema": "3-14-iug"
+  },
+  {
+   "q": "Die Tabelle Schueler enthält 3 verschiedene Klassen. Wie viele Zeilen liefert SELECT Klasse, COUNT(*) FROM Schueler GROUP BY Klasse?",
+   "r": "3 Zeilen",
+   "f": [
+    "1 Zeile",
+    "eine Zeile pro Schüler",
+    "0 Zeilen, da ein Fehler auftritt"
+   ],
+   "afb": 2,
+   "m": "GROUP BY bildet je Wert der Gruppierungsspalte eine Gruppe, und jede Gruppe liefert eine Ergebniszeile: 3 Klassen, 3 Zeilen.",
+   "thema": "1-5-sql-aggregation"
+  },
+  {
+   "q": "Es sollen nur Klassen mit mehr als 25 Schülern erscheinen. Wo steht COUNT(*) > 25?",
+   "r": "in der HAVING-Klausel",
+   "f": [
+    "in der WHERE-Klausel",
+    "in der ORDER-BY-Klausel",
+    "in der FROM-Klausel"
+   ],
+   "afb": 2,
+   "m": "WHERE filtert Zeilen vor dem Gruppieren, HAVING filtert Gruppen danach. Steht eine Aggregatfunktion in der Bedingung, muss es HAVING sein.",
+   "thema": "1-5-sql-aggregation"
+  },
+  {
+   "q": "Kunde LEFT JOIN Bestellung: Was passiert mit Kunden ohne Bestellung?",
+   "r": "Sie erscheinen mit NULL in den Bestellspalten",
+   "f": [
+    "Sie fehlen im Ergebnis",
+    "Sie erscheinen mit 0 in den Bestellspalten",
+    "Die Abfrage bricht mit einem Fehler ab"
+   ],
+   "afb": 2,
+   "m": "LEFT JOIN liefert alle Zeilen der linken Tabelle. Fehlt rechts ein Partner, werden dessen Spalten mit NULL gefüllt. INNER JOIN ließe diese Kunden weg.",
+   "thema": "1-6-sql-joins"
+  },
+  {
+   "q": "Ein ERM hat 3 Entitäten, zwei 1:n-Beziehungen und eine m:n-Beziehung. Wie viele Relationen entstehen?",
+   "r": "4",
+   "f": [
+    "3",
+    "6",
+    "5"
+   ],
+   "afb": 2,
+   "m": "Anzahl der Relationen = Entitäten + m:n-Beziehungen = 3 + 1 = 4. Für 1:n-Beziehungen genügt ein Fremdschlüssel auf der n-Seite.",
+   "thema": "1-11-relationenmodell"
+  },
+  {
+   "q": "Jeder Schüler gehört zu genau einer Klasse, eine Klasse hat viele Schüler. Wo steht der Fremdschlüssel?",
+   "r": "in der Tabelle Schüler",
+   "f": [
+    "in der Tabelle Klasse",
+    "in einer neuen Verbindungstabelle",
+    "in beiden Tabellen"
+   ],
+   "afb": 2,
+   "m": "Bei 1:n gilt: Der Fremdschlüssel steht dort, wo das n steht. Die Tabelle Schüler bekommt also die Klassen-ID als Fremdschlüssel.",
+   "thema": "1-11-relationenmodell"
+  },
+  {
+   "q": "Was bewirkt DELETE FROM Kunde ohne WHERE?",
+   "r": "Es löscht jede Zeile der Tabelle",
+   "f": [
+    "Es löscht nur die erste Zeile",
+    "Es löscht nichts ohne Bedingung",
+    "Es meldet einen Syntaxfehler"
+   ],
+   "afb": 2,
+   "m": "Ohne WHERE trifft DELETE (und UPDATE) jede Zeile, und das lässt sich nicht rückgängig machen. Die Bedingung vorher als SELECT testen.",
+   "thema": "1-8-crud"
+  },
+  {
+   "q": "Welche der Namen Meier, Maier, Mayer und Mainzer passen zu LIKE 'M_ier'?",
+   "r": "Meier und Maier",
+   "f": [
+    "Meier, Maier und Mayer",
+    "alle vier Namen",
+    "keiner, da _ nur mit = wirkt"
+   ],
+   "afb": 2,
+   "m": "_ steht für genau ein Zeichen: M, ein beliebiges Zeichen, dann ier. Das passt auf Meier und Maier, nicht auf Mayer oder Mainzer.",
+   "thema": "1-4-sql-where"
+  },
+  {
+   "q": "d = {'a': [1, {'b': 5}]}. Welcher Ausdruck liefert 5?",
+   "r": "d['a'][1]['b']",
+   "f": [
+    "d['a']['b']",
+    "d['a'][0]['b']",
+    "d[1]['b']"
+   ],
+   "afb": 2,
+   "m": "Schritt für Schritt: d['a'] ist die Liste, [1] ihr zweites Element (das Dictionary), ['b'] darin der Wert 5.",
+   "thema": "3-2-verschachtelte-datentypen"
+  },
+  {
+   "q": "Relation (SchuelerNr, KursNr, Note, Kursname), Schlüssel: SchuelerNr und KursNr. Was verletzt die 2NF?",
+   "r": "Kursname hängt nur von KursNr ab",
+   "f": [
+    "Note hängt nur von SchuelerNr ab",
+    "Note hängt vom ganzen Schlüssel ab",
+    "Kursname ist kein atomarer Wert"
+   ],
+   "afb": 2,
+   "m": "2NF: Jedes Nicht-Schlüssel-Attribut hängt vom gesamten Schlüssel ab. Der Kursname hängt nur vom Teil KursNr ab und gehört in eine eigene Relation.",
+   "thema": "1-15-zweite-normalform"
+  },
+  {
+   "q": "Tabelle Schueler (Nr, Name, PLZ, Ort) mit Primärschlüssel Nr. Wie ist sie zu beurteilen?",
+   "r": "nicht in 3NF, Ort hängt transitiv über PLZ ab",
+   "f": [
+    "nicht in 1NF, PLZ und Ort sind zusammengesetzt",
+    "in 3NF, alle Attribute hängen von Nr ab",
+    "nicht in 2NF, der Schlüssel ist zusammengesetzt"
+   ],
+   "afb": 3,
+   "m": "Der Ort hängt von der PLZ ab, die PLZ von Nr: eine transitive Abhängigkeit. Für die 3NF kommen PLZ und Ort in eine eigene Relation.",
+   "thema": "1-16-dritte-normalform"
+  },
+  {
+   "q": "Ein soziales Netzwerk soll Freundschaftsvorschläge über mehrere Ecken berechnen. Welches Datenbankmodell passt am besten?",
+   "r": "Graph-Datenbank",
+   "f": [
+    "Key-Value-Datenbank",
+    "relationale Datenbank",
+    "dokumentenorientierte Datenbank"
+   ],
+   "afb": 3,
+   "m": "Graph-Datenbanken folgen direkt den gespeicherten Kanten und eignen sich für stark vernetzte Daten. Relational bräuchte man viele JOINs.",
+   "thema": "2-2-nosql-db"
+  },
+  {
+   "q": "Bei einer Netzstörung darf ein Kontostand nie veraltet angezeigt werden. Wofür entscheidet sich das System?",
+   "r": "CP: Konsistenz vor Verfügbarkeit",
+   "f": [
+    "AP: Verfügbarkeit vor Konsistenz",
+    "CA: Netzstörungen werden ausgeschlossen",
+    "AP: Partitionstoleranz wird aufgegeben"
+   ],
+   "afb": 3,
+   "m": "Netzstörungen lassen sich nicht ausschließen. Bei einer Störung wählt das System Konsistenz (CP) oder Verfügbarkeit (AP). Für Kontostände ist Konsistenz wichtiger.",
+   "thema": "2-1-cap"
+  },
+  {
+   "q": "Eisverkauf und Sonnenbrände steigen im Sommer gemeinsam. Welche Schlussfolgerung ist richtig?",
+   "r": "Korrelation, aber keine nachgewiesene Kausalität",
+   "f": [
+    "Eis verursacht nachweislich Sonnenbrand",
+    "Sonnenbrand verursacht nachweislich Eiskauf",
+    "kein Zusammenhang wegen Sampling Bias"
+   ],
+   "afb": 3,
+   "m": "Beides steigt gemeinsam, weil eine dritte Größe (Sonne, Wärme) wirkt. Eine Korrelation allein beweist keine Ursache.",
+   "thema": "3-14-iug"
+  },
+  {
+   "q": "Für eine Auswertung der Lieblingsfächer werden auch Namen und E-Mail-Adressen erhoben. Wie ist das zu beurteilen?",
+   "r": "Es verstößt gegen die Datenminimierung",
+   "f": [
+    "Es ist für eine gültige Auswertung nötig",
+    "Es ist erlaubt, weil CSV lesbar ist",
+    "Es verstößt nur gegen die Archivierung"
+   ],
+   "afb": 3,
+   "m": "Datenminimierung: nur erheben, was die Fragestellung braucht. Für eine Auswertung braucht man Namen fast nie, man anonymisiert sie.",
+   "thema": "3-9-data-life-cycle-csv"
+  }
+ ],
+ "code": [
+  {
+   "f": "zaehle",
+   "a": "Schreibe zaehle(werte), die eine Liste von Texten erhält und ein Dictionary zurückgibt: Schlüssel ist jeder vorkommende Wert, Wert ist seine Anzahl (wie GROUP BY mit COUNT).",
+   "s": "def zaehle(werte):\n    # dein Code\n    return {}\n",
+   "t": [
+    [
+     "zaehle(['a', 'b', 'a'])",
+     "{'a': 2, 'b': 1}"
+    ],
+    [
+     "zaehle(['10A', '10A', '10A'])",
+     "{'10A': 3}"
+    ],
+    [
+     "zaehle(['x', 'y', 'z', 'y'])",
+     "{'x': 1, 'y': 2, 'z': 1}"
+    ],
+    [
+     "zaehle([])",
+     "{}"
+    ]
+   ],
+   "h": [
+    "Lege ein leeres Dictionary als Zähler an und gehe die Liste mit einer Schleife durch.",
+    "Ist der Wert schon ein Schlüssel (w in zaehler), erhöhe um 1, sonst setze zaehler[w] = 1."
+   ],
+   "l": "def zaehle(werte):\n    zaehler = {}\n    for w in werte:\n        if w in zaehler:\n            zaehler[w] = zaehler[w] + 1\n        else:\n            zaehler[w] = 1\n    return zaehler\n"
+  },
+  {
+   "f": "bereinige",
+   "a": "Schreibe bereinige(noten): Die Liste enthält Noten, aber auch fehlende Werte (None) und Tippfehler außerhalb von 1 bis 6. Gib eine neue Liste nur mit den gültigen Noten in der ursprünglichen Reihenfolge zurück.",
+   "s": "def bereinige(noten):\n    # dein Code\n    return noten\n",
+   "t": [
+    [
+     "bereinige([2, None, 7, 3, 0])",
+     "[2, 3]"
+    ],
+    [
+     "bereinige([1, 6, 4])",
+     "[1, 6, 4]"
+    ],
+    [
+     "bereinige([None, None])",
+     "[]"
+    ],
+    [
+     "bereinige([])",
+     "[]"
+    ],
+    [
+     "bereinige([5, 66, 1, -2])",
+     "[5, 1]"
+    ]
+   ],
+   "h": [
+    "Lege eine leere Ergebnisliste an und übernimm in der Schleife nur passende Werte mit append.",
+    "Prüfe zuerst n != None und erst danach 1 <= n <= 6, sonst vergleichst du None mit einer Zahl."
+   ],
+   "l": "def bereinige(noten):\n    gueltig = []\n    for n in noten:\n        if n != None and 1 <= n <= 6:\n            gueltig.append(n)\n    return gueltig\n"
+  },
+  {
+   "f": "schnitt_pro_klasse",
+   "a": "Schreibe schnitt_pro_klasse(daten): daten ist eine Liste von Dictionaries mit den Schlüsseln 'klasse' und 'note'. Gib ein Dictionary zurück, das jeder Klasse den Notendurchschnitt zuordnet (wie AVG mit GROUP BY).",
+   "s": "def schnitt_pro_klasse(daten):\n    # dein Code\n    return {}\n",
+   "t": [
+    [
+     "schnitt_pro_klasse([{'klasse': '11a', 'note': 2}, {'klasse': '11a', 'note': 3}, {'klasse': '11b', 'note': 1}])",
+     "{'11a': 2.5, '11b': 1.0}"
+    ],
+    [
+     "schnitt_pro_klasse([{'klasse': '12', 'note': 4}])",
+     "{'12': 4.0}"
+    ],
+    [
+     "schnitt_pro_klasse([])",
+     "{}"
+    ],
+    [
+     "schnitt_pro_klasse([{'klasse': 'x', 'note': 1}, {'klasse': 'y', 'note': 2}, {'klasse': 'x', 'note': 2}, {'klasse': 'x', 'note': 3}])",
+     "{'x': 2.0, 'y': 2.0}"
+    ]
+   ],
+   "h": [
+    "Sammle in zwei Dictionaries pro Klasse die Summe der Noten und die Anzahl.",
+    "Am Ende: für jede Klasse k in summe: ergebnis[k] = summe[k] / anzahl[k]."
+   ],
+   "l": "def schnitt_pro_klasse(daten):\n    summe = {}\n    anzahl = {}\n    for d in daten:\n        k = d['klasse']\n        if k in summe:\n            summe[k] = summe[k] + d['note']\n            anzahl[k] = anzahl[k] + 1\n        else:\n            summe[k] = d['note']\n            anzahl[k] = 1\n    ergebnis = {}\n    for k in summe:\n        ergebnis[k] = summe[k] / anzahl[k]\n    return ergebnis\n"
+  }
+ ],
+ "hueter": {
+  "name": "Tabulara, Hüterin der Relationen",
+  "zeilen": [
+   "In meinem Reich hat jedes Wesen einen Primärschlüssel. Doppelgänger werfe ich schon beim INSERT hinaus.",
+   "Früher stand mein Wohnort dreimal im Buch. Seit der dritten Normalform streite ich nicht mehr mit mir selbst.",
+   "Wer bei mir DELETE ohne WHERE ruft, darf danach die ganze Bibliothek neu schreiben.",
+   "Bei Sturm im Netz wähle ich Konsistenz. Lieber schweige ich, als dir einen veralteten Wert zu nennen."
+  ]
+ }
+}

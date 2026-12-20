@@ -1,0 +1,396 @@
+{
+ "lb": "lb4-oop-softwareentwicklung",
+ "fragen": [
+  {
+   "q": "Was ist eine Klasse in der objektorientierten Programmierung?",
+   "r": "Ein Bauplan, der Attribute und Methoden festlegt",
+   "f": [
+    "Ein konkretes Objekt mit festen Attributwerten",
+    "Eine Sammlung von Funktionen ohne gemeinsame Daten",
+    "Eine Liste aller Objekte im laufenden Programm"
+   ],
+   "afb": 1,
+   "m": "Eine Klasse ist der Bauplan. Ein Objekt (Instanz) ist eine konkrete Ausprägung davon, das Erzeugen heißt Instanziieren.",
+   "thema": "4-3-klassen"
+  },
+  {
+   "q": "Was bezeichnet man als Zustand eines Objekts?",
+   "r": "Die aktuellen Werte seiner Attribute",
+   "f": [
+    "Die Methoden, die es ausführen kann",
+    "Die Klasse, aus der es erzeugt wurde",
+    "Die Botschaften, die es bisher erhielt"
+   ],
+   "afb": 1,
+   "m": "Zustand = aktuelle Attributwerte. Verhalten = Methoden. Zusammen machen sie ein Objekt aus.",
+   "thema": "4-2-objektorientierung"
+  },
+  {
+   "q": "Was beschreibt ein Programm in einer deklarativen Sprache?",
+   "r": "Was als Ergebnis herauskommen soll",
+   "f": [
+    "Wie das Ergebnis schrittweise berechnet wird",
+    "Welche Befehle der Prozessor direkt ausführt",
+    "In welcher Reihenfolge Objekte entstehen"
+   ],
+   "afb": 1,
+   "m": "Imperative Sprachen beschreiben, wie das Ergebnis berechnet wird. Deklarative Sprachen beschreiben, was herauskommen soll.",
+   "thema": "4-0-klassifizierung"
+  },
+  {
+   "q": "Wie wird eine Komposition im UML-Klassendiagramm dargestellt?",
+   "r": "Linie mit gefüllter Raute am Ganzen",
+   "f": [
+    "Linie mit leerer Raute am Ganzen",
+    "Linie mit gefüllter Raute am Teil",
+    "Linie mit leerer Raute am Teil"
+   ],
+   "afb": 1,
+   "m": "Komposition („besteht aus“): gefüllte Raute am Ganzen. Aggregation („hat“): leere Raute am Ganzen.",
+   "thema": "4-8-beziehungen"
+  },
+  {
+   "q": "Was bedeutet ein Minuszeichen vor einem Attribut im UML-Klassendiagramm?",
+   "r": "Das Attribut ist privat",
+   "f": [
+    "Das Attribut ist öffentlich",
+    "Das Attribut ist ein Klassenattribut",
+    "Das Attribut ist schreibgeschützt"
+   ],
+   "afb": 1,
+   "m": "Im UML-Klassendiagramm steht + für öffentlich und - für privat. Private Attribute erreicht man von außen nur über Methoden.",
+   "thema": "4-6-kapselung"
+  },
+  {
+   "q": "Wo wird in Python ein Klassenattribut angelegt?",
+   "r": "Direkt im Klassenrumpf",
+   "f": [
+    "Im Konstruktor mit self.name = …",
+    "In jeder Methode mit self davor",
+    "Im Hauptprogramm nach dem Instanziieren"
+   ],
+   "afb": 1,
+   "m": "Ein Klassenattribut steht direkt im Klassenrumpf und gehört allen Objekten gemeinsam. Instanzattribute legt man im Konstruktor mit self.name = … an.",
+   "thema": "4-4-attribute"
+  },
+  {
+   "q": "Was kennzeichnet eine sondierende Methode?",
+   "r": "Sie liest Werte, ohne den Zustand zu ändern",
+   "f": [
+    "Sie ändert über self die Attributwerte",
+    "Sie erzeugt ein neues Objekt der Klasse",
+    "Sie läuft nur beim Instanziieren"
+   ],
+   "afb": 1,
+   "m": "Sondierende Methoden lesen oder zeigen nur an. Verändernde Methoden ändern über self Attributwerte, also den Zustand.",
+   "thema": "4-5-methoden"
+  },
+  {
+   "q": "Was ist die Definition of Done in einem Projekt?",
+   "r": "Vereinbarte Kriterien, die jede Story erfüllen muss",
+   "f": [
+    "Der Termin, bis zu dem eine Story fertig ist",
+    "Die Liste aller User Stories eines Sprints",
+    "Das Protokoll der Retrospektive im Team"
+   ],
+   "afb": 1,
+   "m": "Die Definition of Done legt gemeinsam fest, wann eine User Story wirklich fertig ist. „Fast fertig“ zählt nicht.",
+   "thema": "5-6-projektleitfaden"
+  },
+  {
+   "q": "Wann entsteht bei Git ein Merge-Konflikt?",
+   "r": "Zwei Branches ändern dieselbe Stelle verschieden",
+   "f": [
+    "Zwei Branches ändern verschiedene Dateien",
+    "Ein Branch wird nach dem Merge gelöscht",
+    "Zwei Personen klonen dasselbe Repository"
+   ],
+   "afb": 1,
+   "m": "Ein Merge-Konflikt entsteht, wenn zwei Branches dieselbe Stelle derselben Datei unterschiedlich ändern. Ein Mensch muss dann entscheiden, welche Fassung gilt.",
+   "thema": "5-4-git-im-team"
+  },
+  {
+   "q": "Wofür ist im MVC-Muster das Model zuständig?",
+   "r": "Für die Logik des Programms",
+   "f": [
+    "Für die Darstellung auf dem Bildschirm",
+    "Für die Steuerung des Ablaufs",
+    "Für das Speichern der Tests"
+   ],
+   "afb": 1,
+   "m": "MVC trennt Logik (Model), Darstellung (View) und Ablaufsteuerung (Controller). So lassen sich Teile austauschen, z. B. die Konsole gegen eine Oberfläche.",
+   "thema": "5-1-vom-programm-zum-projekt"
+  },
+  {
+   "q": "Gegeben ist class Hund(Tier):. Welche Aussage trifft zu?",
+   "r": "Hund erbt Attribute und Methoden von Tier",
+   "f": [
+    "Tier erbt Attribute und Methoden von Hund",
+    "Hund erbt nur Methoden, keine Attribute",
+    "Hund und Tier sind nur assoziiert"
+   ],
+   "afb": 2,
+   "m": "Bei class Unterklasse(Oberklasse): übernimmt die Unterklasse alle Attribute und Methoden der Oberklasse und kann eigene ergänzen („ist-ein“).",
+   "thema": "4-10-vererbung"
+  },
+  {
+   "q": "Ein Haus besteht aus Räumen, die ohne das Haus nicht existieren. Welche Beziehung liegt vor?",
+   "r": "Komposition",
+   "f": [
+    "Aggregation",
+    "Assoziation",
+    "Vererbung"
+   ],
+   "afb": 2,
+   "m": "Können die Teile nicht ohne das Ganze existieren, ist es eine Komposition. Existieren sie auch allein, ist es eine Aggregation.",
+   "thema": "4-8-beziehungen"
+  },
+  {
+   "q": "Eine Person hat 0..1 Ausweis. Wie setzt man das in der Klasse Person um?",
+   "r": "Als Attribut, das auch None sein darf",
+   "f": [
+    "Als Pflichtparameter im Konstruktor",
+    "Als Liste von Verweisen auf Ausweise",
+    "Als Klassenattribut für alle Personen"
+   ],
+   "afb": 2,
+   "m": "Genau 1 wird ein Pflichtparameter, 0..1 ein Attribut, das None sein darf, und * eine Liste von Verweisen.",
+   "thema": "4-9-multiplizitaeten"
+  },
+  {
+   "q": "Nach a = Konto(5) und b = a: Was liefert a is b?",
+   "r": "True, beide Namen zeigen auf ein Objekt",
+   "f": [
+    "False, b ist eine Kopie von a",
+    "False, is vergleicht nur die Klassen",
+    "True, weil nur die Werte gleich sind"
+   ],
+   "afb": 2,
+   "m": "b = a gibt dem vorhandenen Objekt einen zweiten Namen, es entsteht kein neues Objekt. a is b prüft, ob beide auf dasselbe Objekt zeigen.",
+   "thema": "4-4-attribute"
+  },
+  {
+   "q": "Gültig ist ein Alter ab 14 Jahren (ganze Zahlen). Welche Werte testet die Grenzwertanalyse an dieser Grenze?",
+   "r": "13 und 14",
+   "f": [
+    "14 und 15",
+    "12 und 13",
+    "0 und 14"
+   ],
+   "afb": 2,
+   "m": "An jeder Grenze testet man den letzten Wert der einen und den ersten Wert der nächsten Klasse, hier also 13 und 14.",
+   "thema": "5-3-testen"
+  },
+  {
+   "q": "Kreis und Quadrat haben beide eine Methode flaeche(). Für jede Figur f einer Liste wird f.flaeche() aufgerufen. Was zeigt das?",
+   "r": "Polymorphie",
+   "f": [
+    "Kapselung",
+    "Komposition",
+    "Aggregation"
+   ],
+   "afb": 2,
+   "m": "Polymorphie: gleiche Botschaft, unterschiedliches Verhalten je nach Klasse. Welche Methode läuft, wird erst zur Laufzeit entschieden (dynamisches Binden).",
+   "thema": "4-11-polymorphie"
+  },
+  {
+   "q": "Die Funktion def f(x: int) -> str wird mit f(2.5) aufgerufen. Was macht Python?",
+   "r": "Es führt f aus, ohne den Typ zu prüfen",
+   "f": [
+    "Es bricht mit einem Typfehler ab",
+    "Es wandelt 2.5 vorher in 2 um",
+    "Es gibt eine Warnung aus und stoppt"
+   ],
+   "afb": 2,
+   "m": "Python prüft Typhinweise beim Ausführen nicht. Entwicklungsumgebungen und Werkzeuge wie mypy werten sie aber aus.",
+   "thema": "4-7-typisierung"
+  },
+  {
+   "q": "Eine Methode im Model gibt ihr Ergebnis mit print aus. Wie sollte sie nach MVC arbeiten?",
+   "r": "Sie gibt das Ergebnis mit return zurück",
+   "f": [
+    "Sie fragt den Wert mit input neu ab",
+    "Sie ruft selbst die View-Klasse auf",
+    "Sie speichert das Ergebnis in main.py"
+   ],
+   "afb": 2,
+   "m": "Faustregel: Im Model steht kein print und kein input. Das Model gibt Ergebnisse mit return zurück, die View entscheidet über die Anzeige.",
+   "thema": "5-1-vom-programm-zum-projekt"
+  },
+  {
+   "q": "Im V-Modell: Gegen welchen Entwurf prüft der Integrationstest?",
+   "r": "Gegen den Architekturentwurf",
+   "f": [
+    "Gegen die Anforderungen",
+    "Gegen den Systementwurf",
+    "Gegen den Modulentwurf"
+   ],
+   "afb": 2,
+   "m": "V-Modell: Anforderungen ↔ Abnahmetest, System ↔ Systemtest, Architektur ↔ Integrationstest, Modul ↔ Modultest.",
+   "thema": "5-2-vorgehensmodelle"
+  },
+  {
+   "q": "Für eine Schul-App sind die Anforderungen unklar und ändern sich oft. Welches Vorgehen passt am besten?",
+   "r": "Agil, zum Beispiel mit Scrum",
+   "f": [
+    "V-Modell mit festen Teststufen",
+    "Wasserfall mit festem Pflichtenheft",
+    "Wasserfall, weil er am einfachsten ist"
+   ],
+   "afb": 3,
+   "m": "Stabile Anforderungen und Nachweise nötig: V-Modell oder Wasserfall. Unklare oder wechselnde Anforderungen: agil, z. B. Scrum.",
+   "thema": "5-2-vorgehensmodelle"
+  },
+  {
+   "q": "Warum ist ein Setter besser als der direkte Zugriff auf ein Attribut kontostand?",
+   "r": "Er prüft den neuen Wert vor dem Übernehmen",
+   "f": [
+    "Er macht den Zugriff schneller als direkt",
+    "Er macht das Attribut völlig unsichtbar",
+    "Er erzeugt beim Aufruf ein neues Objekt"
+   ],
+   "afb": 3,
+   "m": "Kapselung: Der Setter prüft den neuen Wert, bevor er ihn übernimmt. So bleibt das Objekt in einem gültigen Zustand.",
+   "thema": "4-6-kapselung"
+  },
+  {
+   "q": "class B(A) hat einen eigenen __init__ ohne super().__init__(…). Was ist die Folge?",
+   "r": "Die Attribute aus A werden nicht gesetzt",
+   "f": [
+    "Python ruft A.__init__ zusätzlich auf",
+    "B kann keine Methoden von A nutzen",
+    "Das Programm startet wegen Syntaxfehler nicht"
+   ],
+   "afb": 3,
+   "m": "Hat die Unterklasse einen eigenen Konstruktor, werden die Attribute der Oberklasse nur gesetzt, wenn super().__init__(…) aufgerufen wird.",
+   "thema": "4-10-vererbung"
+  },
+  {
+   "q": "Warum ist assert (x > 0, \"x positiv\") als Test wertlos?",
+   "r": "Es prüft ein Tupel, das immer wahr ist",
+   "f": [
+    "Es prüft nur den Text der Meldung",
+    "Es prüft x nur beim ersten Aufruf",
+    "Es läuft nur in der Datei main.py"
+   ],
+   "afb": 3,
+   "m": "Ohne Klammern schreiben: assert bedingung, \"meldung\". Mit Klammern entsteht ein nichtleeres Tupel, und das ist immer wahr.",
+   "thema": "5-3-testen"
+  },
+  {
+   "q": "Warum arbeitet ein Team mit Feature-Branches und Pull Requests statt direkt auf main?",
+   "r": "So gelangt nur geprüfter Code nach main",
+   "f": [
+    "So entstehen nie Merge-Konflikte",
+    "So braucht man keine Commits mehr",
+    "So muss niemand den Code lesen"
+   ],
+   "afb": 3,
+   "m": "Jede Änderung entsteht auf einem eigenen Branch und wird per Pull Request geprüft (Review), bevor sie nach main kommt. Konflikte sind trotzdem möglich.",
+   "thema": "5-4-git-im-team"
+  }
+ ],
+ "code": [
+  {
+   "f": "Konto",
+   "a": "Ergänze die Klasse Konto: Der Konstruktor speichert den Startbetrag stand im Attribut self.stand. Die Methode einzahlen(betrag) erhöht den Stand um betrag, wenn betrag positiv ist, sonst bleibt er gleich. Sie gibt den neuen Stand zurück.",
+   "s": "class Konto:\n    def __init__(self, stand):\n        # dein Code\n        pass\n\n    def einzahlen(self, betrag):\n        # dein Code\n        return 0\n",
+   "t": [
+    [
+     "Konto(10).einzahlen(5)",
+     "15"
+    ],
+    [
+     "Konto(0).einzahlen(7)",
+     "7"
+    ],
+    [
+     "Konto(10).einzahlen(-3)",
+     "10"
+    ],
+    [
+     "Konto(4).einzahlen(0)",
+     "4"
+    ]
+   ],
+   "h": [
+    "Im Konstruktor legst du das Instanzattribut mit self.stand = stand an.",
+    "In einzahlen: Wenn betrag > 0 ist, addiere ihn zu self.stand. Gib danach self.stand zurück."
+   ],
+   "l": "class Konto:\n    def __init__(self, stand):\n        self.stand = stand\n\n    def einzahlen(self, betrag):\n        if betrag > 0:\n            self.stand = self.stand + betrag\n        return self.stand\n"
+  },
+  {
+   "f": "Spieler",
+   "a": "Ergänze die Klasse Spieler mit dem geschützten Attribut _leben. Der Setter set_leben(wert) übernimmt den Wert nur, wenn er zwischen 0 und 100 liegt (beide eingeschlossen), und gibt danach den aktuellen Wert zurück. Der Getter get_leben() gibt _leben zurück.",
+   "s": "class Spieler:\n    def __init__(self, leben):\n        self._leben = leben\n\n    def get_leben(self):\n        # dein Code\n        return 0\n\n    def set_leben(self, wert):\n        # dein Code\n        return 0\n",
+   "t": [
+    [
+     "Spieler(50).get_leben()",
+     "50"
+    ],
+    [
+     "Spieler(50).set_leben(80)",
+     "80"
+    ],
+    [
+     "Spieler(50).set_leben(120)",
+     "50"
+    ],
+    [
+     "Spieler(50).set_leben(-1)",
+     "50"
+    ],
+    [
+     "Spieler(50).set_leben(0)",
+     "0"
+    ]
+   ],
+   "h": [
+    "Der Getter gibt einfach self._leben zurück. Der Setter prüft zuerst, ob der neue Wert gültig ist.",
+    "Prüfe 0 <= wert <= 100. Nur dann setzt du self._leben = wert. Gib am Ende in jedem Fall self._leben zurück."
+   ],
+   "l": "class Spieler:\n    def __init__(self, leben):\n        self._leben = leben\n\n    def get_leben(self):\n        return self._leben\n\n    def set_leben(self, wert):\n        if 0 <= wert <= 100:\n            self._leben = wert\n        return self._leben\n"
+  },
+  {
+   "f": "gesamtflaeche",
+   "a": "Rechteck(a, b) und Quadrat(a) erben von Figur und überschreiben flaeche(). Ergänze beide Methoden und schreibe gesamtflaeche(figuren), die die Summe der Flächen aller Figuren der Liste zurückgibt (leere Liste: 0).",
+   "s": "class Figur:\n    def flaeche(self):\n        return 0\n\nclass Rechteck(Figur):\n    def __init__(self, a, b):\n        self.a = a\n        self.b = b\n\n    def flaeche(self):\n        # dein Code\n        return 0\n\nclass Quadrat(Figur):\n    def __init__(self, a):\n        self.a = a\n\n    def flaeche(self):\n        # dein Code\n        return 0\n\ndef gesamtflaeche(figuren):\n    # dein Code\n    return 0\n",
+   "t": [
+    [
+     "Rechteck(2, 3).flaeche()",
+     "6"
+    ],
+    [
+     "Quadrat(5).flaeche()",
+     "25"
+    ],
+    [
+     "gesamtflaeche([Rechteck(2, 3), Quadrat(4)])",
+     "22"
+    ],
+    [
+     "gesamtflaeche([])",
+     "0"
+    ],
+    [
+     "gesamtflaeche([Figur(), Quadrat(1)])",
+     "1"
+    ]
+   ],
+   "h": [
+    "Jede Klasse berechnet ihre eigene Fläche: a mal b beim Rechteck, a mal a beim Quadrat.",
+    "In gesamtflaeche läufst du mit einer Schleife über die Liste und addierst f.flaeche() – Polymorphie sorgt für die passende Methode."
+   ],
+   "l": "class Figur:\n    def flaeche(self):\n        return 0\n\nclass Rechteck(Figur):\n    def __init__(self, a, b):\n        self.a = a\n        self.b = b\n\n    def flaeche(self):\n        return self.a * self.b\n\nclass Quadrat(Figur):\n    def __init__(self, a):\n        self.a = a\n\n    def flaeche(self):\n        return self.a * self.a\n\ndef gesamtflaeche(figuren):\n    summe = 0\n    for f in figuren:\n        summe = summe + f.flaeche()\n    return summe\n"
+  }
+ ],
+ "hueter": {
+  "name": "Klassika, Hüterin der Baupläne",
+  "zeilen": [
+   "Ich besitze nur einen Bauplan, aber tausend Golems. Jeder hat eigene Attribute – und alle hören auf dieselben Botschaften.",
+   "Mein Schatz ist gekapselt. Wer an kontostand will, muss höflich den Setter fragen – und der prüft jeden Betrag.",
+   "Mein Drache erbt von Echse. Er kann alles, was Echsen können – nur fliegen hat er selbst ergänzt.",
+   "Ich rufe „angreifen()“, und jeder Gegner tut etwas anderes. Polymorphie nennt ihr das. Ich nenne es Chaos mit Methode."
+  ]
+ }
+}

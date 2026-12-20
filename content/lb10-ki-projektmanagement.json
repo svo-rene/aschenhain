@@ -1,0 +1,388 @@
+{
+ "lb": "lb10-ki-projektmanagement",
+ "fragen": [
+  {
+   "q": "Welche drei Größen bilden das magische Dreieck des Projektmanagements?",
+   "r": "Zeit, Kosten und Qualität",
+   "f": [
+    "Zeit, Personal und Risiko",
+    "Ziel, Planung und Steuerung",
+    "Kosten, Umfang und Stakeholder"
+   ],
+   "afb": 1,
+   "m": "Magisches Dreieck: Zeit, Kosten und Qualität hängen voneinander ab. Ändert sich eine Größe, wirkt das auf mindestens eine andere.",
+   "thema": "10-1-grundlagen"
+  },
+  {
+   "q": "Welche der folgenden Verantwortlichkeiten gibt es in Scrum?",
+   "r": "Product Owner",
+   "f": [
+    "Projektleitung",
+    "Kanban Master",
+    "Stakeholder Lead"
+   ],
+   "afb": 1,
+   "m": "Scrum kennt drei Verantwortlichkeiten: Product Owner, Scrum Master und Developers. Eine klassische Projektleitung gibt es nicht.",
+   "thema": "10-2-klassisch-vs-agil"
+  },
+  {
+   "q": "Was ist ein Commit in Git?",
+   "r": "ein gespeicherter Änderungsstand mit Nachricht",
+   "f": [
+    "ein Online-Dienst für Repositories",
+    "der Projektordner mit der Historie",
+    "eine Liste aller früheren Stände"
+   ],
+   "afb": 1,
+   "m": "Ein Commit ist ein gespeicherter Änderungsstand mit Nachricht, Autor, Zeitpunkt und Kennung. Der Projektordner heißt Repository, die Liste aller Commits Historie.",
+   "thema": "10-3-versionsverwaltung-git"
+  },
+  {
+   "q": "Wie nennt man KI, die auf bestimmte Aufgaben spezialisiert ist?",
+   "r": "schwache KI",
+   "f": [
+    "starke KI",
+    "Superintelligenz",
+    "symbolische KI"
+   ],
+   "afb": 1,
+   "m": "Schwache KI ist auf bestimmte Aufgaben spezialisiert und heute überall im Einsatz. Starke KI (AGI) wäre in praktisch allen Bereichen einsetzbar.",
+   "thema": "11-1-begriff-ki"
+  },
+  {
+   "q": "Bei welchem Lernverfahren lernt das Modell aus Beispielen mit bekanntem richtigem Ergebnis (Label)?",
+   "r": "überwachtes Lernen",
+   "f": [
+    "unüberwachtes Lernen",
+    "bestärkendes Lernen",
+    "wissensbasiertes Lernen"
+   ],
+   "afb": 1,
+   "m": "Überwachtes Lernen nutzt Beispiele mit Label. Unüberwachtes Lernen findet Muster ohne Labels, bestärkendes Lernen arbeitet mit Belohnungen.",
+   "thema": "11-2-wissens-datenbasierte-ki"
+  },
+  {
+   "q": "Was berechnet ein Sprachmodell für jedes Token seines Vokabulars?",
+   "r": "die Wahrscheinlichkeit, als Nächstes zu kommen",
+   "f": [
+    "ob das Token eine wahre Aussage bildet",
+    "seinen Platz in einer Faktendatenbank",
+    "wie oft es im Prompt schon vorkam"
+   ],
+   "afb": 1,
+   "m": "Ein Sprachmodell berechnet für jedes Token die Wahrscheinlichkeit, als Nächstes zu kommen. Es lernt statistische Muster, keine Faktendatenbank.",
+   "thema": "11-0-kickstart-sprachmodelle"
+  },
+  {
+   "q": "Was ist eine Halluzination eines Sprachmodells?",
+   "r": "eine selbstsicher klingende, aber erfundene Aussage",
+   "f": [
+    "eine Antwort, die das Kontextfenster sprengt",
+    "ein Bild, das ein Modell erzeugt hat",
+    "eine Antwort, die zu wenige Tokens hat"
+   ],
+   "afb": 1,
+   "m": "Halluzination: eine überzeugend klingende, aber falsche oder erfundene Aussage, z. B. eine nicht existierende Quelle.",
+   "thema": "11-10-generative-ki"
+  },
+  {
+   "q": "Was bewertet bei einem genetischen Algorithmus, wie gut eine Lösung ist?",
+   "r": "die Fitnessfunktion",
+   "f": [
+    "die Aktivierungsfunktion",
+    "die Mutationsfunktion",
+    "die Verlustschicht"
+   ],
+   "afb": 1,
+   "m": "Die Fitnessfunktion bewertet jede Lösung. Lösungen mit besserer Fitness werden bei der Selektion bevorzugt.",
+   "thema": "11-9-genetische-algorithmen"
+  },
+  {
+   "q": "Wie wird bei k-Means das neue Zentrum eines Clusters bestimmt?",
+   "r": "als Mittelwert der Punkte des Clusters",
+   "f": [
+    "als Punkt mit der häufigsten Klasse",
+    "als zufälliger Punkt des Clusters",
+    "als Punkt mit dem größten Abstand"
+   ],
+   "afb": 1,
+   "m": "k-Means wiederholt zwei Schritte: Jeder Punkt kommt zum nächsten Zentrum, dann wird jedes Zentrum zum Mittelwert seiner Punkte.",
+   "thema": "11-7-k-means"
+  },
+  {
+   "q": "Was sagt eine Regression im Unterschied zu einer Klassifikation voraus?",
+   "r": "eine Zahl, z. B. 87 Punkte",
+   "f": [
+    "eine Kategorie, z. B. bestanden",
+    "eine Gruppe ohne vorgegebene Labels",
+    "eine Regel, z. B. wenn-dann"
+   ],
+   "afb": 1,
+   "m": "Klassifikation sagt eine Kategorie voraus, Regression eine Zahl. Die lineare Regression ist das einfachste Regressionsverfahren.",
+   "thema": "11-4-lineare-regression"
+  },
+  {
+   "q": "Perzeptron: x₁ = x₂ = 1, w₁ = w₂ = 0,4, Schwellenwert Θ = 0,9. Was gibt es aus?",
+   "r": "0",
+   "f": [
+    "1",
+    "0,8",
+    "0,4"
+   ],
+   "afb": 2,
+   "m": "Gewichtete Summe: 1 · 0,4 + 1 · 0,4 = 0,8. Da 0,8 kleiner als Θ = 0,9 ist, feuert das Perzeptron nicht: Ausgabe 0.",
+   "thema": "11-8-neuronale-netze"
+  },
+  {
+   "q": "Ein Klassifikator hat TP = 40, FP = 10 und FN = 20. Wie groß ist die Präzision?",
+   "r": "0,8",
+   "f": [
+    "0,67",
+    "0,57",
+    "0,5"
+   ],
+   "afb": 2,
+   "m": "Präzision = TP / (TP + FP) = 40 / 50 = 0,8. Sie sagt, wie oft eine positive Vorhersage stimmt. TP / (TP + FN) wäre die Sensitivität.",
+   "thema": "11-3-ki-modelle-optimieren"
+  },
+  {
+   "q": "Trainingsgenauigkeit 99 %, Testgenauigkeit 62 %. Was liegt vor?",
+   "r": "Overfitting",
+   "f": [
+    "Underfitting",
+    "ein gut verallgemeinerndes Modell",
+    "ein Fehler in der Baseline"
+   ],
+   "afb": 2,
+   "m": "Overfitting: hohe Trainingsgenauigkeit, deutlich niedrigere Validierungs- und Testgenauigkeit. Das Modell hat Einzelfälle auswendig gelernt.",
+   "thema": "11-3-ki-modelle-optimieren"
+  },
+  {
+   "q": "k-NN mit k = 3, neuer Punkt (0|0). Training: A(1|0) rot, B(0|2) blau, C(3|4) blau, D(1|1) rot. Vorhersage?",
+   "r": "rot",
+   "f": [
+    "blau",
+    "unentschieden",
+    "keine, da k gerade sein muss"
+   ],
+   "afb": 2,
+   "m": "Abstände: A = 1, D ≈ 1,41, B = 2, C = 5. Die drei nächsten sind A, D (rot) und B (blau). Die Mehrheit ist rot.",
+   "thema": "11-6-k-naechster-nachbar"
+  },
+  {
+   "q": "Ein Blatt eines Entscheidungsbaums erreichen 7 Trainingsdatensätze: 5 × ja, 2 × nein. Was sagt das Blatt vorher?",
+   "r": "ja",
+   "f": [
+    "nein",
+    "ja und nein gleichermaßen",
+    "nichts, das Blatt ist nicht rein"
+   ],
+   "afb": 2,
+   "m": "Ein Blatt sagt die Mehrheitsklasse der Trainingsdatensätze vorher, die dort ankommen: hier 5 von 7, also ja.",
+   "thema": "11-5-entscheidungsbaum"
+  },
+  {
+   "q": "Das Alter liegt im Datensatz zwischen 20 und 60. Welcher Wert ergibt sich für 30 nach Min-Max-Skalierung?",
+   "r": "0,25",
+   "f": [
+    "0,5",
+    "0,3",
+    "0,75"
+   ],
+   "afb": 2,
+   "m": "Min-Max-Skalierung: x' = (x − min) / (max − min) = (30 − 20) / (60 − 20) = 10 / 40 = 0,25.",
+   "thema": "11-6-k-naechster-nachbar"
+  },
+  {
+   "q": "Ein Team arbeitet in zweiwöchigen Sprints mit Daily Scrum und Sprint Review. Welches Vorgehen ist das?",
+   "r": "agil mit Scrum",
+   "f": [
+    "klassisch mit Wasserfall",
+    "klassisch mit Gantt-Diagramm",
+    "agil mit Kanban"
+   ],
+   "afb": 2,
+   "m": "Sprints, Daily Scrum und Sprint Review sind Events von Scrum, einem agilen Rahmenwerk. Jeder Sprint liefert ein nutzbares Inkrement.",
+   "thema": "10-2-klassisch-vs-agil"
+  },
+  {
+   "q": "80 % der Datensätze gehören zu Klasse A. Welche Genauigkeit erreicht die Baseline?",
+   "r": "80 %",
+   "f": [
+    "50 %",
+    "20 %",
+    "100 %"
+   ],
+   "afb": 2,
+   "m": "Die Baseline sagt ohne Lernen immer die häufigste Klasse vorher. Sie liegt damit bei 80 % richtig.",
+   "thema": "10-5-ki-projektmanagement"
+  },
+  {
+   "q": "Genetischer Algorithmus: Aus den Eltern 1100 und 0011 entsteht 1111. Welcher Schritt war das?",
+   "r": "Crossover",
+   "f": [
+    "Mutation",
+    "Selektion",
+    "Fitnessbewertung"
+   ],
+   "afb": 2,
+   "m": "Crossover kombiniert zwei Eltern: vordere Hälfte 11 vom ersten, hintere Hälfte 11 vom zweiten. Mutation würde einzelne Bits zufällig ändern.",
+   "thema": "11-9-genetische-algorithmen"
+  },
+  {
+   "q": "Ein Spam-Filter erreicht im Test 72 % Genauigkeit, die Baseline liegt bei 70 %. Wie ist das Modell zu bewerten?",
+   "r": "kaum brauchbar, kaum besser als die Baseline",
+   "f": [
+    "gut, weil es über 70 % Genauigkeit hat",
+    "sehr gut, weil es besser als 50 % ist",
+    "unbrauchbar, weil es unter 100 % liegt"
+   ],
+   "afb": 3,
+   "m": "Ein Modell ist nur brauchbar, wenn es im Test deutlich besser ist als die Baseline. 2 Prozentpunkte Vorsprung sind zu wenig.",
+   "thema": "11-3-ki-modelle-optimieren"
+  },
+  {
+   "q": "Das Ziel eines KI-Projekts ist am Anfang noch unklar. Welches Vorgehen eignet sich besser?",
+   "r": "agil, weil die Planung laufend angepasst wird",
+   "f": [
+    "klassisch, weil alles vorab geplant wird",
+    "klassisch, weil Meilensteine sicher sind",
+    "agil, weil es gar keine Planung braucht"
+   ],
+   "afb": 3,
+   "m": "Agil entsteht das Ergebnis in kurzen Iterationen, danach wird die Planung angepasst. Ist das Ziel anfangs unklar, passt das besser als ein fester Plan.",
+   "thema": "10-5-ki-projektmanagement"
+  },
+  {
+   "q": "Eine Bewerbungs-KI lernt aus Daten, in denen fast nur Männer eingestellt wurden. Welche Folge ist zu erwarten?",
+   "r": "Bias: Frauen werden wahrscheinlich benachteiligt",
+   "f": [
+    "keine, das Modell entscheidet objektiv",
+    "Overfitting, weil der Baum zu tief ist",
+    "Halluzination, weil das Modell Daten erfindet"
+   ],
+   "afb": 3,
+   "m": "Historisch verzerrte Trainingsdaten führen zu Bias. Ein Modellergebnis ist keine objektive Tatsache, und wer die KI einsetzt, trägt die Verantwortung.",
+   "thema": "11-11-ki-und-gesellschaft"
+  },
+  {
+   "q": "k-NN mit den Merkmalen Alter (in Jahren) und Einkommen (in Euro) ohne Skalierung. Was ist das Problem?",
+   "r": "Das Einkommen bestimmt den Abstand fast allein",
+   "f": [
+    "Das Alter bestimmt den Abstand fast allein",
+    "k muss dann immer 1 sein",
+    "Der Abstand kann negativ werden"
+   ],
+   "afb": 3,
+   "m": "Ohne Skalierung dominiert das Merkmal mit den größten Zahlen den Abstand. Darum vorher Min-Max-Skalierung oder Standardisierung.",
+   "thema": "11-6-k-naechster-nachbar"
+  },
+  {
+   "q": "Ein Sprachmodell nennt selbstsicher eine Quelle zu einem sehr seltenen Thema. Wie gehst du am besten vor?",
+   "r": "Quelle prüfen, da Seltenes oft falsch ist",
+   "f": [
+    "übernehmen, da es überzeugend klingt",
+    "übernehmen, da Modelle Fakten speichern",
+    "verwerfen, da KI nie Quellen kennt"
+   ],
+   "afb": 3,
+   "m": "Häufiges gibt ein Sprachmodell meist richtig wieder, Seltenes oft nicht. Überzeugend heißt nicht richtig, also Quellen selbst prüfen.",
+   "thema": "11-10-generative-ki"
+  }
+ ],
+ "code": [
+  {
+   "f": "perzeptron",
+   "a": "Schreibe perzeptron(x, w, theta): x sind die Eingaben, w die Gewichte (zwei gleich lange Listen), theta der Schwellenwert. Gib 1 zurück, wenn die gewichtete Summe mindestens theta ist, sonst 0.",
+   "s": "def perzeptron(x, w, theta):\n    # dein Code\n    return -1\n",
+   "t": [
+    [
+     "perzeptron([1, 1], [0.5, 0.25], 0.75)",
+     "1"
+    ],
+    [
+     "perzeptron([1, 0], [0.5, 0.25], 0.75)",
+     "0"
+    ],
+    [
+     "perzeptron([2, 1], [1, -3], 0)",
+     "0"
+    ],
+    [
+     "perzeptron([], [], 0)",
+     "1"
+    ]
+   ],
+   "h": [
+    "Addiere in einer Schleife über range(len(x)) die Produkte x[i] * w[i].",
+    "Danach: if summe >= theta: return 1, sonst return 0."
+   ],
+   "l": "def perzeptron(x, w, theta):\n    summe = 0\n    for i in range(len(x)):\n        summe = summe + x[i] * w[i]\n    if summe >= theta:\n        return 1\n    return 0\n"
+  },
+  {
+   "f": "zuordnen",
+   "a": "Schreibe zuordnen(punkte, zentren) für einen k-Means-Schritt: Punkte und Zentren sind Tupel (x, y). Gib eine Liste zurück, die für jeden Punkt den Index des nächstgelegenen Zentrums enthält (bei Gleichstand das erste).",
+   "s": "def zuordnen(punkte, zentren):\n    # dein Code\n    return []\n",
+   "t": [
+    [
+     "zuordnen([(0, 0), (9, 9)], [(1, 1), (8, 8)])",
+     "[0, 1]"
+    ],
+    [
+     "zuordnen([(5, 5), (0, 1), (10, 0)], [(0, 0), (10, 0), (5, 6)])",
+     "[2, 0, 1]"
+    ],
+    [
+     "zuordnen([], [(0, 0)])",
+     "[]"
+    ],
+    [
+     "zuordnen([(2, 0)], [(0, 0), (4, 0)])",
+     "[0]"
+    ]
+   ],
+   "h": [
+    "Für den Vergleich reicht der quadrierte Abstand (x1 − x2)² + (y1 − y2)², die Wurzel ändert die Reihenfolge nicht.",
+    "Merke dir pro Punkt den besten Index und den kleinsten Abstand, ersetze beide nur bei echt kleinerem Abstand."
+   ],
+   "l": "def zuordnen(punkte, zentren):\n    ergebnis = []\n    for p in punkte:\n        bester = 0\n        best_d = -1\n        for i in range(len(zentren)):\n            z = zentren[i]\n            d = (p[0] - z[0]) ** 2 + (p[1] - z[1]) ** 2\n            if best_d == -1 or d < best_d:\n                bester = i\n                best_d = d\n        ergebnis.append(bester)\n    return ergebnis\n"
+  },
+  {
+   "f": "knn",
+   "a": "Schreibe knn(daten, neu, k): daten ist eine Liste von Tupeln (x, y, klasse), neu ein Tupel (x, y). Bestimme die k Trainingspunkte mit dem kleinsten euklidischen Abstand und gib die häufigste Klasse unter ihnen zurück.",
+   "s": "def knn(daten, neu, k):\n    # dein Code\n    return ''\n",
+   "t": [
+    [
+     "knn([(1, 0, 'rot'), (0, 2, 'blau'), (3, 4, 'blau'), (1, 1, 'rot')], (0, 0), 3)",
+     "'rot'"
+    ],
+    [
+     "knn([(1, 0, 'rot'), (0, 2, 'blau'), (3, 4, 'blau'), (1, 1, 'rot')], (3, 3), 1)",
+     "'blau'"
+    ],
+    [
+     "knn([(0, 0, 'A'), (5, 5, 'B'), (6, 5, 'B'), (0, 1, 'A'), (5, 6, 'B')], (4, 4), 3)",
+     "'B'"
+    ],
+    [
+     "knn([(2, 2, 'x')], (0, 0), 1)",
+     "'x'"
+    ]
+   ],
+   "h": [
+    "Baue eine Liste von Tupeln (abstand², klasse) und sortiere sie mit sorted(), die k ersten sind die nächsten Nachbarn.",
+    "Zähle die Klassen der k ersten Einträge in einem Dictionary und gib den Schlüssel mit der größten Anzahl zurück."
+   ],
+   "l": "def knn(daten, neu, k):\n    abstaende = []\n    for p in daten:\n        abstaende.append(((p[0] - neu[0]) ** 2 + (p[1] - neu[1]) ** 2, p[2]))\n    zaehler = {}\n    for d, klasse in sorted(abstaende)[:k]:\n        if klasse not in zaehler:\n            zaehler[klasse] = 0\n        zaehler[klasse] += 1\n    beste = ''\n    for klasse in zaehler:\n        if beste == '' or zaehler[klasse] > zaehler[beste]:\n            beste = klasse\n    return beste\n"
+  }
+ ],
+ "hueter": {
+  "name": "Orakel Nebelstimme, Hüterin der Wahrscheinlichkeiten",
+  "zeilen": [
+   "Ich sage nicht die Wahrheit, ich sage das wahrscheinlichste nächste Token. Meistens ist das dasselbe.",
+   "Frag mich nach meinen drei nächsten Nachbarn. Zwei sind Drachen, also bist du vermutlich auch einer.",
+   "Mein Lehrling kannte alle Trainingsrunen auswendig und scheiterte an der ersten neuen. Overfitting, sagt man.",
+   "Mein Plan für dieses Reich? Zwei Wochen Sprint, dann Review. Wer alles vorab plant, verirrt sich im Nebel."
+  ]
+ }
+}

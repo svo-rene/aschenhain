@@ -17,6 +17,8 @@
   <div id="cross"></div>
   <div id="top"><span id="area"></span><span>Stufe <b id="lv">1</b></span><span>Kills <b id="kl">0</b></span><span>Gold <b id="gd">0</b></span></div>
   <div id="goal"></div>
+  <div id="bossbar" hidden><i></i><span id="bossname"></span></div>
+  <div id="loottip" hidden></div>
   <div id="gear"></div>
   <canvas id="radar" width="130" height="130"></canvas>
   <div id="toast"></div>
@@ -39,7 +41,7 @@
       <div><kbd>Maus</kbd> umsehen · <kbd>Esc</kbd> Pause</div>
       <div><kbd>Q</kbd> <kbd>E</kbd> <kbd>R</kbd> <kbd>Rechtsklick</kbd>/<kbd>C</kbd> aktive Skills</div>
       <div><kbd>⇧</kbd> Dash · <kbd>F</kbd> Trank</div>
-      <div><kbd>Tab</kbd> Gems · <kbd>T</kbd> Talente · <kbd>K</kbd> Werkbank</div>
+      <div><kbd>Tab</kbd> Gems · <kbd>T</kbd> Talente · <kbd>K</kbd> Werkbank · <kbd>J</kbd> Kodex · <kbd>L</kbd> Python-Labor</div>
     </div>
     <h3>Charaktere</h3>
     <div class="chars" id="chars"></div>
@@ -68,9 +70,17 @@
   <div class="panel">
     <h2 id="cn"></h2>
     <p id="cinfo"></p>
-    <div class="row" style="justify-content:flex-start"><button id="gemsBtn">Gems</button><button id="treeBtn">Talentbaum</button><button id="craftBtn">Werkbank</button><button class="ghost" id="back">Zurück</button></div>
+    <div class="row" style="justify-content:flex-start"><button id="gemsBtn">Gems</button><button id="treeBtn">Talentbaum</button><button id="craftBtn">Werkbank</button><button id="laborBtn">Python-Labor</button><button id="kodexBtn">Kodex</button><button id="atlasBtn" hidden>Atlas</button><button class="ghost" id="back">Zurück</button></div>
+    <label class="opt"><input type="checkbox" id="easy"> Entspannter Modus: 30 % weniger Schaden, mit jedem Tod 2 % weniger (bis 60 %)</label>
     <h3>Gebiet wählen</h3>
+    <label class="opt"><input type="checkbox" id="short"> Kurzrunde (ca. 15 Min.): ein Gebiet mit drei Schreinen und Boss, danach Auswertung. Jedes Gebiet wählbar.</label>
     <div class="areas" id="areas"></div>
+    <details class="build"><summary>Build-Code teilen und ansehen</summary>
+      <p style="font-size:15px">Der Build-Code enthält Talente, Aufstieg, Gems und einzigartige Gegenstände. Kopiere deinen Code oder füge den Code einer Mitschülerin oder eines Mitschülers ein.</p>
+      <div class="row" style="justify-content:flex-start"><button class="mini" id="bcopy">Meinen Code kopieren</button><button class="mini" id="bshow">Eingefügten Code ansehen</button></div>
+      <textarea id="bcode" spellcheck="false" placeholder="AH1-…" aria-label="Build-Code"></textarea>
+      <div id="bview"></div>
+    </details>
     <h3>Händler</h3>
     <div class="shop" id="shop"></div>
     <small id="shopm"></small>
@@ -123,9 +133,10 @@
   <div class="codebox">
     <h2 id="kt">Code-Schrein</h2>
     <p id="ka"></p>
+    <div id="khints"></div>
     <textarea id="ked" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Python-Code"></textarea>
     <div class="row" style="justify-content:flex-start;margin:8px 0">
-      <button class="mini" id="krun">Ausführen</button><button class="mini" id="kchk">Prüfen</button><button class="mini" id="kgive">Aufgeben</button>
+      <button class="mini" id="krun">Ausführen</button><button class="mini" id="kchk">Prüfen</button><button class="mini" id="khint">Tipp 1</button><button class="mini" id="kgive">Aufgeben</button>
       <small id="kstat"></small>
     </div>
     <div class="kout"><pre id="kout" aria-live="polite"></pre><ul id="ktests"></ul></div>
@@ -141,13 +152,46 @@
   </div>
 </div>
 
+<div class="ov center" id="atlas" hidden>
+  <div class="wide">
+    <h2>Atlas</h2>
+    <p id="ainfo" style="font-size:15px"></p>
+    <div class="treewrap">
+      <div class="treebox"><svg id="asvg" viewBox="-470 -360 940 720" role="img" aria-label="Atlas"></svg></div>
+      <div class="tside" id="aside"></div>
+    </div>
+    <div class="row"><button id="aclose">Zurück</button></div>
+  </div>
+</div>
+
+<div class="ov center" id="labor" hidden>
+  <div class="codebox">
+    <h2>Python-Labor</h2>
+    <div class="row" id="ltabs" style="justify-content:flex-start"><button class="mini tab" data-t="filter">Beutefilter</button><button class="mini tab" data-t="buddy">Begleiter-Golem</button></div>
+    <p id="ldoc"></p>
+    <textarea id="led" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Python-Code"></textarea>
+    <div class="row" style="justify-content:flex-start;margin:8px 0"><button class="mini" id="ltest">Probelauf</button><button class="mini" id="lon">Einschalten</button><button class="mini ghost" id="lreset">Beispiel laden</button><button class="mini ghost" id="lclose">Schließen</button></div>
+    <div id="lout"></div>
+  </div>
+</div>
+
+<div class="ov center" id="kodex" hidden>
+  <div class="wide">
+    <h2>Kodex</h2>
+    <p id="kinfo"></p>
+    <div id="klist"></div>
+    <div class="row"><button id="kclose">Schließen (J)</button></div>
+  </div>
+</div>
+
 <div class="ov center" id="pause" hidden>
   <div class="panel"><h2>Pausiert</h2><p style="margin-inline:auto">Die Gegner warten. Beute und Erfahrung sind schon gespeichert.</p>
-    <div class="row"><button id="resume">Weiter</button><button class="ghost" id="pgems">Gems</button><button class="ghost" id="ptree">Talente</button><button class="ghost" id="pcraft">Werkbank</button><button class="ghost" id="quit">Gebiet verlassen</button></div></div>
+    <div class="row"><button id="resume">Weiter</button><button class="ghost" id="pgems">Gems</button><button class="ghost" id="ptree">Talente</button><button class="ghost" id="pcraft">Werkbank</button><button class="ghost" id="plabor">Labor</button><button class="ghost" id="pkodex">Kodex</button><button class="ghost" id="quit">Gebiet verlassen</button></div></div>
 </div>
 
 <div class="ov center" id="dead" hidden>
   <div class="panel"><h2 id="dt">Gefallen</h2>
+    <div id="mentor" hidden><div class="mface" aria-hidden="true"><i></i><i></i></div><div><h4>Archivarin Lumen</h4><div id="mtext"></div></div></div>
     <div class="stats" id="final"></div>
     <div class="row"><button id="again">Gebiet neu starten</button><button class="ghost" id="tochar">Zum Charakter</button></div><small id="best2"></small></div>
 </div>

@@ -1,0 +1,392 @@
+{
+ "lb": "lb6-sprachen-automaten",
+ "fragen": [
+  {
+   "q": "Was ist ein Alphabet Σ bei formalen Sprachen?",
+   "r": "Eine endliche, nichtleere Menge von Zeichen",
+   "f": [
+    "Eine unendliche Menge von Wörtern",
+    "Eine endliche Folge von Zeichen",
+    "Die Menge aller Wörter samt ε"
+   ],
+   "afb": 1,
+   "m": "Ein Alphabet Σ ist eine endliche, nichtleere Menge von Zeichen, z. B. Σ = {0, 1}. Ein Wort ist eine endliche Folge von Zeichen aus Σ.",
+   "thema": "6-2-formale-sprache"
+  },
+  {
+   "q": "Welche Länge |ε| hat das leere Wort ε?",
+   "r": "Die Länge 0",
+   "f": [
+    "Die Länge 1",
+    "Keine, ε ist kein Wort",
+    "Die Länge des Alphabets"
+   ],
+   "afb": 1,
+   "m": "Die Länge |w| ist die Anzahl der Zeichen eines Wortes. Das leere Wort ε hat keine Zeichen und damit die Länge 0.",
+   "thema": "6-2-formale-sprache"
+  },
+  {
+   "q": "Woraus besteht eine formale Grammatik G = (N, T, P, S)?",
+   "r": "Nichtterminale, Terminale, Regeln, Startsymbol",
+   "f": [
+    "Zustände, Alphabet, Übergänge, Startzustand",
+    "Nichtterminale, Token, Parser, Semantik",
+    "Wörter, Terminale, Pfeile, Sprache"
+   ],
+   "afb": 1,
+   "m": "G = (N, T, P, S): Nichtterminale N, Terminale T, Produktionsregeln P und Startsymbol S. Das 5-Tupel mit Zuständen gehört zum DEA.",
+   "thema": "6-3-grammatik"
+  },
+  {
+   "q": "Was bedeutet ::= in der Backus-Naur-Form?",
+   "r": "„wird definiert als“",
+   "f": [
+    "„ist gleich“ im Sinne eines Vergleichs",
+    "„oder“ zwischen zwei Möglichkeiten",
+    "„wird beliebig oft wiederholt“"
+   ],
+   "afb": 1,
+   "m": "In der BNF stehen Nichtterminale in spitzen Klammern, ::= heißt „wird definiert als“, | heißt „oder“. Wiederholung entsteht durch Rekursion.",
+   "thema": "6-5-bnf"
+  },
+  {
+   "q": "Was ist ein Fangzustand ⊥ bei einem DEA?",
+   "r": "Ein nicht akzeptierender Zustand ohne Ausweg",
+   "f": [
+    "Ein Endzustand, der alle Wörter akzeptiert",
+    "Der Startzustand eines vollständigen DEA",
+    "Ein Zustand, der nur über ε erreichbar ist"
+   ],
+   "afb": 1,
+   "m": "Alle fehlenden Übergänge führen in den Fangzustand ⊥, und von ⊥ führt jedes Zeichen wieder nach ⊥. Er ist nicht akzeptierend.",
+   "thema": "6-8-fangzustand"
+  },
+  {
+   "q": "Wann akzeptiert ein DEA ein Wort?",
+   "r": "Wenn er nach dem letzten Zeichen im Endzustand ist",
+   "f": [
+    "Wenn er unterwegs einen Endzustand erreicht",
+    "Wenn er jeden Zustand einmal besucht hat",
+    "Wenn er nach dem ersten Zeichen im Endzustand ist"
+   ],
+   "afb": 1,
+   "m": "Entscheidend ist nur der Zustand nach dem letzten Zeichen: Ist es ein Endzustand, wird das Wort akzeptiert.",
+   "thema": "6-7-dea"
+  },
+  {
+   "q": "Welche Bedingung gilt für alle Regeln einer kontextfreien Grammatik (Typ 2)?",
+   "r": "Links steht genau ein Nichtterminal",
+   "f": [
+    "Rechts steht genau ein Nichtterminal",
+    "Nur Regeln der Form A → aB oder A → a",
+    "Keine Regel ist verkürzend"
+   ],
+   "afb": 1,
+   "m": "Typ 2 (kontextfrei): links genau ein Nichtterminal. Typ 3: nur A → aB oder A → a. Typ 1: keine Regel ist verkürzend.",
+   "thema": "6-6-chomsky"
+  },
+  {
+   "q": "Was unterscheidet formale Sprachen von natürlichen Sprachen?",
+   "r": "Sie sind durch Regeln eindeutig festgelegt",
+   "f": [
+    "Sie sind über lange Zeit natürlich gewachsen",
+    "Sie dürfen bewusst mehrdeutig sein",
+    "Sie bestehen nur aus Ziffern und Zeichen"
+   ],
+   "afb": 1,
+   "m": "Natürliche Sprachen sind gewachsen und oft mehrdeutig. Formale Sprachen sind künstlich geschaffen und durch Regeln eindeutig festgelegt.",
+   "thema": "6-1-spracherkennung"
+  },
+  {
+   "q": "In welcher Reihenfolge laufen die Analysephasen eines Compilers ab?",
+   "r": "lexikalisch → syntaktisch → semantisch",
+   "f": [
+    "syntaktisch → lexikalisch → semantisch",
+    "semantisch → syntaktisch → lexikalisch",
+    "lexikalisch → semantisch → syntaktisch"
+   ],
+   "afb": 1,
+   "m": "Erst zerlegt die lexikalische Analyse den Text in Token, dann prüft die syntaktische Analyse die Grammatik, zuletzt die semantische Analyse z. B. Typen.",
+   "thema": "6-14-compiler"
+  },
+  {
+   "q": "Was besagt das Halteproblem?",
+   "r": "Kein Algorithmus entscheidet für jedes Programm, ob es hält",
+   "f": [
+    "Jedes Programm hält nach endlich vielen Schritten",
+    "Ein DEA hält bei unendlichen Wörtern nicht an",
+    "Nur Turingmaschinen mit Fangzustand halten"
+   ],
+   "afb": 1,
+   "m": "Es ist unmöglich, einen Algorithmus zu schreiben, der für jede Turingmaschine und jede Eingabe entscheidet, ob sie anhält. Es gibt prinzipiell unlösbare Probleme.",
+   "thema": "6-13-grenzen-automaten"
+  },
+  {
+   "q": "Gegeben ist S → aSb | ab. Welches Wort gehört zu L(G)?",
+   "r": "aabb",
+   "f": [
+    "abab",
+    "aab",
+    "abba"
+   ],
+   "afb": 2,
+   "m": "Ableitung: S ⇒ aSb ⇒ aabb. Jedes a links bekommt ein passendes b rechts, die a stehen also immer vor den b.",
+   "thema": "6-4-woerter-ableiten"
+  },
+  {
+   "q": "Die Regeln einer Grammatik lauten S → aS | b. Zu welchem speziellsten Typ gehört sie?",
+   "r": "Typ 3 (regulär)",
+   "f": [
+    "Typ 2 (kontextfrei)",
+    "Typ 1 (kontextsensitiv)",
+    "Typ 0 (unbeschränkt)"
+   ],
+   "afb": 2,
+   "m": "S → aS hat die Form A → aB, S → b die Form A → a. Damit ist die Grammatik regulär. Man wählt immer den speziellsten passenden Typ.",
+   "thema": "6-6-chomsky"
+  },
+  {
+   "q": "Eine Grammatik enthält die Regel AB → a. Zu welchem speziellsten Typ gehört sie?",
+   "r": "Typ 0, da die Regel verkürzend ist",
+   "f": [
+    "Typ 1, da links zwei Zeichen stehen",
+    "Typ 2, da rechts ein Terminal steht",
+    "Typ 3, da rechts nur ein Terminal steht"
+   ],
+   "afb": 2,
+   "m": "Links stehen zwei Zeichen, rechts nur eins: Die Regel ist verkürzend. Das ist erst bei Typ 0 (unbeschränkt) erlaubt.",
+   "thema": "6-6-chomsky"
+  },
+  {
+   "q": "DEA: Start q0, Endzustand q1, a wechselt zwischen q0 und q1, b lässt den Zustand gleich. Wird abaa akzeptiert?",
+   "r": "Ja, er endet in q1",
+   "f": [
+    "Nein, er endet in q0",
+    "Nein, es fehlt ein Übergang für b",
+    "Nein, nach dem b ist er in q0"
+   ],
+   "afb": 2,
+   "m": "q0 –a→ q1 –b→ q1 –a→ q0 –a→ q1. Nach dem letzten Zeichen ist der DEA im Endzustand q1, das Wort wird akzeptiert.",
+   "thema": "6-7-dea"
+  },
+  {
+   "q": "Ein NEA hat 3 Zustände. Wie viele Zustände hat der DEA aus der Potenzmengenkonstruktion höchstens?",
+   "r": "8",
+   "f": [
+    "3",
+    "6",
+    "9"
+   ],
+   "afb": 2,
+   "m": "Jeder DEA-Zustand ist eine Teilmenge der NEA-Zustände. Bei n Zuständen gibt es 2^n Teilmengen, bei 3 also 8.",
+   "thema": "6-10-potenzmengenkonstruktion"
+  },
+  {
+   "q": "Was beschreibt die BNF-Regel <zahl> ::= <ziffer> | <zahl><ziffer>?",
+   "r": "Eine Folge aus mindestens einer Ziffer",
+   "f": [
+    "Eine Zahl aus genau zwei Ziffern",
+    "Eine Folge, die auch leer sein darf",
+    "Eine Zahl aus höchstens zwei Ziffern"
+   ],
+   "afb": 2,
+   "m": "Die Wiederholung entsteht durch Rekursion: <zahl> kann sich selbst um eine Ziffer verlängern. Das Ende bildet <ziffer>, also mindestens eine Ziffer.",
+   "thema": "6-5-bnf"
+  },
+  {
+   "q": "Ein Automat hat den Übergang q0 –a→ q1, q1 ist Endzustand. Welche Regeln entstehen daraus?",
+   "r": "q0 → a q1 und q0 → a",
+   "f": [
+    "q0 → a q1 und q1 → a",
+    "q1 → a q0 und q1 → a",
+    "nur q1 → a q0"
+   ],
+   "afb": 2,
+   "m": "Jeder Übergang q –a→ p wird zur Regel q → a p. Führt er in einen Endzustand, kommt zusätzlich q → a hinzu.",
+   "thema": "6-11-grammatik-automat"
+  },
+  {
+   "q": "Eine Grammatik hat die Regeln S → aS | b | ε. Warum ist S → ε hier nicht erlaubt?",
+   "r": "Weil S auf einer rechten Seite vorkommt",
+   "f": [
+    "Weil ε nie zu einer Sprache gehören darf",
+    "Weil S → ε nur bei Typ 2 erlaubt ist",
+    "Weil S kein Terminal erzeugen darf"
+   ],
+   "afb": 2,
+   "m": "S → ε ist nur erlaubt, wenn S auf keiner rechten Seite steht. Sonst führt man ein neues Startsymbol S' mit S' → ε ein.",
+   "thema": "6-12-epsilon-regeln"
+  },
+  {
+   "q": "Ein NEA ist nach dem letzten Zeichen in der Zustandsmenge {q0, q2}. Nur q2 ist Endzustand. Was gilt?",
+   "r": "Akzeptiert, weil q2 enthalten ist",
+   "f": [
+    "Verworfen, weil q0 kein Endzustand ist",
+    "Verworfen, weil die Menge zwei Zustände hat",
+    "Unklar, man muss einen Weg auswählen"
+   ],
+   "afb": 2,
+   "m": "Ein NEA akzeptiert, wenn mindestens ein Weg in einem Endzustand endet. Enthält die Zustandsmenge am Ende einen Endzustand, wird das Wort akzeptiert.",
+   "thema": "6-9-dea-nea"
+  },
+  {
+   "q": "Warum kann kein endlicher Automat korrekt geklammerte Ausdrücke beliebiger Tiefe erkennen?",
+   "r": "Er kann sich nur endlich viel Vorgeschichte merken",
+   "f": [
+    "Klammern gehören zu keinem Alphabet",
+    "Er kann keine Sonderzeichen lesen",
+    "Er müsste dafür nichtdeterministisch sein"
+   ],
+   "afb": 3,
+   "m": "Ein endlicher Automat merkt sich nur seinen Zustand. Für beliebig tiefe Schachtelung müsste er beliebig viele offene Klammern zählen. Solche Sprachen sind nicht regulär.",
+   "thema": "6-13-grenzen-automaten"
+  },
+  {
+   "q": "Für eine Sprache L lässt sich jedes lange Wort wie im Pumping-Lemma pumpen. Was folgt daraus?",
+   "r": "Daraus folgt nicht, dass L regulär ist",
+   "f": [
+    "L ist damit sicher regulär",
+    "L ist damit sicher nicht regulär",
+    "L ist kontextfrei, aber nicht regulär"
+   ],
+   "afb": 3,
+   "m": "Das Pumping-Lemma ist nur eine notwendige Bedingung. Man kann damit zeigen, dass eine Sprache nicht regulär ist, aber nie, dass sie regulär ist.",
+   "thema": "6-13-grenzen-automaten"
+  },
+  {
+   "q": "Ein Team will mit einem NEA statt eines DEA mehr Sprachen erkennen. Ist das sinnvoll?",
+   "r": "Nein, beide erkennen dieselbe Sprachklasse",
+   "f": [
+    "Ja, ein NEA erkennt auch kontextfreie Sprachen",
+    "Ja, mit ε-Übergängen erkennt er mehr",
+    "Nein, ein NEA erkennt weniger Sprachen"
+   ],
+   "afb": 3,
+   "m": "ε-NEA, NEA und DEA erkennen genau die regulären Sprachen. Zu jedem NEA gibt es einen äquivalenten DEA (Potenzmengenkonstruktion).",
+   "thema": "6-9-dea-nea"
+  },
+  {
+   "q": "Ein Tippfehler steht in einer selten ausgeführten Programmzeile. Wer kann ihn schon vor dem Programmstart melden?",
+   "r": "Ein Compiler, da er alles vorher übersetzt",
+   "f": [
+    "Ein Interpreter, da er Zeile für Zeile prüft",
+    "Beide erst, wenn die Zeile ausgeführt wird",
+    "Keiner von beiden, nur ein Test findet ihn"
+   ],
+   "afb": 3,
+   "m": "Ein Compiler übersetzt den gesamten Code vor der Ausführung und meldet viele Fehler vor dem Start. Ein Interpreter übersetzt erst während der Ausführung.",
+   "thema": "6-14-compiler"
+  },
+  {
+   "q": "S → aSb | ab erzeugt {aⁿbⁿ | n ≥ 1}. Welche Aussage über diese Sprache stimmt?",
+   "r": "Sie ist kontextfrei, aber nicht regulär",
+   "f": [
+    "Sie ist regulär, da eine Grammatik sie erzeugt",
+    "Sie ist kontextsensitiv, aber nicht kontextfrei",
+    "Sie ist regulär, da ein NEA sie erkennt"
+   ],
+   "afb": 3,
+   "m": "Alle Regeln haben links genau ein Nichtterminal, also kontextfrei. Regulär ist die Sprache nicht, denn ein endlicher Automat kann die a nicht beliebig weit zählen.",
+   "thema": "6-6-chomsky"
+  }
+ ],
+ "code": [
+  {
+   "f": "ist_wort",
+   "a": "Schreibe ist_wort(wort, alphabet). alphabet ist eine Liste von Zeichen. Gib True zurück, wenn wort nur aus Zeichen des Alphabets besteht (also ein Wort aus Σ* ist), sonst False. Das leere Wort ε gehört immer dazu.",
+   "s": "def ist_wort(wort, alphabet):\n    # dein Code\n    return False\n",
+   "t": [
+    [
+     "ist_wort(\"abba\", [\"a\", \"b\"])",
+     "True"
+    ],
+    [
+     "ist_wort(\"abc\", [\"a\", \"b\"])",
+     "False"
+    ],
+    [
+     "ist_wort(\"\", [\"a\", \"b\"])",
+     "True"
+    ],
+    [
+     "ist_wort(\"0110\", [\"0\", \"1\"])",
+     "True"
+    ],
+    [
+     "ist_wort(\"2\", [\"0\", \"1\"])",
+     "False"
+    ]
+   ],
+   "h": [
+    "Gehe das Wort Zeichen für Zeichen mit einer for-Schleife durch.",
+    "Ist ein Zeichen nicht in alphabet, gib sofort False zurück. Hat die Schleife alles geprüft, gib True zurück."
+   ],
+   "l": "def ist_wort(wort, alphabet):\n    for zeichen in wort:\n        if zeichen not in alphabet:\n            return False\n    return True\n"
+  },
+  {
+   "f": "dea_akzeptiert",
+   "a": "Schreibe dea_akzeptiert(delta, start, ende, wort). delta ist die Übergangstabelle als Dict, z. B. delta[\"q0\"][\"a\"] == \"q1\". Fehlt ein Übergang, wird das Wort verworfen (Fangzustand). Gib True zurück, wenn der DEA nach dem letzten Zeichen in einem Zustand aus der Liste ende ist.",
+   "s": "def dea_akzeptiert(delta, start, ende, wort):\n    zustand = start\n    # dein Code\n    return False\n",
+   "t": [
+    [
+     "dea_akzeptiert({\"q0\": {\"a\": \"q1\"}, \"q1\": {\"b\": \"q0\"}}, \"q0\", [\"q0\"], \"abab\")",
+     "True"
+    ],
+    [
+     "dea_akzeptiert({\"q0\": {\"a\": \"q1\"}, \"q1\": {\"b\": \"q0\"}}, \"q0\", [\"q0\"], \"aba\")",
+     "False"
+    ],
+    [
+     "dea_akzeptiert({\"q0\": {\"a\": \"q1\"}, \"q1\": {\"b\": \"q0\"}}, \"q0\", [\"q0\"], \"aa\")",
+     "False"
+    ],
+    [
+     "dea_akzeptiert({\"q0\": {\"a\": \"q1\"}, \"q1\": {\"b\": \"q0\"}}, \"q0\", [\"q0\"], \"\")",
+     "True"
+    ]
+   ],
+   "h": [
+    "Lies das Wort Zeichen für Zeichen und schlage jeweils den Folgezustand in delta[zustand][zeichen] nach.",
+    "Prüfe vorher mit in, ob zustand in delta und zeichen in delta[zustand] vorkommen. Sonst gib False zurück. Am Ende: return zustand in ende."
+   ],
+   "l": "def dea_akzeptiert(delta, start, ende, wort):\n    zustand = start\n    for zeichen in wort:\n        if zustand not in delta or zeichen not in delta[zustand]:\n            return False\n        zustand = delta[zustand][zeichen]\n    return zustand in ende\n"
+  },
+  {
+   "f": "nea_akzeptiert",
+   "a": "Schreibe nea_akzeptiert(delta, start, ende, wort) für einen NEA ohne ε-Übergänge. delta[q][zeichen] ist eine Liste möglicher Folgezustände. Führe die Menge aller erreichbaren Zustände mit und gib True zurück, wenn sie am Ende einen Zustand aus ende enthält.",
+   "s": "def nea_akzeptiert(delta, start, ende, wort):\n    menge = [start]\n    # dein Code\n    return False\n",
+   "t": [
+    [
+     "nea_akzeptiert({\"q0\": {\"a\": [\"q0\", \"q1\"], \"b\": [\"q0\"]}, \"q1\": {\"b\": [\"q2\"]}}, \"q0\", [\"q2\"], \"aab\")",
+     "True"
+    ],
+    [
+     "nea_akzeptiert({\"q0\": {\"a\": [\"q0\", \"q1\"], \"b\": [\"q0\"]}, \"q1\": {\"b\": [\"q2\"]}}, \"q0\", [\"q2\"], \"aba\")",
+     "False"
+    ],
+    [
+     "nea_akzeptiert({\"q0\": {\"a\": [\"q0\", \"q1\"], \"b\": [\"q0\"]}, \"q1\": {\"b\": [\"q2\"]}}, \"q0\", [\"q2\"], \"bab\")",
+     "True"
+    ],
+    [
+     "nea_akzeptiert({\"q0\": {\"a\": [\"q0\", \"q1\"], \"b\": [\"q0\"]}, \"q1\": {\"b\": [\"q2\"]}}, \"q0\", [\"q2\"], \"\")",
+     "False"
+    ]
+   ],
+   "h": [
+    "Für jedes Zeichen baust du eine neue Liste: alle Folgezustände aller Zustände der aktuellen Menge (ohne Doppelte).",
+    "Danach ersetzt du menge durch die neue Liste. Am Ende prüfst du in einer Schleife, ob ein Zustand aus menge in ende liegt."
+   ],
+   "l": "def nea_akzeptiert(delta, start, ende, wort):\n    menge = [start]\n    for zeichen in wort:\n        neu = []\n        for q in menge:\n            if q in delta and zeichen in delta[q]:\n                for p in delta[q][zeichen]:\n                    if p not in neu:\n                        neu.append(p)\n        menge = neu\n    for q in menge:\n        if q in ende:\n            return True\n    return False\n"
+  }
+ ],
+ "hueter": {
+  "name": "Zustandor, der Wächter der Übergänge",
+  "zeilen": [
+   "Ich merke mir nur, in welchem Raum du stehst. Wie du hergekommen bist? Vergessen. Ich bin eben ein endlicher Automat.",
+   "Wer einen Übergang sucht, den es nicht gibt, landet in meinem Fangzustand. Von dort führt jeder Weg zurück in den Fangzustand.",
+   "Mein Zwilling ist nichtdeterministisch. Er geht alle Wege gleichzeitig – und ist trotzdem nicht stärker als ich.",
+   "Bring mir Klammern, so tief du willst! … Nein, warte. Bitte nicht. Dafür bräuchte ich unendlich viele Zustände."
+  ]
+ }
+}
