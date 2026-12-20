@@ -121,6 +121,11 @@ label.mini:focus-within{outline:3px solid #fff;outline-offset:3px}
 #tsvg circle{cursor:pointer;stroke-width:3}
 #tsvg circle:focus-visible{outline:none;stroke:#fff;stroke-width:6}
 #tsvg circle.selc{stroke:#fff;stroke-width:6}
+#tsvg line.fog{stroke:#ffffff0d;stroke-dasharray:4 6}
+#tsvg circle.fog{opacity:.7}
+#tsvg circle.dim{opacity:.85}
+#tsvg text.dim{fill:#f3ecff66}
+#tsvg text.q{font:700 15px 'Pixelify Sans',sans-serif;fill:#f3ecff40}
 #tsvg text{font:600 13px system-ui,sans-serif;fill:#f3ecffcc;pointer-events:none;text-anchor:middle}
 .tinfo{background:#1d1629;border-radius:10px;padding:12px;min-height:120px;margin-bottom:6px}
 .tinfo h4{margin:0 0 4px;font:700 20px "Pixelify Sans",sans-serif}

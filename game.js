@@ -561,7 +561,7 @@ function poolType(){const d=tA+A*40,p=['zombie','zombie','skel'];if(d>25)p.push(
 /* ---------- Beute ---------- */
 const SLOTS={weapon:['Waffe',[['dmg',8,14]]],off:['Nebenhand',[]],helm:['Helm',[['arm',6,12],['life',5,15]]],chest:['Brustpanzer',[['arm',14,26]]],boots:['Stiefel',[['arm',4,9],['spd',3,6]]],ring:['Ring',[['dmg',4,8]]]};
 const AFF={arm:['Rüstung',6,16,''],life:['Leben',10,25,''],dmg:['Schaden',5,12,' %'],spd:['Tempo',4,8,' %'],regen:['Regeneration',.5,1.5,'/s'],crit:['Krit',2,5,' %']};
-const INAMES={helm:['Eisenhaube','Aschenhelm','Rabenmaske'],chest:['Kettenhemd','Schuppenpanzer','Grabwams'],boots:['Wanderstiefel','Schattentreter','Glutsohlen'],ring:['Knochenring','Mondring','Funkenreif']};
+const INAMES={helm:['Eisenhaube','Aschenhelm','Rabenmaske'],chest:['Kettenhemd','Schuppenpanzer','Lederwams'],boots:['Wanderstiefel','Schattentreter','Glutsohlen'],ring:['Kupferring','Mondring','Funkenreif']};
 const PRE=['Des Bitfürsten','Der Schleife','Des Compilers','Des Routers','Der Chiffre','Des Schlüssels'];
 const rnd=(k,v)=>k==='regen'?Math.round(v*10)/10:Math.round(v);
 function rollAff(sc){const k=pick(Object.keys(AFF)),f=AFF[k];return [k,rnd(k,rand(f[1],f[2])*(k==='crit'||k==='spd'?1:sc))]}
@@ -683,7 +683,7 @@ function kill(e){
 }
 function hurt(d){if(P.inv>0||state!=='play')return;vmBlock=.35;d*=100/(100+ARM())*P.taken*easyK();if(P.K.iron&&P.hp<MX()*.35)d*=.6;if(P.U.hamilton&&P.hp<MX()*.35)d*=.5;
   P.hp-=d;P.inv=.4;sfx('hurt');addShake(.22);$('vig').style.opacity=1;setTimeout(()=>$('vig').style.opacity=0,180);
-  if(P.hp<=0&&P.K.iron3&&!P.lastStand){P.lastStand=1;P.hp=MX()*.3;P.inv=1.5;toast('Letztes Gefecht!','#9dff8a');return}
+  if(P.hp<=0&&P.K.iron3&&!P.lastStand){P.lastStand=1;P.hp=MX()*.3;P.inv=1.5;toast('Notfallplan!','#9dff8a');return}
   if(P.hp<=0)end(false)}
 function addFx(obj,life,upd,shared){scene.add(obj);fx.push({obj,life,max:life,upd,shared})}
 /* Leuchtende Blitz- und Strahlbahnen aus dünnen Röhren: heller Kern + weicher Schein */
@@ -915,9 +915,10 @@ const TN={},TE=[];
   TN.start={id:'start',x:0,y:0,k:'start',col:'#f3ecff',n:'Anfang',d:'Hier beginnt jeder Weg. Lerne in jede Richtung, ganz ohne Klasse.',fx:{}};
   SECTORS.forEach((S,s)=>{const a=s/6*TAU,p='s'+s+'_';
     add(p+1,1,a,'s',S.small,S.col,s);add(p+2,2,a,'s',S.small,S.col,s);add(p+3,3,a,'n',S.notable,S.col,s);add(p+4,4,a,'s',S.small,S.col,s);add(p+5,5,a,'s',S.small,S.col,s);add(p+6,6.15,a,'k',S.key,S.col,s);
-    add(p+'a',2.85,a+.42,'s',S.spur,S.col,s);add(p+'b',3.75,a+.47,'s',S.spur,S.col,s);add(p+'c',4.7,a+.5,'n',S.spurN,S.col,s);
+    add(p+'a',2.85,a+.3,'s',S.spur,S.col,s);add(p+'b',3.75,a+.33,'s',S.spur,S.col,s);add(p+'c',4.7,a+.34,'n',S.spurN,S.col,s);
+    add(p+'d',2.85,a-.3,'s',S.spur2,S.col,s);add(p+'e',3.75,a-.33,'s',S.spur2,S.col,s);add(p+'f',4.7,a-.34,'n',S.spur2N,S.col,s);
     add('r'+s,2.05,a+TAU/12,'s',RINGN,'#f3ecff',s);
-    TE.push(['start',p+1],[p+1,p+2],[p+2,p+3],[p+3,p+4],[p+4,p+5],[p+5,p+6],[p+2,p+'a'],[p+'a',p+'b'],[p+'b',p+'c'],['r'+s,p+2],['r'+s,'s'+((s+1)%6)+'_2'])})})();
+    TE.push(['start',p+1],[p+1,p+2],[p+2,p+3],[p+3,p+4],[p+4,p+5],[p+5,p+6],[p+2,p+'a'],[p+'a',p+'b'],[p+'b',p+'c'],[p+2,p+'d'],[p+'d',p+'e'],[p+'e',p+'f'],['r'+s,p+2],['r'+s,'s'+((s+1)%6)+'_2'])})})();
 const NB={};for(const [a,b] of TE){(NB[a]=NB[a]||[]).push(b);(NB[b]=NB[b]||[]).push(a)}
 const treePts=()=>C?C.lvl-1-C.tree.length:0;
 const ascPts=()=>C?C.ascE-Object.keys(C.asc).length:0;
@@ -931,17 +932,22 @@ function openTree(from){if(from==='play'&&state!=='play'&&state!=='pick'&&state!
 function closeTree(){$('tree').hidden=true;save();if(treeFrom==='char'){renderChar();$('char').hidden=false}else{refreshP();state='play';tryLock()}}
 $('tclose').onclick=closeTree;
 function refreshP(){const keep={x:P.x,z:P.z,y:P.y,gy:P.gy||0,yaw:P.yaw,pitch:P.pitch,hp:P.hp/MX(),flask:P.flask};buildP();Object.assign(P,keep);P.hp=keep.hp*MX();P.flask=Math.min(keep.flask,P.flaskMax)}
-function renderTree(){
-  const L=TE.map(([a,b])=>`<line x1="${TN[a].x}" y1="${TN[a].y}" x2="${TN[b].x}" y2="${TN[b].y}" class="${has(a)&&has(b)?'on':''}"/>`).join('');
-  const N=Object.values(TN).map(n=>{const r={s:9,n:15,k:21,start:14}[n.k],on=has(n.id),av=canTake(n.id);
-    return `<circle cx="${n.x}" cy="${n.y}" r="${r}" data-n="${n.id}" tabindex="0" role="button" aria-label="${esc(n.n)}" class="${tsel===n.id?'selc':''}"
-      fill="${on?n.col:av?'#3a2e4e':'#1d1629'}" stroke="${on?'#f2c14e':av?n.col:'#4a4058'}"/>`}).join('');
-  const lab=Object.values(TN).filter(n=>n.k==='n'||n.k==='k').map(n=>`<text x="${n.x}" y="${n.y+(n.y>=0?(n.k==='k'?38:30):-(n.k==='k'?28:22))}">${esc(n.n)}</text>`).join('');
+/* Nebel: Abstand jedes Knotens zum Gelernten. 0–1 klar, 2 Umriss mit Namen, ab 3 nur ein Fragezeichen. */
+function treeDist(){const D={},q=[];for(const id in TN)if(has(id)){D[id]=0;q.push(id)}
+  for(let i=0;i<q.length;i++){const c=q[i];for(const n of NB[c]||[])if(D[n]===undefined){D[n]=D[c]+1;q.push(n)}}return D}
+function renderTree(){const D=treeDist(),fd=id=>D[id]===undefined?9:D[id];
+  const L=TE.map(([a,b])=>{const f=Math.max(fd(a),fd(b));return `<line x1="${TN[a].x}" y1="${TN[a].y}" x2="${TN[b].x}" y2="${TN[b].y}" class="${has(a)&&has(b)?'on':f>=3?'fog':''}"/>`}).join('');
+  const N=Object.values(TN).map(n=>{const r={s:9,n:15,k:21,start:14}[n.k],on=has(n.id),av=canTake(n.id),f=fd(n.id),fog=f>=3,dim=f===2;
+    return `<circle cx="${n.x}" cy="${n.y}" r="${r}" data-n="${n.id}" tabindex="0" role="button" aria-label="${fog?'Unbekannter Knoten im Nebel':esc(n.n)}" class="${tsel===n.id?'selc':''}${fog?' fog':dim?' dim':''}"
+      fill="${on?n.col:av?'#3a2e4e':fog?'#120e18':'#1d1629'}" stroke="${on?'#f2c14e':av?n.col:fog?'#2a2234':dim?n.col+'66':'#4a4058'}"/>`+(fog&&n.k!=='s'?`<text class="q" x="${n.x}" y="${n.y+5}">?</text>`:'')}).join('');
+  const lab=Object.values(TN).filter(n=>(n.k==='n'||n.k==='k')&&fd(n.id)<3).map(n=>`<text class="${fd(n.id)===2?'dim':''}" x="${n.x}" y="${n.y+(n.y>=0?(n.k==='k'?38:30):-(n.k==='k'?28:22))}">${esc(n.n)}</text>`).join('');
   const sec=SECTORS.map((S,s)=>{const a=s/6*TAU;return `<text x="${Math.sin(a)*6.15*52+(Math.sin(a)>.1?-8:Math.sin(a)<-.1?8:0)}" y="${-Math.cos(a)*6.15*52+(Math.cos(a)>0?-44:56)}" style="fill:${S.col};font:700 15px 'Pixelify Sans',sans-serif">${esc(S.n)}</text>`}).join('');
   $('tsvg').innerHTML=L+N+lab+sec;
   $('tpts').innerHTML=`Talentpunkte frei: <b style="color:var(--gold)">${treePts()}</b> <span style="font:14px system-ui;opacity:.75">· 1 pro Stufe</span>`;
-  const n=TN[tsel],on=has(n.id),kind={s:'Kleiner Knoten',n:'Großer Knoten',k:'Schlüsselstein',start:'Startpunkt'}[n.k];
-  $('tinfo').innerHTML=`<h4 style="color:${n.col}">${esc(n.n)}</h4><p style="opacity:.75">${kind}${n.sec!==undefined?' · '+esc(SECTORS[n.sec].n):''}</p>${n.d?`<p>${esc(n.d)}</p>`:''}
+  const n=TN[tsel],on=has(n.id),kind={s:'Kleiner Knoten',n:'Großer Knoten',k:'Schlüsselstein',start:'Startpunkt'}[n.k],sf=fd(n.id);
+  if(sf>=2){$('tinfo').innerHTML=sf>=3?`<h4>???</h4><p style="opacity:.75">${kind} im Nebel</p><p>Was hier liegt, siehst du erst, wenn du dich herangelernt hast. Lerne Knoten in der Nähe, dann lichtet sich der Nebel.</p>`
+      :`<h4 style="color:${n.col}">${n.k==='s'?'Kleiner Knoten':esc(n.n)}</h4><p style="opacity:.75">${n.k==='s'?'':kind+' · '}${esc(SECTORS[n.sec].n)}</p><p>Die genaue Wirkung siehst du, sobald du einen Nachbarknoten gelernt hast.</p>`}
+  else $('tinfo').innerHTML=`<h4 style="color:${n.col}">${esc(n.n)}</h4><p style="opacity:.75">${kind}${n.sec!==undefined?' · '+esc(SECTORS[n.sec].n):''}</p>${n.d?`<p>${esc(n.d)}</p>`:''}
     ${n.id==='start'?'':on?`<button class="mini ghost" data-tact="drop" ${canDrop(n.id)?'':'disabled'}>Verlernen</button>${canDrop(n.id)?'':'<p style="font-size:13px;opacity:.7;margin-top:6px">Erst die Knoten dahinter verlernen.</p>'}`
       :`<button class="mini" data-tact="take" ${canTake(n.id)&&treePts()>0?'':'disabled'}>Lernen (1 Punkt)</button>${canTake(n.id)?'':'<p style="font-size:13px;opacity:.7;margin-top:6px">Nur Knoten neben gelernten Knoten lassen sich lernen.</p>'}`}`;
   $('apts').innerHTML=`Aufstiegspunkte frei: <b style="color:var(--gold)">${ascPts()}</b> · 2 pro bestandener Aufstiegsprüfung. Klassen lassen sich frei mischen.`;
@@ -1061,7 +1067,7 @@ function mentorLines(){const L=[],d=C.deaths,w=run.wrong.filter(q=>q.m);
 const AMOD={horde:{n:'Horde',d:'50 % mehr Gegner',l:.3},elite:{n:'Elitetruppen',d:'doppelt so viele Elite-Gegner',l:.35},zaeh:{n:'Zäh',d:'Gegner haben 40 % mehr Leben',l:.3},
   schnell:{n:'Eilig',d:'Gegner sind 20 % schneller',l:.25},feuer:{n:'Glutboden',d:'alle Elite-Gegner brennen',l:.25}};
 const ATEV={schreine:{n:'Schrein-Kathedrale',d:'Sieben Wissensschreine statt fünf.',shr:7,col:'#5fd0ff'},code:{n:'Code-Turm',d:'Zwei Code-Schreine mit echten Python-Aufgaben.',code:[0,1],col:'#3fe0b0'},
-  pionier:{n:'Pioniergrab',d:'Der Wächter hinterlässt sicher einen einzigartigen Gegenstand eines Pioniers.',uniq:1,col:'#ff8a2a'},
+  pionier:{n:'Pionier-Archiv',d:'Der Wächter hinterlässt sicher einen einzigartigen Gegenstand eines Pioniers.',uniq:1,col:'#ff8a2a'},
   zitadelle:{n:'Zitadelle',d:'Der Wächter der Zone in voller Stärke: doppeltes Leben, große Beute.',col:'#ff3b2f'}};
 const ATLAS=(()=>{let sd=4242;const rr=()=>{sd=(sd*1103515245+12345)&0x7fffffff;return sd/0x7fffffff};
   const N={home:{id:'home',x:0,y:0,r:0,z:-1,name:'Archiv',mods:[],ev:''}},E=[],Z=AREAS.length,ring={};

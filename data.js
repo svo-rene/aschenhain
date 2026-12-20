@@ -47,10 +47,10 @@ const SKILLS={
   xbow:{n:'Armbrustbolzen',ab:'AB',auto:1,wpn:1,col:'#e0c890',cd:1.15,tags:['proj'],d:'Harter Bolzen, der zwei Gegner durchschlägt. Kommt von der Armbrust.',minus:'Feuert seltener.'},
   slash:{n:'Schwerthieb',ab:'SH',auto:1,col:'#e8e8ff',cd:.8,tags:['melee','area'],d:'Breiter Hieb vor dir, hoher Schaden.',minus:'Trifft nur, was direkt vor dir steht.'},
   nova:{n:'Frostnova',ab:'FN',col:'#9fe3ff',cd:7,tags:['area','cold'],d:'Eisring um dich: Schaden, verlangsamt, stößt zurück.'},
-  whirl:{n:'Wirbelklinge',ab:'WK',col:'#e8e8ff',cd:8,tags:['melee','area'],noEcho:1,d:'3 Sekunden lang wirbelst du und triffst alles um dich.',minus:'Du bist dabei 30 % langsamer.'},
+  whirl:{n:'Endlosschleife',ab:'ES',col:'#e8e8ff',cd:8,tags:['melee','area'],noEcho:1,d:'3 Sekunden lang wirbelst du und triffst alles um dich.',minus:'Du bist dabei 30 % langsamer.'},
   meteor:{n:'Meteor',ab:'ME',col:'#ff5a3a',cd:9,tags:['area','fire'],d:'Ein Meteor schlägt dort ein, wo du hinsiehst. Riesiger Schaden.',minus:'Schlägt erst nach 1,5 Sekunden ein.'},
   aura:{n:'Glutmantel',ab:'GM',col:'#ff8a2a',cd:1,tags:['area','fire','dot'],toggle:1,noEcho:1,d:'An/aus: Feueraura verbrennt alle Gegner um dich.',minus:'Kostet 2 % deines Lebens pro Sekunde.'},
-  drain:{n:'Seelensog',ab:'SS',col:'#b07bff',cd:5,tags:['dot','proj'],d:'Verflucht 3 Gegner: Schaden über 4 Sekunden, heilt dich um die Hälfte.',minus:'Wirkt nur langsam.'},
+  drain:{n:'Datenleck',ab:'DL',col:'#b07bff',cd:5,tags:['dot','proj'],d:'Zapft 3 Gegner an: Schaden über 4 Sekunden, die Hälfte davon heilt dich.',minus:'Wirkt nur langsam.'},
   rain:{n:'Pfeilregen',ab:'PR',col:'#9dff8a',cd:7,tags:['area','proj'],d:'2 Sekunden lang regnen Pfeile dorthin, wo du hinsiehst.',minus:'Wenig Schaden pro Pfeil.'},
   orb:{n:'Kugelblitz',ab:'KU',col:'#7ad8ff',cd:6,tags:['chain','area'],d:'Eine Kugel schwebt vorwärts und schockt Gegner in der Nähe.',minus:'Sehr langsam.'}
 };
@@ -58,14 +58,14 @@ const TAGN={proj:'Geschoss',bolt:'Pfeil-Geschoss',area:'Fläche',fire:'Feuer',co
 /* Support-Gems: mod wird auf den Skill angewendet (dmg/rate/area multiplizieren, Rest addieren). tag: passt nur zu Skills mit einem dieser Tags. */
 const SUPS={
   multi:{n:'Mehr Geschosse',tag:'proj',p:'+2 Geschosse oder Ziele',m:'−25 % Schaden',mod:{proj:2,dmg:.75}},
-  brut:{n:'Brutalität',p:'+40 % Schaden',m:'−20 % Tempo',mod:{dmg:1.4,rate:.8}},
+  brut:{n:'Volle Kraft',p:'+40 % Schaden',m:'−20 % Tempo',mod:{dmg:1.4,rate:.8}},
   haste:{n:'Schnelligkeit',p:'+30 % Tempo, kürzere Abklingzeit',m:'−20 % Schaden',mod:{rate:1.3,dmg:.8}},
   area:{n:'Flächenvergrößerung',tag:'area',p:'+40 % Radius',m:'−10 % Schaden',mod:{area:1.4,dmg:.9}},
   pierce:{n:'Durchschlag',tag:'bolt',p:'Durchbohrt 3 weitere Gegner',m:'−10 % Schaden',mod:{pierce:3,dmg:.9}},
   fork:{n:'Verkettung',tag:'bolt|chain',p:'Springt 2-mal weiter',m:'−20 % Schaden',mod:{chain:2,dmg:.8}},
   burn:{n:'Entzünden',p:'Treffer setzen in Brand: 60 % extra über 3 s',m:'−10 % Trefferschaden',mod:{burn:.6,dmg:.9}},
   chill:{n:'Unterkühlen',p:'Treffer verlangsamen 2 s',m:'−15 % Schaden',mod:{chill:1,dmg:.85}},
-  leech:{n:'Lebensraub',p:'5 % des Schadens heilt dich',m:'−15 % Schaden',mod:{leech:.05,dmg:.85}},
+  leech:{n:'Rückkopplung',p:'5 % des Schadens heilt dich',m:'−15 % Schaden',mod:{leech:.05,dmg:.85}},
   echo:{n:'Echo',p:'Wird ein zweites Mal ausgelöst',m:'−30 % Tempo',mod:{echo:1,rate:.7}},
   luck:{n:'Glücksbringer',p:'Getötete Gegner lassen mehr Beute fallen',m:'−25 % Schaden',mod:{luck:1,dmg:.75}}
 };
@@ -75,33 +75,39 @@ const SUPS={
 const SECTORS=[
   {n:'Feuer',col:'#ff8a2a',small:['+10 % Feuerschaden',{'inc.fire':.10}],notable:['Glutkern','+25 % Feuerschaden, +10 % Radius',{'inc.fire':.25,area:.10}],
    spur:['+5 % Tempo der Auto-Attacken',{as:.05}],spurN:['Lodernde Hast','+12 % Tempo der Auto-Attacken',{as:.12}],
-   key:['Inferno','+50 % Feuerschaden. Du erleidest 10 % mehr Schaden.',{'inc.fire':.5,taken:.1}]},
+   spur2:['+6 % Flächenschaden',{'inc.area':.06}],spur2N:['Lagerfeuer','+1 Leben pro Sekunde, +10 % Feuerschaden',{regen:1,'inc.fire':.1}],
+   key:['Übertaktung','+50 % Feuerschaden. Du erleidest 10 % mehr Schaden.',{'inc.fire':.5,taken:.1}]},
   {n:'Blitz',col:'#bfe6ff',small:['+10 % Kettenschaden',{'inc.chain':.10}],notable:['Leitfähig','Ketten springen 1-mal öfter, +15 % Kettenschaden',{chain:1,'inc.chain':.15}],
    spur:['+2 % Krit-Chance',{crit:.02}],spurN:['Funkenblick','+6 % Krit-Chance',{crit:.06}],
-   key:['Gewittersturm','Ketten springen 3-mal öfter. −15 % Schaden für alles.',{chain:3,more:-.15}]},
+   spur2:['+3 % Tempo der Auto-Attacken',{as:.03}],spur2N:['Taktfrequenz','+10 % Tempo der Auto-Attacken, +4 % Krit-Chance',{as:.1,crit:.04}],
+   key:['Rundruf','Ketten springen 3-mal öfter. −15 % Schaden für alles.',{chain:3,more:-.15}]},
   {n:'Kälte & Fläche',col:'#9fe3ff',small:['+8 % Radius',{area:.08}],notable:['Eiskalt','+20 % Flächenschaden, +10 % Radius',{'inc.area':.2,area:.1}],
    spur:['−4 % Abklingzeit',{cdr:.04}],spurN:['Zeitkristall','−10 % Abklingzeit',{cdr:.10}],
-   key:['Weltenbrecher','+40 % Radius. Auto-Attacken 20 % langsamer.',{area:.4,as:-.2}]},
+   spur2:['+6 Rüstung',{arm:6}],spur2N:['Wärmedämmung','+30 Rüstung, +8 % Radius',{arm:30,area:.08}],
+   key:['Weitwinkel','+40 % Radius. Auto-Attacken 20 % langsamer.',{area:.4,as:-.2}]},
   {n:'Geschosse',col:'#c58bff',small:['+10 % Geschossschaden',{'inc.proj':.10}],notable:['Salve','+1 Geschoss oder Ziel',{proj:1}],
    spur:['+5 % Tempo der Auto-Attacken',{as:.05}],spurN:['Schnellfeuer','+12 % Tempo der Auto-Attacken',{as:.12}],
-   key:['Scharfschütze','+60 % Geschossschaden. 1 Geschoss weniger.',{'inc.proj':.6,proj:-1}]},
-  {n:'Nahkampf',col:'#e8e8ff',small:['+12 % Nahkampfschaden',{'inc.melee':.12}],notable:['Blutklinge','+20 % Nahkampfschaden, Nahkampf heilt 3 % des Schadens',{'inc.melee':.2,mleech:.03}],
-   spur:['+4 % Laufgeschwindigkeit',{spd:.04}],spurN:['Jäger','+8 % Laufgeschwindigkeit, +3 Leben pro Kill',{spd:.08,kill:3}],
-   key:['Berserker','+40 % Schaden für alles. Keine Lebensregeneration.',{more:.4,noRegen:1}]},
-  {n:'Verteidigung',col:'#9dff8a',small:['+12 maximales Leben',{life:12}],notable:['Bollwerk','+30 Leben, +40 Rüstung',{life:30,arm:40}],
-   spur:['+0,8 Leben pro Sekunde',{regen:.8}],spurN:['Feldflasche','+1 Heiltrank-Ladung, +2 Leben pro Sekunde',{flask:1,regen:2}],
-   key:['Unsterblich','+100 % maximales Leben. −30 % Schaden für alles.',{lifeMul:1,more:-.3}]}
+   spur2:['+2 % Krit-Chance',{crit:.02}],spur2N:['Zielhilfe','+1 Geschoss oder Ziel, −10 % Geschossschaden',{proj:1,'inc.proj':-.1}],
+   key:['Präzision','+60 % Geschossschaden. 1 Geschoss weniger.',{'inc.proj':.6,proj:-1}]},
+  {n:'Nahkampf',col:'#e8e8ff',small:['+12 % Nahkampfschaden',{'inc.melee':.12}],notable:['Heilende Klinge','+20 % Nahkampfschaden, Nahkampf heilt 3 % des Schadens',{'inc.melee':.2,mleech:.03}],
+   spur:['+4 % Laufgeschwindigkeit',{spd:.04}],spurN:['Sprinter','+8 % Laufgeschwindigkeit, +3 Leben pro Kill',{spd:.08,kill:3}],
+   spur2:['+6 maximales Leben',{life:6}],spur2N:['Teamarbeit','+15 % Nahkampfschaden, +20 Leben',{'inc.melee':.15,life:20}],
+   key:['Turbomodus','+40 % Schaden für alles. Keine Lebensregeneration.',{more:.4,noRegen:1}]},
+  {n:'Verteidigung',col:'#9dff8a',small:['+12 maximales Leben',{life:12}],notable:['Firewall','+30 Leben, +40 Rüstung',{life:30,arm:40}],
+   spur:['+0,8 Leben pro Sekunde',{regen:.8}],spurN:['Pausenbrot','+1 Heiltrank-Ladung, +2 Leben pro Sekunde',{flask:1,regen:2}],
+   spur2:['−3 % Abklingzeit',{cdr:.03}],spur2N:['Ruhepause','−8 % Abklingzeit, +1 Leben pro Sekunde',{cdr:.08,regen:1}],
+   key:['Sicherungskopie','+100 % maximales Leben. −30 % Schaden für alles.',{lifeMul:1,more:-.3}]}
 ];
 const RINGN=['+6 % Schaden für alles',{'inc.all':.06}];
 
 /* Aufstieg: frei mischbar. Jede Klasse hat 3 Knoten, die nacheinander gelernt werden. 2 Punkte pro bestandener Aufstiegsprüfung. */
 const ASCT=[
-  {n:'Pyromant',col:'#ff8a2a',nodes:[['pyro','Nachbeben','Jede Feuerexplosion löst 3 kleine Nachexplosionen aus.'],['pyro2','Feuerseele','+30 % Feuerschaden.',{'inc.fire':.3}],['pyro3','Scheiterhaufen','Brennende oder verfluchte Gegner explodieren beim Tod.']]},
-  {n:'Sturmrufer',col:'#bfe6ff',nodes:[['storm','Funkenflug','Treffer von Pfeil-Geschossen lösen mit 12 % Chance einen Kettenblitz aus.'],['storm2','Hochspannung','Ketten springen 2-mal öfter.',{chain:2}],['storm3','Sturmtempo','+20 % Tempo der Auto-Attacken.',{as:.2}]]},
-  {n:'Frostwächter',col:'#9fe3ff',nodes:[['frost','Winterhauch','Alle 4 Sekunden eine kostenlose Frostnova.'],['frost2','Sprödes Eis','Verlangsamte Gegner erleiden 25 % mehr Schaden.'],['frost3','Ewiger Winter','+25 % Radius.',{area:.25}]]},
-  {n:'Klingentänzer',col:'#e8e8ff',nodes:[['blade','Klingenkranz','Zwei Klingen umkreisen dich.'],['blade2','Tanzschritt','+30 % Nahkampfschaden, +10 % Laufgeschwindigkeit.',{'inc.melee':.3,spd:.1}],['blade3','Klingensturm','Dein Dash trifft alle Gegner um dich hart.']]},
-  {n:'Unbeugsam',col:'#9dff8a',nodes:[['iron','Eiserner Wille','+30 Leben. Unter 35 % Leben −40 % erlittener Schaden.',{life:30}],['iron2','Plattenhaut','+50 Rüstung.',{arm:50}],['iron3','Letztes Gefecht','Einmal pro Gebiet überlebst du einen tödlichen Treffer mit 30 % Leben.']]},
-  {n:'Seelenernter',col:'#b07bff',nodes:[['reaper','Seelenhunger','Jeder 10. Kill heilt 10 % und gibt für das Gebiet +2 % Schaden.'],['reaper2','Blutzoll','+3 Leben pro Kill.',{kill:3}],['reaper3','Seelenkrug','+1 Heiltrank-Ladung. Tränke heilen 65 % statt 45 %.',{flask:1}]]}
+  {n:'Pyrotechnik',col:'#ff8a2a',nodes:[['pyro','Kettenreaktion','Jede Feuerexplosion löst 3 kleine Nachexplosionen aus.'],['pyro2','Feuereifer','+30 % Feuerschaden.',{'inc.fire':.3}],['pyro3','Kurzschluss','Brennende oder angezapfte Gegner explodieren beim Tod.']]},
+  {n:'Stromkreis',col:'#bfe6ff',nodes:[['storm','Funkenflug','Treffer von Pfeil-Geschossen lösen mit 12 % Chance einen Kettenblitz aus.'],['storm2','Hochspannung','Ketten springen 2-mal öfter.',{chain:2}],['storm3','Sturmtempo','+20 % Tempo der Auto-Attacken.',{as:.2}]]},
+  {n:'Kühlsystem',col:'#9fe3ff',nodes:[['frost','Winterhauch','Alle 4 Sekunden eine kostenlose Frostnova.'],['frost2','Sprödes Eis','Verlangsamte Gegner erleiden 25 % mehr Schaden.'],['frost3','Ewiger Winter','+25 % Radius.',{area:.25}]]},
+  {n:'Fechtkunst',col:'#e8e8ff',nodes:[['blade','Klingenkranz','Zwei Klingen umkreisen dich.'],['blade2','Tanzschritt','+30 % Nahkampfschaden, +10 % Laufgeschwindigkeit.',{'inc.melee':.3,spd:.1}],['blade3','Sprintklinge','Dein Dash trifft alle Gegner um dich hart.']]},
+  {n:'Unbeugsam',col:'#9dff8a',nodes:[['iron','Eiserner Wille','+30 Leben. Unter 35 % Leben −40 % erlittener Schaden.',{life:30}],['iron2','Plattenhaut','+50 Rüstung.',{arm:50}],['iron3','Notfallplan','Einmal pro Gebiet überlebst du einen tödlichen Treffer mit 30 % Leben.']]},
+  {n:'Wissensdurst',col:'#b07bff',nodes:[['reaper','Lernkurve','Jeder 10. Kill heilt 10 % und gibt für das Gebiet +2 % Schaden.'],['reaper2','Erfolgserlebnis','+3 Leben pro Kill.',{kill:3}],['reaper3','Trinkflasche','+1 Heiltrank-Ladung. Tränke heilen 65 % statt 45 %.',{flask:1}]]}
 ];
 
 /* Kugeln zum Craften. Vor jeder Anwendung kommt eine Frage: richtig = Kugel wirkt, falsch = Kugel ist weg. */
