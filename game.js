@@ -657,7 +657,7 @@ function inTele(h){const dx=P.x-h.x,dz=P.z-h.z,d=Math.hypot(dx,dz);if(h.shape===
 function hurtDot(d){if(state!=='play')return;d*=(1-armRed())*P.taken*easyK();P.hp-=d;if(P.hp<=0)end(false)}
 const easyK=()=>C.easy?Math.max(.4,.7-.02*C.deaths):1;
 /* Leben der Wächter als Vielfaches eines Brockens */
-const MINIHP=()=>A===0&&!run.atlas?3:4.5+.6*A,BOSSHP=()=>A===0&&!run.atlas?20:28+4*A;
+const MINIHP=()=>A===0&&!run.atlas?3:4.5+.6*A,BOSSHP=()=>run.atlas?28+4*A:A===0?20:A===1?25:28+4*A;
 /* Boss-Angriffe. Jeder gibt zurück, wie lange der Boss dabei stehen bleibt. s streckt die Vorwarnzeit (Akt 1 ist langsamer). */
 const toP=p=>Math.atan2(P.x-p.x,P.z-p.z);
 const BATK={
@@ -686,7 +686,7 @@ const BOSSKIT=[[['stampf','spalt'],['nova','ring'],['regen','ruf']],
   [['wellen','kegel','spalt'],['ansturm','kreuz','ruf'],['ring','nova','regen','stampf']]];
 const MINIKIT=['kegel','nova','ring','wellen','kegel'];
 const bossKit=e=>e.boss==='mini'?['stampf','spalt'].concat(A>0||Z>=2||run.atlas?[MINIKIT[Z%MINIKIT.length]]:[]):BOSSKIT[A].slice(0,e.ph+1).flat();
-function bossAct(e,force){const s=A===0&&!run.atlas?1.35:1,kit=bossKit(e),c=kit.filter(k=>k!==e.lastK),k=force||pick(c.length?c:kit);
+function bossAct(e,force){/* s streckt die Vorwarnzeiten: die ersten beiden Akte sind gemächlicher */const s=run.atlas?1:A===0?1.35:A===1?1.15:1,kit=bossKit(e),c=kit.filter(k=>k!==e.lastK),k=force||pick(c.length?c:kit);
   e.lastK=k;e.castT=BATK[k](e,s);e.bt=(e.boss==='mini'?2.8:[2.6,2.1,1.6][e.ph])*s}
 function poolType(s=0){const d=TIER()*40+(run.atlas?40:Z*8)+s*6,p=['zombie','zombie','skel'];if(d>25)p.push('skel','imp');if(d>50)p.push('imp','imp');if(d>80)p.push('hexer');if(d>110)p.push('brute');return pick(p)}
 
