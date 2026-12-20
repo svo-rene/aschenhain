@@ -1,3 +1,4 @@
+*{font-variant-ligatures:none!important;font-feature-settings:"liga" 0,"clig" 0,"calt" 0!important}
 
 :root{color-scheme:dark;--ac:#e0453a;--gold:#f2c14e;--ink:#f3ecff;--bg:#17121f;--blue:#7aa2ff;--cyan:#5fd0ff}
 *{box-sizing:border-box;min-width:0}
