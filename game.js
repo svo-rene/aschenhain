@@ -19,7 +19,7 @@ const SCR=[
   ex:'def behalten(g):\n    if g.besser:\n        return True\n    return g.seltenheit == "selten" or g.seltenheit == "einzigartig"\n'},
  {id:'f3',tr:'filter',n:'Texte und Listen: g.platz und g.name',c:350,a:['platz','name'],x:'g.platz ist ein Text (str): "waffe", "nebenhand", "helm", "brust", "stiefel" oder "ring". g.name ist der Name des Gegenstands. Mit in prüfst du, ob ein Wert in einer Liste vorkommt (g.platz in ["ring", "helm"]) oder ob ein Teiltext in einem Text steht ("Ring" in g.name). != heißt „ungleich“.',
   ex:'def behalten(g):\n    if g.besser:\n        return True\n    if g.platz in ["ring", "helm"]:\n        return g.seltenheit != "normal"\n    return g.seltenheit == "einzigartig"\n'},
- {id:'f4',tr:'filter',n:'Dictionaries: g.werte',c:450,a:['werte'],x:'g.werte ist ein Dictionary: Es ordnet Schlüsseln Werte zu, z. B. g.werte["leben"]. Mögliche Schlüssel sind ruestung, leben, schaden, tempo, regeneration und krit. Nicht jeder Gegenstand hat jeden Schlüssel, und ein fehlender Schlüssel löst einen KeyError aus. g.werte.get("schaden", 0) liefert stattdessen 0, wenn der Schlüssel fehlt.',
+ {id:'f4',tr:'filter',n:'Dictionaries: g.werte',c:450,a:['werte'],x:'g.werte ist ein Dictionary: Es ordnet Schlüsseln Werte zu, z. B. g.werte["leben"]. Mögliche Schlüssel sind ruestung, leben, schaden, tempo, regeneration, krit, kritschaden, angriffstempo, abklingzeit, wirkungsbereich, leben_pro_kill sowie feuer, kaelte, blitz, nahkampf, geschoss und flaeche (Schaden einer Art). Nicht jeder Gegenstand hat jeden Schlüssel, und ein fehlender Schlüssel löst einen KeyError aus. g.werte.get("schaden", 0) liefert stattdessen 0, wenn der Schlüssel fehlt.',
   ex:'def behalten(g):\n    if g.besser:\n        return True\n    if g.werte.get("schaden", 0) >= 10:\n        return True\n    return g.werte.get("leben", 0) + g.werte.get("ruestung", 0) >= 40\n'},
  {id:'b1',tr:'buddy',n:'Der Begleiter-Golem',c:250,a:['abstand'],x:'Ein Golem kämpft an deiner Seite. Jede Sekunde ruft das Spiel deine Funktion ziel(gegner) auf, und der Golem schießt auf den Gegner, den sie zurückgibt. gegner ist eine Liste, nach Abstand sortiert: gegner[0] ist das erste Element und damit der nächste Gegner, len(gegner) ist die Anzahl. Jeder Gegner hat das Attribut abstand (in Metern).',
   ex:'def ziel(gegner):\n    # gegner[0] ist der nächste Gegner\n    return gegner[0]\n'},
@@ -67,7 +67,7 @@ function fixChar(c){c.auto=c.auto||[null,null,null,null];c.act=c.act||[null,null
   /* Alte Stände: stones war früher eine Zahl (Fassungskugeln). Nur dann umrechnen. Kaputte Zähler wie „2[object Object]“ reparieren. */
   for(const k in c.orbs)c.orbs[k]=Math.min(999,Math.max(0,parseInt(c.orbs[k])||0));if(typeof c.stones==='number'){c.orbs.sock+=c.stones;c.stones=[]}if(!Array.isArray(c.stones))c.stones=[];c.stones=c.stones.filter(s=>s&&s.fx);
   /* Akte: maxArea ist der erreichte Akt, zone das erreichte Gebiet darin. Alte Stände starten in Gebiet 1 ihres Akts. */
-  c.zone=clamp(parseInt(c.zone)||0,0,ZONES_PER_ACT);if(c.prog&&c.prog.a===undefined)delete c.prog;c.kills=c.kills||0;
+  for(const k in c.gear)if(!c.gear[k])delete c.gear[k];c.zone=clamp(parseInt(c.zone)||0,0,ZONES_PER_ACT);if(c.prog&&c.prog.a===undefined)delete c.prog;c.kills=c.kills||0;
   delete c.ups;c.ascE=Math.max(c.ascE||0,Object.keys(c.asc).length);
   c.py=c.py||{};if(!c.unl)c.unl=c.lvl>1||c.maxArea>0?{gems:1,tree:1,craft:1}:{};c.seen=c.seen||{};return c}
 
@@ -169,15 +169,15 @@ function renderTrader(){const bk=Object.values(C.bossK||{}).reduce((s,n)=>s+n,0)
   const row=(txt,btn)=>`<div><span>${txt}</span>${btn}</div>`,b=(k,c,lbl)=>{const no=c>C.gold&&lbl.includes('Gold')&&!lbl.startsWith('Verkaufen');return `<button data-tr="${k}" ${no?'disabled title="Dir fehlen '+(c-C.gold)+' Gold"':''}>${lbl}${no?'<br><small>fehlen '+(c-C.gold)+'</small>':''}</button>`};
   const it=x=>`<b style="color:${RC[x.rar]}">${esc(x.name)}</b> · ${esc(itype(x))} · ${esc(idesc(x))}<br><small style="opacity:.75">${esc(cmpTxt(x))}</small>`+wHint(x);
   let h='<h4>Angebot (neu nach jedem geschafften Gebiet)</h4>'+S.items.map((x,i)=>x?row(it(x),b('bi'+i,buyP(x),buyP(x)+' Gold')):'').join('');
-  if(unl('gems')){if(S.skill)h+=row(`<b>${esc(SKILLS[S.skill].n)}</b> (Fähigkeit) · ${esc(SKILLS[S.skill].d)}`,b('bs',350,'350 Gold'));if(S.sup)h+=row(`<b>${esc(gemName(S.sup))}</b>`,b('bp',140,'140 Gold'))}
+  if(unl('gems')){if(S.skill)h+=row(`<b>${esc(SKILLS[S.skill].n)}</b> (Fähigkeit) · ${esc(SKILLS[S.skill].d)}`,b('bs',gemBuy({id:1}),gemBuy({id:1})+' Gold'));if(S.sup)h+=row(`<b>${esc(gemName(S.sup))}</b> · ${esc(SUPS[S.sup.s].p+' · Nachteil: '+SUPS[S.sup.s].m)}`,b('bp',gemBuy(S.sup),gemBuy(S.sup)+' Gold'))}
   if(bk>=1){const ns=['filter','buddy'].map(nextOf).filter(Boolean);if(ns.length)h+='<h4>Schriftrollen (Python-Labor)</h4>'+ns.map(s=>row(`📜 <b>${esc(s.n)}</b> · ${esc(s.x.split('. ')[0])}.`,b('sc'+SCR.indexOf(s),s.c,s.c+' Gold'))).join('')}
   h+='<h4>Rucksack ('+C.bag.length+' / '+bagMax()+')</h4>'+(C.bag.length?C.bag.map((x,i)=>row(it(x),b('eq'+i,0,'Anlegen')+b('sl'+i,0,'Verkaufen: '+sellP(x)+' Gold'))).join(''):'<p style="opacity:.7">Leer. Schwächere Beute landet hier.</p>');
   const spare=C.inv.map((g,i)=>[g,i]).filter(([g])=>g);if(spare.length&&unl('gems'))h+='<h4>Fähigkeiten und Verstärker im Vorrat</h4>'+spare.map(([g,i])=>row(esc(gemName(g)),b('sg'+i,0,'Verkaufen: '+gemP(g)+' Gold'))).join('');
   $('trader').innerHTML=h}
 $('trader').addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt||bt.disabled)return;const k=bt.dataset.tr,i=+k.slice(2),S=C.stock;let msg='';
   if(k.startsWith('bi')){const x=S.items[i];C.gold-=buyP(x);S.items[i]=null;if(equipErr(x)||x.slot==='weapon'&&C.gear.weapon&&C.gear.weapon.wt!==x.wt){toBag(x);msg='Gekauft: '+x.name+' (liegt im Rucksack)'}else{equip(x);msg='Gekauft und angelegt: '+x.name}}
-  else if(k==='bs'){C.gold-=350;C.inv.push({id:S.skill,sup:[null]});msg='Gekauft: '+SKILLS[S.skill].n+'. Mit Tab einsetzen.';S.skill=null}
-  else if(k==='bp'){C.gold-=140;C.inv.push(S.sup);msg='Gekauft: '+gemName(S.sup);S.sup=null}
+  else if(k==='bs'){C.gold-=gemBuy({id:1});C.inv.push({id:S.skill,sup:[null]});msg='Gekauft: '+SKILLS[S.skill].n+'. Mit Tab einsetzen.';S.skill=null}
+  else if(k==='bp'){C.gold-=gemBuy(S.sup);C.inv.push(S.sup);msg='Gekauft: '+gemName(S.sup);S.sup=null}
   else if(k.startsWith('sc')){const s=SCR[i];C.gold-=s.c;C.scr.push(s.id);msg='Gekauft: Schriftrolle „'+s.n+'“. Im Python-Labor unter „Schriftrollen“ nachlesen.'}
   else if(k.startsWith('eq')){const x=C.bag[i],er=equipErr(x);if(er)msg=er;else{C.bag.splice(i,1);equip(x);msg='Angelegt: '+x.name+(x.slot==='weapon'?' · Auto-Attacke: '+SKILLS[WPN[x.wt].sk].n:'')}}
   else if(k.startsWith('sl')){const x=C.bag.splice(i,1)[0];C.gold+=sellP(x);msg=x.name+' verkauft: +'+sellP(x)+' Gold'}
@@ -372,7 +372,7 @@ function updVM(dt){if(!vmW)return;VMA.t+=dt;kick=Math.max(0,kick-dt*6);vmBlock=M
   else if((wt==='stab'||wt==='zauberstab')&&atk&&s<1){vmW.position.z=u.p[2]-sw*.16;vmW.rotation.x=u.r[0]-sw*(wt==='stab'?.25:.6)}
   else if(wt==='armbrust'&&atk&&s<1){vmW.position.z=u.p[2]+sw*.14;vmW.rotation.x=u.r[0]+sw*.25}
   else if(wt==='bogen'&&atk&&s<1){vmW.position.z=u.p[2]+sw*.05}
-  if(wt==='bogen'||wt==='armbrust'){const rt=RT.auto[0],cd=rt?rt.sk.cd/(rt.m.rate*P.as):1,dr=rt?clamp(1-rt.t/cd,0,1):1,rel=atk&&VMA.t<.14;
+  if(wt==='bogen'||wt==='armbrust'){const rt=RT.auto[0],cd=rt?rt.sk.cd/(rt.m.rate*AS()):1,dr=rt?clamp(1-rt.t/cd,0,1):1,rel=atk&&VMA.t<.14;
     if(wt==='bogen'){const pull=rel?0:ease(dr)*.2;vmString.position.z=-.2+pull;vmString.scale.y=1.02-pull*.4;vmArrow.visible=!rel;vmArrow.position.z=-.2+pull}
     else{vmBolt.visible=!rel&&dr>.35;vmString.position.z=-.2+(rel?-.08:ease(dr)*.18)}}
   if(gem&&gemGlow)gem.rotation.y+=dt*3;
@@ -408,7 +408,8 @@ const XPK=t=>{const i=Math.min(8,Math.floor(t)),f=Math.min(1,t-i);return XPT[i]+
 const xpPen=()=>run.atlas?1:clamp(1-.25*(C.lvl-LEXP[A]-1),.15,1);
 let towers=[],enemies=[],bolts=[],eproj=[],drops=[],shrines=[],parts=[],fx=[],blades=[],later=[],orbs=[],rains=[];
 let RT={auto:[],act:[]};const DASH={t:0},FL={t:0};
-const DM=()=>P.dmg*(1+P.G.dmg/100)*(P.reapK||1),MX=()=>Math.round((P.max+P.G.life)*P.lifeMul),LV=()=>1+.1*(C.lvl-1),ARM=()=>P.G.arm+P.arm;
+const DM=()=>P.dmg*(1+P.G.dmg/100)*(P.reapK||1),MX=()=>Math.round((P.max+P.G.life)*P.lifeMul),LV=()=>1+.1*(C.lvl-1),ARM=()=>P.G.arm+P.arm,
+  AS=()=>P.as*(1+P.G.as/100),CDR=()=>Math.max(.35,P.cdr*(1-Math.min(.5,P.G.cdr/100))),AR=()=>P.area*(1+P.G.aoe/100);
 
 /* ---------- Gems ---------- */
 function mods(g){const m={dmg:1,rate:1,area:1,proj:0,pierce:0,chain:0,burn:0,chill:0,leech:0,echo:0,luck:0};
@@ -480,19 +481,19 @@ $('gems').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
 function clearArea(){
   for(const e of enemies)scene.remove(e.g);for(const b of [...bolts,...eproj,...drops,...orbs])scene.remove(b.m);for(const s of shrines)scene.remove(s.g);
   for(const h of hz)scene.remove(h.m);hz=[];$('bossbar').hidden=true;$('loottip').hidden=true;
-  for(const t of towers)scene.remove(t.g);towers=[];if(portal)scene.remove(portal.g);GRID.clear();SPK.a.length=0;DEB.a.length=0;blobs.count=0;shake=0;enemies=[];bolts=[];eproj=[];drops=[];shrines=[];orbs=[];rains=[];portal=null;later=[];endEnc();
+  for(const t of towers)scene.remove(t.g);towers=[];for(const t of trails)scene.remove(t.m);trails=[];if(portal)scene.remove(portal.g);GRID.clear();SPK.a.length=0;DEB.a.length=0;blobs.count=0;shake=0;enemies=[];bolts=[];eproj=[];drops=[];shrines=[];orbs=[];rains=[];portal=null;later=[];endEnc();
 }
 function buildP(){
   for(const b of blades)scene.remove(b);blades=[];
   P={x:0,z:5,y:0,gy:0,vy:0,yaw:0,pitch:0,hp:0,max:100,lifeMul:1,arm:0,taken:1,spd:6.5,dmg:1,as:1,proj:0,pierce:0,cdr:1,regen:.5,onKill:0,magnet:3.5,area:1,chain:0,crit:.05,mleech:0,noRegen:0,
      inc:{all:0,fire:0,chain:0,area:0,proj:0,melee:0,cold:0,dot:0,bolt:0},
-     flask:3,flaskMax:3,flaskKills:0,inv:0,dashT:0,dx:0,dz:0,bob:0,frostT:4,whirlT:0,whirlTick:0,auraOn:false,auraTick:0,G:{arm:0,life:0,dmg:0,spd:0,regen:0,crit:0},K:C.asc};
+     flask:3,flaskMax:3,flaskKills:0,inv:0,dashT:0,dx:0,dz:0,bob:0,frostT:4,whirlT:0,whirlTick:0,auraOn:false,auraTick:0,G:G0(),K:C.asc};
   for(const id of C.tree)if(TN[id])applyFx(TN[id].fx);stoneFx();for(const [s,i] of Object.entries(C.mast||{}))if(MAST[s]&&MAST[s][i])applyFx(MAST[s][i][1]);
   if(CLS[C.cls]&&CLS[C.cls].fx)applyFx(CLS[C.cls].fx);
   for(const c of ASCT)for(const [id,,,fx] of c.nodes)if(C.asc[id]&&fx)applyFx(fx);
   P.U={};for(const s in C.gear){const g=C.gear[s];if(g&&g.uid&&UNIQ[g.uid]){P.U[g.uid]=1;if(UNIQ[g.uid].fx)applyFx(UNIQ[g.uid].fx)}}
   if(C.asc.blade){addBlade();addBlade()}
-  P.as=Math.max(.3,P.as);P.cdr=Math.max(.35,P.cdr);
+  P.as=Math.max(.3,P.as);P.cdr=CDR();
   calcG();P.hp=MX();P.flask=P.flaskMax;applyGems();
 }
 /* Fragen ziehen: passender Anforderungsbereich, Leitner-Gewichtung (falsch beantwortete kommen öfter) */
@@ -661,11 +662,17 @@ function poolType(s=0){const d=TIER()*40+(run.atlas?40:Z*8)+s*6,p=['zombie','zom
 
 /* ---------- Beute ---------- */
 const SLOTS={weapon:['Waffe',[['dmg',8,14]]],off:['Nebenhand',[]],helm:['Helm',[['arm',6,12],['life',5,15]]],chest:['Brustpanzer',[['arm',14,26]]],boots:['Stiefel',[['arm',4,9],['spd',3,6]]],ring:['Ring',[['dmg',4,8]]]};
-const AFF={arm:['Rüstung',6,16,''],life:['Leben',10,25,''],dmg:['Schaden',5,12,' %'],spd:['Tempo',4,8,' %'],regen:['Regeneration',.5,1.5,'/s'],crit:['Krit',2,5,' %']};
-const INAMES={helm:['Eisenhaube','Aschenhelm','Rabenmaske'],chest:['Kettenhemd','Schuppenpanzer','Lederwams'],boots:['Wanderstiefel','Schattentreter','Glutsohlen'],ring:['Kupferring','Mondring','Funkenreif']};
+/* Zusatzwerte: [Name, von, bis, Einheit, fest]. fest = wächst nicht mit dem Akt (Prozentwerte, die sonst zu stark würden) */
+const AFF={arm:['Rüstung',6,16,''],life:['Leben',10,25,''],dmg:['Schaden',5,12,' %'],spd:['Tempo',4,8,' %',1],regen:['Regeneration',.5,1.5,'/s'],crit:['Krit-Chance',2,5,' %',1],
+  as:['Angriffstempo',3,7,' %',1],cdr:['schnellere Abklingzeit',3,7,' %',1],critd:['Krit-Schaden',8,18,' %',1],aoe:['Wirkungsbereich',4,9,' %',1],lpk:['Leben pro Kill',1,2.5,''],
+  dfire:['Feuerschaden',6,13,' %'],dcold:['Kälteschaden',6,13,' %'],dchain:['Blitz- und Kettenschaden',6,13,' %'],dmelee:['Nahkampfschaden',6,13,' %'],dproj:['Geschossschaden',6,13,' %'],darea:['Flächenschaden',6,13,' %']};
+const AFFW={arm:1,life:1,dmg:3,spd:3,regen:10,crit:4,as:4,cdr:4,critd:1.2,aoe:2.5,lpk:6,dfire:1.6,dcold:1.6,dchain:1.6,dmelee:1.6,dproj:1.6,darea:1.6};
+const INAMES={helm:['Eisenhaube','Aschenhelm','Rabenmaske'],chest:['Kettenhemd','Schuppenpanzer','Lederwams'],boots:['Wanderstiefel','Schattentreter','Glutsohlen']};
+/* Ringe haben verschiedene Grundwerte */
+const RINGB=[['Kupferring','dmg',4,8],['Mondring','life',8,16],['Funkenreif','crit',2,4],['Taktring','as',3,5],['Uhrwerkring','cdr',3,5],['Glutring','dfire',6,10],['Frostring','dcold',6,10],['Sturmring','dchain',6,10],['Schlagring','dmelee',6,10],['Zielring','dproj',6,10]];
 const PRE=['Des Bitfürsten','Der Schleife','Des Compilers','Des Routers','Der Chiffre','Des Schlüssels'];
-const rnd=(k,v)=>k==='regen'?Math.round(v*10)/10:Math.round(v);
-function rollAff(sc){const k=pick(Object.keys(AFF)),f=AFF[k];return [k,rnd(k,rand(f[1],f[2])*(k==='crit'||k==='spd'?1:sc))]}
+const rnd=(k,v)=>k==='regen'?Math.round(v*10)/10:Math.round(v),affSc=(k,sc)=>AFF[k][4]?1:sc;
+function rollAff(sc,not=[]){const k=pick(Object.keys(AFF).filter(k=>!not.includes(k))),f=AFF[k];return [k,rnd(k,rand(f[1],f[2])*affSc(k,sc))]}
 /* Einzigartige Gegenstände: Pioniere der Informatik. lb = Gebiet, in dem sie bevorzugt fallen */
 const UNIQ={
   zuse:{n:'Zuses Relaispanzer',slot:'chest',lb:0,base:{arm:30,life:20},fx:{proj:1},e:'+1 Geschoss für alle Geschoss-Fähigkeiten',lore:'Konrad Zuse stellte 1941 in Berlin die Z3 vor, den ersten funktionsfähigen, frei programmierbaren Rechner.'},
@@ -675,7 +682,7 @@ const UNIQ={
   dijkstra:{n:'Dijkstras Wegfinder',slot:'boots',lb:2,base:{arm:10,spd:6},fx:{spd:.12},u:1,e:'+12 % Tempo, Dash lädt 40 % schneller',lore:'Edsger Dijkstra fand 1956 einen Algorithmus für kürzeste Wege in Graphen, nach eigener Aussage in zwanzig Minuten.'},
   hopper:{n:'Hoppers Motte',slot:'helm',lb:3,base:{arm:12,life:15},u:1,e:'Treffer verbuggen Gegner: 3 s lang 20 % mehr Schaden',lore:'Grace Hoppers Team fand 1947 eine Motte im Relais des Mark II und klebte sie als „ersten echten Bug“ ins Logbuch.'},
   hamilton:{n:'Hamiltons Prioritätshelm',slot:'helm',lb:3,base:{arm:16,life:20},u:1,e:'Unter 35 % Leben erleidest du 50 % weniger Schaden',lore:'Margaret Hamilton prägte den Begriff Software Engineering. Ihre Software rettete 1969 die Mondlandung, weil sie Wichtiges zuerst erledigte.'},
-  liskov:{n:'Liskovs Ersetzungsharnisch',slot:'chest',lb:3,base:{arm:36},fx:{lifeMul:.12},e:'+12 % mehr Leben',lore:'Barbara Liskov formulierte 1987 das Ersetzungsprinzip: Ein Objekt einer Unterklasse muss sich überall wie eines der Oberklasse verwenden lassen.'},
+  liskov:{n:'Liskovs Ersetzungsharnisch',slot:'chest',lb:3,base:{arm:36},fx:{lifeMul:.12},u:1,e:'+12 % mehr Leben. Heiltränke heilen 15 % mehr.',lore:'Barbara Liskov formulierte 1987 das Ersetzungsprinzip: Ein Objekt einer Unterklasse muss sich überall wie eines der Oberklasse verwenden lassen.'},
   chomsky:{n:'Chomskys Grammatikkrone',slot:'helm',lb:4,base:{arm:10,life:10},fx:{area:.25},e:'+25 % Wirkungsbereich',lore:'Noam Chomsky ordnete 1956 formale Grammatiken in eine Hierarchie, die heute seinen Namen trägt.'},
   bernerslee:{n:'Berners-Lees Netzgewand',slot:'chest',lb:5,base:{arm:22,life:15},fx:{chain:2},e:'Ketten springen 2-mal weiter',lore:'Tim Berners-Lee erfand 1989 am CERN das World Wide Web mit HTML, HTTP und URLs.'},
   diffie:{n:'Diffie-Hellmans Schlüsselreif',slot:'ring',lb:6,base:{dmg:6,life:10},u:1,e:'Jeder Kill heilt 2 % deines Lebens',lore:'Whitfield Diffie und Martin Hellman zeigten 1976, wie zwei Fremde über eine abgehörte Leitung einen gemeinsamen Schlüssel vereinbaren.'},
@@ -688,41 +695,60 @@ const UNIQ={
   backus:{n:'Backus’ Notationsreif',slot:'ring',lb:4,base:{dmg:6,life:8},fx:{chain:1,'inc.chain':.2},e:'Ketten springen 1-mal öfter, +20 % Kettenschaden',lore:'John Backus leitete 1957 die Entwicklung von Fortran und beschrieb 1959 Grammatiken in der heutigen Backus-Naur-Form.'},
   lamarr:{n:'Lamarrs Frequenzring',slot:'ring',lb:5,base:{dmg:6,spd:3},fx:{as:.12},e:'+12 % Tempo der Auto-Attacken',lore:'Hedy Lamarr ließ sich 1942 mit George Antheil das Frequenzsprungverfahren patentieren, eine Grundlage späterer Funktechnik.'},
   rsa:{n:'RSA-Siegel',slot:'helm',lb:6,base:{arm:12,life:12},fx:{crit:.06,'inc.all':.06},e:'+6 % Krit-Chance, +6 % Schaden für alles',lore:'Ron Rivest, Adi Shamir und Leonard Adleman veröffentlichten 1977 das RSA-Verfahren mit öffentlichem und privatem Schlüssel.'},
-  chen:{n:'Chens Beziehungsharnisch',slot:'chest',lb:7,base:{arm:30,life:15},fx:{arm:30,regen:1},e:'+30 Rüstung, +1 Leben pro Sekunde',lore:'Peter Chen stellte 1976 das Entity-Relationship-Modell vor, mit dem man Datenbanken grafisch plant.'},
-  sparck:{n:'Spärck Jones’ Suchstiefel',slot:'boots',lb:8,base:{arm:8,spd:6},fx:{area:.15,spd:.06},e:'+15 % Wirkungsbereich, +6 % Tempo',lore:'Karen Spärck Jones zeigte 1972, dass seltene Wörter bei der Suche mehr zählen sollten. Die Idee steckt bis heute in Suchmaschinen.'}};
-function genUnique(lbA){const ks=Object.keys(UNIQ),own=Object.values(C.gear).filter(g=>g&&g.uid).map(g=>g.uid);
+  chen:{n:'Chens Beziehungsharnisch',slot:'chest',lb:7,base:{arm:30,life:15},fx:{arm:30,regen:1},u:1,e:'+30 Rüstung, +1 Leben pro Sekunde. Jeder Gegner in deiner Nähe senkt erlittenen Schaden um 4 % (höchstens 20 %).',lore:'Peter Chen stellte 1976 das Entity-Relationship-Modell vor, mit dem man Datenbanken grafisch plant.'},
+  sparck:{n:'Spärck Jones’ Suchstiefel',slot:'boots',lb:8,base:{arm:8,spd:6},fx:{area:.15,spd:.06},u:1,e:'+15 % Wirkungsbereich, +6 % Tempo. Seltene Gegner (Elite) erleiden 20 % mehr Schaden.',lore:'Karen Spärck Jones zeigte 1972, dass seltene Wörter bei der Suche mehr zählen sollten. Die Idee steckt bis heute in Suchmaschinen.'},
+  /* Unikate mit eigener Mechanik. wt = Waffen- oder Nebenhandart */
+  hamming:{n:'Hammings Prüfschild',slot:'off',wt:'schild',lb:0,base:{arm:20,life:25},u:1,e:'Dornen-Aura: Gegner in deiner Nähe erleiden pro Sekunde Schaden in Höhe von 8 % deines maximalen Lebens.',lore:'Richard Hamming entwickelte 1950 Codes, die Übertragungsfehler nicht nur erkennen, sondern selbst korrigieren.'},
+  moore:{n:'Moores Verdopplungsstab',slot:'weapon',wt:'stab',lb:0,base:{dmg:24},u:1,e:'Feuerball verschießt 3 zusätzliche Feuerbälle im Fächer (je 50 % Schaden).',lore:'Gordon Moore sagte 1965 voraus, dass sich die Zahl der Bauteile auf einem Chip regelmäßig verdoppelt. Das Mooresche Gesetz galt jahrzehntelang.'},
+  bresenham:{n:'Bresenhams Linienläufer',slot:'boots',lb:1,base:{arm:9,spd:6},u:1,e:'Flammenspur: Beim Laufen hinterlässt du brennenden Boden, der Gegner 2,5 s lang verbrennt.',lore:'Jack Bresenham fand 1962 ein Verfahren, das gerade Linien nur mit ganzen Zahlen Pixel für Pixel aufs Raster zeichnet.'},
+  boole:{n:'Booles Dreiklang',slot:'weapon',wt:'zweihand',lb:0,base:{dmg:26},u:1,e:'Jeder 3. Schwerthieb löst eine Schockwelle rund um dich aus.',lore:'George Boole zeigte 1854, dass sich logisches Schließen mit UND, ODER und NICHT wie Rechnen betreiben lässt.'},
+  mandelbrot:{n:'Mandelbrots Splitterbogen',slot:'weapon',wt:'bogen',lb:1,base:{dmg:22},u:1,e:'Splitterpfeile: Pfeile zerspringen beim ersten Treffer in 3 Splitter (je 40 % Schaden).',lore:'Benoît Mandelbrot prägte 1975 das Wort Fraktal für Formen, die im Kleinen so aussehen wie im Großen. Am Computer wurden sie sichtbar.'},
+  erlang:{n:'Erlangs Warteschlangenköcher',slot:'off',wt:'koecher',lb:2,base:{dmg:8,crit:3},u:1,e:'Jeder Kill löst mit 25 % Chance sofort eine Extra-Salve deiner Waffe aus.',lore:'Agner Krarup Erlang berechnete ab 1909, wie viele Leitungen eine Telefonvermittlung braucht. Daraus entstand die Warteschlangentheorie.'},
+  coffman:{n:'Coffmans Verklemmungshelm',slot:'helm',lb:3,base:{arm:14,life:18},u:1,e:'Fällt dein Leben unter 35 %, erstarren alle Gegner in der Nähe für 3 s (alle 30 s).',lore:'Edward Coffman nannte 1971 vier Bedingungen, unter denen sich Prozesse gegenseitig blockieren. Fehlt eine, gibt es keine Verklemmung.'},
+  sutherland:{n:'Sutherlands Lichtklinge',slot:'weapon',wt:'schwert',lb:3,base:{dmg:17},u:1,e:'Jeder Schwerthieb, der trifft, schickt eine Lichtklinge los. Sie durchschlägt alle Gegner (50 % Schaden).',lore:'Ivan Sutherland schrieb 1963 Sketchpad. Mit einem Lichtgriffel zeichnete man direkt auf den Bildschirm, der Anfang der Computergrafik.'},
+  mccarthy:{n:'McCarthys Rekursionsarmbrust',slot:'weapon',wt:'armbrust',lb:4,base:{dmg:24},u:1,e:'Bolzen kehren am Ende ihrer Bahn zu dir zurück und treffen noch einmal.',lore:'John McCarthy entwarf 1958 die Sprache Lisp, in der Funktionen sich selbst aufrufen. 1955 prägte er den Begriff „künstliche Intelligenz“.'},
+  metcalfe:{n:'Metcalfes Äthergewand',slot:'chest',lb:5,base:{arm:24,life:18},u:1,e:'Wirst du getroffen, springt ein Kettenblitz auf bis zu 5 Gegner über (einmal pro Sekunde).',lore:'Robert Metcalfe entwickelte 1973 bei Xerox PARC das Ethernet. Der Name erinnert an den Äther, den man einst als Träger aller Wellen vermutete.'},
+  abramson:{n:'Abramsons ALOHA-Rute',slot:'weapon',wt:'zauberstab',lb:5,base:{dmg:17},u:1,e:'Jeder 5. Schuss sendet zusätzlich 8 Geschosse ringsum in alle Richtungen.',lore:'Norman Abramson nahm 1971 auf Hawaii das ALOHAnet in Betrieb, das erste Funknetz für Datenpakete. Seine Ideen stecken in Ethernet und WLAN.'},
+  wilkes:{n:'Wilkes’ Zwischenspeicher',slot:'ring',lb:0,base:{cdr:5,life:10},u:1,e:'Aktive Fähigkeiten sind mit 20 % Chance sofort wieder bereit.',lore:'Maurice Wilkes baute 1949 den EDSAC und beschrieb 1965 einen kleinen, schnellen Zwischenspeicher vor dem Hauptspeicher: den Cache.'}};
+const uE=it=>it.uid&&UNIQ[it.uid]?UNIQ[it.uid].e:it.ue||'';
+/* Nebenhand-Unikate fallen nur, wenn sie zur getragenen Waffe passen (Schild: Einhand, Köcher: Bogen/Armbrust) */
+function genUnique(lbA,id){const own=[...Object.values(C.gear),...(C.bag||[])].filter(g=>g&&g.uid).map(g=>g.uid),ks=Object.keys(UNIQ).filter(k=>UNIQ[k].slot!=='off'||offOk(UNIQ[k].wt,C.gear.weapon));
   let pool=ks.filter(k=>UNIQ[k].lb===lbA&&!own.includes(k));if(!pool.length||R()<.35)pool=ks.filter(k=>!own.includes(k));if(!pool.length)pool=ks;
-  const k=pick(pool),U=UNIQ[k],sc=1+TIER()*.5,base={};for(const [a,v] of Object.entries(U.base))base[a]=rnd(a,v*(a==='crit'||a==='spd'?1:sc));
-  return {slot:U.slot,rar:3,base,aff:[],q:0,sc,name:U.n,uid:k,lore:U.lore,ue:U.e}}
+  const k=id||pick(pool),U=UNIQ[k],sc=1+TIER()*.5,base={};for(const [a,v] of Object.entries(U.base))base[a]=rnd(a,v*affSc(a,sc));
+  const it={slot:U.slot,rar:3,base,aff:[],q:0,sc,name:U.n,uid:k,lore:U.lore,ue:U.e};if(U.wt)it.wt=U.wt;return it}
 function genItem(rar,lvlA,slot_,wt_){const slot=slot_||pick(Object.keys(SLOTS)),wt=slot==='weapon'?wt_||pick(Object.keys(WPN)):slot==='off'?wt_||pick(Object.keys(OFF)):null,sc=(1+(lvlA??TIER())*.5)*(1+rar*.25),base={},aff=[];
-  const k2=slot==='weapon'&&WPN[wt].h===2?1.5:1;for(const [k,a,b] of slot==='off'?OFF[wt].base:SLOTS[slot][1])base[k]=rnd(k,(base[k]||0)+rand(a,b)*sc*k2);
-  for(let i=0;i<rar;i++)aff.push(rollAff(sc));
-  const it={slot,rar,base,aff,q:0,sc,name:wt?pick((WPN[wt]||OFF[wt]).nm):pick(INAMES[slot])};if(wt)it.wt=wt;setRar(it);return it}
+  const k2=slot==='weapon'&&WPN[wt].h===2?1.5:1;const rb=slot==='ring'?pick(RINGB):null;
+  for(const [k,a,b] of rb?[rb.slice(1)]:slot==='off'?OFF[wt].base:SLOTS[slot][1])base[k]=rnd(k,(base[k]||0)+rand(a,b)*affSc(k,sc)*k2);
+  for(let i=0;i<rar;i++)aff.push(rollAff(sc,aff.map(a=>a[0])));
+  const it={slot,rar,base,aff,q:0,sc,name:wt?pick((WPN[wt]||OFF[wt]).nm):rb?rb[0]:pick(INAMES[slot])};if(wt)it.wt=wt;setRar(it);return it}
 function setRar(it){if(it.uid)return;it.rar=Math.min(2,it.aff.length);if(it.rar===2&&!it.name.includes(':'))it.name=pick(PRE)+': '+it.name}
 function istats(it){if(!it.base){it.base=it.stats||{};it.aff=[];it.q=0;it.sc=1;delete it.stats}
   const st={};for(const [k,v] of [...Object.entries(it.base),...it.aff])st[k]=(st[k]||0)+v;for(const k in st)st[k]=rnd(k,st[k]*(1+.1*(it.q||0)));return st}
-const score=it=>it?Object.entries(istats(it)).reduce((s,[k,v])=>s+v*({arm:1,life:1,dmg:3,spd:3,regen:10,crit:4}[k]),0)+(it.uid?60:0):0;
-const idesc=it=>Object.entries(istats(it)).map(([k,v])=>'+'+String(v).replace('.',',')+AFF[k][3]+' '+AFF[k][0]).join(', ')+(it.ue?' · '+it.ue:'')+(it.q?' · geläutert '+it.q+'/3':'');
-function calcG(){const G={arm:0,life:0,dmg:0,spd:0,regen:0,crit:0};for(const s in C.gear)for(const [k,v] of Object.entries(istats(C.gear[s])))G[k]+=v;P.G=G;P.hp=Math.min(P.hp,MX());
+const score=it=>it?Object.entries(istats(it)).reduce((s,[k,v])=>s+v*(AFFW[k]||0),0)+(it.uid?60:0):0;
+const affTxt=(k,v)=>'+'+String(v).replace('.',',')+AFF[k][3]+' '+AFF[k][0];
+const idesc=it=>Object.entries(istats(it)).map(([k,v])=>affTxt(k,v)).join(', ')+(uE(it)?' · '+uE(it):'')+(it.q?' · geläutert '+it.q+'/3':'');
+const G0=()=>Object.fromEntries(Object.keys(AFF).map(k=>[k,0]));
+function calcG(){const G=G0();for(const s in C.gear)if(C.gear[s])for(const [k,v] of Object.entries(istats(C.gear[s])))G[k]+=v;P.G=G;P.hp=Math.min(P.hp,MX());
   $('gear').innerHTML=Object.keys(SLOTS).map(s=>{const it=C.gear[s];return it?`<div style="color:${RC[it.rar]}">${esc(it.name)} <span style="opacity:.75">${esc(idesc(it))}</span></div>`:''}).join('')+
     (Object.keys(C.asc).length?`<div style="color:var(--gold)">Aufstieg: ${ASCT.filter(c=>c.nodes.some(n=>C.asc[n[0]])).map(c=>c.n).join(', ')}</div>`:'')+(ARM()?`<div>Schadensreduktion ${Math.round(ARM()/(ARM()+100)*100)} %</div>`:'');
   const ge=$('gear');ge.classList.remove('quiet');clearTimeout(calcG.t);calcG.t=setTimeout(()=>ge.classList.add('quiet'),6000)}
 function cmpTxt(it){const a=istats(it),cur=C.gear[it.slot],b=cur?istats(cur):{},out=[];
-  for(const k of new Set([...Object.keys(a),...Object.keys(b)])){const d=rnd(k,(a[k]||0)-(b[k]||0));if(d)out.push((d>0?'▲ +':'▼ ')+String(d).replace('.',',')+AFF[k][3]+' '+AFF[k][0])}
+  for(const k of new Set([...Object.keys(a),...Object.keys(b)])){const d=rnd(k,(a[k]||0)-(b[k]||0));if(d)out.push((d>0?'▲ ':'▼ ')+affTxt(k,d).replace('+-','−'))}
   return out.length?out.join('  '):'gleichwertig'}
 const fitsGear=it=>it.slot==='weapon'?!C.gear.weapon||C.gear.weapon.wt===it.wt:it.slot==='off'?offOk(it.wt,C.gear.weapon)&&(!C.gear.off||C.gear.off.wt===it.wt):true;
 function gainItem(it){const cur=C.gear[it.slot];sfx('item');
-  if(fitsGear(it)&&score(it)>score(cur)){const ct=cmpTxt(it);C.gear[it.slot]=it;if(it.uid||cur&&cur.uid)refreshP();else calcG();toast('Angelegt: '+it.name+' · '+(it.uid?it.ue:ct),RC[it.rar]);if(it.uid)banner(it.name,it.lore)}
+  if(fitsGear(it)&&score(it)>score(cur)){const ct=cmpTxt(it);C.gear[it.slot]=it;if(it.uid||cur&&cur.uid)refreshP();else calcG();toast('Angelegt: '+it.name+' · '+(it.uid?uE(it):ct),RC[it.rar]);if(it.uid)banner(it.name,it.lore)}
   else{toBag(it);toast(it.name+' → Rucksack (verkaufen beim Händler)',RC[it.rar])}
   if(fitsGear(it)&&score(it)>score(cur)&&cur)toBag(cur)}
 function equip(it){const cur=C.gear[it.slot];C.gear[it.slot]=it;if(cur)toBag(cur);
-  if(it.slot==='weapon'){const o=C.gear.off;if(o&&!offOk(o.wt,it)){C.gear.off=null;toBag(o)}syncWeapon()}buildVM()}
+  if(it.slot==='weapon'){const o=C.gear.off;if(o&&!offOk(o.wt,it)){delete C.gear.off;toBag(o)}syncWeapon()}buildVM()}
 const equipErr=it=>it.slot==='off'&&!offOk(it.wt,C.gear.weapon)?(it.wt==='schild'?'Ein Schild passt nur zu Einhandwaffen.':'Ein Köcher passt nur zu Bogen oder Armbrust.'):'';
 function syncWeapon(){const w=C.gear.weapon;if(!w)return;const sk=WPN[w.wt].sk,a=C.auto[0];if(a&&a.wpn&&a.id===sk)return;
   let sup=[null];if(a&&a.wpn){sup=a.sup.map(s=>{if(s&&!fits(s,sk)){C.inv.push({s});return null}return s})}else if(a)C.inv.push(a);
   C.auto[0]={id:sk,sup,wpn:1};if(P&&state!=='char'&&state!=='menu')applyGems()}
 function toBag(it){C.bag=C.bag||[];C.bag.push(it);if(C.bag.length>bagMax()){let w=0;C.bag.forEach((b,i)=>{if(score(b)<score(C.bag[w]))w=i});const [m]=C.bag.splice(w,1),g=sellP(m);C.gold+=g;if(run)run.gold+=g;toast('Rucksack voll: '+m.name+' eingeschmolzen, +'+g+' Gold',RC[m.rar])}}
-const sellP=it=>Math.round((12+it.rar*30+(it.uid?120:0))*(it.sc||1)),gemP=g=>g.s?40:90;
+/* Verkauf bringt rund 30 % des Kaufpreises. Fähigkeiten werden mit jedem Akt teurer. */
+const sellP=it=>Math.round(buyP(it)*.3),gemBuy=g=>Math.round((g.s?12:30)*(1+.3*C.maxArea))*10,gemP=g=>Math.round(gemBuy(g)*.3);
 function randOrb(){let r=R()*Object.values(ORBS).reduce((a,o)=>a+o.w,0);for(const [k,o] of Object.entries(ORBS)){if((r-=o.w)<=0)return k}return 'aug'}
 function gainOrb(k){C.orbs[k]++;sfx('item');toast(ORBS[k].n+(unl('craft')?' · K für die Werkbank':' · nutzbar '+lockTxt('craft')),ORBS[k].col)}
 function gainScr(id){sfx('item');if(hasS(id)){C.gold+=100;toast('Schriftrolle schon bekannt: +100 Gold','#f0e0b0');return}const first=!unl('labor');C.scr.push(id);save();
@@ -754,14 +780,14 @@ function aimPoint(){const f=fwd(),c=cam.position;let d=20;if(f.y<-.04)d=Math.min
 const dns=[];
 function dmgNum(p,txt,col,sz){if(dns.length>45)dns.shift().el.remove();const el=document.createElement('div');el.className='dn';el.textContent=txt;el.style.color=col;if(sz)el.style.fontSize=sz+'px';$('dn').appendChild(el);
   dns.push({el,p:p.clone().add(new V3(rand(-.3,.3),0,rand(-.3,.3))),life:.8})}
-const dmgOf=(g,base)=>{let inc=1+P.inc.all;for(const t of g.sk.tags)inc+=P.inc[t]||0;return base*DM()*g.m.dmg*LV()*Math.max(.1,inc)};
+const dmgOf=(g,base)=>{let inc=1+P.inc.all;for(const t of g.sk.tags)inc+=(P.inc[t]||0)+(P.G['d'+t]||0)/100;return base*DM()*g.m.dmg*LV()*Math.max(.1,inc)};
 function applyFx(fx){for(const [k,v] of Object.entries(fx)){if(k.startsWith('inc.'))P.inc[k.slice(4)]+=v;
   else({life:()=>P.max+=v,lifeMul:()=>P.lifeMul+=v,arm:()=>P.arm+=v,as:()=>P.as*=1+v,cdr:()=>P.cdr*=1-v,spd:()=>P.spd*=1+v,crit:()=>P.crit+=v,regen:()=>P.regen+=v,
     proj:()=>P.proj+=v,chain:()=>P.chain+=v,area:()=>P.area*=1+v,more:()=>P.dmg*=1+v,taken:()=>P.taken*=1+v,noRegen:()=>P.noRegen=1,kill:()=>P.onKill+=v,
     flask:()=>P.flaskMax+=v,mleech:()=>P.mleech+=v}[k]||(()=>0))()}}
-function damage(e,a,col='#fff'){if(e.dead)return 0;const crit=R()<P.crit+P.G.crit/100;if(crit)a*=2;if(e.armored)a*=.5;if(e.bugT>0)a*=1.2;a=Math.max(1,Math.round(a));e.hp-=a;e.hitT=.1;if(crit)spark(chest(e),0xffd23b,5,5,{life:.25,size:.12});
+function damage(e,a,col='#fff'){if(e.dead)return 0;const crit=R()<P.crit+P.G.crit/100;if(crit)a*=2+P.G.critd/100;if(e.armored)a*=.5;if(e.bugT>0)a*=1.2;a=Math.max(1,Math.round(a));e.hp-=a;e.hitT=.1;if(crit)spark(chest(e),0xffd23b,5,5,{life:.25,size:.12});
   dmgNum(chest(e).setY(e.g.position.y+e.h+.2),a+(crit?'!':''),crit?'#ffd23b':col);sfx('hit');if(e.hp<=0)kill(e);return a}
-function hit(e,a,col,g){if(e.dead)return;if(P.U.hopper)e.bugT=3;if(P.U.turing&&!e.boss&&R()<.08)e.stopT=1.5;if(g){if(g.m.luck)e.luck=1;if(g.m.chill||g.sk&&g.sk.tags.includes('cold'))e.slowT=Math.max(e.slowT,2)}if(P.K.frost2&&e.slowT>0)a*=1.25;
+function hit(e,a,col,g){if(e.dead)return;if(P.U.hopper)e.bugT=3;if(P.U.sparck&&e.elite)a*=1.2;if(P.U.turing&&!e.boss&&R()<.08)e.stopT=1.5;if(g){if(g.m.luck)e.luck=1;if(g.m.chill||g.sk&&g.sk.tags.includes('cold'))e.slowT=Math.max(e.slowT,2)}if(P.K.frost2&&e.slowT>0)a*=1.25;
   const d=damage(e,a,col);if(g&&g.m.burn&&!e.dead)e.dots.push({dps:d*g.m.burn/3,t:3});
   const lch=(P.U.weizenbaum?.03:0)+(g?g.m.leech:0)+(g&&g.sk.tags.includes('melee')?P.mleech:0);if(lch)P.hp=Math.min(MX(),P.hp+d*lch)}
 function kill(e){
@@ -769,7 +795,8 @@ function kill(e){
   {const cp=chest(e);debris(cp,e.D.skin,e.boss?30:7,5);debris(cp,e.D.body,e.boss?20:5,4);spark(cp,e.D.eye,e.boss?30:6,3,{life:.4});spark(cp,0xffffff,1,0,{up:2.5,grav:-1,life:.9,size:.18});
    if(e.elite||e.boss){flash(cp,e.boss?0xff6a5e:0xffd23b,3,.4);addShake(e.boss?.5:.15);puff(cp,0xffe0a0,e.boss?9:4,.4);hstop=e.boss?.12:.05}}
   const x=e.g.position.x,z=e.g.position.z;
-  if(P.U.diffie)P.hp=Math.min(MX(),P.hp+MX()*.02);if(P.onKill)P.hp=Math.min(MX(),P.hp+P.onKill);
+  if(P.U.diffie)P.hp=Math.min(MX(),P.hp+MX()*.02);if(P.onKill||P.G.lpk)P.hp=Math.min(MX(),P.hp+P.onKill+P.G.lpk);
+  if(P.U.erlang&&RT.auto[0]&&!(P.erT>0)&&R()<.25){P.erT=.3;const rt=RT.auto[0];later.push({t:.08,f:()=>{SKF[rt.id](rt);spark(muzzle(),0x9dff8a,8,2,{life:.3,size:.1})}})}
   if(P.K.reaper&&run.kills%10===0){P.hp=Math.min(MX(),P.hp+MX()*.1);P.reapK=Math.min(1.4,(P.reapK||1)+.02)}
   if(++P.flaskKills>=12||e.elite||e.boss){P.flaskKills=0;if(P.flask<P.flaskMax)P.flask++}
   if(P.K.pyro3&&e.dots.length)explodeAt(chest(e),2.5,dmgOf({m:DEFG.m,sk:{tags:['fire','area']}},30),null,true,true);
@@ -801,7 +828,10 @@ function bossDown(e,x,z,lk){$('bossbar').hidden=true;for(const m of enemies)if(m
   else if(unl('tree')){spawnShrine('asc',x,z);phase='asc';banner(e.bn+' ist besiegt','Der goldene Aufstiegsschrein ist erschienen')}else{banner(e.bn+' ist besiegt','');openPortal()}
 }
 function hurt(d){if(P.inv>0||state!=='play')return;vmBlock=.35;d*=100/(100+ARM())*P.taken*easyK()*(P.pauseT>0?.5:1);if(P.K.iron&&P.hp<MX()*.35)d*=.6;if(P.U.hamilton&&P.hp<MX()*.35)d*=.5;
-  P.hp-=d;P.inv=.4;sfx('hurt');addShake(.22);$('vig').style.opacity=1;setTimeout(()=>$('vig').style.opacity=0,180);
+  if(P.U.chen)d*=1-Math.min(.2,.04*nearList(P.x,P.z,6).length);
+  P.hp-=d;P.inv=.4;
+  if(P.U.metcalfe&&!(P.metT>0)){P.metT=1;const t=closest(12);if(t)chainFrom(t,4+P.chain,new V3(P.x,P.gy+1.2,P.z),UG.chain,35)}
+  if(P.U.coffman&&P.hp>0&&P.hp<MX()*.35&&!(P.cofT>0)){P.cofT=30;for(const e of nearList(P.x,P.z,11)){if(e.boss)e.slowT=Math.max(e.slowT,3);else e.stopT=3;spark(chest(e),0x9fe3ff,6,2,{life:.5,size:.12})}ring(P.x,P.z,11,0x9fe3ff,.6,true);sfx('nova');toast('Verklemmung! Die Gegner erstarren.','#9fe3ff')}sfx('hurt');addShake(.22);$('vig').style.opacity=1;setTimeout(()=>$('vig').style.opacity=0,180);
   if(P.hp<=0&&P.K.iron3&&!P.lastStand){P.lastStand=1;P.hp=MX()*.3;P.inv=1.5;toast('Notfallplan!','#9dff8a');return}
   if(P.hp<=0)end(false)}
 function addFx(obj,life,upd,shared){scene.add(obj);fx.push({obj,life,max:life,upd,shared})}
@@ -818,11 +848,15 @@ function beam(a,b,col){const pts=[a];for(let j=1;j<4;j++){const q=a.clone().lerp
 const BOLTM=mat(0xffe8ff,1),FIREM=mat(0xffc06a,1),EPM=mat(0xb8ffb0,1),ARRM=mat(0x9dff8a,1),ORBM=mat(0xd8f4ff,1);
 const GA=glow(0xb07bff,1).material,GF=glow(0xff7a2a,1).material,GE=glow(0x7dff7a,1).material,GO=glow(0x7ad8ff,1).material,FIREG=new T.SphereGeometry(.28,8,6);
 const gsp=(m,size)=>{const q=new T.Sprite(m);q.scale.setScalar(size);return q};
-function bolt(g,e,base,kind,from){const o=from||muzzle(),ar=kind==='arrow'||kind==='xbow',sp=kind==='fire'?24:ar?44:30,v=chest(e).sub(o).normalize().multiplyScalar(sp);
+/* Hilfen für Unikate: Richtung relativ zur Blickrichtung, nächster Gegner, Schadensarten ohne Verstärker */
+const dirAt=a=>new V3(-Math.sin(P.yaw+a),0,-Math.cos(P.yaw+a)),UG={fire:{m:DEFG.m,sk:{tags:['fire','area']}},chain:{m:DEFG.m,sk:{tags:['chain']}},melee:{m:DEFG.m,sk:{tags:['melee','area']}}};
+function closest(r){let b=null,bd=r;for(const e of enemies){if(e.dead)continue;const d=Math.hypot(e.g.position.x-P.x,e.g.position.z-P.z);if(d<bd){bd=d;b=e}}return b}
+/* Geschoss auf einen Gegner e oder in eine feste Richtung dir. Gibt das Geschoss zurück. */
+function bolt(g,e,base,kind,from,dir){const o=from||muzzle(),ar=kind==='arrow'||kind==='xbow',sp=kind==='fire'?24:ar?44:30,v=(dir?dir.clone():chest(e).sub(o)).normalize().multiplyScalar(sp);
   if(ar){const m=new T.Mesh(BOX,kind==='xbow'?FIREM:ARRM);m.scale.set(.07,.07,kind==='xbow'?.8:.65);m.position.copy(o);m.lookAt(o.clone().add(v));scene.add(m);
-    bolts.push({m,v,sp,life:1.2,dmg:dmgOf(g,base),pierce:g.m.pierce+P.pierce+(kind==='xbow'?2:1),chain:g.m.chain,hit:new Set(),k:kind,g,ar:1});return}
+    bolts.push({m,v,sp,life:1.2,dmg:dmgOf(g,base),pierce:g.m.pierce+P.pierce+(kind==='xbow'?2:1),chain:g.m.chain,hit:new Set(),k:kind,g,ar:1});return bolts[bolts.length-1]}
   const m=kind==='fire'?new T.Mesh(FIREG,FIREM):new T.Mesh(BOX,BOLTM);if(kind!=='fire')m.scale.setScalar(.16);m.add(kind==='fire'?gsp(GF,2.6):gsp(GA,7));m.position.copy(o);scene.add(m);
-  bolts.push({m,v,sp,life:1.3,dmg:dmgOf(g,base),pierce:g.m.pierce+P.pierce,chain:kind==='fire'?0:g.m.chain,hit:new Set(),k:kind,g})}
+  bolts.push({m,v,sp,life:1.3,dmg:dmgOf(g,base),pierce:g.m.pierce+P.pierce,chain:kind==='fire'?0:g.m.chain,hit:new Set(),k:kind,g});return bolts[bolts.length-1]}
 function explodeAt(p,r,dmg,g,fire,second){if(!second)sfx('fire');
   for(const e of nearList(p.x,p.z,r+2.5))if(Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z)<r+e.r)hit(e,dmg,'#ffb35a',g);
   const col=fire?0xff6a1a:0x9fe3ff,hot=fire?0xffd08a:0xdff6ff,q=p.clone();q.y=Math.max(q.y,ht(q.x,q.z)+.3);
@@ -841,31 +875,35 @@ function chainFrom(first,jumps,from,g,base){sfx('zap');const seen=new Set(),pts=
 function ring(x,z,r,col,life,grow){const m=new T.Mesh(RINGG,ADD(col));m.material.depthTest=false;m.renderOrder=2;m.rotation.x=-Math.PI/2;m.position.set(x,ht(x,z)+.15,z);
   addFx(m,life,(o,k)=>{o.scale.setScalar(grow?1+(1-k)*(r-1):r);o.material.opacity=grow?k:.4+.4*Math.sin(k*30)},'mat')}
 const SKF={
-  arcane(g){const ts=targets(Math.max(1,1+g.m.proj+P.proj),24);if(!ts.length)return false;ts.forEach(e=>bolt(g,e,12,'arcane'));sfx('shot');kick=Math.max(kick,.6)},
-  arrow(g){const ts=targets(Math.max(1,1+g.m.proj+P.proj),26);if(!ts.length)return false;ts.forEach(e=>bolt(g,e,14,'arrow'));sfx('shot');kick=Math.max(kick,.5)},
-  xbow(g){const ts=targets(Math.max(1,1+Math.floor((g.m.proj+P.proj)/2)),28);if(!ts.length)return false;ts.forEach(e=>bolt(g,e,36,'xbow'));sfx('shot');kick=1},
-  fireball(g){const ts=targets(Math.max(1,1+Math.floor((g.m.proj+P.proj)/2)),22);if(!ts.length)return false;ts.forEach(e=>bolt(g,e,30,'fire'));sfx('fire');kick=1},
+  arcane(g){const ts=targets(Math.max(1,1+g.m.proj+P.proj),24);if(!ts.length)return false;ts.forEach(e=>bolt(g,e,12,'arcane'));sfx('shot');kick=Math.max(kick,.6);
+    if(P.U.abramson&&g===RT.auto[0]&&(P.abN=(P.abN||0)+1)%5===0){for(let i=0;i<8;i++)bolt(g,null,12,'arcane',null,dirAt(i/8*TAU+.2));ring(P.x,P.z,2,0xb07bff,.3,true)}},
+  arrow(g){const ts=targets(Math.max(1,1+g.m.proj+P.proj),26);if(!ts.length)return false;ts.forEach(e=>{const b=bolt(g,e,14,'arrow');if(P.U.mandelbrot)b.split=1});sfx('shot');kick=Math.max(kick,.5)},
+  xbow(g){const ts=targets(Math.max(1,1+Math.floor((g.m.proj+P.proj)/2)),28);if(!ts.length)return false;ts.forEach(e=>{const b=bolt(g,e,36,'xbow');if(P.U.mccarthy)b.ret=1});sfx('shot');kick=1},
+  fireball(g){const ts=targets(Math.max(1,1+Math.floor((g.m.proj+P.proj)/2)),22);if(!ts.length)return false;ts.forEach(e=>bolt(g,e,30,'fire'));sfx('fire');kick=1;
+    if(P.U.moore)for(const a of [-.4,0,.4]){const d=chest(ts[0]).sub(muzzle()).setY(0).normalize(),c=Math.cos(a),s=Math.sin(a);bolt(g,null,15,'fire',null,new V3(d.x*c-d.z*s,.02,d.x*s+d.z*c))}},
   chainl(g){const t=targets(1,22)[0];if(!t)return false;chainFrom(t,3+P.chain+g.m.chain,muzzle(),g,26);kick=1},
-  slash(g){const f=fwd2(),r=3.4*g.m.area*P.area;let any=false;
+  slash(g){const f=fwd2(),r=3.4*g.m.area*AR();let any=false;
     for(const e of enemies){const dx=e.g.position.x-P.x,dz=e.g.position.z-P.z,d=Math.hypot(dx,dz)||1;if(d<r+e.r&&(dx*f.x+dz*f.z)/d>.2){hit(e,dmgOf(g,30),'#fff',g);spark(chest(e),0xffffff,4,4,{life:.2,size:.1});any=true}}
     if(!any)return false;sfx('slash');
+    if(P.U.sutherland&&g===RT.auto[0]){const b=bolt(g,null,15,'arcane',new V3(P.x,P.gy+1.1,P.z),dirAt(0));b.pierce=99;b.chain=0;b.m.scale.set(1.5,.08,.3);b.blade=1;b.m.rotation.set(0,P.yaw,0)}
+    if(P.U.boole&&g===RT.auto[0]&&(P.boN=(P.boN||0)+1)%3===0){const rr=6.5*AR();for(const e of nearList(P.x,P.z,rr+2))if(Math.hypot(e.g.position.x-P.x,e.g.position.z-P.z)<rr+e.r)hit(e,dmgOf(g,40),'#ffe9a0',g);ring(P.x,P.z,rr,0xffe9a0,.45,true);ring(P.x,P.z,rr*.6,0xffffff,.3,true);addShake(.15);sfx('nova')}
     const grp=new T.Group(),m=new T.Mesh(new T.RingGeometry(r*.55,r,20,1,Math.PI/2-1.1,2.2),ADD(0xe8eeff,.9)),m2=new T.Mesh(new T.RingGeometry(r*.85,r,20,1,Math.PI/2-1.1,2.2),ADD(0xffffff,1));
     m.rotation.x=m2.rotation.x=-Math.PI/2;m2.position.y=.02;grp.add(m,m2);grp.position.set(P.x,P.gy+1,P.z);grp.rotation.y=P.yaw;
     addFx(grp,.2,(o,k)=>{o.children[0].material.opacity=k*.8;o.children[1].material.opacity=k;o.rotation.y=P.yaw+(k-.5)*.8});
     grp.geometry=m.geometry;grp.material=m.material},
-  nova(g){sfx('nova');const r=6*g.m.area*P.area;
+  nova(g){sfx('nova');const r=6*g.m.area*AR();
     for(const e of enemies){const dx=e.g.position.x-P.x,dz=e.g.position.z-P.z,d=Math.hypot(dx,dz);if(d<r+e.r){e.slowT=3.5;hit(e,dmgOf(g,22),'#9fe3ff',g);if(d>.01&&!e.boss){e.g.position.x+=dx/d*2;e.g.position.z+=dz/d*2}}}
     ring(P.x,P.z,r,0x9fe3ff,.5,true);ring(P.x,P.z,r*.7,0xdff6ff,.35,true);const c0=new V3(P.x,P.gy+.3,P.z);for(let i=0;i<36;i++){const a=i/36*TAU,q=new V3(P.x+Math.cos(a)*1.6,P.gy+.3,P.z+Math.sin(a)*1.6);SPK.a.length<SPK.n*pmax()&&SPK.a.push({x:q.x,y:q.y,z:q.z,vx:Math.cos(a)*r*2.4,vy:.5,vz:Math.sin(a)*r*2.4,life:.4,max:0,s:.14,g:0,c:0xbfefff})}puff(c0,0x9fe3ff,r*1.4,.35,.5);flash(c0,0x9fe3ff,2.5,.3);addShake(.06)},
   whirl(g){P.whirlT=3*(g.m.echo?2:1);P.whirlG=g;P.whirlTick=0;sfx('dash')},
-  meteor(g){const p=aimPoint(),r=5*g.m.area*P.area;ring(p.x,p.z,r,0xff5a3a,1.5,false);
+  meteor(g){const p=aimPoint(),r=5*g.m.area*AR();ring(p.x,p.z,r,0xff5a3a,1.5,false);
     const ball=new T.Mesh(new T.SphereGeometry(.9,10,8),FIREM);ball.add(gsp(GF,7));ball.position.set(p.x+6,p.y+24,p.z);addFx(ball,1.5,(o,k)=>{o.position.y=p.y+.5+k*24;o.position.x=p.x+k*6;spark(o.position,pick([0xff8a2a,0xffc04a,0xff4a1a]),3,1.5,{grav:-3,life:.6,size:.3})},true);
     later.push({t:1.5,f:()=>{const q=p.clone().setY(p.y+.5);explodeAt(q,r,dmgOf(g,130),g,true);addShake(.35);debris(q,0x3a2a22,14,8);spark(q,0xffd08a,30,r*4,{grav:4,life:.6,size:.2})}})},
   aura(g){P.auraOn=!P.auraOn;P.auraG=g;toast(P.auraOn?'Glutmantel an':'Glutmantel aus','#ff8a2a')},
   drain(g){const ts=targets(Math.max(1,3+g.m.proj+P.proj),22);if(!ts.length)return false;sfx('zap');
     ts.forEach(e=>{e.dots.push({dps:dmgOf(g,70)/4,t:4,heal:.5});if(g.m.luck)e.luck=1;if(g.m.chill)e.slowT=2;beam(muzzle(),chest(e),0xb07bff)})},
-  rain(g){rains.push({p:aimPoint(),t:2,acc:0,g});ring(rains[rains.length-1].p.x,rains[rains.length-1].p.z,5*g.m.area*P.area,0x9dff8a,2,false)},
+  rain(g){rains.push({p:aimPoint(),t:2,acc:0,g});ring(rains[rains.length-1].p.x,rains[rains.length-1].p.z,5*g.m.area*AR(),0x9dff8a,2,false)},
   ice(g){const ts=targets(Math.max(1,1+g.m.proj+P.proj),24);if(!ts.length)return false;ts.forEach(e=>bolt(g,e,10,'arcane'));sfx('shot');kick=Math.max(kick,.5)},
-  wave(g){const f=fwd2(),r=7*g.m.area*P.area;sfx('nova');for(const e of enemies){const dx=e.g.position.x-P.x,dz=e.g.position.z-P.z,d=Math.hypot(dx,dz)||1;
+  wave(g){const f=fwd2(),r=7*g.m.area*AR();sfx('nova');for(const e of enemies){const dx=e.g.position.x-P.x,dz=e.g.position.z-P.z,d=Math.hypot(dx,dz)||1;
       if(d<r+e.r&&(dx*f.x+dz*f.z)/d>.45){hit(e,dmgOf(g,45),'#fff',g);if(!e.boss){e.g.position.x+=dx/d*4;e.g.position.z+=dz/d*4}}}
     for(let i=0;i<24;i++){const a=P.yaw+(i/23-.5)*1.9,q=new V3(P.x-Math.sin(a)*r*.7,P.gy+.6,P.z-Math.cos(a)*r*.7);spark(q,0xe8eeff,1,3,{grav:0,life:.3,size:.14})}},
   pause(g){P.hp=Math.min(MX(),P.hp+MX()*.25);P.pauseT=3;sfx('heal');spark(new V3(P.x,P.gy+.3,P.z),0x9dff8a,24,1.5,{up:4,grav:0,life:.7,size:.12});toast('Kurze Pause: halber Schaden für 3 s','#9dff8a')},
@@ -879,12 +917,12 @@ function fire(rt,isAct){const r=SKF[rt.id](rt);if(r===false)return false;
   if(isAct)vmAnim('cast',.35);else if(rt===RT.auto[0]){const wt=vmKey.split('|')[0];vmAnim('atk',VMD[wt]||.25)}
   if(rt.m.echo&&!rt.sk.noEcho||!isAct&&P.U.lovelace&&R()<.25)later.push({t:isAct?.35:.25,f:()=>SKF[rt.id](rt)});return true}
 function castAct(i){const rt=RT.act[i];if(!rt||state!=='play'||rt.t>0)return;
-  if(fire(rt,true)){rt.cdMax=rt.sk.cd*Math.max(.35,P.cdr)/rt.m.rate;rt.t=rt.cdMax}}
-function dash(){if(DASH.t>0)return;vmBlock=.45;DASH.t=3*Math.max(.35,P.cdr)*(P.U.dijkstra?.6:1);const f=(keys.KeyW?1:0)-(keys.KeyS?1:0),r=(keys.KeyD?1:0)-(keys.KeyA?1:0);let mx=-Math.sin(P.yaw),mz=-Math.cos(P.yaw);
+  if(fire(rt,true)){rt.cdMax=rt.sk.cd*CDR()/rt.m.rate;rt.t=rt.cdMax;if(P.U.wilkes&&R()<.2){rt.t=.3;toast('Aus dem Zwischenspeicher: sofort wieder bereit','#7ad8ff')}}}
+function dash(){if(DASH.t>0)return;vmBlock=.45;DASH.t=3*CDR()*(P.U.dijkstra?.6:1);const f=(keys.KeyW?1:0)-(keys.KeyS?1:0),r=(keys.KeyD?1:0)-(keys.KeyA?1:0);let mx=-Math.sin(P.yaw),mz=-Math.cos(P.yaw);
   if(f||r){mx=-Math.sin(P.yaw)*f+Math.cos(P.yaw)*r;mz=-Math.cos(P.yaw)*f-Math.sin(P.yaw)*r}
   const l=Math.hypot(mx,mz);P.dx=mx/l*42;P.dz=mz/l*42;P.dashT=.17;P.inv=.35;sfx('dash');spark(new V3(P.x,P.gy+.25,P.z),0xc58bff,16,3,{grav:0,life:.35,size:.1});
   if(P.K.blade3){for(const e of enemies)if(Math.hypot(e.g.position.x-P.x,e.g.position.z-P.z)<3.5+e.r)hit(e,dmgOf({m:DEFG.m,sk:{tags:['melee','area']}},40),'#fff',null);ring(P.x,P.z,3.5,0xe8e8ff,.3,true)}}
-function flask(){if(FL.t>0||P.flask<=0||P.hp>=MX())return;FL.t=1;P.flask--;P.hp=Math.min(MX(),P.hp+MX()*(P.K.reaper3?.65:.45));sfx('heal');spark(new V3(P.x,P.gy+.3,P.z),0x9dff8a,24,1.5,{up:4,grav:0,life:.7,size:.12})}
+function flask(){if(FL.t>0||P.flask<=0||P.hp>=MX())return;FL.t=1;P.flask--;P.hp=Math.min(MX(),P.hp+MX()*((P.K.reaper3?.65:.45)+(P.U.liskov?.15:0)));sfx('heal');spark(new V3(P.x,P.gy+.3,P.z),0x9dff8a,24,1.5,{up:4,grav:0,life:.7,size:.12})}
 function addBlade(){blades.push(box(.9,.12,.25,0xd8d8e8,0,-5,0,scene,1))}
 
 /* ================= Auswahl: Stufenaufstieg, Fragen, Aufstieg ================= */
@@ -1345,7 +1383,7 @@ $('aside').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 /* ================= Python-Labor: Beutefilter und Begleiter ================= */
 const PYDOC={filter:'Schreibe behalten(g). Für jeden Gegenstand, der fällt, entscheidet deine Funktion: True bleibt liegen, False wird sofort zu Gold. Vorsicht: Was du wegfilterst, ist weg.',
 buddy:'Schreibe ziel(gegner). gegner ist eine Liste der Gegner in Reichweite, nach Abstand sortiert. Deine Funktion gibt einen davon zurück, und der Golem schießt auf ihn.'};
-const PYSLOT={weapon:'waffe',off:'nebenhand',helm:'helm',chest:'brust',boots:'stiefel',ring:'ring'},PYRAR=['normal','magisch','selten','einzigartig'],PYAFF={arm:'ruestung',life:'leben',dmg:'schaden',spd:'tempo',regen:'regeneration',crit:'krit'};
+const PYSLOT={weapon:'waffe',off:'nebenhand',helm:'helm',chest:'brust',boots:'stiefel',ring:'ring'},PYRAR=['normal','magisch','selten','einzigartig'],PYAFF={arm:'ruestung',life:'leben',dmg:'schaden',spd:'tempo',regen:'regeneration',crit:'krit',as:'angriffstempo',cdr:'abklingzeit',critd:'kritschaden',aoe:'wirkungsbereich',lpk:'leben_pro_kill',dfire:'feuer',dcold:'kaelte',dchain:'blitz',dmelee:'nahkampf',dproj:'geschoss',darea:'flaeche'};
 const pyS=t=>JSON.stringify(String(t)),pyB=b=>b?'True':'False';
 function pyItem(it){const st=istats(it),w='{'+Object.entries(st).map(([k,v])=>pyS(PYAFF[k])+': '+v).join(', ')+'}';
   return `Gegenstand(${pyS(it.name)}, ${pyS(PYSLOT[it.slot])}, ${pyS(PYRAR[it.rar])}, ${w}, ${pyB(score(it)>score(C.gear[it.slot]))})`}
@@ -1472,15 +1510,25 @@ function hud(){
   if(fewLeft())for(const m of enc.mobs)if(!m.dead&&!m.mark){m.mark=glow(0x5fd0ff,1.4,.95);m.mark.position.y=m.h+1.3;m.g.add(m.mark)}
   $('goal').textContent=enc&&enc.active?`Schrein ${done+1}${enc.stage>1?' · Wagnis '+(enc.stage-1):''}: ${enc.mobs.filter(m=>!m.dead).length} Wächter übrig · Schatz ${enc.gold} Gold`
     :phase==='zone'?(zone.arena?'Der Boss erwacht …':`Gegner ${zone.dead}/${zone.total} · Schreine ${done}/${zone.shr.length} · folge dem `+(shrines[0]&&shrines[0].kind==='code'?'grünen Lichtstrahl (Code-Schrein)':'blauen Lichtstrahl')):phase==='boss'?(zone.arena?'Besiege '+AREAS[A].boss+' · weiche den Markierungen am Boden aus':`Gegner ${zone.dead}/${zone.total} · Besiege den Wächter am Ende des Gebiets (roter Punkt)`):phase==='asc'?'Lege am goldenen Schrein die Aufstiegsprüfung ab':'Betritt das Portal';
-  RT.auto.forEach((rt,i)=>{if(rt)setCd('ska'+i,rt.t/(rt.sk.cd/(rt.m.rate*P.as)))});
+  RT.auto.forEach((rt,i)=>{if(rt)setCd('ska'+i,rt.t/(rt.sk.cd/(rt.m.rate*AS())))});
   RT.act.forEach((rt,i)=>{if(!rt)return;setCd('skq'+i,rt.t/rt.cdMax);$('skq'+i).classList.toggle('on',rt.id==='aura'&&P.auraOn||rt.id==='whirl'&&P.whirlT>0)});
   $('tabh').textContent=(unl('gems')?'Tab · Fähigkeiten   ':'')+(unl('tree')?'T · Talente'+(treePts()+ascPts()?' ('+(treePts()+ascPts())+' frei)':'')+'   ':'')+(unl('craft')?'K · Werkbank   ':'')+(unl('labor')?'L · Labor   ':'')+'J · Kodex';
-  setCd('skd',DASH.t/(3*Math.max(.35,P.cdr)));setCd('skf',P.flask?FL.t:1);$('skf').querySelector('em').textContent=P.flask}
+  setCd('skd',DASH.t/(3*CDR()));setCd('skf',P.flask?FL.t:1);$('skf').querySelector('em').textContent=P.flask}
 
 /* ================= Spiel-Update ================= */
 function pushOut(o,r){for(const b of obs){const dx=o.x-b.x,dz=o.z-b.z,m=r+b.r;if(Math.abs(dx)>m||Math.abs(dz)>m)continue;const d=Math.hypot(dx,dz);if(d<m&&d>1e-4){o.x=b.x+dx/d*m;o.z=b.z+dz/d*m}}
   o.x=clamp(o.x,-AX,AX);o.z=clamp(o.z,-AZ,AZ)}
 let saveT=0,hudT=0;
+/* Unikate mit Dauerwirkung: Dornen-Aura (Hamming) und Flammenspur (Bresenham) */
+const thornM=new T.Mesh(new T.RingGeometry(.93,1,48),ADD(0x9dff8a,.5));thornM.rotation.x=-Math.PI/2;thornM.visible=false;thornM.renderOrder=2;thornM.material.depthTest=false;scene.add(thornM);
+const TRG=new T.CircleGeometry(1.15,14);let trails=[];
+function uniqTick(dt,moving){P.metT-=dt;P.cofT-=dt;P.erT-=dt;thornM.visible=!!P.U.hamming;
+  if(P.U.hamming){const rr=4.5;thornM.position.set(P.x,P.gy+.14,P.z);thornM.scale.setScalar(rr*(1+Math.sin(tA*5)*.04));
+    if((P.thT=(P.thT||0)-dt)<=0){P.thT=.5;for(const e of nearList(P.x,P.z,rr+2))if(Math.hypot(e.g.position.x-P.x,e.g.position.z-P.z)<rr+e.r){damage(e,MX()*.04*LV(),'#9dff8a');spark(chest(e),0x9dff8a,2,2,{life:.25,size:.09})}}}
+  if(P.U.bresenham&&moving&&P.y<=0){const l=trails[trails.length-1];if(!l||Math.hypot(l.x-P.x,l.z-P.z)>1.3){const m=new T.Mesh(TRG,ADD(0xff6a1a,.5));m.material.depthTest=false;m.renderOrder=2;m.rotation.x=-Math.PI/2;m.position.set(P.x,P.gy+.09,P.z);scene.add(m);trails.push({x:P.x,z:P.z,t:2.5,tick:.1,m})}}
+  for(const t of trails){t.t-=dt;t.m.material.opacity=Math.min(.5,t.t*.5);if(R()<dt*6)spark(new V3(t.x+rand(-.8,.8),t.m.position.y+.1,t.z+rand(-.8,.8)),pick([0xff8a2a,0xffc04a,0xff4a1a]),1,.6,{up:2.5,grav:-1,life:.6,size:.12});
+    if((t.tick-=dt)<=0){t.tick=.5;for(const e of nearList(t.x,t.z,3))if(!e.dead&&!(e.trT>tA)&&Math.hypot(e.g.position.x-t.x,e.g.position.z-t.z)<1.15+e.r){e.trT=tA+.45;hit(e,dmgOf(UG.fire,9),'#ffb35a',null)}}}
+  if(trails.length&&trails[0].t<=0){scene.remove(trails[0].m);trails[0].m.material.dispose();trails.shift()}}
 function update(dt){
   tA+=dt;if((saveT+=dt)>10){saveT=0;save()}
   if(keys.ArrowLeft)P.yaw+=2.4*dt;if(keys.ArrowRight)P.yaw-=2.4*dt;if(keys.ArrowUp)P.pitch=Math.min(1.45,P.pitch+1.5*dt);if(keys.ArrowDown)P.pitch=Math.max(-1.45,P.pitch-1.5*dt);
@@ -1492,24 +1540,25 @@ function update(dt){
   cam.position.set(P.x+(R()-.5)*sk,P.gy+1.6+P.y+Math.sin(P.bob)*.05+(R()-.5)*sk*.8,P.z+(R()-.5)*sk);cam.rotation.set(P.pitch+(R()-.5)*sk*.05,P.yaw,0);cam.updateMatrixWorld();updView();
   if(!P.noRegen)P.hp=Math.min(MX(),P.hp+(P.regen+P.G.regen)*dt);P.inv-=dt;DASH.t-=dt;FL.t-=dt;
   // Skills
-  for(const rt of RT.auto)if(rt&&(rt.t-=dt)<=0&&fire(rt,false))rt.t=rt.sk.cd/(rt.m.rate*P.as);
+  for(const rt of RT.auto)if(rt&&(rt.t-=dt)<=0&&fire(rt,false))rt.t=rt.sk.cd/(rt.m.rate*AS());
   for(const rt of RT.act)if(rt)rt.t-=dt;
   if(P.K.frost&&(P.frostT-=dt)<=0){P.frostT=4;SKF.nova(DEFG)}
   if(P.whirlT>0){P.whirlT-=dt;whirlM.visible=true;whirlM.position.set(P.x,P.gy+.45,P.z);whirlM.rotation.y+=dt*18;{const a=whirlM.rotation.y;for(const sg of [1,-1])spark(new V3(P.x+Math.cos(a)*1.4*sg,P.gy+.45,P.z-Math.sin(a)*1.4*sg),0xdfe6ff,1,.5,{grav:0,life:.22,size:.07})}
-    if((P.whirlTick-=dt)<=0){P.whirlTick=.25;const g=P.whirlG,rr=2.8*g.m.area*P.area;for(const e of enemies)if(Math.hypot(e.g.position.x-P.x,e.g.position.z-P.z)<rr+e.r)hit(e,dmgOf(g,15),'#fff',g);sfx('slash')}}
+    if((P.whirlTick-=dt)<=0){P.whirlTick=.25;const g=P.whirlG,rr=2.8*g.m.area*AR();for(const e of enemies)if(Math.hypot(e.g.position.x-P.x,e.g.position.z-P.z)<rr+e.r)hit(e,dmgOf(g,15),'#fff',g);sfx('slash')}}
   else whirlM.visible=false;
+  uniqTick(dt,ml>0||P.dashT>0);
   auraM.visible=P.auraOn;
-  if(P.auraOn){const g=P.auraG,rr=4.5*g.m.area*P.area;auraM.position.set(P.x,P.gy+.12,P.z);auraM.scale.setScalar(rr*(1+Math.sin(tA*8)*.03));
+  if(P.auraOn){const g=P.auraG,rr=4.5*g.m.area*AR();auraM.position.set(P.x,P.gy+.12,P.z);auraM.scale.setScalar(rr*(1+Math.sin(tA*8)*.03));
     P.hp=Math.max(1,P.hp-MX()*.02*dt);
     if((P.auraTick-=dt)<=0){P.auraTick=.25;for(const e of enemies)if(Math.hypot(e.g.position.x-P.x,e.g.position.z-P.z)<rr+e.r)hit(e,dmgOf(g,5),'#ffb35a',g);
       for(let k=0;k<3;k++){const x=P.x+rand(-rr,rr),z=P.z+rand(-rr,rr);spark(new V3(x,ht(x,z)+.2,z),pick([0xff8a2a,0xffc04a,0xff4a1a]),1,.8,{up:2.5,grav:-1,life:.8,size:.12})}}}
-  for(const rn of rains){rn.t-=dt;rn.acc+=dt;const g=rn.g,rr=5*g.m.area*P.area;
+  for(const rn of rains){rn.t-=dt;rn.acc+=dt;const g=rn.g,rr=5*g.m.area*AR();
     while(rn.acc>.08){rn.acc-=.08;for(let k=0;k<1+g.m.proj*.5;k++){const a=R()*TAU,d=Math.sqrt(R())*rr,x=rn.p.x+Math.cos(a)*d,z=rn.p.z+Math.sin(a)*d;
       const m=new T.Mesh(BOX,ARRM);m.scale.set(.06,.9,.06);const gy=ht(x,z);addFx(m,.15,(o,kk)=>o.position.set(x,gy+.45+kk*8,z),true);
       later.push({t:.15,f:()=>{spark(new V3(x,gy+.15,z),0x9dff8a,3,2,{life:.25,size:.09});for(const e of enemies)if(Math.hypot(e.g.position.x-x,e.g.position.z-z)<1.1+e.r)hit(e,dmgOf(g,8),'#9dff8a',g)}})}}}
   rains=rains.filter(r=>r.t>0);
   for(const o of orbs){o.m.position.addScaledVector(o.v,dt);o.m.position.y=ht(o.m.position.x,o.m.position.z)+1.3+Math.sin(tA*4)*.1;o.life-=dt;o.m.rotation.y+=dt*4;if(R()<.5)spark(o.m.position,0xbfe6ff,1,1.5,{grav:0,life:.3,size:.08});
-    if((o.tick-=dt)<=0){o.tick=.3;const g=o.g,rr=5*g.m.area*P.area,p=o.m.position;
+    if((o.tick-=dt)<=0){o.tick=.3;const g=o.g,rr=5*g.m.area*AR(),p=o.m.position;
       enemies.filter(e=>!e.dead&&Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z)<rr).sort((a,b)=>Math.hypot(a.g.position.x-p.x,a.g.position.z-p.z)-Math.hypot(b.g.position.x-p.x,b.g.position.z-p.z))
         .slice(0,1+g.m.chain+P.chain).forEach(e=>{beam(p.clone(),chest(e),0xbfe6ff);hit(e,dmgOf(g,16),'#bfe6ff',g)});sfx('zap')}}
   if(P.pauseT>0)P.pauseT-=dt;
@@ -1558,15 +1607,18 @@ function update(dt){
   blades.forEach((b,i)=>{const a=tA*3.2+i/blades.length*TAU;b.position.set(P.x+Math.cos(a)*2.4,P.gy+1,P.z+Math.sin(a)*2.4);b.rotation.y=-a;
     for(const e of enemies)if(!e.dead&&e.bladeT<=0&&Math.hypot(e.g.position.x-b.position.x,e.g.position.z-b.position.z)<e.r+.6){e.bladeT=.35;damage(e,dmgOf({m:DEFG.m,sk:{tags:['melee']}},14)*1.5,'#e8e8ff')}});
   // Geschosse
-  for(const b of bolts){b.m.position.addScaledVector(b.v,dt);b.life-=dt;if(!b.ar){b.m.rotation.x+=dt*8;b.m.rotation.y+=dt*6}const p=b.m.position;if(R()<(b.ar?.35:.75))spark(p,b.k==='fire'?pick([0xff8a2a,0xffc04a]):b.ar?0xd9ffc8:0xb07bff,1,.5,{grav:b.k==='fire'?-2:0,life:.3,size:b.k==='fire'?.17:.1});
+  for(const b of bolts){b.m.position.addScaledVector(b.v,dt);b.life-=dt;if(!b.ar&&!b.blade){b.m.rotation.x+=dt*8;b.m.rotation.y+=dt*6}const p=b.m.position;if(R()<(b.ar?.35:.75))spark(p,b.k==='fire'?pick([0xff8a2a,0xffc04a]):b.ar?0xd9ffc8:0xb07bff,1,.5,{grav:b.k==='fire'?-2:0,life:.3,size:b.k==='fire'?.17:.1});
     if(b.k==='fire'){let boom=p.y<ht(p.x,p.z)+.15||b.life<=0;if(!boom)for(const e of nearList(p.x,p.z,3))if(!e.dead&&p.y-e.g.position.y<e.h+.3&&Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z)<e.r+.4){boom=true;break}
-      if(boom){explodeAt(p.clone(),2.6*b.g.m.area*P.area,b.dmg,b.g,true);b.life=0}continue}
+      if(boom){explodeAt(p.clone(),2.6*b.g.m.area*AR(),b.dmg,b.g,true);b.life=0}continue}
     for(const e of nearList(p.x,p.z,3)){if(e.dead||b.hit.has(e))continue;if(p.y-e.g.position.y<e.h+.2&&Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z)<e.r+.3){b.hit.add(e);hit(e,b.dmg,'#e0c8ff',b.g);burst(p,0xc58bff,3,2);
+      if(b.split){b.split=0;const y=Math.atan2(-b.v.x,-b.v.z);for(const a of [-.5,0,.5]){const s=bolt(b.g,null,1,'arrow',p.clone(),new V3(-Math.sin(y+a),0,-Math.cos(y+a)));s.dmg=b.dmg*.4;s.hit.add(e);s.life=.45;s.m.scale.multiplyScalar(.7)}}
       if(P.K.storm&&R()<.12)chainFrom(e,3,p.clone(),DEFG,20);
       if(b.chain>0){let nx=null,nd=10;for(const o of enemies){if(o.dead||b.hit.has(o))continue;const dd=Math.hypot(o.g.position.x-p.x,o.g.position.z-p.z);if(dd<nd){nd=dd;nx=o}}
         if(nx){b.chain--;b.v=chest(nx).sub(p).normalize().multiplyScalar(b.sp);b.life=1;break}}
       if(b.pierce--<=0){b.life=0;break}}}}
-  bolts=bolts.filter(b=>{if(b.life>0)return true;scene.remove(b.m);return false});
+  bolts=bolts.filter(b=>{if(b.life>0)return true;
+    if(b.ret){b.ret=0;const p=b.m.position,t=new V3(P.x,P.gy+1.1,P.z).sub(p),d=t.length();if(d>2){b.v=t.normalize().multiplyScalar(b.sp);b.life=d/b.sp;b.hit=new Set();b.pierce=99;b.chain=0;b.m.lookAt(p.clone().add(b.v));return true}}
+    scene.remove(b.m);return false});
   for(const b of eproj){b.m.position.addScaledVector(b.v,dt);b.life-=dt;b.m.rotation.y+=dt*5;const p=b.m.position;if(Math.hypot(p.x-P.x,p.z-P.z)<.6&&p.y<P.gy+1.9+P.y&&p.y>P.gy+P.y-.3){hurt(b.dmg);b.life=0}}
   eproj=eproj.filter(b=>{if(b.life>0)return true;scene.remove(b.m);return false});
   enemies=enemies.filter(e=>!e.dead);
@@ -1621,5 +1673,7 @@ function frame(now){let dt=Math.min(.05,(now-prev)/1000);prev=now;clock+=dt;
   renderer.render(scene,cam);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 window.__aschenhain={get P(){return P},get C(){return C},get enc(){return enc},get shrines(){return shrines},get state(){return state},get enemies(){return enemies},QS,SKF,RT,startArea,openGems,openCode,loadNatter,runCode,get kc(){return kc},spawnShrine,spawn,poolType,get done(){return done},ATLAS,openAtlas,openLabor,labTest,get buddy(){return buddy},flushFilter,get drops(){return drops},get run(){return run},UNIQ,genUnique,gainItem,openKodex,buildCode,viewBuild,end,get fps(){return fpsA},choose,startEnc,deErr,kill,renderChar,newChar,equip,get mins(){return mins},get offer(){return offer},get phase(){return phase},get tA(){return tA},get portal(){return portal},castAct,get towers(){return towers},get later(){return later},get A(){return A},get Z(){return Z},get zone(){return zone},get hz(){return hz},unl,keys,BATK,BOSSKIT,bossAct,ZONES_PER_ACT,fixChar,usePortal,nextStop,grab,
-  startZone:(a,z,short)=>startArea(a,short,undefined,z),step:(n,dt=.05)=>{for(let i=0;i<n&&state==='play';i++)update(dt)},get PR(){return PR},SPK,DEB,ht};
+  startZone:(a,z,short)=>startArea(a,short,undefined,z),get bolts(){return bolts},get trails(){return trails},AS,CDR,AR,dmgOf,genItem,istats,idesc,score,AFF,refreshP,
+  /* Unikat erzeugen und anlegen (bei Nebenhand notfalls mit passender Waffe) */
+  giveUnique:id=>{const U=UNIQ[id];if(U.slot==='off'&&!offOk(U.wt,C.gear.weapon))equip(genItem(1,undefined,'weapon',U.wt==='schild'?'schwert':'bogen'));const it=genUnique(A,id);equip(it);if(P)refreshP();return it},step:(n,dt=.05)=>{for(let i=0;i<n&&state==='play';i++)update(dt)},get PR(){return PR},SPK,DEB,ht};
 }
