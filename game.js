@@ -140,7 +140,7 @@ function restock(){const a=C.maxArea,own=owned(),free=GEMSK().filter(k=>!own.inc
 const buyP=it=>Math.max(60,Math.round((6+it.rar*14+(it.uid?80:0))*(it.sc||1))*6);
 /* Klassenstufen für das gezielte Üben: lb = Indizes in AREAS. Weitere Stufen lassen sich hier ergänzen. */
 const STUFEN=[{n:'Jahrgangsstufe 11/12 · Leistungskurs Informatik',lb:[0,1,2,3,4,5,6,7,8]}];
-const SKIC={arcane:'✦',fireball:'🔥',chainl:'⚡',arrow:'➶',xbow:'➹',slash:'⚔',nova:'❄',whirl:'🌀',meteor:'☄',aura:'♨',drain:'💧',rain:'☔',orb:'🔮'};
+const SKIC={ice:'🧊',wave:'💨',pause:'☕',tower:'🗼',arcane:'✦',fireball:'🔥',chainl:'⚡',arrow:'➶',xbow:'➹',slash:'⚔',nova:'❄',whirl:'🌀',meteor:'☄',aura:'♨',drain:'💧',rain:'☔',orb:'🔮'};
 const wHint=x=>{if(x.slot==='weapon'&&C.gear.weapon&&x.wt!==C.gear.weapon.wt)return '<br><small style="color:#ffb35a">⚠ Andere Waffenart: Anlegen ändert deinen Auto-Angriff zu „'+esc(SKILLS[WPN[x.wt].sk].n)+'“.</small>';
   if(x.slot==='off'&&!offOk(x.wt,C.gear.weapon))return '<br><small style="color:#ffb35a">⚠ '+esc(equipErr(x))+'</small>';return ''};
 function renderTrader(){const bk=Object.values(C.bossK||{}).reduce((s,n)=>s+n,0);if(!C.stock||C.stock.at!==bk)restock();const S=C.stock;C.bag=C.bag||[];
@@ -369,7 +369,7 @@ function sfx(t){if(!AC)return;const n=AC.currentTime;if(last[t]&&n-last[t]<.04)r
 
 /* ================= Zustand ================= */
 let state='menu',P,run,A=0,tA=0,phase,done,shrineT,portal=null,enc=null,codeUsed=false;
-let enemies=[],bolts=[],eproj=[],drops=[],shrines=[],parts=[],fx=[],blades=[],later=[],orbs=[],rains=[],spawnT=0;
+let towers=[],enemies=[],bolts=[],eproj=[],drops=[],shrines=[],parts=[],fx=[],blades=[],later=[],orbs=[],rains=[],spawnT=0;
 let RT={auto:[],act:[]};const DASH={t:0},FL={t:0};
 const DM=()=>P.dmg*(1+P.G.dmg/100),MX=()=>Math.round((P.max+P.G.life)*P.lifeMul),LV=()=>1+.1*(C.lvl-1),ARM=()=>P.G.arm+P.arm;
 
@@ -443,7 +443,7 @@ $('gems').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
 function clearArea(){
   for(const e of enemies)scene.remove(e.g);for(const b of [...bolts,...eproj,...drops,...orbs])scene.remove(b.m);for(const s of shrines)scene.remove(s.g);
   for(const h of hz)scene.remove(h.m);hz=[];$('bossbar').hidden=true;$('loottip').hidden=true;
-  if(portal)scene.remove(portal.g);GRID.clear();SPK.a.length=0;DEB.a.length=0;blobs.count=0;shake=0;enemies=[];bolts=[];eproj=[];drops=[];shrines=[];orbs=[];rains=[];portal=null;later=[];endEnc();
+  for(const t of towers)scene.remove(t.g);towers=[];if(portal)scene.remove(portal.g);GRID.clear();SPK.a.length=0;DEB.a.length=0;blobs.count=0;shake=0;enemies=[];bolts=[];eproj=[];drops=[];shrines=[];orbs=[];rains=[];portal=null;later=[];endEnc();
 }
 function buildP(){
   for(const b of blades)scene.remove(b);blades=[];
@@ -591,7 +591,16 @@ const UNIQ={
   bernerslee:{n:'Berners-Lees Netzgewand',slot:'chest',lb:5,base:{arm:22,life:15},fx:{chain:2},e:'Ketten springen 2-mal weiter',lore:'Tim Berners-Lee erfand 1989 am CERN das World Wide Web mit HTML, HTTP und URLs.'},
   diffie:{n:'Diffie-Hellmans Schlüsselreif',slot:'ring',lb:6,base:{dmg:6,life:10},u:1,e:'Jeder Kill heilt 2 % deines Lebens',lore:'Whitfield Diffie und Martin Hellman zeigten 1976, wie zwei Fremde über eine abgehörte Leitung einen gemeinsamen Schlüssel vereinbaren.'},
   codd:{n:'Codds Relationsstiefel',slot:'boots',lb:7,base:{arm:8,spd:5},u:1,e:'Gegner lassen 40 % mehr Gold und Beute fallen',lore:'Edgar F. Codd beschrieb 1970 das relationale Datenbankmodell: Daten in Tabellen, verknüpft über Schlüssel.'},
-  weizenbaum:{n:'Weizenbaums Spiegel',slot:'ring',lb:8,base:{dmg:8,regen:1},u:1,e:'3 % des Schadens heilen dich',lore:'Joseph Weizenbaum schrieb 1966 das Chatprogramm ELIZA und warnte danach davor, Computern menschliches Urteilen zu überlassen.'}};
+  weizenbaum:{n:'Weizenbaums Spiegel',slot:'ring',lb:8,base:{dmg:8,regen:1},u:1,e:'3 % des Schadens heilen dich',lore:'Joseph Weizenbaum schrieb 1966 das Chatprogramm ELIZA und warnte danach davor, Computern menschliches Urteilen zu überlassen.'},
+  neumann:{n:'Von Neumanns Speicherhelm',slot:'helm',lb:0,base:{arm:14,life:15},fx:{cdr:.12},e:'−12 % Abklingzeit',lore:'John von Neumann beschrieb 1945 einen Rechner, der Programm und Daten im selben Speicher ablegt. So sind die meisten Computer bis heute gebaut.'},
+  knuth:{n:'Knuths Kunstreif',slot:'ring',lb:1,base:{dmg:8},fx:{'inc.all':.12},e:'+12 % Schaden für alles',lore:'Donald Knuth schreibt seit 1968 an „The Art of Computer Programming“, dem Standardwerk über Algorithmen.'},
+  hoare:{n:'Hoares Sortierstiefel',slot:'boots',lb:2,base:{arm:8,spd:5},fx:{spd:.08,as:.1},e:'+8 % Tempo, +10 % Tempo der Auto-Attacken',lore:'Tony Hoare erfand 1959 Quicksort: Ein Pivotelement teilt die Liste, dann sortiert man beide Teile rekursiv.'},
+  goldberg:{n:'Goldbergs Objektmantel',slot:'chest',lb:3,base:{arm:26,life:20},fx:{regen:2,lifeMul:.06},e:'+2 Leben pro Sekunde, +6 % mehr Leben',lore:'Adele Goldberg entwickelte in den 1970ern mit Alan Kay die objektorientierte Sprache Smalltalk.'},
+  backus:{n:'Backus’ Notationsreif',slot:'ring',lb:4,base:{dmg:6,life:8},fx:{chain:1,'inc.chain':.2},e:'Ketten springen 1-mal öfter, +20 % Kettenschaden',lore:'John Backus leitete 1957 die Entwicklung von Fortran und beschrieb 1959 Grammatiken in der heutigen Backus-Naur-Form.'},
+  lamarr:{n:'Lamarrs Frequenzring',slot:'ring',lb:5,base:{dmg:6,spd:3},fx:{as:.12},e:'+12 % Tempo der Auto-Attacken',lore:'Hedy Lamarr ließ sich 1942 mit George Antheil das Frequenzsprungverfahren patentieren, eine Grundlage späterer Funktechnik.'},
+  rsa:{n:'RSA-Siegel',slot:'helm',lb:6,base:{arm:12,life:12},fx:{crit:.06,'inc.all':.06},e:'+6 % Krit-Chance, +6 % Schaden für alles',lore:'Ron Rivest, Adi Shamir und Leonard Adleman veröffentlichten 1977 das RSA-Verfahren mit öffentlichem und privatem Schlüssel.'},
+  chen:{n:'Chens Beziehungsharnisch',slot:'chest',lb:7,base:{arm:30,life:15},fx:{arm:30,regen:1},e:'+30 Rüstung, +1 Leben pro Sekunde',lore:'Peter Chen stellte 1976 das Entity-Relationship-Modell vor, mit dem man Datenbanken grafisch plant.'},
+  sparck:{n:'Spärck Jones’ Suchstiefel',slot:'boots',lb:8,base:{arm:8,spd:6},fx:{area:.15,spd:.06},e:'+15 % Wirkungsbereich, +6 % Tempo',lore:'Karen Spärck Jones zeigte 1972, dass seltene Wörter bei der Suche mehr zählen sollten. Die Idee steckt bis heute in Suchmaschinen.'}};
 function genUnique(lbA){const ks=Object.keys(UNIQ),own=Object.values(C.gear).filter(g=>g&&g.uid).map(g=>g.uid);
   let pool=ks.filter(k=>UNIQ[k].lb===lbA&&!own.includes(k));if(!pool.length||R()<.35)pool=ks.filter(k=>!own.includes(k));if(!pool.length)pool=ks;
   const k=pick(pool),U=UNIQ[k],sc=1+A*.5,base={};for(const [a,v] of Object.entries(U.base))base[a]=rnd(a,v*(a==='crit'||a==='spd'?1:sc));
@@ -663,7 +672,7 @@ function applyFx(fx){for(const [k,v] of Object.entries(fx)){if(k.startsWith('inc
     flask:()=>P.flaskMax+=v,mleech:()=>P.mleech+=v}[k]||(()=>0))()}}
 function damage(e,a,col='#fff'){if(e.dead)return 0;const crit=R()<P.crit+P.G.crit/100;if(crit)a*=2;if(e.armored)a*=.5;if(e.bugT>0)a*=1.2;a=Math.max(1,Math.round(a));e.hp-=a;e.hitT=.1;if(crit)spark(chest(e),0xffd23b,5,5,{life:.25,size:.12});
   dmgNum(chest(e).setY(e.g.position.y+e.h+.2),a+(crit?'!':''),crit?'#ffd23b':col);sfx('hit');if(e.hp<=0)kill(e);return a}
-function hit(e,a,col,g){if(e.dead)return;if(P.U.hopper)e.bugT=3;if(P.U.turing&&!e.boss&&R()<.08)e.stopT=1.5;if(g){if(g.m.luck)e.luck=1;if(g.m.chill)e.slowT=Math.max(e.slowT,2)}if(P.K.frost2&&e.slowT>0)a*=1.25;
+function hit(e,a,col,g){if(e.dead)return;if(P.U.hopper)e.bugT=3;if(P.U.turing&&!e.boss&&R()<.08)e.stopT=1.5;if(g){if(g.m.luck)e.luck=1;if(g.m.chill||g.sk&&g.sk.tags.includes('cold'))e.slowT=Math.max(e.slowT,2)}if(P.K.frost2&&e.slowT>0)a*=1.25;
   const d=damage(e,a,col);if(g&&g.m.burn&&!e.dead)e.dots.push({dps:d*g.m.burn/3,t:3});
   const lch=(P.U.weizenbaum?.03:0)+(g?g.m.leech:0)+(g&&g.sk.tags.includes('melee')?P.mleech:0);if(lch)P.hp=Math.min(MX(),P.hp+d*lch)}
 function kill(e){
@@ -694,7 +703,7 @@ function kill(e){
   if(P.K.reaper&&run.kills%10===0){P.hp=Math.min(MX(),P.hp+MX()*.1);P.dmg*=1.02}
   if(++P.flaskKills>=25||e.elite||e.boss){P.flaskKills=0;if(P.flask<P.flaskMax)P.flask++}
 }
-function hurt(d){if(P.inv>0||state!=='play')return;vmBlock=.35;d*=100/(100+ARM())*P.taken*easyK();if(P.K.iron&&P.hp<MX()*.35)d*=.6;if(P.U.hamilton&&P.hp<MX()*.35)d*=.5;
+function hurt(d){if(P.inv>0||state!=='play')return;vmBlock=.35;d*=100/(100+ARM())*P.taken*easyK()*(P.pauseT>0?.5:1);if(P.K.iron&&P.hp<MX()*.35)d*=.6;if(P.U.hamilton&&P.hp<MX()*.35)d*=.5;
   P.hp-=d;P.inv=.4;sfx('hurt');addShake(.22);$('vig').style.opacity=1;setTimeout(()=>$('vig').style.opacity=0,180);
   if(P.hp<=0&&P.K.iron3&&!P.lastStand){P.lastStand=1;P.hp=MX()*.3;P.inv=1.5;toast('Notfallplan!','#9dff8a');return}
   if(P.hp<=0)end(false)}
@@ -712,7 +721,7 @@ function beam(a,b,col){const pts=[a];for(let j=1;j<4;j++){const q=a.clone().lerp
 const BOLTM=mat(0xffe8ff,1),FIREM=mat(0xffc06a,1),EPM=mat(0xb8ffb0,1),ARRM=mat(0x9dff8a,1),ORBM=mat(0xd8f4ff,1);
 const GA=glow(0xb07bff,1).material,GF=glow(0xff7a2a,1).material,GE=glow(0x7dff7a,1).material,GO=glow(0x7ad8ff,1).material,FIREG=new T.SphereGeometry(.28,8,6);
 const gsp=(m,size)=>{const q=new T.Sprite(m);q.scale.setScalar(size);return q};
-function bolt(g,e,base,kind){const o=muzzle(),ar=kind==='arrow'||kind==='xbow',sp=kind==='fire'?24:ar?44:30,v=chest(e).sub(o).normalize().multiplyScalar(sp);
+function bolt(g,e,base,kind,from){const o=from||muzzle(),ar=kind==='arrow'||kind==='xbow',sp=kind==='fire'?24:ar?44:30,v=chest(e).sub(o).normalize().multiplyScalar(sp);
   if(ar){const m=new T.Mesh(BOX,kind==='xbow'?FIREM:ARRM);m.scale.set(.07,.07,kind==='xbow'?.8:.65);m.position.copy(o);m.lookAt(o.clone().add(v));scene.add(m);
     bolts.push({m,v,sp,life:1.2,dmg:dmgOf(g,base),pierce:g.m.pierce+P.pierce+(kind==='xbow'?2:1),chain:g.m.chain,hit:new Set(),k:kind,g,ar:1});return}
   const m=kind==='fire'?new T.Mesh(FIREG,FIREM):new T.Mesh(BOX,BOLTM);if(kind!=='fire')m.scale.setScalar(.16);m.add(kind==='fire'?gsp(GF,2.6):gsp(GA,7));m.position.copy(o);scene.add(m);
@@ -758,6 +767,13 @@ const SKF={
   drain(g){const ts=targets(Math.max(1,3+g.m.proj+P.proj),22);if(!ts.length)return false;sfx('zap');
     ts.forEach(e=>{e.dots.push({dps:dmgOf(g,70)/4,t:4,heal:.5});if(g.m.luck)e.luck=1;if(g.m.chill)e.slowT=2;beam(muzzle(),chest(e),0xb07bff)})},
   rain(g){rains.push({p:aimPoint(),t:2,acc:0,g});ring(rains[rains.length-1].p.x,rains[rains.length-1].p.z,5*g.m.area*P.area,0x9dff8a,2,false)},
+  ice(g){const ts=targets(Math.max(1,1+g.m.proj+P.proj),24);if(!ts.length)return false;ts.forEach(e=>bolt(g,e,10,'arcane'));sfx('shot');kick=Math.max(kick,.5)},
+  wave(g){const f=fwd2(),r=7*g.m.area*P.area;sfx('nova');for(const e of enemies){const dx=e.g.position.x-P.x,dz=e.g.position.z-P.z,d=Math.hypot(dx,dz)||1;
+      if(d<r+e.r&&(dx*f.x+dz*f.z)/d>.45){hit(e,dmgOf(g,45),'#fff',g);if(!e.boss){e.g.position.x+=dx/d*4;e.g.position.z+=dz/d*4}}}
+    for(let i=0;i<24;i++){const a=P.yaw+(i/23-.5)*1.9,q=new V3(P.x-Math.sin(a)*r*.7,P.gy+.6,P.z-Math.cos(a)*r*.7);spark(q,0xe8eeff,1,3,{grav:0,life:.3,size:.14})}},
+  pause(g){P.hp=Math.min(MX(),P.hp+MX()*.25);P.pauseT=3;sfx('heal');spark(new V3(P.x,P.gy+.3,P.z),0x9dff8a,24,1.5,{up:4,grav:0,life:.7,size:.12});toast('Kurze Pause: halber Schaden für 3 s','#9dff8a')},
+  tower(g){const f=fwd2(),x=P.x-f.z*2.6-f.x*1.2,z=P.z+f.x*2.6-f.z*1.2,grp=new T.Group();box(.8,2.2,.8,0x4a5a6a,0,1.1,0,grp);box(.55,.35,.55,0x3fe0b0,0,2.4,0,grp,1);grp.position.set(x,ht(x,z),z);scene.add(grp);
+    towers.push({g:grp,life:8,tick:0,gg:g});sfx('pick')},
   orb(g){const f=fwd2(),m=new T.Mesh(new T.SphereGeometry(.3,10,8),ORBM);m.add(gsp(GO,3.2));m.position.set(P.x+f.x*1.5,P.gy+1.3,P.z+f.z*1.5);scene.add(m);
     orbs.push({m,v:new V3(f.x*4,0,f.z*4),life:4,g,tick:0})}
 };
@@ -933,7 +949,11 @@ function openPortal(){phase='portal';const f=fwd2(),x=clamp(P.x+f.x*6,-ARENA+3,A
 
 /* ================= Talentbaum ================= */
 const TN={},TE=[];
-(()=>{const add=(id,r,a,k,spec,col,sec)=>{TN[id]={id,x:Math.sin(a)*r*52,y:-Math.cos(a)*r*52,k,col,sec,n:k==='s'?spec[0]:spec[0],d:k==='s'?'':spec[1],fx:k==='s'?spec[1]:spec[2]}};
+/* Farbe eines Knotens nach seiner Hauptwirkung, damit die Mischung im Baum sichtbar ist */
+const FXCOL={'inc.fire':'#ff8a2a',taken:'#ff8a2a','inc.chain':'#bfe6ff',chain:'#bfe6ff','inc.cold':'#7ad8ff','inc.area':'#9fe3ff',area:'#9fe3ff','inc.proj':'#c58bff',proj:'#c58bff','inc.melee':'#e8e8ff',mleech:'#e8e8ff',
+  life:'#9dff8a',lifeMul:'#9dff8a',arm:'#9dff8a',regen:'#9dff8a',flask:'#9dff8a',as:'#ffd23b',cdr:'#ffd23b',spd:'#ffd23b',crit:'#ff7ac8','inc.all':'#f3ecff',more:'#f3ecff',kill:'#9dff8a'};
+const colOf=(fx,d)=>{for(const k in fx)if(FXCOL[k])return FXCOL[k];return d};
+(()=>{const add=(id,r,a,k,spec,col,sec)=>{TN[id]={id,x:Math.sin(a)*r*52,y:-Math.cos(a)*r*52,k,col:colOf(k==='s'?spec[1]:spec[2],col),sec,n:k==='s'?spec[0]:spec[0],d:k==='s'?'':spec[1],fx:k==='s'?spec[1]:spec[2]}};
   TN.start={id:'start',x:0,y:0,k:'start',col:'#f3ecff',n:'Anfang',d:'Hier beginnt jeder Weg. Lerne in jede Richtung, egal mit welcher Klasse du spielst.',fx:{}};
   SECTORS.forEach((S,s)=>{const a=s/6*TAU,p='s'+s+'_';
     add(p+1,1,a,'s',S.small,S.col,s);add(p+2,2,a,'s',S.small,S.col,s);add(p+3,3,a,'n',S.notable,S.col,s);add(p+4,4,a,'s',S.small,S.col,s);add(p+5,5,a,'s',S.small,S.col,s);add(p+6,6.15,a,'k',S.key,S.col,s);
@@ -1383,6 +1403,10 @@ function update(dt){
     if((o.tick-=dt)<=0){o.tick=.3;const g=o.g,rr=5*g.m.area*P.area,p=o.m.position;
       enemies.filter(e=>!e.dead&&Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z)<rr).sort((a,b)=>Math.hypot(a.g.position.x-p.x,a.g.position.z-p.z)-Math.hypot(b.g.position.x-p.x,b.g.position.z-p.z))
         .slice(0,1+g.m.chain+P.chain).forEach(e=>{beam(p.clone(),chest(e),0xbfe6ff);hit(e,dmgOf(g,16),'#bfe6ff',g)});sfx('zap')}}
+  if(P.pauseT>0)P.pauseT-=dt;
+  for(const t of towers){t.life-=dt;if((t.tick-=dt)<=0){t.tick=.55/t.gg.m.rate;const p=t.g.position;let best=null,bd=18;for(const e of enemies){if(e.dead)continue;const d=Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z);if(d<bd){bd=d;best=e}}
+    if(best)bolt(t.gg,best,9,'arcane',new V3(p.x,p.y+2.4,p.z))}}
+  towers=towers.filter(t=>{if(t.life>0)return true;scene.remove(t.g);puff(t.g.position.clone().setY(t.g.position.y+1),0x3fe0b0,2,.3);return false});
   orbs=orbs.filter(o=>{if(o.life>0)return true;scene.remove(o.m);return false});
   for(const l of later)if((l.t-=dt)<=0)l.f();later=later.filter(l=>l.t>0);
   updVM(dt);
@@ -1489,5 +1513,5 @@ function frame(now){let dt=Math.min(.05,(now-prev)/1000);prev=now;clock+=dt;
   sky.position.copy(cam.position);stars.position.copy(cam.position);sunDisc.position.copy(cam.position).addScaledVector(SUND,200);
   renderer.render(scene,cam);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-window.__aschenhain={get P(){return P},get C(){return C},get enc(){return enc},get shrines(){return shrines},get state(){return state},get enemies(){return enemies},QS,SKF,RT,startArea,openGems,openCode,loadNatter,runCode,get kc(){return kc},spawnShrine,spawn,poolType,get done(){return done},ATLAS,openAtlas,openLabor,labTest,get buddy(){return buddy},flushFilter,get drops(){return drops},get run(){return run},UNIQ,genUnique,gainItem,openKodex,buildCode,viewBuild,end,get fps(){return fpsA},choose,startEnc,deErr,kill,renderChar,newChar,equip,get mins(){return mins},get offer(){return offer},get phase(){return phase},get tA(){return tA},get portal(){return portal},get later(){return later},get A(){return A},unl,get PR(){return PR},SPK,DEB,ht};
+window.__aschenhain={get P(){return P},get C(){return C},get enc(){return enc},get shrines(){return shrines},get state(){return state},get enemies(){return enemies},QS,SKF,RT,startArea,openGems,openCode,loadNatter,runCode,get kc(){return kc},spawnShrine,spawn,poolType,get done(){return done},ATLAS,openAtlas,openLabor,labTest,get buddy(){return buddy},flushFilter,get drops(){return drops},get run(){return run},UNIQ,genUnique,gainItem,openKodex,buildCode,viewBuild,end,get fps(){return fpsA},choose,startEnc,deErr,kill,renderChar,newChar,equip,get mins(){return mins},get offer(){return offer},get phase(){return phase},get tA(){return tA},get portal(){return portal},castAct,get towers(){return towers},get later(){return later},get A(){return A},unl,get PR(){return PR},SPK,DEB,ht};
 }

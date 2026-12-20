@@ -52,6 +52,10 @@ const SKILLS={
   aura:{n:'Glutmantel',ab:'GM',col:'#ff8a2a',cd:1,tags:['area','fire','dot'],toggle:1,noEcho:1,d:'An/aus: Feueraura verbrennt alle Gegner um dich.',minus:'Kostet 2 % deines Lebens pro Sekunde.'},
   drain:{n:'Datenleck',ab:'DL',col:'#b07bff',cd:5,tags:['dot','proj'],d:'Zapft 3 Gegner an: Schaden über 4 Sekunden, die Hälfte davon heilt dich.',minus:'Wirkt nur langsam.'},
   rain:{n:'Pfeilregen',ab:'PR',col:'#9dff8a',cd:7,tags:['area','proj'],d:'2 Sekunden lang regnen Pfeile dorthin, wo du hinsiehst.',minus:'Wenig Schaden pro Pfeil.'},
+  ice:{n:'Eislanze',ab:'EL',auto:1,col:'#7ad8ff',cd:.9,tags:['proj','cold'],d:'Ein Eissplitter fliegt zum nächsten Gegner und verlangsamt ihn.',minus:'Etwas weniger Schaden als Arkane Pfeile.'},
+  wave:{n:'Druckwelle',ab:'DW',col:'#e8e8ff',cd:6,tags:['area'],d:'Ein breiter Stoß vor dir: Schaden und stößt Gegner weit zurück.',minus:'Wirkt nur nach vorn.'},
+  pause:{n:'Kurze Pause',ab:'KP',col:'#9dff8a',cd:14,tags:[],noEcho:1,d:'Heilt dich sofort um 25 % und halbiert 3 Sekunden lang den Schaden, den du erleidest.',minus:'Lange Abklingzeit, macht keinen Schaden.'},
+  tower:{n:'Server-Turm',ab:'ST',col:'#3fe0b0',cd:12,tags:['proj'],noEcho:1,d:'Stellt 8 Sekunden lang einen Turm auf, der auf nahe Gegner schießt.',minus:'Bleibt an seinem Platz stehen.'},
   orb:{n:'Kugelblitz',ab:'KU',col:'#7ad8ff',cd:6,tags:['chain','area'],d:'Eine Kugel schwebt vorwärts und schockt Gegner in der Nähe.',minus:'Sehr langsam.'}
 };
 const TAGN={proj:'Geschoss',bolt:'Pfeil-Geschoss',area:'Fläche',fire:'Feuer',cold:'Kälte',chain:'Kette',melee:'Nahkampf',dot:'Schaden über Zeit'};
@@ -67,6 +71,13 @@ const SUPS={
   chill:{n:'Unterkühlen',p:'Treffer verlangsamen 2 s',m:'−15 % Schaden',mod:{chill:1,dmg:.85}},
   leech:{n:'Rückkopplung',p:'5 % des Schadens heilt dich',m:'−15 % Schaden',mod:{leech:.05,dmg:.85}},
   echo:{n:'Echo',p:'Wird ein zweites Mal ausgelöst',m:'−30 % Tempo',mod:{echo:1,rate:.7}},
+  konz:{n:'Konzentration',tag:'area',p:'+50 % Schaden',m:'−30 % Radius',mod:{dmg:1.5,area:.7}},
+  salve:{n:'Salve',tag:'proj',p:'+1 Geschoss, +15 % Tempo',m:'−35 % Schaden',mod:{proj:1,rate:1.15,dmg:.65}},
+  eiskern:{n:'Eiskern',p:'Treffer verlangsamen 2 s, +15 % Radius',m:'−10 % Schaden',mod:{chill:1,area:1.15,dmg:.9}},
+  nachgl:{n:'Nachglühen',p:'Treffer setzen in Brand: 100 % extra über 3 s',m:'−30 % Trefferschaden',mod:{burn:1,dmg:.7}},
+  wdh:{n:'Wiederholung',p:'Wird ein zweites Mal ausgelöst',m:'−45 % Schaden',mod:{echo:1,dmg:.55}},
+  bohr:{n:'Bohrkopf',tag:'bolt',p:'Durchbohrt 6 weitere Gegner',m:'−25 % Schaden',mod:{pierce:6,dmg:.75}},
+  hilfe:{n:'Erste Hilfe',p:'10 % des Schadens heilt dich',m:'−35 % Schaden',mod:{leech:.1,dmg:.65}},
   luck:{n:'Glücksbringer',p:'Getötete Gegner lassen mehr Beute fallen',m:'−25 % Schaden',mod:{luck:1,dmg:.75}}
 };
 
@@ -74,28 +85,28 @@ const SUPS={
    (klein, klein, groß, klein, klein, Schlüsselstein) und einen Seitenast. fx-Schlüssel siehe applyFx in game.js. */
 const SECTORS=[
   {n:'Feuer',col:'#ff8a2a',small:['+10 % Feuerschaden',{'inc.fire':.10}],notable:['Glutkern','+25 % Feuerschaden, +10 % Radius',{'inc.fire':.25,area:.10}],
-   spur:['+5 % Tempo der Auto-Attacken',{as:.05}],spurN:['Lodernde Hast','+12 % Tempo der Auto-Attacken',{as:.12}],
-   spur2:['+6 % Flächenschaden',{'inc.area':.06}],spur2N:['Lagerfeuer','+1 Leben pro Sekunde, +10 % Feuerschaden',{regen:1,'inc.fire':.1}],
+   spur:['+5 % Tempo der Auto-Attacken',{as:.05}],spurN:['Lodernde Hast','+12 % Tempo der Auto-Attacken, +8 % Feuerschaden',{as:.12,'inc.fire':.08}],
+   spur2:['+8 maximales Leben',{life:8}],spur2N:['Lagerfeuer','+2 Leben pro Sekunde, +20 Leben',{regen:2,life:20}],
    key:['Übertaktung','+50 % Feuerschaden. Du erleidest 10 % mehr Schaden.',{'inc.fire':.5,taken:.1}]},
   {n:'Blitz',col:'#bfe6ff',small:['+10 % Kettenschaden',{'inc.chain':.10}],notable:['Leitfähig','Ketten springen 1-mal öfter, +15 % Kettenschaden',{chain:1,'inc.chain':.15}],
-   spur:['+2 % Krit-Chance',{crit:.02}],spurN:['Funkenblick','+6 % Krit-Chance',{crit:.06}],
-   spur2:['+3 % Tempo der Auto-Attacken',{as:.03}],spur2N:['Taktfrequenz','+10 % Tempo der Auto-Attacken, +4 % Krit-Chance',{as:.1,crit:.04}],
+   spur:['+8 % Kälteschaden',{'inc.cold':.08}],spurN:['Supraleiter','+20 % Kälteschaden, +10 % Kettenschaden',{'inc.cold':.2,'inc.chain':.1}],
+   spur2:['+2 % Krit-Chance',{crit:.02}],spur2N:['Funkenblick','+6 % Krit-Chance',{crit:.06}],
    key:['Rundruf','Ketten springen 3-mal öfter. −15 % Schaden für alles.',{chain:3,more:-.15}]},
   {n:'Kälte & Fläche',col:'#9fe3ff',small:['+8 % Radius',{area:.08}],notable:['Eiskalt','+20 % Flächenschaden, +10 % Radius',{'inc.area':.2,area:.1}],
-   spur:['−4 % Abklingzeit',{cdr:.04}],spurN:['Zeitkristall','−10 % Abklingzeit',{cdr:.10}],
-   spur2:['+6 Rüstung',{arm:6}],spur2N:['Wärmedämmung','+30 Rüstung, +8 % Radius',{arm:30,area:.08}],
+   spur:['+8 Rüstung',{arm:8}],spurN:['Wärmedämmung','+35 Rüstung, +8 % Radius',{arm:35,area:.08}],
+   spur2:['+8 % Geschossschaden',{'inc.proj':.08}],spur2N:['Eissplitter','+15 % Geschossschaden, +15 % Kälteschaden',{'inc.proj':.15,'inc.cold':.15}],
    key:['Weitwinkel','+40 % Radius. Auto-Attacken 20 % langsamer.',{area:.4,as:-.2}]},
   {n:'Geschosse',col:'#c58bff',small:['+10 % Geschossschaden',{'inc.proj':.10}],notable:['Salve','+1 Geschoss oder Ziel',{proj:1}],
-   spur:['+5 % Tempo der Auto-Attacken',{as:.05}],spurN:['Schnellfeuer','+12 % Tempo der Auto-Attacken',{as:.12}],
-   spur2:['+2 % Krit-Chance',{crit:.02}],spur2N:['Zielhilfe','+1 Geschoss oder Ziel, −10 % Geschossschaden',{proj:1,'inc.proj':-.1}],
+   spur:['+8 % Nahkampfschaden',{'inc.melee':.08}],spurN:['Nahdistanz','+15 % Nahkampfschaden, +10 % Geschossschaden',{'inc.melee':.15,'inc.proj':.1}],
+   spur2:['+3 % Tempo der Auto-Attacken',{as:.03}],spur2N:['Taktfrequenz','+10 % Tempo der Auto-Attacken, +4 % Krit-Chance',{as:.1,crit:.04}],
    key:['Präzision','+60 % Geschossschaden. 1 Geschoss weniger.',{'inc.proj':.6,proj:-1}]},
   {n:'Nahkampf',col:'#e8e8ff',small:['+12 % Nahkampfschaden',{'inc.melee':.12}],notable:['Heilende Klinge','+20 % Nahkampfschaden, Nahkampf heilt 3 % des Schadens',{'inc.melee':.2,mleech:.03}],
-   spur:['+4 % Laufgeschwindigkeit',{spd:.04}],spurN:['Sprinter','+8 % Laufgeschwindigkeit, +3 Leben pro Kill',{spd:.08,kill:3}],
-   spur2:['+6 maximales Leben',{life:6}],spur2N:['Teamarbeit','+15 % Nahkampfschaden, +20 Leben',{'inc.melee':.15,life:20}],
+   spur:['+8 maximales Leben',{life:8}],spurN:['Teamarbeit','+25 Leben, +4 % Laufgeschwindigkeit',{life:25,spd:.04}],
+   spur2:['+8 % Feuerschaden',{'inc.fire':.08}],spur2N:['Glutklinge','+15 % Feuerschaden, +12 % Nahkampfschaden',{'inc.fire':.15,'inc.melee':.12}],
    key:['Turbomodus','+40 % Schaden für alles. Keine Lebensregeneration.',{more:.4,noRegen:1}]},
   {n:'Verteidigung',col:'#9dff8a',small:['+12 maximales Leben',{life:12}],notable:['Firewall','+30 Leben, +40 Rüstung',{life:30,arm:40}],
-   spur:['+0,8 Leben pro Sekunde',{regen:.8}],spurN:['Pausenbrot','+1 Heiltrank-Ladung, +2 Leben pro Sekunde',{flask:1,regen:2}],
-   spur2:['−3 % Abklingzeit',{cdr:.03}],spur2N:['Ruhepause','−8 % Abklingzeit, +1 Leben pro Sekunde',{cdr:.08,regen:1}],
+   spur:['+8 % Kettenschaden',{'inc.chain':.08}],spurN:['Erdung','+15 % Kettenschaden, +25 Rüstung',{'inc.chain':.15,arm:25}],
+   spur2:['−3 % Abklingzeit',{cdr:.03}],spur2N:['Pausenbrot','+1 Heiltrank-Ladung, −6 % Abklingzeit',{flask:1,cdr:.06}],
    key:['Sicherungskopie','+100 % maximales Leben. −30 % Schaden für alles.',{lifeMul:1,more:-.3}]}
 ];
 const RINGN=['+6 % Schaden für alles',{'inc.all':.06}];
