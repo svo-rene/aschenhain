@@ -199,3 +199,10 @@ details.build{background:#1d1629;border-radius:8px;padding:8px 12px;margin:10px 
 #tsvg circle.path{stroke:#7dff7a;stroke-width:5}#tsvg line.path{stroke:#7dff7a99;stroke-width:5}
 #tsvg circle.sock{stroke-dasharray:5 3}#tsvg circle.mast{stroke-dasharray:2 3}
 @media (prefers-reduced-motion:reduce){#tsvg circle.rec{animation:none}}
+/* --- Kampagne: Akte mit Gebieten --- */
+.goon{width:100%;font-size:21px}
+.areas{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
+.act{display:grid;gap:4px}.act>button{width:100%}
+.zch{display:flex;gap:4px}
+.areas .zc{flex:1;min-height:34px;padding:2px 0;font:700 15px system-ui,sans-serif;text-align:center;border-bottom-width:3px}
+.areas .zc.cur{border-color:var(--gold);color:var(--gold)}

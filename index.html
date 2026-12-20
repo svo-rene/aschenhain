@@ -15,7 +15,7 @@
 <div id="hud" hidden>
   <div id="vig"></div>
   <div id="cross"></div>
-  <div id="top"><span id="area"></span><span>Stufe <b id="lv">1</b></span><span>Kills <b id="kl">0</b></span><span>Gold <b id="gd">0</b></span></div>
+  <div id="top"><span id="area"></span><span>Stufe <b id="lv">1</b></span><span title="Kills in diesem Lauf">Kills (Lauf) <b id="kl">0</b></span><span>Gold <b id="gd">0</b></span></div>
   <div id="goal"></div>
   <div id="bossbar" hidden><i></i><span id="bossname"></span></div>
   <div id="loottip" hidden></div>
@@ -36,7 +36,7 @@
 <div class="ov" id="menu">
   <div class="panel">
     <h1>Aschenhain</h1>
-    <p>Ein First-Person-Autoshooter im Stil eines Action-RPGs. Deine Auto-Attacken feuern von selbst, aktive Fähigkeiten liegen auf Tasten. Beide kannst du mit Verstärkern verändern. Jedes Gebiet ist ein Bereich der Informatik: Wissensschreine stellen Fragen, und richtige Antworten rufen Wächter mit guter Beute.</p>
+    <p>Ein First-Person-Autoshooter im Stil eines Action-RPGs. Deine Auto-Attacken feuern von selbst, aktive Fähigkeiten liegen auf Tasten. Beide kannst du mit Verstärkern verändern. Neun Akte mit je fünf kleinen Gebieten und einem Boss führen durch die Informatik: Wissensschreine stellen Fragen, und richtige Antworten rufen Wächter mit guter Beute.</p>
     <div class="keys">
       <div><kbd>WASD</kbd> laufen · <kbd>Leer</kbd> springen</div>
       <div><kbd>Maus</kbd> umsehen · <kbd>Esc</kbd> Pause</div>
@@ -50,11 +50,11 @@
     <div class="newc"><input type="text" id="nn" maxlength="20" placeholder="Name des neuen Charakters" aria-label="Name des neuen Charakters"><button id="mk" class="mini">Erstellen</button></div>
     <details>
       <summary>Eigene Fragen</summary>
-      <p style="font-size:15px;margin-top:8px">Eine Frage pro Zeile: Frage ; richtige Antwort ; falsche ; falsche ; falsche. Eigene Fragen kommen in allen Gebieten vor.</p>
+      <p style="font-size:15px;margin-top:8px">Eine Frage pro Zeile: Frage ; richtige Antwort ; falsche ; falsche ; falsche. Eigene Fragen kommen in allen Akten vor.</p>
       <textarea id="cq" spellcheck="false" placeholder="Was ist 2 hoch 4? ; 16 ; 8 ; 32 ; 6"></textarea>
       <label><input type="checkbox" id="only"> Nur eigene Fragen verwenden</label>
       <small id="cqn"></small>
-      <label><input type="checkbox" id="codeOn"> Code-Schreine mit echtem Python (einmal pro Gebiet)</label>
+      <label><input type="checkbox" id="codeOn"> Code-Schreine mit echtem Python (einmal pro Akt)</label>
     </details>
     <details>
       <summary>Grafik</summary>
@@ -84,8 +84,10 @@
       <label class="opt">Klassenstufe: <select id="focusStufe"></select></label>
       <div id="focusLb" class="focuslb"></div>
     </details>
-    <h3>Gebiet wählen</h3>
-    <label class="opt"><input type="checkbox" id="short"> Kurzrunde (ca. 15 Min.): ein Gebiet mit drei Schreinen und Boss, danach Auswertung. Jedes Gebiet wählbar.</label>
+    <h3>Kampagne</h3>
+    <button id="goOn" class="goon"></button>
+    <p style="font-size:15px;margin-top:10px">Jeder Akt hat fünf kleine Gebiete und eine Boss-Arena (★). Erreichte Gebiete kannst du direkt anwählen.</p>
+    <label class="opt"><input type="checkbox" id="short"> Kurzrunde (ca. 15 Min.): Gebiet 1, Gebiet 3 mit Code-Schrein und der Boss eines Akts, danach Auswertung. Jeder Akt wählbar.</label>
     <div class="areas" id="areas"></div>
     <details class="build"><summary>Build-Code teilen und ansehen</summary>
       <p style="font-size:15px">Der Build-Code enthält Talente, Aufstieg, Fähigkeiten und einzigartige Gegenstände. Kopiere deinen Code oder füge den Code einer Mitschülerin oder eines Mitschülers ein.</p>
@@ -203,7 +205,7 @@
 
 <div class="ov center" id="pause" hidden>
   <div class="panel"><h2>Pausiert</h2><p style="margin-inline:auto">Die Gegner warten. Beute und Erfahrung sind schon gespeichert.</p>
-    <div class="row"><button id="resume">Weiter</button><button class="ghost" id="pgems">Fähigkeiten</button><button class="ghost" id="ptree">Talente</button><button class="ghost" id="pcraft">Werkbank</button><button class="ghost" id="plabor">Labor</button><button class="ghost" id="pkodex">Kodex</button><button class="ghost" id="quit">Gebiet verlassen</button></div></div>
+    <div class="row"><button id="resume">Weiter</button><button class="ghost" id="pgems">Fähigkeiten</button><button class="ghost" id="ptree">Talente</button><button class="ghost" id="pcraft">Werkbank</button><button class="ghost" id="plabor">Labor</button><button class="ghost" id="pkodex">Kodex</button><button class="ghost" id="quit">Ins Lager (Händler)</button></div></div>
 </div>
 
 <div class="ov center" id="dead" hidden>
