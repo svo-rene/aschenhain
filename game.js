@@ -519,7 +519,7 @@ function spawn(type,elite=0,boss=false,at,st=0){
   const lo=new T.Mesh(BOX,emat(D.body));lo.scale.set(bw*s*.9,2.1*s,.5*s);lo.position.y=1.05*s;lo.visible=false;g.add(lo);scene.add(g);
   const e0=A===0&&!run.atlas?.75:1,tk=boss?0:Math.min(tA,A?300:150),am=e0*(1+A*.75)*run.atlasK*(run.mods&&run.mods.includes('zaeh')?1.4:1)*(boss&&run.atlas&&run.atlas.ev==='zitadelle'?2:1),hm=am*(1+tk*.002)*(boss?(A===0?10:16+2*A):elite===2?6:elite===1?2.8:1)*(1+.6*st);
   const e={g,type,D,pm,legs:[l1,l2],arms:[a1,a2],hp:D.hp*hm,max:D.hp*hm,spd:D.spd*(elite?1.1:1)*(1+A*.05)*(1+st*.04)*(run.mods&&run.mods.includes('schnell')?1.2:1),dmg:D.dmg*e0*(1+A*.35)*(1+tk*.001)*(1+.2*(run.atlasK-1))*(elite?1.3:1)*(boss?1.4:1)*(1+.25*st),
-    r:.45*s,h:2.2*s,lo,id:++EID,elite,xp:D.xp*(elite===2?8:elite===1?3:1)*(boss?15:1)*(st?2:1)*(1+A*.5),anim:R()*9,atk:0,hitT:0,slowT:0,bladeT:0,boss,st,dots:[],dotN:0,dotT:0};
+    r:.45*s,kd:.9*s+.8,h:2.2*s,lo,id:++EID,elite,xp:D.xp*(elite===2?8:elite===1?3:1)*(boss?15:1)*(st?2:1)*(1+A*.5),anim:R()*9,atk:0,hitT:0,slowT:0,bladeT:0,boss,st,dots:[],dotN:0,dotT:0};
   if(elite&&!boss){giveAffixes(e,elite===2?2:1);if(run.mods&&run.mods.includes('feuer')&&!e.aff.includes('brennend')){e.aff.push('brennend');e.fireT=1}}
   if(boss){e.bt=3;e.castT=0;e.bn=AREAS[A].boss||'Wächter';const lb=label(e.bn,'#ff6a5e',420);lb.position.y=e.h+.9;g.add(lb);e.lbl=lb;$('bossbar').hidden=false;$('bossname').textContent=e.bn}
   enemies.push(e);return e;
@@ -1301,8 +1301,8 @@ function update(dt){
       if(e.castT>0){e.castT-=dt;move=false}else if((e.bt-=dt)<=0)bossAct(e)}
     if(e.D.ranged&&d<13){move=d>9;if((e.atk-=dt)<=0){e.atk=2.4;const m=new T.Mesh(BOX,EPM);m.scale.setScalar(.3);m.add(gsp(GE,6));m.position.copy(chest(e));scene.add(m);
       eproj.push({m,v:new V3(P.x,P.gy+1.2,P.z).sub(m.position).normalize().multiplyScalar(10),life:3,dmg:e.dmg})}}
-    if(move&&d>e.r+.6){p.x+=dx/d*es*dt;p.z+=dz/d*es*dt}
-    if(!e.D.ranged&&(e.atk-=dt)<=0&&d<e.r+.8&&P.y<1.2){e.atk=1;hurt(e.dmg)}
+    if(move&&d>e.kd){p.x+=dx/d*es*dt;p.z+=dz/d*es*dt}
+    if(!e.D.ranged&&(e.atk-=dt)<=0&&d<e.kd+.35&&P.y<1.2){e.atk=1;hurt(e.dmg)}
     e.g.rotation.y=Math.atan2(dx,dz);
     const far=!e.boss&&d>(e.lodOn?26:30);if(far!==!!e.lodOn){e.lodOn=far;for(const c of e.g.children)if(c!==e.lbl)c.visible=c===e.lo?far:!far}
     if(!far&&(d<6||inView(p,e.h))){e.anim+=dt*es*2.8;const sw=Math.sin(e.anim)*.7;e.legs[0].rotation.x=sw;e.legs[1].rotation.x=-sw;e.arms[0].rotation.x=e.D.arms+sw*.4;e.arms[1].rotation.x=e.D.arms-sw*.4}
@@ -1314,6 +1314,7 @@ function update(dt){
   gridBuild();
   for(const e of enemies){if(e.dead)continue;const a=e.g.position,ra=e.r;near(a.x,a.z,3.4,o=>{if(o.id<=e.id)return;const b=o.g.position,dx=b.x-a.x,dz=b.z-a.z,m=ra+o.r;
     if(Math.abs(dx)>m||Math.abs(dz)>m)return;const d=Math.hypot(dx,dz);if(d<m&&d>1e-4){const pu=(m-d)/2/d;a.x-=dx*pu;a.z-=dz*pu;b.x+=dx*pu;b.z+=dz*pu}})}
+  for(const e of enemies){if(e.dead)continue;const p=e.g.position,dx=p.x-P.x,dz=p.z-P.z,d=Math.hypot(dx,dz);if(d<e.kd){if(d<1e-3){p.x+=e.kd;continue}const k=e.kd/d;p.x=P.x+dx*k;p.z=P.z+dz*k}}
   {let bn=0;const BM=blobs.instanceMatrix.array;const put=(x,y,z,sz)=>{const o=bn*16;BM.fill(0,o,o+16);BM[o]=sz;BM[o+5]=1;BM[o+10]=sz;BM[o+12]=x;BM[o+13]=y+.06;BM[o+14]=z;BM[o+15]=1;bn++};
     for(const e of enemies){const p=e.g.position;pushOut(p,e.r);p.y=ht(p.x,p.z);if(!e.dead&&bn<SHN-1&&Math.abs(p.x-P.x)<40&&Math.abs(p.z-P.z)<40)put(p.x,p.y,p.z,e.r*3.2)}
     if(buddy)put(buddy.g.position.x,buddy.g.position.y,buddy.g.position.z,1.6);blobs.count=bn;blobs.instanceMatrix.needsUpdate=true}
