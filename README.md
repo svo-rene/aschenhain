@@ -5,7 +5,7 @@
 Ein Informatik-Lernspiel im Browser: ein Action-Rollenspiel aus der Ich-Perspektive mit einfacher Würfelgrafik.
 Die Angriffe feuern von selbst, du läufst, weichst aus und setzt Fähigkeiten mit Abklingzeit ein.
 
-**Spielen:** https://svo-rene.github.io/Aschenhain/
+**Spielen:** https://svo-rene.github.io/aschenhain/
 
 ## Worum es geht
 
