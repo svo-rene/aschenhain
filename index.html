@@ -79,11 +79,13 @@
     <p id="cinfo"></p>
     <div class="row" style="justify-content:flex-start"><button id="gemsBtn">Fähigkeiten</button><button id="treeBtn">Talentbaum</button><button id="craftBtn">Werkbank</button><button id="laborBtn">Python-Labor</button><button id="kodexBtn">Kodex</button><button id="atlasBtn" hidden>Atlas</button><button class="ghost" id="back">Zurück</button></div>
     <label class="opt"><input type="checkbox" id="easy"> Entspannter Modus: 30 % weniger Schaden, mit jedem Tod 2 % weniger (bis 60 %)</label>
-    <details class="build" id="focusBox"><summary>Gezielt üben: Klassenstufe und Themen</summary>
-      <p style="font-size:15px">Ohne Auswahl kommen die Fragen aus dem Lernbereich des Gebiets, in dem du spielst. Hakst du Themen an, kommen die Fragen in jedem Gebiet aus deiner Auswahl. Wie schwer es wird, bestimmst du selbst: Je weiter du einen Schrein ausreizt, desto anspruchsvoller werden die Fragen.</p>
-      <label class="opt">Klassenstufe: <select id="focusStufe"></select></label>
+    <section class="focus" id="focusBox">
+      <h3>Gezielt üben: Themen wählen</h3>
+      <p style="font-size:15px"><span id="focusStufeT"></span><select id="focusStufe" aria-label="Klassenstufe"></select></p>
+      <p style="font-size:15px">Hake Lernbereiche oder einzelne Unterthemen an. Dann kommen die Fragen in <b>jedem</b> Akt aus deiner Auswahl – du kannst die ganze Kampagne mit einem einzigen Thema spielen.</p>
       <div id="focusLb" class="focuslb"></div>
-    </details>
+      <p style="font-size:15px;margin-top:6px"><span id="focusInfo"></span> <button class="mini ghost" id="focusClr" hidden>Auswahl leeren</button></p>
+    </section>
     <h3>Kampagne</h3>
     <button id="goOn" class="goon"></button>
     <p style="font-size:15px;margin-top:10px">Jeder Akt hat fünf kleine Gebiete und eine Boss-Arena (★). Erreichte Gebiete kannst du direkt anwählen.</p>

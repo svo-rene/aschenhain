@@ -118,10 +118,15 @@ function renderChar(){
   $('cn').textContent=C.name;
   const tp=treePts(),ap=ascPts(),orbN=Object.values(C.orbs).reduce((a,b)=>a+b,0);
   $('cinfo').textContent=`${CLS[C.cls]?CLS[C.cls].n+' · ':''}Stufe ${C.lvl} · ${C.gold} Gold · ${orbN} Kugeln · ${C.deaths} Tode · Kodex ${Object.keys(C.kodex).length} / ${QS.flat().filter(q=>q.m).length}`+(C.easy?` · entspannt: ${Math.round((1-easyK())*100)} % weniger Schaden`:'')+(tp?` · ${tp} freie Talentpunkte`:'')+(ap?` · ${ap} freie Aufstiegspunkte`:'');
-  $('atlasBtn').hidden=!C.atlas.open;$('short').checked=!!M.short;$('easy').checked=!!C.easy;C.focus=C.focus||{lb:[]};delete C.focus.afb;if(!STUFEN[C.focus.st])C.focus.st=0;const ST=STUFEN[C.focus.st];
-  $('focusStufe').innerHTML=STUFEN.map((s,i)=>`<option value="${i}">${esc(s.n)}</option>`).join('');$('focusStufe').value=C.focus.st;
-  $('focusLb').innerHTML=ST.lb.map(i=>`<label><input type="checkbox" data-flb="${i}" ${C.focus.lb.includes(i)?'checked':''}> ${esc(AREAS[i].topic)}</label>`).join('');
-  if(C.focus.lb.length)$('focusBox').open=true;const sh=!!M.short;
+  $('atlasBtn').hidden=!C.atlas.open;$('short').checked=!!M.short;$('easy').checked=!!C.easy;const F=fixFocus(),ST=STUFEN[F.st];
+  /* Klassenstufe: bei nur einer Stufe reicht Text, die Auswahlliste erscheint erst mit mehreren Einträgen in STUFEN */
+  $('focusStufe').hidden=STUFEN.length<2;$('focusStufeT').textContent=STUFEN.length<2?ST.n:'Klassenstufe: ';
+  $('focusStufe').innerHTML=STUFEN.map((s,i)=>`<option value="${i}">${esc(s.n)}</option>`).join('');$('focusStufe').value=F.st;
+  $('focusLb').innerHTML=ST.lb.map(i=>{const all=F.lb.includes(i),n=SUBS[i].filter((_,u)=>F.sub.includes(i+'.'+u)).length;
+    return `<div class="flb${all||n?' on':''}"><label><input type="checkbox" data-flb="${i}" ${all?'checked':''}> <b>${esc(AREAS[i].topic)}</b> <small>${QS[i].length} Fragen${n?' · '+n+' von '+SUBS[i].length+' Unterthemen':''}</small></label><details data-fd="${i}" ${focOpen.has(i)||n?'open':''}><summary>Unterthemen</summary>`+
+      SUBS[i].map((s,u)=>`<label><input type="checkbox" data-fsub="${i}.${u}" ${all||F.sub.includes(i+'.'+u)?'checked':''}> ${esc(s)} <small>${QS[i].filter(q=>q.u===u).length}</small></label>`).join('')+'</details></div>'}).join('');
+  const fn=focusOn()?focusQs().length:0;$('focusInfo').innerHTML=!fn?'Keine Auswahl: Die Fragen kommen aus dem <b>Thema des jeweiligen Akts</b>.':`<b>${fn} Fragen gewählt.</b> Sie kommen in jedem Akt, auch an den Code-Schreinen zählt deine Auswahl.`+(fn<60?` <span class="warn">Nur ${fn} Fragen gewählt – Wiederholungen möglich.</span>`:'');
+  $('focusClr').hidden=!fn;const sh=!!M.short;
   $('goOn').innerHTML=`Weiterspielen: Akt ${C.maxArea+1} · ${esc(AREAS[C.maxArea].n)} · ${C.zone>=ZONES_PER_ACT?'Boss-Arena':'Gebiet '+(C.zone+1)}`;
   $('areas').innerHTML=AREAS.map((a,i)=>{const lock=i>C.maxArea&&!sh,zmax=sh?-1:i<C.maxArea?ZONES_PER_ACT:i===C.maxArea?C.zone:-1;
     return `<div class="act"><button data-a="${i}" ${lock?'disabled':''}><i style="background:#${a.cry.toString(16).padStart(6,'0')}"></i>Akt ${i+1} · ${esc(a.n)}${C.mapLvl[i]?' <b style="color:#ff6a5e">Karte +'+C.mapLvl[i]+'</b>':''}<span>Boss: ${esc(a.boss)}${i>C.maxArea?sh?' · noch nicht erreicht':' · gesperrt':''}</span></button>`+
@@ -134,8 +139,16 @@ function renderChar(){
 $('areas').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)startArea(+b.dataset.a,$('short').checked,undefined,b.dataset.z!==undefined?+b.dataset.z:undefined)});
 $('goOn').onclick=()=>startArea(C.maxArea,false);
 $('short').addEventListener('change',()=>{M.short=$('short').checked;save();renderChar()});
-$('focusLb').addEventListener('change',e=>{const i=+e.target.dataset.flb;if(isNaN(i))return;const s=new Set(C.focus.lb);e.target.checked?s.add(i):s.delete(i);C.focus.lb=[...s].sort((a,b)=>a-b);save();renderChar()});
-$('focusStufe').addEventListener('change',()=>{C.focus.st=+$('focusStufe').value;C.focus.lb=C.focus.lb.filter(i=>STUFEN[C.focus.st].lb.includes(i));save();renderChar()});
+/* Gezielt üben: ganzer Lernbereich (focus.lb) oder einzelne Unterthemen (focus.sub, Schlüssel „LB.Unterthema“) */
+const focOpen=new Set();
+$('focusLb').addEventListener('change',e=>{const d=e.target.dataset,F=C.focus,lb=new Set(F.lb);let sub=new Set(F.sub);
+  if(d.flb!==undefined){const i=+d.flb;e.target.checked?lb.add(i):lb.delete(i);sub=new Set([...sub].filter(k=>+k.split('.')[0]!==i))}
+  else if(d.fsub){const [i,u]=d.fsub.split('.').map(Number);if(lb.has(i)){lb.delete(i);SUBS[i].forEach((_,v)=>sub.add(i+'.'+v))}e.target.checked?sub.add(d.fsub):sub.delete(d.fsub);
+    if(SUBS[i].every((_,v)=>sub.has(i+'.'+v))){lb.add(i);SUBS[i].forEach((_,v)=>sub.delete(i+'.'+v))}focOpen.add(i)}
+  else return;F.lb=[...lb].sort((a,b)=>a-b);F.sub=[...sub].sort();save();renderChar()});
+$('focusLb').addEventListener('toggle',e=>{const i=+e.target.dataset.fd;if(!isNaN(i))e.target.open?focOpen.add(i):focOpen.delete(i)},true);
+$('focusClr').onclick=()=>{C.focus.lb=[];C.focus.sub=[];save();renderChar()};
+$('focusStufe').addEventListener('change',()=>{C.focus.st=+$('focusStufe').value;fixFocus();save();renderChar()});
 $('easy').addEventListener('change',()=>{C.easy=$('easy').checked;save();renderChar()});
 $('kodexBtn').onclick=()=>openKodex('char');
 $('shop').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const s=SHOP.find(x=>x.id===b.dataset.buy);C.gold-=s.c;
@@ -483,13 +496,18 @@ function buildP(){
   calcG();P.hp=MX();P.flask=P.flaskMax;applyGems();
 }
 /* Fragen ziehen: passender Anforderungsbereich, Leitner-Gewichtung (falsch beantwortete kommen öfter) */
-function drawQ(afb,ai=A){const c=customQs(),F=C&&C.focus||{lb:[]},own=F.lb&&F.lb.length?F.lb.flatMap(i=>QS[i]||[]):(QS[ai]||[]),base=M.only&&c.length?c:c.concat(own);
+function fixFocus(){const F=C.focus=C.focus||{};delete F.afb;if(!STUFEN[F.st])F.st=0;const ok=STUFEN[F.st].lb;F.lb=(F.lb||[]).filter(i=>ok.includes(i));F.sub=(F.sub||[]).filter(k=>{const [i,u]=String(k).split('.').map(Number);return ok.includes(i)&&!F.lb.includes(i)&&SUBS[i]&&SUBS[i][u]});return F}
+const focusOn=()=>!!(C&&C.focus&&((C.focus.lb||[]).length||(C.focus.sub||[]).length));
+/* Lernbereiche, aus denen gerade Fragen und Code-Aufgaben kommen: die Auswahl, sonst das Thema des Akts */
+const focusLbs=(ai=A)=>focusOn()?[...new Set([...(C.focus.lb||[]),...(C.focus.sub||[]).map(k=>+k.split('.')[0])])].sort((a,b)=>a-b):[ai];
+const focusQs=(ai=A)=>focusOn()?QS.flatMap((a,i)=>(C.focus.lb||[]).includes(i)?a:a.filter(q=>(C.focus.sub||[]).includes(i+'.'+q.u))):(QS[ai]||[]);
+function drawQ(afb,ai=A){const c=customQs(),own=focusQs(ai),base=M.only&&c.length?c:c.concat(own);
   let pool=base.filter(q=>!afb||!q.afb||q.afb===afb);if(!pool.length)pool=base;if(!pool.length)pool=QS.flat();
   const seen=run&&run.seenQ||new Set();let fresh=pool.filter(q=>!seen.has(q.id));
   for(let k=(afb||1)-1;!fresh.length&&k>=1;k--)fresh=base.filter(q=>q.afb===k&&!seen.has(q.id));if(!fresh.length)fresh=base.filter(q=>!seen.has(q.id));if(fresh.length)pool=fresh;C.qLast=C.qLast||{};C.qN=C.qN||0;const w=pool.map(q=>{const b=C.box[q.id],l=C.qLast[q.id];return (b===undefined?3:[5,2,1][b]??.4)*(seen.has(q.id)?.05:1)*(l===undefined?1:Math.min(1,.08+(C.qN-l)/(pool.length*1.5)))});
   let r=R()*w.reduce((a,b)=>a+b,0);const take=q=>{seen.add(q.id);C.qLast[q.id]=++C.qN;return q};for(let i=0;i<pool.length;i++)if((r-=w[i])<=0)return take(pool[i]);return take(pool[0])}
 /* Code-Aufgaben für den Code-Schrein */
-const codeTasks=()=>CODE[A]||[];
+const codeTasks=()=>focusLbs().flatMap(i=>CODE[i]||[]);
 const AFBN={1:'★ Grundwissen',2:'★★ Anwenden',3:'★★★ Beurteilen'};
 const stAfb=s=>Math.min(3,shrAfb()+Math.floor(s/2));
 function showMerk(q){if(!q.m)return;const el=$('merk');el.innerHTML='<b>✓ Richtig!</b> Merke: '+esc(q.m);el.classList.add('on');clearTimeout(showMerk.t);showMerk.t=setTimeout(()=>el.classList.remove('on'),Math.max(6000,q.m.length*60))}

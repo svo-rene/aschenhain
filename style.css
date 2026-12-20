@@ -190,7 +190,7 @@ details.build{background:#1d1629;border-radius:8px;padding:8px 12px;margin:10px 
 #ldoc p.scr{max-width:none}
 .clsp{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:8px}.clsb{display:flex;flex-direction:column;gap:4px;text-align:left;background:#1d1629;color:#eee;border:2px solid #3a2f4d;border-radius:8px;padding:8px 12px;font-size:14px;box-shadow:none}.clsb b{font-size:17px;color:#f2c14e}.clsb.on{border-color:#f2c14e;background:#2b2140}
 
-.focuslb{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 14px;margin:6px 0}.focuslb label{font-size:15px;cursor:pointer}#focusStufe{font:inherit;background:#1d1629;color:inherit;border:1px solid #4a4058;border-radius:6px;padding:2px 6px}
+#focusStufe{font:inherit;background:#1d1629;color:inherit;border:1px solid #4a4058;border-radius:6px;padding:2px 6px}
 #thelpbox[hidden]{display:none}#tsearch{width:100%;font:inherit;font-size:15px;background:#1d1629;color:inherit;border:1px solid #4a4058;border-radius:6px;padding:4px 8px;margin:4px 0}
 #trec,#thov{font-size:14px;margin:4px 0;opacity:.9}
 #tsvg circle.rec{stroke:#7dff7a;stroke-width:6;animation:tpulse 1.2s ease-in-out infinite}
@@ -206,3 +206,9 @@ details.build{background:#1d1629;border-radius:8px;padding:8px 12px;margin:10px 
 .zch{display:flex;gap:4px}
 .areas .zc{flex:1;min-height:34px;padding:2px 0;font:700 15px system-ui,sans-serif;text-align:center;border-bottom-width:3px}
 .areas .zc.cur{border-color:var(--gold);color:var(--gold)}
+/* Gezielt üben: Lernbereiche mit aufklappbaren Unterthemen */
+.focus{border:1px solid #4a4058;border-radius:10px;padding:10px 14px;margin:12px 0;background:#1a1424}.focus h3{margin:0 0 4px}
+.focuslb{display:grid;align-items:start;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:6px 12px;margin:6px 0}.focuslb label{font-size:15px;cursor:pointer;display:block}
+.warn{color:#ffb35e;font-weight:bold}
+.flb{border:1px solid #352c44;border-radius:8px;padding:5px 9px}.flb.on{border-color:#f2c14e;background:#241b10}.flb small{display:inline;margin:0 0 0 4px;opacity:.7}
+.flb input[type=checkbox]{width:16px;height:16px;vertical-align:-2px}.flb details{margin:2px 0 0;padding:0 4px;background:none}.flb summary{font:13px system-ui,sans-serif;min-height:0;opacity:.8;cursor:pointer}.flb details label{padding:2px 0 2px 14px;font-size:14px}
