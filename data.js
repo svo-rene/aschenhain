@@ -107,7 +107,7 @@ const ORBS={
   aug:{n:'Kugel der Erweiterung',col:'#7aa2ff',t:'item',w:30,d:'Fügt einem Gegenstand einen zufälligen Zusatzwert hinzu (höchstens 4). Ab 2 Zusatzwerten ist er selten.'},
   reroll:{n:'Kugel des Wandels',col:'#c58bff',t:'item',w:30,d:'Würfelt alle Zusatzwerte eines Gegenstands neu.'},
   qual:{n:'Kugel der Läuterung',col:'#f2c14e',t:'item',w:15,d:'Verstärkt alle Werte eines Gegenstands um 10 % (höchstens 3-mal).'},
-  sock:{n:'Fassungskugel',col:'#3fe0b0',t:'gem',w:12,d:'Gibt einem eingesetzten Skill-Gem eine weitere Fassung (höchstens 5).'},
+  sock:{n:'Fassungskugel',col:'#3fe0b0',t:'gem',w:12,d:'Gibt einer eingesetzten Fähigkeit eine weitere Fassung (höchstens 5).'},
   map:{n:'Kartenkugel',col:'#ff6a5e',t:'map',w:13,d:'Wertet ein Gebiet für den nächsten Besuch auf: mehr Gegner, mehr Elite, bessere Beute (höchstens Stufe 3).'}
 };
 

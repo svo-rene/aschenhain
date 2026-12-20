@@ -36,13 +36,13 @@
 <div class="ov" id="menu">
   <div class="panel">
     <h1>Aschenhain</h1>
-    <p>Ein First-Person-Autoshooter im Stil eines Action-RPGs. Deine Auto-Attacken feuern von selbst, aktive Skills liegen auf Tasten. Beides sind Gems, die du mit Support-Gems verstärkst. Jedes Gebiet ist ein Bereich der Informatik: Wissensschreine stellen Fragen, und richtige Antworten rufen Wächter mit guter Beute.</p>
+    <p>Ein First-Person-Autoshooter im Stil eines Action-RPGs. Deine Auto-Attacken feuern von selbst, aktive Fähigkeiten liegen auf Tasten. Beide kannst du mit Verstärkern verändern. Jedes Gebiet ist ein Bereich der Informatik: Wissensschreine stellen Fragen, und richtige Antworten rufen Wächter mit guter Beute.</p>
     <div class="keys">
       <div><kbd>WASD</kbd> laufen · <kbd>Leer</kbd> springen</div>
       <div><kbd>Maus</kbd> umsehen · <kbd>Esc</kbd> Pause</div>
-      <div><kbd>Q</kbd> <kbd>E</kbd> <kbd>R</kbd> <kbd>Rechtsklick</kbd>/<kbd>C</kbd> aktive Skills</div>
+      <div><kbd>Q</kbd> <kbd>E</kbd> <kbd>R</kbd> <kbd>Rechtsklick</kbd>/<kbd>C</kbd> aktive Fähigkeiten</div>
       <div><kbd>⇧</kbd> Dash · <kbd>F</kbd> Trank</div>
-      <div><kbd>Tab</kbd> Gems · <kbd>T</kbd> Talente · <kbd>K</kbd> Werkbank · <kbd>J</kbd> Kodex · <kbd>L</kbd> Python-Labor</div>
+      <div><kbd>Tab</kbd> Fähigkeiten · <kbd>T</kbd> Talente · <kbd>K</kbd> Werkbank · <kbd>J</kbd> Kodex · <kbd>L</kbd> Python-Labor</div>
     </div>
     <h3>Charaktere</h3>
     <div class="chars" id="chars"></div>
@@ -76,13 +76,13 @@
   <div class="panel">
     <h2 id="cn"></h2>
     <p id="cinfo"></p>
-    <div class="row" style="justify-content:flex-start"><button id="gemsBtn">Gems</button><button id="treeBtn">Talentbaum</button><button id="craftBtn">Werkbank</button><button id="laborBtn">Python-Labor</button><button id="kodexBtn">Kodex</button><button id="atlasBtn" hidden>Atlas</button><button class="ghost" id="back">Zurück</button></div>
+    <div class="row" style="justify-content:flex-start"><button id="gemsBtn">Fähigkeiten</button><button id="treeBtn">Talentbaum</button><button id="craftBtn">Werkbank</button><button id="laborBtn">Python-Labor</button><button id="kodexBtn">Kodex</button><button id="atlasBtn" hidden>Atlas</button><button class="ghost" id="back">Zurück</button></div>
     <label class="opt"><input type="checkbox" id="easy"> Entspannter Modus: 30 % weniger Schaden, mit jedem Tod 2 % weniger (bis 60 %)</label>
     <h3>Gebiet wählen</h3>
     <label class="opt"><input type="checkbox" id="short"> Kurzrunde (ca. 15 Min.): ein Gebiet mit drei Schreinen und Boss, danach Auswertung. Jedes Gebiet wählbar.</label>
     <div class="areas" id="areas"></div>
     <details class="build"><summary>Build-Code teilen und ansehen</summary>
-      <p style="font-size:15px">Der Build-Code enthält Talente, Aufstieg, Gems und einzigartige Gegenstände. Kopiere deinen Code oder füge den Code einer Mitschülerin oder eines Mitschülers ein.</p>
+      <p style="font-size:15px">Der Build-Code enthält Talente, Aufstieg, Fähigkeiten und einzigartige Gegenstände. Kopiere deinen Code oder füge den Code einer Mitschülerin oder eines Mitschülers ein.</p>
       <div class="row" style="justify-content:flex-start"><button class="mini" id="bcopy">Meinen Code kopieren</button><button class="mini" id="bshow">Eingefügten Code ansehen</button></div>
       <textarea id="bcode" spellcheck="false" placeholder="AH1-…" aria-label="Build-Code"></textarea>
       <div id="bview"></div>
@@ -97,10 +97,10 @@
 
 <div class="ov center" id="gems" hidden>
   <div class="wide">
-    <h2>Gems</h2>
+    <h2>Fähigkeiten</h2>
     <p id="gmsg" style="margin-inline:auto"></p>
     <div class="gemwrap">
-      <div><h3>Auto-Attacken</h3><div id="gauto"></div><h3>Aktive Skills</h3><div id="gact"></div></div>
+      <div><h3>Auto-Attacken</h3><div id="gauto"></div><h3>Aktive Fähigkeiten</h3><div id="gact"></div></div>
       <div><h3>Vorrat</h3><div class="invl" id="ginv"></div></div>
     </div>
     <div class="row" style="margin-top:14px"><button id="gclose">Fertig</button></div>
@@ -175,11 +175,12 @@
 <div class="ov center" id="labor" hidden>
   <div class="codebox">
     <h2>Python-Labor</h2>
-    <div class="row" id="ltabs" style="justify-content:flex-start"><button class="mini tab" data-t="filter">Beutefilter</button><button class="mini tab" data-t="buddy">Begleiter-Golem</button></div>
-    <p id="ldoc"></p>
+    <div class="row" id="ltabs" style="justify-content:flex-start"><button class="mini tab" data-t="filter">Beutefilter</button><button class="mini tab" data-t="buddy">Begleiter-Golem</button><button class="mini tab" data-t="scr">📜 Schriftrollen</button></div>
+    <div id="ldoc"></div>
     <textarea id="led" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Python-Code"></textarea>
-    <div class="row" style="justify-content:flex-start;margin:8px 0"><button class="mini" id="ltest">Probelauf</button><button class="mini" id="lon">Einschalten</button><button class="mini ghost" id="lreset">Beispiel laden</button><button class="mini ghost" id="lclose">Schließen</button></div>
+    <div class="row" id="lrow" style="justify-content:flex-start;margin:8px 0"><button class="mini" id="ltest">Probelauf</button><button class="mini" id="lon">Einschalten</button><button class="mini ghost" id="lreset">Beispiel laden</button></div>
     <div id="lout"></div>
+    <div class="row" style="justify-content:flex-start;margin-top:8px"><button class="mini ghost" id="lclose">Schließen</button></div>
   </div>
 </div>
 
@@ -194,7 +195,7 @@
 
 <div class="ov center" id="pause" hidden>
   <div class="panel"><h2>Pausiert</h2><p style="margin-inline:auto">Die Gegner warten. Beute und Erfahrung sind schon gespeichert.</p>
-    <div class="row"><button id="resume">Weiter</button><button class="ghost" id="pgems">Gems</button><button class="ghost" id="ptree">Talente</button><button class="ghost" id="pcraft">Werkbank</button><button class="ghost" id="plabor">Labor</button><button class="ghost" id="pkodex">Kodex</button><button class="ghost" id="quit">Gebiet verlassen</button></div></div>
+    <div class="row"><button id="resume">Weiter</button><button class="ghost" id="pgems">Fähigkeiten</button><button class="ghost" id="ptree">Talente</button><button class="ghost" id="pcraft">Werkbank</button><button class="ghost" id="plabor">Labor</button><button class="ghost" id="pkodex">Kodex</button><button class="ghost" id="quit">Gebiet verlassen</button></div></div>
 </div>
 
 <div class="ov center" id="dead" hidden>

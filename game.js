@@ -9,9 +9,29 @@ const RC=['#f3ecff','#7aa2ff','#f2c14e','#ff8a2a'],RN=['normal','magic','rare','
 const AUTO_UNLOCK=[1,5,12,20],ACT_KEYS=['Q','E','R','RMB'];
 const nextXp=l=>Math.floor(5+l*l*1.6+l*4);
 /* Systeme werden nach und nach freigeschaltet (Gebietsnummer ab 0) */
-const UNL={gems:1,tree:0,craft:2,labor:3},UNLN={gems:'Gems',tree:'Talentbaum',craft:'Werkbank',labor:'Python-Labor'};
-const unl=k=>!!C&&(C.maxArea>=UNL[k]||!!(C.unl&&C.unl[k]));
-const lockTxt=k=>k==='gems'?'nach dem ersten Wächter':'ab Gebiet '+(UNL[k]+1);
+const UNL={gems:1,tree:0,craft:2,labor:3},UNLN={gems:'Fähigkeiten',tree:'Talentbaum',craft:'Werkbank',labor:'Python-Labor'};
+const unl=k=>!!C&&(k==='labor'?!!(C.scr&&C.scr.length):C.maxArea>=UNL[k]||!!(C.unl&&C.unl[k]));
+/* Schriftrollen: schalten Python-Werkzeuge im Labor Stück für Stück frei und erklären sie */
+const SCR=[
+ {id:'f1',tr:'filter',n:'Der Beutefilter',c:150,a:['seltenheit'],x:'Eine Funktion bekommt Werte und gibt ein Ergebnis zurück. Dein Beutefilter ist die Funktion behalten(g): Für jeden Gegenstand g, der fällt, ruft das Spiel sie auf. Gibt sie True zurück, bleibt der Gegenstand liegen, bei False wird er sofort zu Gold.\n\nMit g.seltenheit liest du ein Attribut des Gegenstands: "normal", "magisch", "selten" oder "einzigartig". Mit == vergleichst du zwei Werte. if führt die eingerückten Zeilen nur aus, wenn die Bedingung wahr ist. return beendet die Funktion sofort.',
+  ex:'def behalten(g):\n    if g.seltenheit == "normal":\n        return False\n    return True\n'},
+ {id:'f2',tr:'filter',n:'Wahrheitswerte: g.besser',c:250,a:['besser'],x:'g.besser ist ein Wahrheitswert (bool): True, wenn der Gegenstand besser ist als dein angelegter, sonst False. Bedingungen verknüpfst du mit or (mindestens eine ist wahr), and (beide sind wahr) und not (das Gegenteil). Ein Vergleich wie g.seltenheit == "selten" ist selbst schon ein Wahrheitswert, den du direkt zurückgeben kannst.',
+  ex:'def behalten(g):\n    if g.besser:\n        return True\n    return g.seltenheit == "selten" or g.seltenheit == "einzigartig"\n'},
+ {id:'f3',tr:'filter',n:'Texte und Listen: g.platz und g.name',c:350,a:['platz','name'],x:'g.platz ist ein Text (str): "helm", "brust", "stiefel" oder "ring". g.name ist der Name des Gegenstands. Mit in prüfst du, ob ein Wert in einer Liste vorkommt (g.platz in ["ring", "helm"]) oder ob ein Teiltext in einem Text steht ("Ring" in g.name). != heißt „ungleich“.',
+  ex:'def behalten(g):\n    if g.besser:\n        return True\n    if g.platz in ["ring", "helm"]:\n        return g.seltenheit != "normal"\n    return g.seltenheit == "einzigartig"\n'},
+ {id:'f4',tr:'filter',n:'Dictionaries: g.werte',c:450,a:['werte'],x:'g.werte ist ein Dictionary: Es ordnet Schlüsseln Werte zu, z. B. g.werte["leben"]. Mögliche Schlüssel sind ruestung, leben, schaden, tempo, regeneration und krit. Nicht jeder Gegenstand hat jeden Schlüssel, und ein fehlender Schlüssel löst einen KeyError aus. g.werte.get("schaden", 0) liefert stattdessen 0, wenn der Schlüssel fehlt.',
+  ex:'def behalten(g):\n    if g.besser:\n        return True\n    if g.werte.get("schaden", 0) >= 10:\n        return True\n    return g.werte.get("leben", 0) + g.werte.get("ruestung", 0) >= 40\n'},
+ {id:'b1',tr:'buddy',n:'Der Begleiter-Golem',c:250,a:['abstand'],x:'Ein Golem kämpft an deiner Seite. Jede Sekunde ruft das Spiel deine Funktion ziel(gegner) auf, und der Golem schießt auf den Gegner, den sie zurückgibt. gegner ist eine Liste, nach Abstand sortiert: gegner[0] ist das erste Element und damit der nächste Gegner, len(gegner) ist die Anzahl. Jeder Gegner hat das Attribut abstand (in Metern).',
+  ex:'def ziel(gegner):\n    # gegner[0] ist der nächste Gegner\n    return gegner[0]\n'},
+ {id:'b2',tr:'buddy',n:'Schleifen: den Schwächsten finden',c:350,a:['leben','max_leben'],x:'Mit for g in gegner: gehst du die Liste Element für Element durch. Für ein Minimum merkst du dir den bisher besten Kandidaten und ersetzt ihn, sobald du einen besseren findest. leben ist das aktuelle Leben, max_leben das volle. So erledigt der Golem angeschlagene Gegner zuerst.',
+  ex:'def ziel(gegner):\n    bester = gegner[0]\n    for g in gegner:\n        if g.leben < bester.leben:\n            bester = g\n    return bester\n'},
+ {id:'b3',tr:'buddy',n:'Gegnerarten: elite, boss, typ',c:450,a:['elite','boss','typ'],x:'elite und boss sind Wahrheitswerte, typ ist ein Text: "zombie", "skel", "imp", "hexer" (Fernkämpfer) oder "brute". Mit mehreren Schleifen hintereinander baust du eine Rangfolge: Zuerst suchst du das Wichtigste. Findest du nichts, greift die nächste Regel.',
+  ex:'def ziel(gegner):\n    for g in gegner:\n        if g.typ == "hexer":\n            return g\n    for g in gegner:\n        if g.elite or g.boss:\n            return g\n    return gegner[0]\n'}];
+const SCRI=Object.fromEntries(SCR.map(s=>[s.id,s])),hasS=id=>!!(C&&C.scr&&C.scr.includes(id));
+const nextOf=tr=>SCR.find(s=>s.tr===tr&&!hasS(s.id));
+function nextScr(){const c=['filter','buddy'].map(nextOf).filter(Boolean);return c.length?pick(c).id:null}
+
+const lockTxt=k=>k==='labor'?'mit der ersten Schriftrolle':k==='gems'?'nach dem ersten Wächter':'ab Gebiet '+(UNL[k]+1);
 
 /* ================= Speicherstand ================= */
 let M={chars:{},custom:'',only:false,draft:''};
@@ -26,7 +46,7 @@ function newChar(name){const id='c'+Date.now().toString(36)+Math.floor(R()*1e4);
   save();return id}
 function fixChar(c){c.auto=c.auto||[null,null,null,null];c.act=c.act||[null,null,null,null];c.inv=c.inv||[];c.gear=c.gear||{};c.asc=c.asc||{};c.tree=c.tree||[];
   c.lvl=c.lvl||1;c.xp=c.xp||0;c.gold=c.gold||0;c.maxArea=c.maxArea||0;c.deaths=c.deaths||0;c.mapLvl=c.mapLvl||{};
-  c.box=c.box||{};c.kodex=c.kodex||{};c.atlas=c.atlas||{done:{},open:false};
+  c.box=c.box||{};if(!c.scr)c.scr=c.maxArea>=3?SCR.map(s=>s.id):[];c.kodex=c.kodex||{};c.atlas=c.atlas||{done:{},open:false};
   c.orbs=Object.assign({aug:0,reroll:0,qual:0,sock:0,map:0},c.orbs||{});if(c.stones){c.orbs.sock+=c.stones;c.stones=0}
   delete c.ups;c.ascE=Math.max(c.ascE||0,Object.keys(c.asc).length);
   c.py=c.py||{};if(!c.unl)c.unl=c.lvl>1||c.maxArea>0?{gems:1,tree:1,craft:1}:{};c.seen=c.seen||{};return c}
@@ -68,7 +88,7 @@ $('imp').onclick=()=>importText($('impt').value);
 $('impf').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(importText);e.target.value=''});
 
 /* ================= Charakter-Bildschirm & Händler ================= */
-const SHOP=[{id:'reroll',c:40},{id:'aug',c:60},{id:'qual',c:90},{id:'map',c:100},{id:'sock',c:150},{id:'sup',n:'Zufälliges Support-Gem',c:80},{id:'skill',n:'Zufälliges Skill-Gem',d:'Bevorzugt eines, das du noch nicht hast',c:250}];
+const SHOP=[{id:'reroll',c:40},{id:'aug',c:60},{id:'qual',c:90},{id:'map',c:100},{id:'sock',c:150},{id:'sup',n:'Zufälliger Verstärker',c:80},{id:'skill',n:'Zufällige Fähigkeit',d:'Bevorzugt eines, das du noch nicht hast',c:250}];
 function openChar(id){C=fixChar(M.chars[id]);for(const n of Object.values(ATLAS.N))n.extra=(C.atlas.extra||{})[n.id]||[];state='char';['menu','dead','pause','pick','gems','tree','craft','kodex','code'].forEach(i=>$(i).hidden=true);$('hud').hidden=true;$('char').hidden=false;
   if(!scene.fog)buildWorld(0);renderChar()}
 function renderChar(){
@@ -86,7 +106,7 @@ $('short').addEventListener('change',()=>{M.short=$('short').checked;save();rend
 $('easy').addEventListener('change',()=>{C.easy=$('easy').checked;save();renderChar()});
 $('kodexBtn').onclick=()=>openKodex('char');
 $('shop').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const s=SHOP.find(x=>x.id===b.dataset.buy);C.gold-=s.c;
-  let msg;if(ORBS[s.id]){C.orbs[s.id]++;msg=ORBS[s.id].n+' gekauft. Anwenden in der Werkbank.'}else{const g=randGem(s.id==='skill'?1:0);C.inv.push(g);msg='Gekauft: '+gemName(g)+'. Unter „Gems verwalten“ einsetzen.'}
+  let msg;if(ORBS[s.id]){C.orbs[s.id]++;msg=ORBS[s.id].n+' gekauft. Anwenden in der Werkbank.'}else{const g=randGem(s.id==='skill'?1:0);C.inv.push(g);msg='Gekauft: '+gemName(g)+'. Mit Tab einsetzen.'}
   save();renderChar();$('shopm').textContent=msg});
 $('back').onclick=toMenu;
 /* Händler: feste Angebote (neu nach jedem Wächter), Rucksack anlegen oder verkaufen, Gems verkaufen */
@@ -97,14 +117,16 @@ function renderTrader(){const bk=Object.values(C.bossK||{}).reduce((s,n)=>s+n,0)
   const row=(txt,btn)=>`<div><span>${txt}</span>${btn}</div>`,b=(k,c,lbl)=>`<button data-tr="${k}" ${c>C.gold&&lbl.includes('Gold')&&!lbl.startsWith('Verkaufen')?'disabled':''}>${lbl}</button>`;
   const it=x=>`<b style="color:${RC[x.rar]}">${esc(x.name)}</b> · ${esc(SLOTS[x.slot][0])} · ${esc(idesc(x))}<br><small style="opacity:.75">${esc(cmpTxt(x))}</small>`;
   let h='<h4>Angebot (neu nach jedem besiegten Wächter)</h4>'+S.items.map((x,i)=>x?row(it(x),b('bi'+i,buyP(x),buyP(x)+' Gold')):'').join('');
-  if(unl('gems')){if(S.skill)h+=row(`<b>${esc(SKILLS[S.skill].n)}</b> (Skill-Gem) · ${esc(SKILLS[S.skill].d)}`,b('bs',350,'350 Gold'));if(S.sup)h+=row(`<b>${esc(gemName(S.sup))}</b>`,b('bp',140,'140 Gold'))}
+  if(unl('gems')){if(S.skill)h+=row(`<b>${esc(SKILLS[S.skill].n)}</b> (Fähigkeit) · ${esc(SKILLS[S.skill].d)}`,b('bs',350,'350 Gold'));if(S.sup)h+=row(`<b>${esc(gemName(S.sup))}</b>`,b('bp',140,'140 Gold'))}
+  if(bk>=1){const ns=['filter','buddy'].map(nextOf).filter(Boolean);if(ns.length)h+='<h4>Schriftrollen (Python-Labor)</h4>'+ns.map(s=>row(`📜 <b>${esc(s.n)}</b> · ${esc(s.x.split('. ')[0])}.`,b('sc'+SCR.indexOf(s),s.c,s.c+' Gold'))).join('')}
   h+='<h4>Rucksack ('+C.bag.length+' / '+BAGMAX+')</h4>'+(C.bag.length?C.bag.map((x,i)=>row(it(x),b('eq'+i,0,'Anlegen')+b('sl'+i,0,'Verkaufen: '+sellP(x)+' Gold'))).join(''):'<p style="opacity:.7">Leer. Schwächere Beute landet hier.</p>');
-  const spare=C.inv.map((g,i)=>[g,i]).filter(([g])=>g);if(spare.length)h+='<h4>Gems im Vorrat</h4>'+spare.map(([g,i])=>row(esc(gemName(g)),b('sg'+i,0,'Verkaufen: '+gemP(g)+' Gold'))).join('');
+  const spare=C.inv.map((g,i)=>[g,i]).filter(([g])=>g);if(spare.length)h+='<h4>Fähigkeiten und Verstärker im Vorrat</h4>'+spare.map(([g,i])=>row(esc(gemName(g)),b('sg'+i,0,'Verkaufen: '+gemP(g)+' Gold'))).join('');
   $('trader').innerHTML=h}
 $('trader').addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt||bt.disabled)return;const k=bt.dataset.tr,i=+k.slice(2),S=C.stock;let msg='';
   if(k.startsWith('bi')){const x=S.items[i];C.gold-=buyP(x);S.items[i]=null;const cur=C.gear[x.slot];C.gear[x.slot]=x;if(cur)toBag(cur);msg='Gekauft und angelegt: '+x.name}
-  else if(k==='bs'){C.gold-=350;C.inv.push({id:S.skill,sup:[null]});msg='Gekauft: '+SKILLS[S.skill].n+'. Unter „Gems“ einsetzen.';S.skill=null}
+  else if(k==='bs'){C.gold-=350;C.inv.push({id:S.skill,sup:[null]});msg='Gekauft: '+SKILLS[S.skill].n+'. Mit Tab einsetzen.';S.skill=null}
   else if(k==='bp'){C.gold-=140;C.inv.push(S.sup);msg='Gekauft: '+gemName(S.sup);S.sup=null}
+  else if(k.startsWith('sc')){const s=SCR[i];C.gold-=s.c;C.scr.push(s.id);msg='Gekauft: Schriftrolle „'+s.n+'“. Im Python-Labor unter „Schriftrollen“ nachlesen.'}
   else if(k.startsWith('eq')){const x=C.bag.splice(i,1)[0],cur=C.gear[x.slot];C.gear[x.slot]=x;if(cur)C.bag.push(cur);msg='Angelegt: '+x.name}
   else if(k.startsWith('sl')){const x=C.bag.splice(i,1)[0];C.gold+=sellP(x);msg=x.name+' verkauft: +'+sellP(x)+' Gold'}
   else if(k.startsWith('sg')){const g=C.inv.splice(i,1)[0];C.gold+=gemP(g);msg=gemName(g)+' verkauft: +'+gemP(g)+' Gold'}
@@ -292,7 +314,7 @@ const DM=()=>P.dmg*(1+P.G.dmg/100),MX=()=>Math.round((P.max+P.G.life)*P.lifeMul)
 function mods(g){const m={dmg:1,rate:1,area:1,proj:0,pierce:0,chain:0,burn:0,chill:0,leech:0,echo:0,luck:0};
   for(const s of g.sup||[])if(s)for(const [k,v] of Object.entries(SUPS[s].mod)){if(k==='dmg'||k==='rate'||k==='area')m[k]*=v;else m[k]+=v}return m}
 const DEFG={m:mods({sup:[]}),id:'none',sk:{tags:[]}};
-const gemName=g=>g.s?SUPS[g.s].n+' (Support)':SKILLS[g.id].n;
+const gemName=g=>g.s?SUPS[g.s].n+' (Verstärker)':SKILLS[g.id].n;
 const fits=(s,id)=>!SUPS[s].tag||SUPS[s].tag.split('|').some(t=>SKILLS[id].tags.includes(t));
 function owned(){return [...C.auto,...C.act,...C.inv].filter(g=>g&&g.id).map(g=>g.id)}
 function randGem(pSkill){if(R()<pSkill){const own=owned(),free=Object.keys(SKILLS).filter(k=>!own.includes(k));return {id:pick(free.length?free:Object.keys(SKILLS)),sup:[null]}}
@@ -312,7 +334,7 @@ function renderBar(){
 /* ---------- Gem-Fenster ---------- */
 let sel=null,gemsFrom='play';
 function locked_(k){if(unl(k))return false;toast(UNLN[k]+' gibt es '+lockTxt(k)+'.','#c9a8ff');return true}
-function openGems(from){if(from==='play'&&state!=='play'&&state!=='pause')return;if(locked_('gems'))return;gemsFrom=from;sel=null;$('gmsg').textContent='Klicke ein Gem im Vorrat und dann einen Platz oder eine Fassung. Klick auf etwas Eingesetztes legt es zurück in den Vorrat. Neue Fassungen gibt es in der Werkbank mit der Fassungskugel.';
+function openGems(from){if(from==='play'&&state!=='play'&&state!=='pause')return;if(locked_('gems'))return;gemsFrom=from;sel=null;$('gmsg').textContent='Klicke eine Fähigkeit oder einen Verstärker im Vorrat und dann einen Platz oder eine Fassung. Klick auf etwas Eingesetztes legt es zurück in den Vorrat. Neue Fassungen gibt es in der Werkbank mit der Fassungskugel.';
   if(from!=='char'){state='gems';document.exitPointerLock?.()}['char','pause','tree','craft'].forEach(i=>$(i).hidden=true);$('gems').hidden=false;renderGems()}
 function closeGems(){$('gems').hidden=true;save();if(gemsFrom==='char'){renderChar();$('char').hidden=false}else{applyGems();state='play';tryLock()}}
 $('gclose').onclick=closeGems;
@@ -328,21 +350,21 @@ function renderGems(){
 </div></div>`};
   $('gauto').innerHTML=[0,1,2,3].map(i=>slot('auto',i)).join('');
   $('gact').innerHTML=[0,1,2,3].map(i=>slot('act',i)).join('');
-  $('ginv').innerHTML=C.inv.length?C.inv.map((g,i)=>g.s?`<button class="inv sp4${sel===i?' sel':''}" data-inv="${i}"><h4>${esc(SUPS[g.s].n)}</h4>Support · ${supHtml(g.s)}</button>`
+  $('ginv').innerHTML=C.inv.length?C.inv.map((g,i)=>g.s?`<button class="inv sp4${sel===i?' sel':''}" data-inv="${i}"><h4>${esc(SUPS[g.s].n)}</h4>Verstärker · ${supHtml(g.s)}</button>`
     :`<button class="inv sk4${sel===i?' sel':''}" data-inv="${i}"><h4 style="color:${SKILLS[g.id].col}">${esc(SKILLS[g.id].n)}</h4>${SKILLS[g.id].auto?'Auto-Attacke':'Aktiver Skill'} · ${esc(SKILLS[g.id].d)}${SKILLS[g.id].minus?' <span class="minus">'+esc(SKILLS[g.id].minus)+'</span>':''} · ${g.sup.length} Fassung${g.sup.length>1?'en':''}</button>`).join('')
-    :'<p style="opacity:.7">Leer. Gems gibt es aus Schreinen, von Bossen, seltenen Gegnern und beim Händler.</p>';
+    :'<p style="opacity:.7">Leer. Fähigkeiten und Verstärker gibt es aus Schreinen, von Wächtern, seltenen Gegnern und beim Händler.</p>';
 }
 $('gems').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const msg=t=>$('gmsg').textContent=t;const it=sel!==null?C.inv[sel]:null;
-  if(b.dataset.inv!==undefined){const i=+b.dataset.inv;sel=sel===i?null:i;msg(sel===null?'':C.inv[sel].s?'Jetzt eine Fassung eines passenden Skills anklicken.':'Jetzt einen '+(SKILLS[C.inv[sel].id].auto?'Auto-Platz':'aktiven Platz')+' anklicken.')}
+  if(b.dataset.inv!==undefined){const i=+b.dataset.inv;sel=sel===i?null:i;msg(sel===null?'':C.inv[sel].s?'Jetzt eine Fassung einer passenden Fähigkeit anklicken.':'Jetzt einen '+(SKILLS[C.inv[sel].id].auto?'Auto-Platz':'aktiven Platz')+' anklicken.')}
   else if(b.dataset.slot){const [type,i]=b.dataset.slot.split(':');const cur=C[type][i];
-    if(it&&it.s)msg('Support-Gems kommen in eine Fassung, nicht auf einen Platz.');
+    if(it&&it.s)msg('Verstärker kommen in eine Fassung, nicht auf einen Platz.');
     else if(it){if(!!SKILLS[it.id].auto!==(type==='auto'))return msg(SKILLS[it.id].auto?'Das ist eine Auto-Attacke. Sie gehört auf einen Auto-Platz.':'Das ist ein aktiver Skill. Er gehört auf Q, E, R oder Rechtsklick.');
       C[type][i]=it;C.inv.splice(sel,1);if(cur)C.inv.push(cur);sel=null;msg(SKILLS[it.id].n+' eingesetzt.')}
     else if(cur){C.inv.push(cur);C[type][i]=null;msg(SKILLS[cur.id].n+' liegt wieder im Vorrat.')}}
   else if(b.dataset.sock){const [type,i,j]=b.dataset.sock.split(':');const g=C[type][i],cur=g.sup[j];
-    if(it&&it.id)msg('Skill-Gems kommen auf einen Platz, nicht in eine Fassung.');
+    if(it&&it.id)msg('Fähigkeiten kommen auf einen Platz, nicht in eine Fassung.');
     else if(it){if(!fits(it.s,g.id))return msg(SUPS[it.s].n+' passt nicht zu '+SKILLS[g.id].n+'. Es braucht: '+SUPS[it.s].tag.split('|').map(t=>TAGN[t]).join(' oder ')+'.');
-      if(g.sup.includes(it.s)&&cur!==it.s)return msg('Dieses Support-Gem steckt schon in '+SKILLS[g.id].n+'.');
+      if(g.sup.includes(it.s)&&cur!==it.s)return msg('Dieser Verstärker steckt schon in '+SKILLS[g.id].n+'.');
       g.sup[j]=it.s;C.inv.splice(sel,1);if(cur)C.inv.push({s:cur});sel=null;msg(SUPS[it.s].n+' verstärkt jetzt '+SKILLS[g.id].n+'.')}
     else if(cur){C.inv.push({s:cur});g.sup[j]=null;msg(SUPS[cur].n+' liegt wieder im Vorrat.')}}
   save();renderGems()});
@@ -385,15 +407,15 @@ function startArea(ai,short,node){
   enterArea(ai);state='play';tryLock()}
 const INTRO={
   start:['Willkommen im Aschenhain','Lauf mit WASD, schau mit der Maus. Deine Auto-Attacke feuert von selbst auf nahe Gegner, Q löst deinen aktiven Skill aus, Shift weicht aus, F trinkt einen Heiltrank. Folge dem blauen Lichtstrahl zum Wissensschrein: Eine richtige Antwort ruft Wächter mit Beute herbei. Nach fünf Schreinen erscheint der Wächter des Gebiets. Mit jedem Schrein werden die Fragen anspruchsvoller. Stirbst du, bleiben gereinigte Schreine gereinigt.'],
-  gems:['Neu: Gems (Taste Tab)','Gems sind deine Fähigkeiten. Auto-Gems feuern von selbst, aktive Gems löst du mit Q, E, R oder Rechtsklick aus. Support-Gems steckst du in die Fassungen eines Skills, um ihn zu verändern. Gems, die du schon gefunden hast, liegen im Vorrat bereit. Jeder Wächter am Ende eines Gebiets lässt sicher ein Gem fallen.'],
+  gems:['Neu: Fähigkeiten (Taste Tab)','Auto-Fähigkeiten feuern von selbst, aktive Fähigkeiten löst du mit Q, E, R oder Rechtsklick aus. Verstärker steckst du in die Fassungen einer Fähigkeit, um sie zu verändern (z. B. mehr Geschosse). Alles, was du gefunden hast, liegt im Vorrat bereit. Jeder Wächter am Ende eines Gebiets lässt sicher eine Fähigkeit oder einen Verstärker fallen.'],
   tree:['Neu: Talentbaum (Taste T)','Jede Stufe bringt einen Talentpunkt, den du hier verteilst. Du startest in der Mitte und lernst nur Knoten neben gelernten Knoten. Es gibt keine Klassen: Jeder Weg ist erlaubt. Besiegte Wächter lassen außerdem einen goldenen Aufstiegsschrein zurück.'],
-  labor:['Neu: Python-Labor (Taste L)','Hier programmierst du dein Spiel selbst: Ein Beutefilter entscheidet mit deiner Python-Funktion, welche Gegenstände liegen bleiben und welche sofort zu Gold werden. Und ein Begleiter-Golem schießt auf das Ziel, das deine Funktion auswählt.'],
-  craft:['Neu: Werkbank (Taste K)','Kugeln verändern Ausrüstung, Gems und Karten. Bevor eine Kugel wirkt, beantwortest du eine Frage. Ist die Antwort falsch, ist die Kugel verbraucht.']};
+  labor:['Neu: Python-Labor (Taste L)','Deine erste Schriftrolle! Im Python-Labor programmierst du dein Spiel selbst, zum Beispiel einen Beutefilter oder einen Begleiter-Golem. Jede Schriftrolle schaltet ein neues Python-Werkzeug frei und erklärt es. Was noch gesperrt ist, kann dein Code noch nicht benutzen.'],
+  craft:['Neu: Werkbank (Taste K)','Kugeln verändern Ausrüstung, Fähigkeiten und Karten. Bevor eine Kugel wirkt, beantwortest du eine Frage. Ist die Antwort falsch, ist die Kugel verbraucht.']};
 function intro(k){if(C.seen[k])return;C.seen[k]=1;save();const [t,d]=INTRO[k],open={gems:()=>openGems('play'),tree:()=>openTree('play'),craft:()=>openCraft('play'),labor:()=>openLabor('play')}[k];
   openPick(t,d,open?[{n:'Jetzt ansehen',r:2,f:()=>{closePick();open()}},{n:'Später',f:closePick}]:[{n:'Los geht’s',r:2,f:closePick}])}
 function enterArea(ai){if(buddy){scene.remove(buddy.g);buddy=null}
   if(run&&run.start!==ai)run.map=0;clearArea();A=ai;buildWorld(ai);P.x=0;P.z=5;P.gy=0;P.yaw=0;P.pitch=0;tA=0;spawnT=2;done=keepP()&&C.prog&&C.prog[ai]||0;if(done>=run.shrN)done=run.shrN;run.codeN=run.codeAt.filter(i=>i<done).length;codeUsed=false;phase='shrines';shrineT=5;
-  if(ai>C.maxArea&&!run.short)C.maxArea=ai;save();if(C.py.buddyOn&&unl('labor'))makeBuddy();
+  if(ai>C.maxArea&&!run.short)C.maxArea=ai;save();if(C.py.buddyOn&&hasS('b1'))makeBuddy();
   {let t=1.2;for(const k of ['start','gems','tree','craft','labor'])if(!C.seen[k]&&(k==='start'||unl(k)&&(k!=='tree'||C.lvl>1))){later.push({t,f:()=>{if(state==='play')intro(k);else C.seen[k]=0}});t+=.3}}
   banner('Gebiet '+(ai+1)+': '+AREAS[ai].n,done?done+' von '+run.shrN+' Schreinen sind schon gereinigt':AREAS[ai].topic)}
 const keepP=()=>!!run&&!run.short&&!run.atlas;
@@ -485,7 +507,7 @@ const rnd=(k,v)=>k==='regen'?Math.round(v*10)/10:Math.round(v);
 function rollAff(sc){const k=pick(Object.keys(AFF)),f=AFF[k];return [k,rnd(k,rand(f[1],f[2])*(k==='crit'||k==='spd'?1:sc))]}
 /* Einzigartige Gegenstände: Pioniere der Informatik. lb = Gebiet, in dem sie bevorzugt fallen */
 const UNIQ={
-  zuse:{n:'Zuses Relaispanzer',slot:'chest',lb:0,base:{arm:30,life:20},fx:{proj:1},e:'+1 Geschoss für alle Projektil-Skills',lore:'Konrad Zuse stellte 1941 in Berlin die Z3 vor, den ersten funktionsfähigen, frei programmierbaren Rechner.'},
+  zuse:{n:'Zuses Relaispanzer',slot:'chest',lb:0,base:{arm:30,life:20},fx:{proj:1},e:'+1 Geschoss für alle Geschoss-Fähigkeiten',lore:'Konrad Zuse stellte 1941 in Berlin die Z3 vor, den ersten funktionsfähigen, frei programmierbaren Rechner.'},
   shannon:{n:'Shannons Bit',slot:'ring',lb:0,base:{dmg:8},fx:{crit:.1},e:'+10 % kritische Trefferchance',lore:'Claude Shannon begründete 1948 die Informationstheorie und machte das Bit zur Einheit der Information.'},
   lovelace:{n:'Lovelaces Notenring',slot:'ring',lb:1,base:{dmg:10},u:1,e:'Auto-Attacken feuern mit 25 % Chance ein zweites Mal',lore:'Ada Lovelace schrieb 1843 das erste veröffentlichte Programm, für eine Rechenmaschine, die nie fertig gebaut wurde.'},
   turing:{n:'Turings Band',slot:'ring',lb:1,base:{dmg:6,crit:3},u:1,e:'Treffer halten Gegner mit 8 % Chance 1,5 s lang an',lore:'Alan Turing bewies 1936: Kein Programm kann für jedes andere Programm entscheiden, ob es jemals anhält.'},
@@ -526,14 +548,16 @@ function toBag(it){C.bag=C.bag||[];C.bag.push(it);if(C.bag.length>BAGMAX){let w=
 const sellP=it=>Math.round((6+it.rar*14+(it.uid?80:0))*(it.sc||1)),gemP=g=>g.s?25:60;
 function randOrb(){let r=R()*Object.values(ORBS).reduce((a,o)=>a+o.w,0);for(const [k,o] of Object.entries(ORBS)){if((r-=o.w)<=0)return k}return 'aug'}
 function gainOrb(k){C.orbs[k]++;sfx('item');toast(ORBS[k].n+(unl('craft')?' · K für die Werkbank':' · nutzbar '+lockTxt('craft')),ORBS[k].col)}
-function gainGem(g){C.inv.push(g);sfx('item');toast('Neues Gem: '+gemName(g)+(unl('gems')?' · Tab zum Einsetzen':' · einsetzbar '+lockTxt('gems')),g.s?'#8aa0c8':'#3fe0b0');save()}
+function gainScr(id){sfx('item');if(hasS(id)){C.gold+=100;toast('Schriftrolle schon bekannt: +100 Gold','#f0e0b0');return}const first=!unl('labor');C.scr.push(id);save();
+  toast('📜 Schriftrolle: '+SCRI[id].n+' · im Python-Labor (L) nachlesen','#f0e0b0');if(first)soon('labor')}
+function gainGem(g){C.inv.push(g);sfx('item');toast((g.s?'Neuer Verstärker: ':'Neue Fähigkeit: ')+gemName(g)+(unl('gems')?' · Tab zum Einsetzen':' · einsetzbar '+lockTxt('gems')),g.s?'#8aa0c8':'#3fe0b0');save()}
 const ORBG=new T.OctahedronGeometry(.22);
 function drop(kind,x,z,v){let m;
   if(kind==='xp')m=new T.Mesh(ORBG,mat(v>=3?0xb07bff:0x5ff2e6,1));
   else if(kind==='gold'){m=new T.Mesh(BOX,mat(0xffd23b,1));m.scale.set(.3,.08,.3)}
-  else{m=new T.Group();const c=kind==='orb'?parseInt(ORBS[v].col.slice(1),16):kind==='gem'?(v.s?0x8aa0c8:0x3fe0b0):[0xf3ecff,0x7aa2ff,0xf2c14e][v.rar];
+  else{m=new T.Group();const c=kind==='scr'?0xf0e0b0:kind==='orb'?parseInt(ORBS[v].col.slice(1),16):kind==='gem'?(v.s?0x8aa0c8:0x3fe0b0):[0xf3ecff,0x7aa2ff,0xf2c14e][v.rar];
     if(kind==='orb'){const o=new T.Mesh(new T.SphereGeometry(.25,8,6),mat(c,1));m.add(o)}else if(kind==='gem'){const o=new T.Mesh(ORBG,mat(c,1));o.scale.setScalar(1.8);m.add(o)}else box(.45,.45,.45,c,0,0,0,m,1);
-    const hi=kind==='item'&&v.rar>=2||kind==='gem'&&!v.s,bh=kind==='item'&&v.rar===3?14:hi?9:4;
+    const hi=kind==='item'&&v.rar>=2||kind==='gem'&&!v.s||kind==='scr',bh=kind==='item'&&v.rar===3?14:hi?9:4;
     const b=new T.Mesh(BOX,ADD(c,hi?.55:.35));b.material.fog=false;m.add(glow(c,hi?2.4:1.4,.55));b.scale.set(hi?.14:.07,bh,hi?.14:.07);b.position.y=bh/2;m.add(b);
     if(kind==='item'&&v.rar){const g=new T.Mesh(new T.RingGeometry(.5,.75,20),ADD(c,.6));g.material.depthTest=false;g.renderOrder=2;g.rotation.x=-Math.PI/2;g.position.y=-.42;m.add(g)}
     if(kind==='item'&&v.rar===3)sfx('lvl')}
@@ -571,10 +595,10 @@ function kill(e){
   const lk=(e.luck?2:1)*(1+.6*run.map)*(P.U.codd?1.4:1)*(run.lootK||1);if(P.U.diffie)P.hp=Math.min(MX(),P.hp+MX()*.02);
   if(R()<.3*lk||e.elite)drop('gold',x+rand(-.5,.5),z+rand(-.5,.5),Math.ceil(rand(1,3)*(1+A*.5)*(e.elite?4:1)*lk));
   if(e.elite&&R()<.12*lk||e.st&&R()<.03*e.st||R()<.004*lk)drop('orb',x+rand(-.6,.6),z+rand(-.6,.6),randOrb());
-  C.bossK=C.bossK||{};if(e.boss&&(!C.bossK[A]||R()<.25*lk)||e.elite===2&&R()<.03*lk)drop('item',x+rand(-1,1),z+rand(-1,1),genUnique(A));
+  C.bossK=C.bossK||{};if(e.boss&&R()<.25*lk||e.elite===2&&R()<.03*lk)drop('item',x+rand(-1,1),z+rand(-1,1),genUnique(A));
   if(e.boss){C.bossK[A]=(C.bossK[A]||0)+1;if(C.prog)delete C.prog[A];const first=!unl('gems');if(first){C.unl=C.unl||{};C.unl.gems=1;later.push({t:2,f:offerGem})}
-    drop('item',x+rand(-2,2),z+rand(-2,2),genItem(2));drop('gem',x+rand(-2,2),z+rand(-2,2),first?randGem(0):randGem(.6));
-    {const q=R(),ex=x+rand(-2,2),ez=z+rand(-2,2);if(q<.45){const r=R();drop('item',ex,ez,r<.08?genUnique(A):genItem(r<.3?0:r<.65?1:2))}else if(q<.75)drop('orb',ex,ez,randOrb());else drop('gem',ex,ez,randGem(.4))}
+    drop('item',x+rand(-2,2),z+rand(-2,2),genItem(2));if(!first)drop('gem',x+rand(-2,2),z+rand(-2,2),randGem(.6));
+    {const q=R(),ex=x+rand(-2,2),ez=z+rand(-2,2),ns=nextScr();if(q<.5){const r=R();drop('item',ex,ez,genItem(r<.3?0:r<.7?1:2))}else if(q<.8||!ns)drop('orb',ex,ez,randOrb());else drop('scr',ex,ez,ns)}
     for(let i=0;i<6;i++)drop('gold',x+rand(-2,2),z+rand(-2,2),10+A*5);
     $('bossbar').hidden=true;
     if(run.atlas){const nd=run.atlas,ev=ATEV[nd.ev];C.atlas.done[nd.id]=1;if(ev&&ev.uniq)drop('item',x,z,genUnique(A));
@@ -677,8 +701,8 @@ function levelUp(){C.xp-=nextXp(C.lvl);C.lvl++;sfx('lvl');{const q=new V3(P.x,P.
   if(AUTO_UNLOCK.includes(C.lvl)){applyGems();toast('Stufe '+C.lvl+'! Neuer Auto-Platz frei (Tab) und +1 Talentpunkt (T)','#3fe0b0')}
   else toast('Stufe '+C.lvl+'! +1 Talentpunkt · Taste T','#f2c14e');if(!C.seen.tree)soon('tree')}
 function offerGem(){if(state!=='play'||enc){later.push({t:1,f:offerGem});return}const own=owned(),ids=shuffle(Object.keys(SKILLS).filter(k=>!own.includes(k))).slice(0,3);
-  openPick('Wähle eine neue Fähigkeit','Der Wächter hinterlässt drei Skill-Gems, eines darfst du behalten. Du setzt es gleich mit Tab ein. Die anderen findest du später oder kaufst sie beim Händler.',
-    ids.map(id=>({n:SKILLS[id].n+(SKILLS[id].auto?' · Auto':' · aktiv'),d:SKILLS[id].d,f:()=>{C.inv.push({id,sup:[null]});save();closePick();toast('Neues Gem: '+SKILLS[id].n,'#3fe0b0');soon('gems',.8)}})))}
+  openPick('Wähle eine neue Fähigkeit','Der Wächter hinterlässt drei Fähigkeiten, eine darfst du behalten. Du setzt es gleich mit Tab ein. Die anderen findest du später oder kaufst sie beim Händler.',
+    ids.map(id=>({n:SKILLS[id].n+(SKILLS[id].auto?' · Auto':' · aktiv'),d:SKILLS[id].d,f:()=>{C.inv.push({id,sup:[null]});save();closePick();toast('Neue Fähigkeit: '+SKILLS[id].n,'#3fe0b0');soon('gems',.8)}})))}
 function soon(k,t=1.2){later.push({t,f:()=>{if(state==='play'&&!enc)intro(k);else if(!C.seen[k])soon(k,1)}})}
 function openQuiz(kind){const afb=kind==='asc'?2:stAfb(enc?enc.stage:0),q=drawQ(afb),right=q.r;run.asked++;
   const st=kind==='asc'?'Aufstiegsprüfung':'Wissensschrein '+(done+1)+' von '+run.shrN+(enc.stage?' · Wagnis '+enc.stage:'');
@@ -717,15 +741,15 @@ function waveCleared(){const s=enc.stage;enc.active=false;sfx('item');
   if(s===2)enc.items.push(genItem(R()<.6?1:2));
   if(s===3){enc.items.push(genItem(R()<.4?1:2));enc.gems.push(randGem(.5))}
   if(s===4){enc.items.push(genItem(2));enc.orbs.push(randOrb());if(R()<.5)enc.orbs.push(randOrb())}
-  if(s===5){enc.items.push(genUnique(A));enc.gems.push(randGem(.6));enc.orbs.push('map')}
+  if(s===5){enc.items.push(R()<.25?genUnique(A):genItem(2));enc.gems.push(randGem(.6));enc.orbs.push('map')}
   const loot=enc.gold+' Gold, '+enc.items.length+(enc.items.length>1?' Gegenstände':' Gegenstand')+' ('+enc.items.map(i=>i.uid?'LEGENDÄR: '+i.name:['weiß','blau','gelb'][i.rar]).join(', ')+')'+
     (enc.gems.length?', '+enc.gems.map(gemName).join(', '):'')+(enc.orbs.length?', '+enc.orbs.map(k=>ORBS[k].n).join(', '):'');
   const opts=[{n:'Schatz sichern',d:loot+'. Der Schrein gilt als gereinigt.',r:1,f:()=>{
     C.gold+=enc.gold;run.gold+=enc.gold;sfx('gold');enc.items.forEach(gainItem);enc.gems.forEach(g=>C.inv.push(g));enc.orbs.forEach(k=>C.orbs[k]++);
-    shrineDone();if(enc.gems.length)toast('Neue Gems: '+enc.gems.map(gemName).join(', ')+(unl('gems')?' · Tab zum Einsetzen':''),'#3fe0b0');
+    shrineDone();if(enc.gems.length)toast('Neu im Vorrat: '+enc.gems.map(gemName).join(', ')+(unl('gems')?' · Tab zum Einsetzen':''),'#3fe0b0');
     endEnc();closePick()}}];
   const rl=2+A*5+2*s,risk=C.lvl<rl?' ⚠ Für deine Stufe '+C.lvl+' gefährlich (empfohlen ab Stufe '+rl+').':'';
-  if(s<MAXST)opts.push({n:'Noch eine Frage wagen',d:'Wagnis '+s+' ('+AFBN[stAfb(s)]+'): mehr und stärkere Wächter, bessere Beute'+[', jetzt mit blauen und gelben Gegenständen',', jetzt auch mit Gems',', jetzt mit mehr Seltenem und Kugeln',', jetzt mit einem legendären Gegenstand'][s-1]+'. Bei falscher Antwort ist der Schatz verloren, der Schrein bleibt gereinigt.'+risk,r:2,f:()=>openQuiz('quiz')});
+  if(s<MAXST)opts.push({n:'Noch eine Frage wagen',d:'Wagnis '+s+' ('+AFBN[stAfb(s)]+'): mehr und stärkere Wächter, bessere Beute'+[', jetzt mit blauen und gelben Gegenständen',', jetzt auch mit Fähigkeiten',', jetzt mit mehr Seltenem und Kugeln',', jetzt mit 25 % Chance auf einen legendären Gegenstand'][s-1]+'. Bei falscher Antwort ist der Schatz verloren, der Schrein bleibt gereinigt.'+risk,r:2,f:()=>openQuiz('quiz')});
   openPick(s===1?'Schrein gereinigt!':'Wagnis '+(s-1)+' bestanden','Im Schatz liegen: '+loot+'.',opts)}
 
 /* ---------- Code-Schrein: echte Python-Aufgabe, ausgeführt mit Natter ---------- */
@@ -867,7 +891,7 @@ function viewBuild(code){let d;try{d=JSON.parse(b64d(code.trim().replace(/^AH1-/
   const gl=a=>(a||[]).filter(Boolean).map(([id,...sp])=>SKILLS[id]?`<li><b style="color:${SKILLS[id].col}">${esc(SKILLS[id].n)}</b>${sp.filter(Boolean).length?' + '+sp.filter(Boolean).map(x=>esc(SUPS[x]?SUPS[x].n:x)).join(', '):''}</li>`:'').join('');
   const asc=ASCT.flatMap(c=>c.nodes.filter(n=>(d.a||[]).includes(n[0])).map(n=>`<li><b style="color:${c.col}">${esc(c.n)}:</b> ${esc(n[1])}</li>`)).join('');
   return `<h4>${esc(d.n||'Build')} · Stufe ${d.l||'?'}</h4><p>${nodes.length} Talente: ${secs.map(([S,n])=>`<span style="color:${S.col}">${esc(S.n)} ${n}</span>`).join(', ')}</p>`+
-    (big.length?`<p>Große Knoten: ${big.map(n=>esc(n.n)).join(', ')}</p>`:'')+(asc?`<ul>${asc}</ul>`:'')+`<p>Auto-Attacken:</p><ul>${gl(d.au)}</ul><p>Aktive Skills:</p><ul>${gl(d.ac)}</ul>`+
+    (big.length?`<p>Große Knoten: ${big.map(n=>esc(n.n)).join(', ')}</p>`:'')+(asc?`<ul>${asc}</ul>`:'')+`<p>Auto-Attacken:</p><ul>${gl(d.au)}</ul><p>Aktive Fähigkeiten:</p><ul>${gl(d.ac)}</ul>`+
     ((d.u||[]).length?`<p>Einzigartig: ${d.u.map(k=>UNIQ[k]?esc(UNIQ[k].n):'').join(', ')}</p>`:'')}
 $('bcopy').onclick=async()=>{const c=buildCode();$('bcode').value=c;try{await navigator.clipboard.writeText(c);$('bview').innerHTML='<p>Build-Code kopiert. Andere können ihn hier einfügen und ansehen.</p>'}catch(e){$('bcode').select();$('bview').innerHTML='<p>Kopieren blockiert: Der Code steht im Feld und ist markiert (Strg+C).</p>'}};
 $('bshow').onclick=()=>{$('bview').innerHTML=viewBuild($('bcode').value)};
@@ -891,13 +915,13 @@ function renderCraft(){
     $('ctgt').innerHTML=`<div class="quiz"><p>${esc(cquiz.q.q)}</p>${cquiz.ans.map((a,i)=>`<button class="tg" data-ans="${i}"><b>${i+1}</b> · ${esc(a)}</button>`).join('')}</div>`;return}
   if(!csel){$('ctt').textContent='Ziel';$('ctgt').innerHTML='<p style="opacity:.75">Wähle links eine Kugel.</p>';return}
   const ts=targetsFor(csel);$('ctt').textContent='Ziel für '+ORBS[csel].n;
-  $('ctgt').innerHTML=ts.length?ts.map(t=>`<button class="tg" data-tgt="${t.id}" ${t.ok?'':'disabled'}><h4 style="color:${t.col}">${esc(t.n)}</h4>${esc(t.d)}${t.ok?'':' · <span class="minus">'+esc(t.why)+'</span>'}</button>`).join(''):'<p style="opacity:.75">Kein passendes Ziel. Lege zuerst einen Gegenstand an oder setze ein Gem ein.</p>'}
+  $('ctgt').innerHTML=ts.length?ts.map(t=>`<button class="tg" data-tgt="${t.id}" ${t.ok?'':'disabled'}><h4 style="color:${t.col}">${esc(t.n)}</h4>${esc(t.d)}${t.ok?'':' · <span class="minus">'+esc(t.why)+'</span>'}</button>`).join(''):'<p style="opacity:.75">Kein passendes Ziel. Lege zuerst einen Gegenstand an oder setze eine Fähigkeit ein.</p>'}
 function applyOrb(k,tid){const [t,a,b]=tid.split(':');
   if(t==='i'){const it=C.gear[a],sc=it.sc||1+C.maxArea*.5;
     if(k==='aug'){it.aff.push(rollAff(sc));setRar(it);return 'Neuer Zusatzwert: '+idesc(it)}
     if(k==='reroll'){it.aff=it.aff.map(()=>rollAff(sc));return 'Neu gewürfelt: '+idesc(it)}
     if(k==='qual'){it.q=(it.q||0)+1;return 'Geläutert: '+idesc(it)}}
-  if(t==='g'){const g=C[a][b];g.sup.push(null);if(state!=='char')applyGems();return SKILLS[g.id].n+' hat jetzt '+g.sup.length+' Fassungen. Support-Gems setzt du im Gem-Fenster ein.'}
+  if(t==='g'){const g=C[a][b];g.sup.push(null);if(state!=='char')applyGems();return SKILLS[g.id].n+' hat jetzt '+g.sup.length+' Fassungen. Verstärker setzt du im Fähigkeiten-Fenster (Tab) ein.'}
   if(t==='m'){C.mapLvl[a]=(C.mapLvl[a]||0)+1;return AREAS[a].n+' ist jetzt Kartenstufe '+C.mapLvl[a]+'. Wirkt beim nächsten Start dieses Gebiets.'}}
 $('craft').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
   if(b.dataset.orb){if(cquiz)return;csel=csel===b.dataset.orb?null:b.dataset.orb;$('cmsg').textContent=''}
@@ -948,7 +972,7 @@ function end(won){state='dead';document.exitPointerLock?.();$('pause').hidden=tr
   $('dt').textContent=won==='atlas'?'Atlas-Knoten gemeistert: '+run.atlas.name:won==='short'?'Kurzrunde geschafft: '+AREAS[A].n:won?'Der Aschenhain ist befreit':'Gefallen in '+AREAS[A].n;
   $('mentor').hidden=!!won;if(!won)$('mtext').innerHTML=mentorLines().map(l=>'<p>'+esc(l)+'</p>').join('');
   $('final').innerHTML=[['Gebiet',(A+1)+' / '+AREAS.length],['Stufe',C.lvl],['Kills',run.kills],['Fragen richtig',run.correct+' / '+run.asked],['Gold',run.gold]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
-  $('best2').textContent=won==='short'?'Beute, Erfahrung und Merksätze bleiben erhalten.':won?'Alle Gebiete geschafft. Der Atlas ist jetzt offen: Im Charakterbildschirm wartet eine große Karte mit Events und Endbossen.':'Beute, Gems und Stufen bleiben erhalten'+(keepP()&&done?', ebenso deine '+done+' gereinigten Schreine':'')+'. Beim Tod gehen 10 % Erfahrung der aktuellen Stufe verloren.';$('dead').hidden=false}
+  $('best2').textContent=won==='short'?'Beute, Erfahrung und Merksätze bleiben erhalten.':won?'Alle Gebiete geschafft. Der Atlas ist jetzt offen: Im Charakterbildschirm wartet eine große Karte mit Events und Endbossen.':'Beute, Fähigkeiten und Stufen bleiben erhalten'+(keepP()&&done?', ebenso deine '+done+' gereinigten Schreine':'')+'. Beim Tod gehen 10 % Erfahrung der aktuellen Stufe verloren.';$('dead').hidden=false}
 
 /* Nach dem Tod: Gespräch mit der Archivarin (wie in Hades) */
 function mentorLines(){const L=[],d=C.deaths,w=run.wrong.filter(q=>q.m);
@@ -1012,42 +1036,28 @@ $('aside').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
     save();renderAtlas();$('amsg').textContent=msg}});
 
 /* ================= Python-Labor: Beutefilter und Begleiter ================= */
-const PYDEF={
-filter:`def behalten(g):
-    # g.name, g.platz, g.seltenheit, g.werte, g.besser
-    if g.seltenheit == "einzigartig":
-        return True
-    if g.besser:
-        return True
-    return g.seltenheit == "selten"
-`,
-buddy:`def ziel(gegner):
-    # Jeder Gegner hat: abstand, leben, max_leben, elite, boss, typ
-    bester = gegner[0]
-    for g in gegner:
-        if g.abstand < bester.abstand:
-            bester = g
-    return bester
-`};
-const PYDOC={
-filter:'Schreibe behalten(g). Für jeden Gegenstand, der fällt, entscheidet deine Funktion: True bleibt liegen, False wird sofort zu Gold. g.name (Text), g.platz ("helm", "brust", "stiefel", "ring"), g.seltenheit ("normal", "magisch", "selten", "einzigartig"), g.werte (Dictionary, z. B. g.werte["leben"]; Schlüssel: ruestung, leben, schaden, tempo, regeneration, krit) und g.besser (True, wenn er besser ist als dein angelegter Gegenstand). Vorsicht: Was du wegfilterst, ist weg.',
-buddy:'Schreibe ziel(gegner). gegner ist eine Liste der Gegner in Reichweite, deine Funktion gibt einen davon zurück. Der Golem schießt dann auf ihn. Jeder Gegner hat: abstand (Meter), leben, max_leben, elite (True/False), boss (True/False) und typ ("zombie", "skel", "imp", "hexer", "brute"). Ideen: den schwächsten zuerst, Elite zuerst, Hexer (Fernkämpfer) zuerst.'};
+const PYDOC={filter:'Schreibe behalten(g). Für jeden Gegenstand, der fällt, entscheidet deine Funktion: True bleibt liegen, False wird sofort zu Gold. Vorsicht: Was du wegfilterst, ist weg.',
+buddy:'Schreibe ziel(gegner). gegner ist eine Liste der Gegner in Reichweite, nach Abstand sortiert. Deine Funktion gibt einen davon zurück, und der Golem schießt auf ihn.'};
 const PYSLOT={helm:'helm',chest:'brust',boots:'stiefel',ring:'ring'},PYRAR=['normal','magisch','selten','einzigartig'],PYAFF={arm:'ruestung',life:'leben',dmg:'schaden',spd:'tempo',regen:'regeneration',crit:'krit'};
 const pyS=t=>JSON.stringify(String(t)),pyB=b=>b?'True':'False';
 function pyItem(it){const st=istats(it),w='{'+Object.entries(st).map(([k,v])=>pyS(PYAFF[k])+': '+v).join(', ')+'}';
   return `Gegenstand(${pyS(it.name)}, ${pyS(PYSLOT[it.slot])}, ${pyS(PYRAR[it.rar])}, ${w}, ${pyB(score(it)>score(C.gear[it.slot]))})`}
-const PYITEM='class Gegenstand:\n    def __init__(self, name, platz, seltenheit, werte, besser):\n        self.name = name\n        self.platz = platz\n        self.seltenheit = seltenheit\n        self.werte = werte\n        self.besser = besser\n\n';
-const PYFOE='class Gegner:\n    def __init__(self, nr, abstand, leben, max_leben, elite, boss, typ):\n        self.nr = nr\n        self.abstand = abstand\n        self.leben = leben\n        self.max_leben = max_leben\n        self.elite = elite\n        self.boss = boss\n        self.typ = typ\n\n';
+function pyCls(tr){const fl=tr==='filter',args=fl?['name','platz','seltenheit','werte','besser']:['nr','abstand','leben','max_leben','elite','boss','typ'],on=new Set(['nr']);
+  for(const s of SCR)if(s.tr===tr&&hasS(s.id))s.a.forEach(a=>on.add(a));
+  const sp=args.filter(a=>!on.has(a)).map(a=>{const s=SCR.find(s=>s.a.includes(a));return pyS(a)+': '+pyS((fl?'g.':'')+a+' ist noch nicht freigeschaltet. Dafür brauchst du die Schriftrolle „'+s.n+'“.')});
+  return 'class NochGesperrt(Exception):\n    pass\n\n_SPERRE = {'+sp.join(', ')+'}\n\nclass '+(fl?'Gegenstand':'Gegner')+':\n    def __init__(self, '+args.join(', ')+'):\n'+
+    args.map(a=>'        '+(on.has(a)?'self.'+a+' = '+a:'pass')).join('\n')+'\n\n    def __getattr__(self, a):\n        if a in _SPERRE:\n            raise NochGesperrt(_SPERRE[a])\n        raise AttributeError(a)\n\n'}
+const defCode=tr=>{const own=SCR.filter(s=>s.tr===tr&&hasS(s.id));return own.length?own[own.length-1].ex:''};
 /* führt Python aus und liefert die Zeilen mit Kennung tok */
 async function pyRun(src,ms=2000){const N=await loadNatter();let out='',err='';
   const r=N.createRunner({onOutput:t=>{out+=t},onError:(e,{source})=>{try{const d=N.describeError(e,{lang:'de',source});err=d.title+(d.line&&!/Zeile/.test(d.title)?' (Zeile '+d.line+')':'')+': '+d.text}catch(x){err=String(e&&e.message||e)}},onInput:()=>{err='input() geht hier nicht.';r.stop()}});
   const to=setTimeout(()=>{err=err||'Abgebrochen nach '+ms/1000+' s. Läuft eine Schleife endlos?';r.stop()},ms);
   try{await r.run(src,{seed:3})}catch(e){err=err||e.message}clearTimeout(to);return {out,err}}
-const filterOn=()=>!!(C&&C.py.filterOn&&unl('labor')&&NAT);
+const filterOn=()=>!!(C&&C.py.filterOn&&hasS('f1')&&NAT);
 let fq=[],fBusy=false;
 function queueFilter(o){o.pending=1;o.m.children.forEach(c=>{if(c.scale.y>3)c.visible=false});fq.push(o);if(!fBusy)setTimeout(flushFilter,250)}
 async function flushFilter(){if(fBusy||!fq.length)return;fBusy=true;const batch=fq.splice(0,20),tok='§F'+Math.random().toString(36).slice(2,7);
-  const src=PYITEM+(C.py.filter||PYDEF.filter)+'\n\n__L = ['+batch.map(o=>pyItem(o.v)).join(', ')+']\nfor __i in range(len(__L)):\n    print("'+tok+'", __i, behalten(__L[__i]) == True, sep="|")\n';
+  const src=pyCls('filter')+(C.py.filter||defCode('filter'))+'\n\n__L = ['+batch.map(o=>pyItem(o.v)).join(', ')+']\nfor __i in range(len(__L)):\n    print("'+tok+'", __i, behalten(__L[__i]) == True, sep="|")\n';
   const {out,err}=await pyRun(src);fBusy=false;
   if(err){C.py.filterOn=false;save();toast('Beutefilter ausgeschaltet: '+err,'#ff8a7a');batch.forEach(o=>{o.pending=0;o.m.children.forEach(c=>c.visible=true)});return}
   const res={};for(const l of out.split('\n'))if(l.startsWith(tok+'|')){const [,i,v]=l.split('|');res[i]=v==='True'}
@@ -1065,26 +1075,39 @@ function updBuddy(dt){const b=buddy,p=b.g.position,f=fwd2(),hx=P.x-f.z*1.6-f.x*1
   if((b.t-=dt)<=0&&t){b.t=.75;const from=new V3(p.x,p.y+1.6,p.z);beam(from,chest(t),0x7dff7a);burst(chest(t),0x7dff7a,3,2);damage(t,10*DM()*LV()*(1+P.inc.all),'#9dff8a')}}
 async function buddyThink(){const b=buddy,p=b.g.position;const list=enemies.filter(e=>!e.dead).map(e=>[Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z),e]).filter(a=>a[0]<20).sort((a,c)=>a[0]-c[0]).slice(0,12);
   if(!list.length){b.tgt=null;return}b.busy=true;const tok='§B'+Math.random().toString(36).slice(2,7);
-  const src=PYFOE+(C.py.buddy||PYDEF.buddy)+'\n\n__L = ['+list.map(([d,e],i)=>`Gegner(${i}, ${Math.round(d*10)/10}, ${Math.ceil(e.hp)}, ${Math.ceil(e.max)}, ${pyB(e.elite)}, ${pyB(e.boss)}, ${pyS(e.type)})`).join(', ')+']\n__z = ziel(__L)\nprint("'+tok+'", __z.nr if isinstance(__z, Gegner) else -1, sep="|")\n';
+  const src=pyCls('buddy')+(C.py.buddy||defCode('buddy'))+'\n\n__L = ['+list.map(([d,e],i)=>`Gegner(${i}, ${Math.round(d*10)/10}, ${Math.ceil(e.hp)}, ${Math.ceil(e.max)}, ${pyB(e.elite)}, ${pyB(e.boss)}, ${pyS(e.type)})`).join(', ')+']\n__z = ziel(__L)\nprint("'+tok+'", __z.nr if isinstance(__z, Gegner) else -1, sep="|")\n';
   const {out,err}=await pyRun(src,1500);if(buddy!==b)return;b.busy=false;
   if(err){if(!b.err)toast('Begleiter verwirrt: '+err+' · Er nimmt jetzt einfach den nächsten Gegner.','#ff8a7a');b.err=1;b.dt=6;return}
   b.err=0;const m=out.split('\n').find(l=>l.startsWith(tok+'|')),i=m?+m.split('|')[1]:-1;b.tgt=list[i]?list[i][1]:null}
 let laborFrom='play',ltab='filter';
-function openLabor(from){if(from==='play'&&state!=='play'&&state!=='pause')return;if(locked_('labor'))return;laborFrom=from;if(from!=='char'){state='labor';document.exitPointerLock?.()}
+function openLabor(from){if(from==='play'&&state!=='play'&&state!=='pause')return;if(locked_('labor'))return;laborFrom=from;if(ltab!=='scr'&&!hasS(ltab==='filter'?'f1':'b1'))ltab=hasS('f1')?'filter':hasS('b1')?'buddy':'scr';if(from!=='char'){state='labor';document.exitPointerLock?.()}
   ['char','pause'].forEach(i=>$(i).hidden=true);$('labor').hidden=false;loadNatter().catch(()=>{});renderLabor()}
-function closeLabor(){C.py[ltab]=$('led').value;$('labor').hidden=true;save();if(laborFrom==='char'){renderChar();$('char').hidden=false}else{if(C.py.buddyOn&&!buddy)makeBuddy();if(!C.py.buddyOn&&buddy){scene.remove(buddy.g);buddy=null}state='play';tryLock()}}
-function renderLabor(){$('ltabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===ltab));$('ldoc').textContent=PYDOC[ltab];$('led').value=C.py[ltab]||PYDEF[ltab];
-  const on=ltab==='filter'?C.py.filterOn:C.py.buddyOn;$('lon').textContent=on?'Eingeschaltet · ausschalten':'Ausgeschaltet · einschalten';$('lon').classList.toggle('active',!!on);$('lout').innerHTML=''}
-$('ltabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;C.py[ltab]=$('led').value;ltab=b.dataset.t;renderLabor()});
+const keepLed=()=>{if(ltab!=='scr'&&!$('led').hidden)C.py[ltab]=$('led').value};
+function closeLabor(){keepLed();$('labor').hidden=true;save();if(laborFrom==='char'){renderChar();$('char').hidden=false}else{if(C.py.buddyOn&&!buddy)makeBuddy();if(!C.py.buddyOn&&buddy){scene.remove(buddy.g);buddy=null}state='play';tryLock()}}
+function scrHtml(){const p=s=>s.split('\n\n').map(x=>'<p>'+esc(x)+'</p>').join('');
+  return '<p>Jede Schriftrolle schaltet ein Python-Werkzeug frei und erklärt es. Du findest sie als Beute bei Wächtern oder kaufst sie beim Händler.</p>'+
+    [['filter','Beutefilter'],['buddy','Begleiter-Golem']].map(([tr,h])=>'<h3>'+h+'</h3>'+SCR.filter(s=>s.tr===tr).map(s=>hasS(s.id)?
+      `<details class="scr"><summary>📜 <b>${esc(s.n)}</b></summary>${p(s.x)}<pre>${esc(s.ex)}</pre><button class="mini" data-ex="${s.id}">Beispiel in den Editor</button></details>`:
+      `<p class="scr lockd">🔒 ${esc(s.n)} · noch nicht freigeschaltet</p>`).join('')).join('')}
+function attrInfo(tr){const all=SCR.filter(s=>s.tr===tr),on=all.filter(s=>hasS(s.id)).flatMap(s=>s.a),off=all.filter(s=>!hasS(s.id)).flatMap(s=>s.a),pre=tr==='filter'?'g.':'';
+  return 'Freigeschaltet: '+on.map(a=>pre+a).join(', ')+(off.length?' · noch gesperrt: '+off.map(a=>pre+a).join(', ')+' (Schriftrollen)':'')}
+function renderLabor(){$('ltabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===ltab));$('lout').innerHTML='';
+  const ed=ltab!=='scr'&&hasS(ltab==='filter'?'f1':'b1');$('led').hidden=!ed;$('lrow').hidden=!ed;
+  if(ltab==='scr'){$('ldoc').innerHTML=scrHtml();return}
+  if(!ed){$('ldoc').innerHTML='<p>🔒 <b>Noch nicht freigeschaltet.</b> Dafür brauchst du die Schriftrolle „'+esc(SCRI[ltab==='filter'?'f1':'b1'].n)+'“. Du findest sie als Beute oder kaufst sie beim Händler.</p>';return}
+  $('ldoc').innerHTML=esc(PYDOC[ltab])+'<br><small>'+esc(attrInfo(ltab))+' · Erklärungen unter „Schriftrollen“.</small>';$('led').value=C.py[ltab]||defCode(ltab);
+  const on=ltab==='filter'?C.py.filterOn:C.py.buddyOn;$('lon').textContent=on?'Eingeschaltet · ausschalten':'Ausgeschaltet · einschalten';$('lon').classList.toggle('active',!!on)}
+$('ldoc').addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(!b)return;const s=SCRI[b.dataset.ex];ltab=s.tr;C.py[s.tr]=s.ex;save();renderLabor()});
+$('ltabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;keepLed();ltab=b.dataset.t;renderLabor()});
 $('lclose').onclick=closeLabor;$('laborBtn').onclick=()=>openLabor('char');
-$('lreset').onclick=()=>{$('led').value=PYDEF[ltab]};
+$('lreset').onclick=()=>{$('led').value=defCode(ltab)};
 $('lon').onclick=async()=>{C.py[ltab]=$('led').value;const k=ltab==='filter'?'filterOn':'buddyOn';if(C.py[k]){C.py[k]=false;save();renderLabor();return}
   const ok=await labTest();if(ok){C.py[k]=true;save();renderLabor();$('lout').insertAdjacentHTML('afterbegin','<p style="color:#7dff7a">Eingeschaltet.</p>')}};
 $('ltest').onclick=()=>{C.py[ltab]=$('led').value;labTest()};
 async function labTest(){const lo=$('lout');lo.innerHTML='<p>Python läuft …</p>';let N;try{N=await loadNatter()}catch(e){lo.innerHTML='<p class="minus">Python konnte nicht geladen werden (kein Internet?).</p>';return false}
   const code=$('led').value,tok='§L'+Math.random().toString(36).slice(2,7);
   if(ltab==='filter'){const its=[genItem(0,A),genItem(1,A),genItem(2,A),genItem(2,A),genUnique(A)];
-    const {out,err}=await pyRun(PYITEM+code+'\n\n__L = ['+its.map(pyItem).join(', ')+']\nfor __i in range(len(__L)):\n    print("'+tok+'", __i, behalten(__L[__i]), sep="|")\n');
+    const {out,err}=await pyRun(pyCls('filter')+code+'\n\n__L = ['+its.map(pyItem).join(', ')+']\nfor __i in range(len(__L)):\n    print("'+tok+'", __i, behalten(__L[__i]), sep="|")\n');
     const own=out.split('\n').filter(l=>l&&!l.startsWith(tok)).join('\n');
     if(err){lo.innerHTML=(own?'<pre>'+esc(own)+'</pre>':'')+'<p class="minus">'+esc(err)+'</p>';return false}
     const res={};for(const l of out.split('\n'))if(l.startsWith(tok+'|')){const [,i,v]=l.split('|');res[i]=v}
@@ -1092,7 +1115,7 @@ async function labTest(){const lo=$('lout');lo.innerHTML='<p>Python läuft …</
     lo.innerHTML=(own?'<pre>'+esc(own)+'</pre>':'')+'<p>Probelauf mit fünf Gegenständen:</p><ul>'+its.map((it,i)=>`<li>${res[i]==='True'?'✔ behalten':res[i]==='False'?'✘ verschrotten':'⚠ '+esc(res[i]||'keine Antwort')} · <b style="color:${RC[it.rar]}">${esc(it.name)}</b> (${PYRAR[it.rar]}, ${esc(PYSLOT[it.slot])}, ${esc(idesc(it))})</li>`).join('')+'</ul>'+
       (bad>=0?'<p class="minus">behalten muss True oder False zurückgeben.</p>':'');return bad<0}
   const foes=[[0,6.5,30,30,false,false,'zombie'],[1,12,8,45,false,false,'hexer'],[2,9,90,120,true,false,'skel'],[3,3.2,16,16,false,false,'imp']];
-  const {out,err}=await pyRun(PYFOE+code+'\n\n__L = ['+foes.map(f=>`Gegner(${f[0]}, ${f[1]}, ${f[2]}, ${f[3]}, ${pyB(f[4])}, ${pyB(f[5])}, ${pyS(f[6])})`).join(', ')+']\n__z = ziel(__L)\nprint("'+tok+'", __z.nr if isinstance(__z, Gegner) else -1, sep="|")\n');
+  const {out,err}=await pyRun(pyCls('buddy')+code+'\n\n__L = ['+foes.map(f=>`Gegner(${f[0]}, ${f[1]}, ${f[2]}, ${f[3]}, ${pyB(f[4])}, ${pyB(f[5])}, ${pyS(f[6])})`).join(', ')+']\n__z = ziel(__L)\nprint("'+tok+'", __z.nr if isinstance(__z, Gegner) else -1, sep="|")\n');
   const own=out.split('\n').filter(l=>l&&!l.startsWith(tok)).join('\n');
   if(err){lo.innerHTML=(own?'<pre>'+esc(own)+'</pre>':'')+'<p class="minus">'+esc(err)+'</p>';return false}
   const m=out.split('\n').find(l=>l.startsWith(tok+'|')),i=m?+m.split('|')[1]:-1;
@@ -1122,7 +1145,7 @@ function radar(){rc.clearRect(0,0,130,130);const c=65,k=65/32,cs=Math.cos(P.yaw)
   rc.strokeStyle='#ffffff25';rc.beginPath();rc.arc(c,c,32,0,TAU);rc.stroke();
   const dot=(x0,z0,col,s)=>{const dx=x0-P.x,dz=z0-P.z;let x=(dx*cs-dz*sn)*k,y=(dx*sn+dz*cs)*k;const l=Math.hypot(x,y);if(l>58){x*=58/l;y*=58/l}rc.fillStyle=col;rc.fillRect(c+x-s/2,c+y-s/2,s,s)};
   const few=fewLeft();for(const e of enemies)if(!e.dead)dot(e.g.position.x,e.g.position.z,few&&e.st?'#5fd0ff':e.boss?'#ff3b2f':e.elite===2?'#ffd23b':e.elite?'#7aa2ff':e.D.ranged?'#7dff7a':'#ff8a7a',e.boss?8:few&&e.st?8:e.elite?5:3);
-  for(const d of drops)if(d.kind==='item'||d.kind==='gem'||d.kind==='orb')dot(d.m.position.x,d.m.position.z,d.kind==='gem'?'#3fe0b0':d.kind==='orb'?ORBS[d.v].col:RC[d.v.rar],4);
+  for(const d of drops)if(d.kind==='item'||d.kind==='gem'||d.kind==='orb'||d.kind==='scr')dot(d.m.position.x,d.m.position.z,d.kind==='scr'?'#f0e0b0':d.kind==='gem'?'#3fe0b0':d.kind==='orb'?ORBS[d.v].col:RC[d.v.rar],4);
   for(const s of shrines)dot(s.x,s.z,s.kind==='asc'?'#f2c14e':s.kind==='code'?'#3fe0b0':'#5fd0ff',10);
   if(portal)dot(portal.x,portal.z,'#c58bff',10);
   rc.fillStyle='#fff';rc.beginPath();rc.moveTo(c,c-7);rc.lineTo(c-5,c+5);rc.lineTo(c+5,c+5);rc.fill()}
@@ -1136,7 +1159,7 @@ function hud(){
     :phase==='shrines'?`Wissensschreine ${done} / ${run.shrN} · folge dem `+(shrines[0]&&shrines[0].kind==='code'?'grünen Lichtstrahl (Code-Schrein)':'blauen Lichtstrahl'):phase==='boss'?'Besiege den Wächter':phase==='asc'?'Lege am goldenen Schrein die Aufstiegsprüfung ab':'Betritt das Portal';
   RT.auto.forEach((rt,i)=>{if(rt)setCd('ska'+i,rt.t/(rt.sk.cd/(rt.m.rate*P.as)))});
   RT.act.forEach((rt,i)=>{if(!rt)return;setCd('skq'+i,rt.t/rt.cdMax);$('skq'+i).classList.toggle('on',rt.id==='aura'&&P.auraOn||rt.id==='whirl'&&P.whirlT>0)});
-  $('tabh').textContent=(unl('gems')?'Tab · Gems   ':'')+(unl('tree')?'T · Talente'+(treePts()+ascPts()?' ('+(treePts()+ascPts())+' frei)':'')+'   ':'')+(unl('craft')?'K · Werkbank   ':'')+(unl('labor')?'L · Labor   ':'')+'J · Kodex';
+  $('tabh').textContent=(unl('gems')?'Tab · Fähigkeiten   ':'')+(unl('tree')?'T · Talente'+(treePts()+ascPts()?' ('+(treePts()+ascPts())+' frei)':'')+'   ':'')+(unl('craft')?'K · Werkbank   ':'')+(unl('labor')?'L · Labor   ':'')+'J · Kodex';
   setCd('skd',DASH.t/(3*Math.max(.35,P.cdr)));setCd('skf',P.flask?FL.t:1);$('skf').querySelector('em').textContent=P.flask}
 
 /* ================= Spiel-Update ================= */
@@ -1235,9 +1258,9 @@ function update(dt){
   hz=hz.filter(h=>{if(h.t>0)return true;scene.remove(h.m);h.m.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});return false});
   // Beute
   for(const o of drops){const p=o.m.position,dx=P.x-p.x,dz=P.z-p.z,d=Math.hypot(dx,dz)||1;o.m.rotation.y+=dt*3;p.y=ht(p.x,p.z)+.5+Math.sin(tA*4+p.x)*.12;
-    const big=o.kind==='item'||o.kind==='gem'||o.kind==='orb';
+    const big=o.kind==='item'||o.kind==='gem'||o.kind==='orb'||o.kind==='scr';
     if(!big&&d<P.magnet){const s=(14+(P.magnet-d)*4)*dt;p.x+=dx/d*s;p.z+=dz/d*s}
-    if(d<(big?1.3:.8)){o.got=1;if(o.kind==='xp'){C.xp+=o.v;sfx('pick')}else if(o.kind==='gold'){C.gold+=o.v;run.gold+=o.v;sfx('gold')}else if(o.kind==='gem')gainGem(o.v);else if(o.kind==='orb')gainOrb(o.v);else gainItem(o.v)}}
+    if(d<(big?1.3:.8)){o.got=1;if(o.kind==='xp'){C.xp+=o.v;sfx('pick')}else if(o.kind==='gold'){C.gold+=o.v;run.gold+=o.v;sfx('gold')}else if(o.kind==='gem')gainGem(o.v);else if(o.kind==='orb')gainOrb(o.v);else if(o.kind==='scr')gainScr(o.v);else gainItem(o.v)}}
   drops=drops.filter(o=>{if(!o.got)return true;scene.remove(o.m);return false});
   {let best=null,bd=7;for(const o of drops)if(o.kind==='item'){const d=Math.hypot(P.x-o.m.position.x,P.z-o.m.position.z);if(d<bd){bd=d;best=o}}
     const lt=$('loottip');if(best){const it=best.v;lt.hidden=false;lt.innerHTML=`<b style="color:${RC[it.rar]}">${esc(it.name)}</b> · ${esc(SLOTS[it.slot][0])}<br>`+esc(cmpTxt(it)).replace(/▲[^▲▼]*/g,m=>'<span class="up">'+m+'</span>').replace(/▼[^▲▼]*/g,m=>'<span class="down">'+m+'</span>')+(it.lore?'<br><i>'+esc(it.lore)+'</i>':'')}else lt.hidden=true}
@@ -1279,5 +1302,5 @@ function frame(now){let dt=Math.min(.05,(now-prev)/1000);prev=now;clock+=dt;
   sky.position.copy(cam.position);stars.position.copy(cam.position);sunDisc.position.copy(cam.position).addScaledVector(SUND,200);
   renderer.render(scene,cam);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-window.__aschenhain={get P(){return P},get C(){return C},get enc(){return enc},get shrines(){return shrines},get state(){return state},get enemies(){return enemies},QS,SKF,RT,startArea,openGems,openCode,loadNatter,runCode,get kc(){return kc},spawnShrine,spawn,poolType,get done(){return done},ATLAS,openAtlas,openLabor,labTest,get buddy(){return buddy},flushFilter,get drops(){return drops},get run(){return run},UNIQ,genUnique,gainItem,openKodex,buildCode,viewBuild,end,get fps(){return fpsA},choose,startEnc,deErr,kill,get offer(){return offer},get phase(){return phase},get tA(){return tA},unl,get PR(){return PR},SPK,DEB,ht};
+window.__aschenhain={get P(){return P},get C(){return C},get enc(){return enc},get shrines(){return shrines},get state(){return state},get enemies(){return enemies},QS,SKF,RT,startArea,openGems,openCode,loadNatter,runCode,get kc(){return kc},spawnShrine,spawn,poolType,get done(){return done},ATLAS,openAtlas,openLabor,labTest,get buddy(){return buddy},flushFilter,get drops(){return drops},get run(){return run},UNIQ,genUnique,gainItem,openKodex,buildCode,viewBuild,end,get fps(){return fpsA},choose,startEnc,deErr,kill,renderChar,get offer(){return offer},get phase(){return phase},get tA(){return tA},unl,get PR(){return PR},SPK,DEB,ht};
 }
