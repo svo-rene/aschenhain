@@ -79,10 +79,10 @@
     <p id="cinfo"></p>
     <div class="row" style="justify-content:flex-start"><button id="gemsBtn">Fähigkeiten</button><button id="treeBtn">Talentbaum</button><button id="craftBtn">Werkbank</button><button id="laborBtn">Python-Labor</button><button id="kodexBtn">Kodex</button><button id="atlasBtn" hidden>Atlas</button><button class="ghost" id="back">Zurück</button></div>
     <label class="opt"><input type="checkbox" id="easy"> Entspannter Modus: 30 % weniger Schaden, mit jedem Tod 2 % weniger (bis 60 %)</label>
-    <details class="build" id="focusBox"><summary>Gezielt üben: Thema und Schwierigkeit</summary>
-      <p style="font-size:15px">Normalerweise kommen die Fragen aus dem Lernbereich des Gebiets, in dem du spielst. Hier kannst du stattdessen bestimmte Lernbereiche wählen. Die Fragen kommen dann in jedem Gebiet aus deiner Auswahl.</p>
+    <details class="build" id="focusBox"><summary>Gezielt üben: Klassenstufe und Themen</summary>
+      <p style="font-size:15px">Ohne Auswahl kommen die Fragen aus dem Lernbereich des Gebiets, in dem du spielst. Hakst du Themen an, kommen die Fragen in jedem Gebiet aus deiner Auswahl. Wie schwer es wird, bestimmst du selbst: Je weiter du einen Schrein ausreizt, desto anspruchsvoller werden die Fragen.</p>
+      <label class="opt">Klassenstufe: <select id="focusStufe"></select></label>
       <div id="focusLb" class="focuslb"></div>
-      <label class="opt">Schwierigkeit: <select id="focusAfb"><option value="">steigt mit den Schreinen (Standard)</option><option value="1">nur ★ Grundwissen</option><option value="2">bis ★★ Anwenden</option><option value="3">nur ★★★ Beurteilen</option></select></label>
     </details>
     <h3>Gebiet wählen</h3>
     <label class="opt"><input type="checkbox" id="short"> Kurzrunde (ca. 15 Min.): ein Gebiet mit drei Schreinen und Boss, danach Auswertung. Jedes Gebiet wählbar.</label>

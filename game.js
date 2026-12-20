@@ -114,8 +114,10 @@ function renderChar(){
   $('cn').textContent=C.name;
   const tp=treePts(),ap=ascPts(),orbN=Object.values(C.orbs).reduce((a,b)=>a+b,0);
   $('cinfo').textContent=`${CLS[C.cls]?CLS[C.cls].n+' · ':''}Stufe ${C.lvl} · ${C.gold} Gold · ${orbN} Kugeln · ${C.deaths} Tode · Kodex ${Object.keys(C.kodex).length} / ${QS.flat().filter(q=>q.m).length}`+(C.easy?` · entspannt: ${Math.round((1-easyK())*100)} % weniger Schaden`:'')+(tp?` · ${tp} freie Talentpunkte`:'')+(ap?` · ${ap} freie Aufstiegspunkte`:'');
-  $('atlasBtn').hidden=!C.atlas.open;$('short').checked=!!M.short;$('easy').checked=!!C.easy;C.focus=C.focus||{lb:[],afb:''};$('focusLb').innerHTML=AREAS.map((r,i)=>`<label><input type="checkbox" data-flb="${i}" ${C.focus.lb.includes(i)?'checked':''}> ${esc(r.topic)}</label>`).join('');$('focusAfb').value=C.focus.afb||'';
-  if(C.focus.lb.length||C.focus.afb)$('focusBox').open=true;const sh=!!M.short;
+  $('atlasBtn').hidden=!C.atlas.open;$('short').checked=!!M.short;$('easy').checked=!!C.easy;C.focus=C.focus||{lb:[]};delete C.focus.afb;if(!STUFEN[C.focus.st])C.focus.st=0;const ST=STUFEN[C.focus.st];
+  $('focusStufe').innerHTML=STUFEN.map((s,i)=>`<option value="${i}">${esc(s.n)}</option>`).join('');$('focusStufe').value=C.focus.st;
+  $('focusLb').innerHTML=ST.lb.map(i=>`<label><input type="checkbox" data-flb="${i}" ${C.focus.lb.includes(i)?'checked':''}> ${esc(AREAS[i].topic)}</label>`).join('');
+  if(C.focus.lb.length)$('focusBox').open=true;const sh=!!M.short;
   $('areas').innerHTML=AREAS.map((a,i)=>`<button data-a="${i}" ${i>C.maxArea&&!sh?'disabled':''}><i style="background:#${a.cry.toString(16).padStart(6,'0')}"></i>${i+1} · ${esc(a.n)}${C.mapLvl[i]?' <b style="color:#ff6a5e">Karte +'+C.mapLvl[i]+'</b>':''}<span>${esc(a.topic)}${i>C.maxArea?sh?' · noch nicht erreicht':' · gesperrt':''}</span></button>`).join('');
   for(const [b,k] of [['gemsBtn','gems'],['treeBtn','tree'],['craftBtn','craft'],['laborBtn','labor']]){$(b).disabled=!unl(k);$(b).title='';$(b).innerHTML=esc(UNLN[k])+(unl(k)?'':' <small>🔒 '+lockTxt(k)+'</small>')}
   renderTrader();
@@ -125,7 +127,7 @@ function renderChar(){
 $('areas').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)startArea(+b.dataset.a,$('short').checked)});
 $('short').addEventListener('change',()=>{M.short=$('short').checked;save();renderChar()});
 $('focusLb').addEventListener('change',e=>{const i=+e.target.dataset.flb;if(isNaN(i))return;const s=new Set(C.focus.lb);e.target.checked?s.add(i):s.delete(i);C.focus.lb=[...s].sort((a,b)=>a-b);save();renderChar()});
-$('focusAfb').addEventListener('change',()=>{C.focus.afb=$('focusAfb').value;save();renderChar()});
+$('focusStufe').addEventListener('change',()=>{C.focus.st=+$('focusStufe').value;C.focus.lb=C.focus.lb.filter(i=>STUFEN[C.focus.st].lb.includes(i));save();renderChar()});
 $('easy').addEventListener('change',()=>{C.easy=$('easy').checked;save();renderChar()});
 $('kodexBtn').onclick=()=>openKodex('char');
 $('shop').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const s=SHOP.find(x=>x.id===b.dataset.buy);C.gold-=s.c;
@@ -136,6 +138,8 @@ $('back').onclick=toMenu;
 function restock(){const a=C.maxArea,own=owned(),free=GEMSK().filter(k=>!own.includes(k));
   C.stock={at:Object.values(C.bossK||{}).reduce((s,n)=>s+n,0),items:[genItem(1,a),genItem(2,a,'weapon'),genItem(R()<.5?1:2,a)],skill:pick(free.length?free:GEMSK()),sup:randGem(0)}}
 const buyP=it=>Math.max(60,Math.round((6+it.rar*14+(it.uid?80:0))*(it.sc||1))*6);
+/* Klassenstufen für das gezielte Üben: lb = Indizes in AREAS. Weitere Stufen lassen sich hier ergänzen. */
+const STUFEN=[{n:'Jahrgangsstufe 11/12 · Leistungskurs Informatik',lb:[0,1,2,3,4,5,6,7,8]}];
 const SKIC={arcane:'✦',fireball:'🔥',chainl:'⚡',arrow:'➶',xbow:'➹',slash:'⚔',nova:'❄',whirl:'🌀',meteor:'☄',aura:'♨',drain:'💧',rain:'☔',orb:'🔮'};
 const wHint=x=>{if(x.slot==='weapon'&&C.gear.weapon&&x.wt!==C.gear.weapon.wt)return '<br><small style="color:#ffb35a">⚠ Andere Waffenart: Anlegen ändert deinen Auto-Angriff zu „'+esc(SKILLS[WPN[x.wt].sk].n)+'“.</small>';
   if(x.slot==='off'&&!offOk(x.wt,C.gear.weapon))return '<br><small style="color:#ffb35a">⚠ '+esc(equipErr(x))+'</small>';return ''};
@@ -456,14 +460,12 @@ function buildP(){
 }
 /* Fragen ziehen: passender Anforderungsbereich, Leitner-Gewichtung (falsch beantwortete kommen öfter) */
 function drawQ(afb,ai=A){const c=customQs(),F=C&&C.focus||{lb:[]},own=F.lb&&F.lb.length?F.lb.flatMap(i=>QS[i]||[]):(QS[ai]||[]),base=M.only&&c.length?c:c.concat(own);
-  if(F.afb==='1')afb=1;else if(F.afb==='2')afb=Math.min(afb||2,2);else if(F.afb==='3')afb=3;
   let pool=base.filter(q=>!afb||!q.afb||q.afb===afb);if(!pool.length)pool=base;if(!pool.length)pool=QS.flat();
   const seen=run&&run.seenQ||new Set();let fresh=pool.filter(q=>!seen.has(q.id));
   for(let k=(afb||1)-1;!fresh.length&&k>=1;k--)fresh=base.filter(q=>q.afb===k&&!seen.has(q.id));if(!fresh.length)fresh=base.filter(q=>!seen.has(q.id));if(fresh.length)pool=fresh;C.qLast=C.qLast||{};C.qN=C.qN||0;const w=pool.map(q=>{const b=C.box[q.id],l=C.qLast[q.id];return (b===undefined?3:[5,2,1][b]??.4)*(seen.has(q.id)?.05:1)*(l===undefined?1:Math.min(1,.08+(C.qN-l)/(pool.length*1.5)))});
   let r=R()*w.reduce((a,b)=>a+b,0);const take=q=>{seen.add(q.id);C.qLast[q.id]=++C.qN;return q};for(let i=0;i<pool.length;i++)if((r-=w[i])<=0)return take(pool[i]);return take(pool[0])}
 const AFBN={1:'★ Grundwissen',2:'★★ Anwenden',3:'★★★ Beurteilen'};
-const focAfb=a=>{const f=C&&C.focus&&C.focus.afb;return f==='1'?1:f==='2'?Math.min(a,2):f==='3'?3:a};
-const stAfb=s=>focAfb(Math.min(3,shrAfb()+Math.floor(s/2)));
+const stAfb=s=>Math.min(3,shrAfb()+Math.floor(s/2));
 function showMerk(q){if(!q.m)return;const el=$('merk');el.innerHTML='<b>✓ Richtig!</b> Merke: '+esc(q.m);el.classList.add('on');clearTimeout(showMerk.t);showMerk.t=setTimeout(()=>el.classList.remove('on'),Math.max(6000,q.m.length*60))}
 function learn(q,ok){if(ok){const first=!C.kodex[q.id];C.box[q.id]=(C.box[q.id]||0)+1;if(first&&q.m){C.kodex[q.id]=1;setTimeout(()=>toast('Neuer Merksatz im Kodex (J)','#f2c14e'),900)}}
   else{C.box[q.id]=0;if(run)run.wrong.push(q)}}
