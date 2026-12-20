@@ -135,6 +135,8 @@ $('imp').onclick=()=>importText($('impt').value);
 $('impf').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(importText);e.target.value=''});
 
 /* ================= Charakter-Bildschirm & Händler ================= */
+/* Preise im Kugelladen wachsen mit dem erreichten Akt, sonst wären sie später geschenkt */
+const shopC=s=>Math.round(s.c*(1+.5*C.maxArea)/10)*10;
 const SHOP=[{id:'reroll',c:40},{id:'aug',c:60},{id:'qual',c:90},{id:'map',c:100},{id:'sock',c:150},{id:'sup',n:'Zufälliger Verstärker',c:80},{id:'skill',n:'Zufällige Fähigkeit',d:'Bevorzugt eine, die du noch nicht hast',c:250}];
 function openChar(id){C=fixChar(M.chars[id]);for(const n of Object.values(ATLAS.N))n.extra=(C.atlas.extra||{})[n.id]||[];state='char';['menu','dead','pause','pick','gems','tree','craft','kodex','code'].forEach(i=>$(i).hidden=true);$('hud').hidden=true;$('char').hidden=false;
   if(!scene.fog)buildWorld(0);renderChar()}
@@ -157,7 +159,7 @@ function renderChar(){
       (sh?'':'<div class="zch">'+[...Array(ZONES_PER_ACT+1).keys()].map(z=>`<button class="zc${i===C.maxArea&&z===C.zone?' cur':''}" data-a="${i}" data-z="${z}" ${z>zmax?'disabled':''} title="${z<ZONES_PER_ACT?'Gebiet '+(z+1)+' · '+ZNAME[z]:'Boss-Arena: '+esc(a.boss)}" aria-label="Akt ${i+1}, ${z<ZONES_PER_ACT?'Gebiet '+(z+1):'Boss-Arena'}">${z<ZONES_PER_ACT?z+1:'★'}</button>`).join('')+'</div>')+'</div>'}).join('');
   for(const [b,k] of [['gemsBtn','gems'],['treeBtn','tree'],['craftBtn','craft'],['laborBtn','labor']]){$(b).disabled=!unl(k);$(b).title='';$(b).innerHTML=esc(UNLN[k])+(unl(k)?'':' <small>🔒 '+lockTxt(k)+'</small>')}
   renderTrader();
-  $('shop').innerHTML=SHOP.filter(s=>s.id==='sup'||s.id==='skill'?unl('gems'):unl('craft')).map(s=>{const o=ORBS[s.id];return `<div><span><b>${esc(s.n||o.n)}</b>${o?' · '+esc(o.d)+' <span style="opacity:.7">(hast du: '+C.orbs[s.id]+')</span>':s.d?' · '+s.d:''}</span><button data-buy="${s.id}" ${C.gold<s.c?'disabled':''}>${s.c} Gold</button></div>`}).join('');
+  $('shop').innerHTML=SHOP.filter(s=>s.id==='sup'||s.id==='skill'?unl('gems'):unl('craft')).map(s=>{const o=ORBS[s.id];return `<div><span><b>${esc(s.n||o.n)}</b>${o?' · '+esc(o.d)+' <span style="opacity:.7">(hast du: '+C.orbs[s.id]+')</span>':s.d?' · '+s.d:''}</span><button data-buy="${s.id}" ${C.gold<shopC(s)?'disabled title="Dir fehlen '+(shopC(s)-C.gold)+' Gold"':''}>${shopC(s)} Gold</button></div>`}).join('');
   $('shoph').hidden=!$('shop').children.length;
 }
 $('areas').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)startArea(+b.dataset.a,$('short').checked,undefined,b.dataset.z!==undefined?+b.dataset.z:undefined)});
@@ -175,7 +177,7 @@ $('focusClr').onclick=()=>{C.focus.lb=[];C.focus.sub=[];save();renderChar()};
 $('focusStufe').addEventListener('change',()=>{C.focus.st=+$('focusStufe').value;fixFocus();save();renderChar()});
 $('easy').addEventListener('change',()=>{C.easy=$('easy').checked;save();renderChar()});
 $('kodexBtn').onclick=()=>openKodex('char');
-$('shop').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const s=SHOP.find(x=>x.id===b.dataset.buy);C.gold-=s.c;
+$('shop').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const s=SHOP.find(x=>x.id===b.dataset.buy);if(C.gold<shopC(s))return;C.gold-=shopC(s);
   let msg;if(ORBS[s.id]){C.orbs[s.id]++;msg=ORBS[s.id].n+' gekauft. Anwenden in der Werkbank.'}else{const g=randGem(s.id==='skill'?1:0);C.inv.push(g);msg='Gekauft: '+gemName(g)+'. Im Fenster „Fähigkeiten“ einsetzen.'}
   save();renderChar();if(!$('inv').hidden){refreshP();renderInv()}$('shopm').textContent=msg});
 $('back').onclick=toMenu;
@@ -655,7 +657,7 @@ function inTele(h){const dx=P.x-h.x,dz=P.z-h.z,d=Math.hypot(dx,dz);if(h.shape===
 function hurtDot(d){if(state!=='play')return;d*=(1-armRed())*P.taken*easyK();P.hp-=d;if(P.hp<=0)end(false)}
 const easyK=()=>C.easy?Math.max(.4,.7-.02*C.deaths):1;
 /* Leben der Wächter als Vielfaches eines Brockens */
-const MINIHP=()=>A===0&&!run.atlas?3:4.5,BOSSHP=()=>A===0&&!run.atlas?20:28+3*A;
+const MINIHP=()=>A===0&&!run.atlas?3:4.5+.6*A,BOSSHP=()=>A===0&&!run.atlas?20:28+4*A;
 /* Boss-Angriffe. Jeder gibt zurück, wie lange der Boss dabei stehen bleibt. s streckt die Vorwarnzeit (Akt 1 ist langsamer). */
 const toP=p=>Math.atan2(P.x-p.x,P.z-p.z);
 const BATK={
@@ -757,7 +759,7 @@ const affTxt=(k,v)=>'+'+String(v).replace('.',',')+AFF[k][3]+' '+AFF[k][0];
 const idesc=it=>Object.entries(istats(it)).map(([k,v])=>affTxt(k,v)).join(', ')+(uE(it)?' · '+uE(it):'')+(it.q?' · geläutert '+it.q+'/3':'');
 const G0=()=>Object.fromEntries(Object.keys(AFF).map(k=>[k,0]));
 function calcG(){const G=G0();for(const s in C.gear)if(C.gear[s])for(const [k,v] of Object.entries(istats(C.gear[s])))G[k]+=v;P.G=G;P.hp=Math.min(P.hp,MX());
-  $('gear').innerHTML=Object.keys(SLOTS).map(s=>{const it=C.gear[s];return it?`<div style="color:${RC[it.rar]}">${esc(it.name)} <span style="opacity:.75">${esc(idesc(it))}</span></div>`:''}).join('')+
+  $('gear').innerHTML=Object.keys(SLOTS).map(s=>{const it=C.gear[s];return it?`<div style="color:${RC[it.rar]}">${uE(it)?'✦ ':''}${esc(it.name)}</div>`:''}).join('')+
     (Object.keys(C.asc).length?`<div style="color:var(--gold)">Aufstieg: ${ASCT.filter(c=>c.nodes.some(n=>C.asc[n[0]])).map(c=>c.n).join(', ')}</div>`:'')+(ARM()?`<div>Rüstung ${ARM()}: ${Math.round(armRed()*100)} % weniger Schaden in diesem Akt</div>`:'');
   const ge=$('gear');ge.classList.remove('quiet');after('gear',6,()=>ge.classList.add('quiet'))}
 function cmpTxt(it){const a=istats(it),cur=C.gear[it.slot],b=cur?istats(cur):{},out=[];
@@ -776,7 +778,7 @@ const equipErr=it=>it.slot==='off'&&!offOk(it.wt,C.gear.weapon)?(it.wt==='schild
 function syncWeapon(){const w=C.gear.weapon;if(!w)return;const sk=WPN[w.wt].sk,a=C.auto[0];if(a&&a.wpn&&a.id===sk)return;
   let sup=[null];if(a&&a.wpn){sup=a.sup.map(s=>{if(s&&!fits(s,sk)){C.inv.push({s});return null}return s})}else if(a)C.inv.push(a);
   C.auto[0]={id:sk,sup,wpn:1};if(P&&state!=='char'&&state!=='menu')applyGems()}
-function toBag(it){C.bag=C.bag||[];it.nw=1;C.bag.push(it);if(C.bag.length>bagMax()){let w=-1;C.bag.forEach((b,i)=>{if(!b.mk&&(w<0||score(b)<score(C.bag[w])))w=i});if(w<0)w=0;const [m]=C.bag.splice(w,1),g=sellP(m);C.gold+=g;if(run)run.gold+=g;toast('Rucksack voll: '+m.name+' eingeschmolzen, +'+g+' Gold',RC[m.rar])}}
+function toBag(it){C.bag=C.bag||[];it.nw=1;C.bag.push(it);if(C.bag.length>bagMax()){let w=-1;C.bag.forEach((b,i)=>{if(!b.mk&&(w<0||score(b)<score(C.bag[w])))w=i});if(w<0)w=0;const [m]=C.bag.splice(w,1),g=Math.round(sellP(m)/2);C.gold+=g;if(run)run.gold+=g;toast('Rucksack voll: '+m.name+' eingeschmolzen, +'+g+' Gold',RC[m.rar])}}
 /* Verkauf bringt rund 30 % des Kaufpreises. Fähigkeiten werden mit jedem Akt teurer. */
 const sellP=it=>Math.round(buyP(it)*.3),gemBuy=g=>Math.round((g.s?12:30)*(1+.3*C.maxArea))*10,gemP=g=>Math.round(gemBuy(g)*.3);
 /* ================= Inventar & Charakter =================
@@ -834,15 +836,15 @@ function invAct(a){const i=invSel&&invSel.bag,x=i!==undefined?C.bag[i]:null;invM
   save();renderInv()}
 $('inv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
   if(d.itab){if(d.itab==='craft'){const f=invFrom;closeInv();return openCraft(f)}invTab=d.itab;if(invTab==='shop')renderTrader();return renderInv()}
-  if(d.bag!==undefined){const i=+d.bag;invSel=invSel&&invSel.bag===i?null:{bag:i};delete C.bag[i].nw;invMsg='';return renderInv()}
+  if(d.bag!==undefined){const i=+d.bag,now=performance.now();/* Doppelklick/Doppeltipp: der Rucksack wird beim ersten Klick neu gezeichnet, deshalb hier selbst erkennen */if(invLast.i===i&&now-invLast.t<450){invLast.i=-1;invSel={bag:i};return invAct('eq')}invLast={i,t:now};invSel=invSel&&invSel.bag===i?null:{bag:i};delete C.bag[i].nw;invMsg='';return renderInv()}
   if(d.gear){invSel={gear:d.gear};invFilter=invFilter===d.gear?'':d.gear;invMsg='';return renderInv()}
   if(d.ia)return invAct(d.ia);
   if(b.id==='isort'){const sel=invSel&&invSel.bag!==undefined?C.bag[invSel.bag]:null;C.bag.sort((a,b)=>SLOTORD.indexOf(a.slot)-SLOTORD.indexOf(b.slot)||b.rar-a.rar||score(b)-score(a));if(sel)invSel={bag:C.bag.indexOf(sel)};return renderInv()}
   if(b.id==='isellall'&&invFrom==='char'){let g=0,n=0;C.bag=C.bag.filter(x=>{if(x.mk)return true;g+=sellP(x);n++;return false});C.gold+=g;invSel=null;invMsg=n+' Gegenstände verkauft: +'+g+' Gold';save();return renderInv()}
   if(b.id==='iclose')closeInv()});
-/* Doppelklick oder Rechtsklick legt an */
-const invQuick=e=>{const b=e.target.closest('[data-bag]');if(!b)return;e.preventDefault();invSel={bag:+b.dataset.bag};invAct('eq')};
-$('ibag').addEventListener('dblclick',invQuick);$('ibag').addEventListener('contextmenu',invQuick);
+/* Rechtsklick legt an */
+let invLast={i:-1,t:0};const invQuick=e=>{const b=e.target.closest('[data-bag]');if(!b)return;e.preventDefault();invSel={bag:+b.dataset.bag};invAct('eq')};
+$('ibag').addEventListener('contextmenu',invQuick);
 /* Tooltip beim Überfahren (Maus) oder Fokussieren */
 function invTip(e){const b=e.target.closest&&e.target.closest('#inv .it'),tip=$('itip');if(!b||b.classList.contains('empty')&&!b.dataset.gear){tip.hidden=true;return}const d=b.dataset;let h='';
   if(d.bag!==undefined&&C.bag[+d.bag])h=itemHtml(C.bag[+d.bag],true);else if(d.gear)h=C.gear[d.gear]?itemHtml(C.gear[d.gear])+'<div class="vl">Angelegt</div>':`<b class="tn">${SLOTS[d.gear][0]}</b><i>Leerer Platz</i>`;
@@ -1279,7 +1281,11 @@ const CLSREC={ritter:['s4_3','s5_3','s4_c','s5_f','j4','s4_5','s5_5','s2_3'],mag
 function tPath(id){if(has(id)||sealed(id))return null;const prev={},q=[];for(const k in TN)if(has(k)){prev[k]=null;q.push(k)}
   for(let i=0;i<q.length;i++){const c=q[i];if(c===id)break;for(const n of NB[c]||[])if(!(n in prev)&&!sealed(n)){prev[n]=c;q.push(n)}}
   if(!(id in prev))return null;const p=[];for(let c=id;c&&!has(c);c=prev[c])p.unshift(c);return p}
-function tRec(){for(const t of CLSREC[C.cls]||CLSREC.ritter){const p=tPath(t);if(p&&p.length)return {t,n:p[0],len:p.length}}return null}
+function tRec(){const L=CLSREC[C.cls]||CLSREC.ritter;for(const t of L){const p=tPath(t);if(p&&p.length)return {t,n:p[0],len:p.length}}
+  /* Liste abgearbeitet: nächster freier Knoten aus den Bereichen, die zur Klasse passen (Schlüsselsteine nie von selbst) */
+  const near=ok=>{let best=null;for(const id in TN)if(ok(id)&&TN[id].k!=='k'&&TN[id].k!=='start'&&!C.tree.includes(id)){const p=tPath(id);if(p&&p.length&&!p.some(x=>TN[x].k==='k')&&(!best||p.length<best.len))best={t:id,n:p[0],len:p.length}}return best};
+  for(const sc of [...new Set(L.map(t=>(t.match(/^s(\d)/)||[])[1]).filter(Boolean))]){const b=near(id=>id.startsWith('s'+sc+'_'));if(b)return b}
+  return near(()=>true)}
 let tq='';
 const tMatch=(n,ql)=>(n.n+' '+n.d+' '+(C.sock[n.id]?C.sock[n.id].t:'')).toLowerCase().includes(ql);
 /* Schlüsselsteine, die sich gegenseitig aufheben oder denselben Nachteil doppeln */
@@ -1685,7 +1691,7 @@ function setCd(id,k){const el=$(id);if(el)el.children[1].style.height=Math.max(0
 function hud(){
   $('hp').firstElementChild.style.transform=`scaleX(${Math.max(0,P.hp/MX())})`;$('hp').lastElementChild.textContent=Math.ceil(Math.max(0,P.hp))+' / '+MX();
   $('xp').firstElementChild.style.transform=`scaleX(${Math.min(1,C.xp/nextXp(C.lvl))})`;
-  $('area').innerHTML=(run.atlas?`Atlas · <b>${esc(run.atlas.name)}</b>`:`Akt <b>${A+1}</b> ${esc(AREAS[A].n)} · ${isArena()?'Boss-Arena':'Gebiet <b>'+(Z+1)+'</b>/'+ZONES_PER_ACT}`)+(run.mods&&run.mods.length?` <b style="color:#ff6a5e">${run.mods.map(m=>AMOD[m].n).join(', ')}</b>`:'')+(run.map?` <b style="color:#ff6a5e">Karte +${run.map}</b>`:'');$('lv').textContent=C.lvl;$('kl').textContent=run.kills;$('gd').textContent=C.gold;
+  $('area').innerHTML=(run.atlas?`Atlas · <b>${esc(run.atlas.name)}</b>`:`Akt <b>${A+1}</b> ${esc(AREAS[A].n)} · ${isArena()?'Boss-Arena':'Gebiet <b>'+(Z+1)+'</b>/'+ZONES_PER_ACT}`)+(run.mods&&run.mods.length?` <b style="color:#ff6a5e">${run.mods.map(m=>AMOD[m].n).join(', ')}</b>`:'')+(run.map?` <b style="color:#ff6a5e">Karte +${run.map}</b>`:'');$('lv').textContent=C.lvl;{const n=unl('tree')?treePts()+ascPts():0,h=$('ptsh');h.hidden=!n;if(n)h.textContent='✦ '+n+(n===1?' Punkt':' Punkte')+' frei · '+kn('tree')}$('kl').textContent=run.kills;$('gd').textContent=C.gold;
   if(fewLeft())for(const m of enc.mobs)if(!m.dead&&!m.mark){m.mark=glow(0x5fd0ff,1.4,.95);m.mark.position.y=m.h+1.3;m.g.add(m.mark)}
   $('goal').textContent=enc&&enc.active?`Schrein ${done+1}${enc.stage>1?' · Wagnis '+(enc.stage-1):''}: ${enc.mobs.filter(m=>!m.dead).length} Wächter übrig · Schatz ${enc.gold} Gold`
     :phase==='zone'?(zone.arena?'Der Boss erwacht …':`Gegner ${zone.dead}/${zone.total} · Schreine ${done}/${zone.shr.length} · folge dem `+(shrines[0]&&shrines[0].kind==='code'?'grünen Lichtstrahl (Code-Schrein)':'blauen Lichtstrahl')):phase==='boss'?(zone.arena?'Besiege '+AREAS[A].boss+' · weiche den Markierungen am Boden aus':`Gegner ${zone.dead}/${zone.total} · Besiege den Wächter am Ende des Gebiets (roter Punkt)`):phase==='asc'?'Lege am goldenen Schrein die Aufstiegsprüfung ab':'Betritt das Portal';
@@ -1767,7 +1773,8 @@ function update(dt){
     if(e.D.ranged&&d<13){move=d>9;if((e.atk-=dt)<=0){e.atk=2.4;const m=new T.Mesh(BOX,EPM);m.scale.setScalar(.3);m.add(gsp(GE,6));m.position.copy(chest(e));scene.add(m);
       eproj.push({m,v:new V3(P.x,P.gy+1.2,P.z).sub(m.position).normalize().multiplyScalar(10),life:3,dmg:e.dmg})}}
     if(move&&d>e.kd){p.x+=dx/d*es*dt;p.z+=dz/d*es*dt}
-    if(!e.D.ranged&&(e.atk-=dt)<=0&&d<e.kd+.35&&P.y<1.2){e.atk=1;hurt(e.dmg)}
+    /* Akt-Bosse schlagen im Nahkampf seltener und schwächer zu: gefährlich sind ihre angekündigten Angriffe */
+    if(!e.D.ranged&&(e.atk-=dt)<=0&&d<e.kd+.35&&P.y<1.2&&!(e.boss&&e.boss!=='mini'&&e.castT>0)){const ab=e.boss&&e.boss!=='mini';e.atk=ab?1.6:1;hurt(e.dmg*(ab?.6:1))}
     e.g.rotation.y=Math.atan2(dx,dz);
     const far=!e.boss&&d>(e.lodOn?26:30);if(far!==!!e.lodOn){e.lodOn=far;for(const c of e.g.children)if(c!==e.lbl)c.visible=c===e.lo?far:!far}
     if(!far&&(d<6||inView(p,e.h))){e.anim+=dt*es*2.8;const sw=Math.sin(e.anim)*.7;e.legs[0].rotation.x=sw;e.legs[1].rotation.x=-sw;e.arms[0].rotation.x=e.D.arms+sw*.4;e.arms[1].rotation.x=e.D.arms-sw*.4}

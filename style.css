@@ -193,8 +193,8 @@ details.build{background:#1d1629;border-radius:8px;padding:8px 12px;margin:10px 
 .clsp{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:8px}.clsb{display:flex;flex-direction:column;gap:4px;text-align:left;background:#1d1629;color:#eee;border:2px solid #3a2f4d;border-radius:8px;padding:8px 12px;font-size:14px;box-shadow:none}.clsb b{font-size:17px;color:#f2c14e}.clsb.on{border-color:#f2c14e;background:#2b2140}
 
 #focusStufe{font:inherit;background:#1d1629;color:inherit;border:1px solid #4a4058;border-radius:6px;padding:2px 6px}
-#thelpbox[hidden]{display:none}#tsearch{width:100%;font:inherit;font-size:15px;background:#1d1629;color:inherit;border:1px solid #4a4058;border-radius:6px;padding:4px 8px;margin:4px 0}
-#trec,#thov{font-size:14px;margin:4px 0;opacity:.9}
+#tsearch{width:100%;font:inherit;font-size:15px;background:#1d1629;color:inherit;border:1px solid #4a4058;border-radius:6px;padding:4px 8px;margin:4px 0}
+#trec{font-size:14px;margin:4px 0;opacity:.9}
 #tsvg circle.rec{stroke:#7dff7a;stroke-width:6;animation:tpulse 1.2s ease-in-out infinite}
 @keyframes tpulse{50%{stroke-opacity:.35}}
 #tsvg circle.hit{stroke:#fff;stroke-width:6}
@@ -282,3 +282,6 @@ body.ovl #merk,body.ovl #loottip,body.ovl #gear,body.ovl #banner,body.ovl #toast
 .thead{position:relative;padding-right:118px;min-height:40px}.thead #tclose{position:absolute;right:0;top:0;margin:0}
 @media (max-width:1100px){.thead{gap:6px 8px}.thead #tsearch{width:120px}#tpts b{font-size:22px}.thead #trecb{padding:4px 8px}}
 #pausetag{top:auto;bottom:6px}
+#ptsh{color:var(--gold);font-weight:700;animation:ptglow 1.4s ease-in-out infinite}#ptsh[hidden]{display:none}
+@keyframes ptglow{50%{text-shadow:0 0 10px #f2c14e;opacity:.75}}
+@media (prefers-reduced-motion:reduce){#ptsh{animation:none}}

@@ -9,25 +9,31 @@ Die Angriffe feuern von selbst, du läufst, weichst aus und setzt Fähigkeiten m
 
 ## Worum es geht
 
-- **Neun Gebiete**, gekoppelt an die Lernbereiche des Kurses. Jedes Gebiet hat fünf Schreine und am Ende einen Wächter. Er lässt sicher einen gelben Gegenstand und eine Fähigkeit fallen, dazu eine zufällige Extra-Beute und mit 25 % Chance einen legendären Gegenstand. Nach dem ersten Wächter sind die Fähigkeiten freigeschaltet. Gebiet 1 ist zum Reinkommen gedacht.
-- **Wissensschreine:** Eine richtige Antwort ruft Wächter mit Beute herbei, und der Merksatz zur Frage wird kurz eingeblendet. Die Fragen werden von Schrein zu Schrein anspruchsvoller (★ Grundwissen, ★★ Anwenden, ★★★ Beurteilen). Danach entscheidest du: Schatz sichern oder noch eine Frage wagen (stärkere Gegner, bessere Beute). Wer dabei falsch antwortet, verliert nur den Schatz. Bei der ersten Frage gibt es eine zweite Chance.
-- **Fortschritt bleibt:** Nach einem Tod bleiben gereinigte Schreine gereinigt.
-- **Code-Schreine:** einmal pro Gebiet eine echte Python-Aufgabe. Der Code läuft mit [Natter](https://github.com/wi-wissen/natter) direkt im Browser und wird mit Testfällen geprüft. Verlangt die Aufgabe einen eigenen Lösungsweg, sind Abkürzungen wie `int(bits, 2)` gesperrt.
-- **Vier Klassen:** Ritter (Schwert und Schild, mehr Leben, größerer Rucksack), Magier (Stab, kürzere Abklingzeiten), Golemancer (Zauberstab, kämpfende Golems) und Pfadfinderin (Bogen und Köcher, schneller). Die Klasse legt nur Startwaffe und Bonus fest, alles andere steht allen offen.
-- **Waffen:** Die Hauptwaffe bringt die erste Auto-Attacke mit (Schwert, Zweihandschwert, Zauberstab, Stab, Bogen, Armbrust). Wer die Waffe wechselt, wechselt die Auto-Attacke. Schild und Köcher kommen in die Nebenhand.
-- **Fähigkeiten:** vier Auto-Attacken, aktive Fähigkeiten mit Vor- und Nachteilen, Verstärker, die eine Fähigkeit verändern.
-- **Talentbaum ohne Klassen** von Anfang an: Jede Stufe bringt einen Punkt. Aufstiegsklassen frei kombinierbar.
-- **Python-Labor mit Schriftrollen:** Jede Schriftrolle schaltet ein Python-Werkzeug frei und erklärt es (Funktionen, Wahrheitswerte, Texte, Dictionaries, Listen, Schleifen). Damit programmiert man Schritt für Schritt einen Beutefilter und einen Begleiter-Golem. Schriftrollen gibt es als Beute und beim Händler.
-- **Atlas** als Endgame, **Kurzrunde** (ca. 15 Minuten) und **entspannter Modus**.
-- **Händler und Rucksack:** feste Angebote, die nach jedem Wächter wechseln, gezielt Gegenstände und Fähigkeiten verkaufen, schwächere Beute im Rucksack aufheben. Beim ersten Wächter wählt man seine erste neue Fähigkeit selbst.
+- **Neun Akte**, jeder mit **fünf kleinen Gebieten** und einer **Boss-Arena**. In jedem Gebiet stehen feste Gegnergruppen, es kommen keine neuen nach. Sind die ein bis zwei Wissensschreine gereinigt, erscheint ein kleiner Wächter und danach das Portal ins nächste Gebiet. Der Akt-Boss hat drei Phasen und viele Angriffe, die sich rot am Boden ankündigen. Nach einem Tod startet nur das aktuelle Gebiet neu.
+- **Wissensschreine:** Eine richtige Antwort ruft Wächter mit Beute herbei, und der Merksatz zur Frage wird kurz eingeblendet. Danach entscheidest du: Schatz sichern oder noch eine Frage wagen (★ Grundwissen, ★★ Anwenden, ★★★ Beurteilen). Bei der ersten Frage gibt es eine zweite Chance. Akt 1 bleibt bei ★.
+- **Gezielt üben:** Im Lager wählst du Klassenstufe, Lernbereiche oder einzelne Unterthemen. Die Auswahl gilt in allen Akten, auch an den Code-Schreinen. Ohne Auswahl folgt jeder Akt seinem Lernbereich.
+- **Code-Schreine:** einmal pro Akt eine echte Python-Aufgabe. Der Code läuft mit [Natter](https://github.com/wi-wissen/natter) direkt im Browser und wird mit Testfällen geprüft.
+- **Vier Klassen:** Ritter, Magier, Golemancer und Pfadfinderin. Die Klasse legt nur Startwaffe und Bonus fest, alles andere steht allen offen.
+- **Gegenstände:** Waffe, Nebenhand, Helm, Brust, Stiefel, Ring mit vielen Zusatzwerten (Angriffstempo, Abklingzeit, Krit, Elementarschaden, Leben pro Kill …). Legendäre Gegenstände tragen die Namen von Informatik-Pionierinnen und -Pionieren und haben eine eigene Mechanik, zum Beispiel eine Flammenspur, zusätzliche Feuerbälle oder eine Dornen-Aura.
+- **Inventar und Charakter** in einem Fenster: Figur mit Ausrüstungsplätzen, Rucksack als Raster, Vergleich im Tooltip, Doppelklick oder Rechtsklick legt an. Beim Händler steht links das Angebot, rechts der eigene Rucksack.
+- **Fähigkeiten und Verstärker**, ein **Talentbaum ohne Klassen** (jede Stufe ein Punkt, Empfehlung je Klasse, Suche) und **Aufstiegswege** nach dem ersten Akt-Boss.
+- **Python-Labor mit Schriftrollen:** Schritt für Schritt einen Beutefilter und einen Begleiter-Golem programmieren.
+- **Atlas** als Endgame, **Kurzrunde** und **entspannter Modus**.
 - **Werkbank:** Kugeln verändern Gegenstände, Fähigkeiten und Karten, wirken aber nur nach einer richtig beantworteten Frage.
 - **Eigene Fragen** der Lehrkraft (im Hauptmenü), Spielstand als JSON sichern und laden.
+- **Pause:** Solange ein Fenster offen ist (Inventar, Talente, Händler, Fragen …), steht das Spiel vollständig still.
 
 ## Steuerung
 
-WASD laufen · Maus zielen · Q/E/R/rechte Maustaste Fähigkeiten · Shift Ausweichen · F Trank · Tab Fähigkeiten · T Talente · K Werkbank · L Labor · J Kodex · Esc Pause
+Standard: WASD laufen · Maus zielen · Q/E/R/rechte Maustaste Fähigkeiten · Shift Ausweichen · F Trank · I Inventar · Tab Fähigkeiten · T Talente · K Werkbank · L Labor · J Kodex · P oder Esc Pause
+
+Alle Tasten sind frei belegbar (Startbildschirm oder Pause-Menü → „Tastenbelegung“), auch auf Maustasten und das Mausrad. Die Belegung wird im Browser gespeichert und wandert mit dem JSON-Export mit.
 
 ## Technik
 
 Reines HTML/JavaScript ohne Build-Schritt: `index.html`, `style.css`, `data.js` (Gebiete, Fragen, Skills, Code-Aufgaben), `game.js`.
 Three.js r128 und Natter werden von CDNs geladen. Spielstände liegen im `localStorage` des Browsers.
+
+## Fragen prüfen
+
+`node tools/qcheck.js` prüft `data.js`: Anzahl je Lernbereich, doppelte Fragen, Unterthemen und ob die richtige Antwort zu oft die längste ist.
