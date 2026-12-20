@@ -468,7 +468,7 @@ function startArea(ai,short,node){
 const INTRO={
   start:['Willkommen im Aschenhain','Lauf mit WASD, schau mit der Maus. Deine Auto-Attacke feuert von selbst auf nahe Gegner, Q löst deinen aktiven Skill aus, Shift weicht aus, F trinkt einen Heiltrank. Folge dem blauen Lichtstrahl zum Wissensschrein: Eine richtige Antwort ruft Wächter mit Beute herbei. Nach fünf Schreinen erscheint der Wächter des Gebiets. Mit jedem Schrein werden die Fragen anspruchsvoller. Stirbst du, bleiben gereinigte Schreine gereinigt.'],
   gems:['Neu: Fähigkeiten (Taste Tab)','Auto-Fähigkeiten feuern von selbst, aktive Fähigkeiten löst du mit Q, E, R oder Rechtsklick aus. Verstärker steckst du in die Fassungen einer Fähigkeit, um sie zu verändern (z. B. mehr Geschosse). Alles, was du gefunden hast, liegt im Vorrat bereit. Jeder Wächter am Ende eines Gebiets lässt sicher eine Fähigkeit oder einen Verstärker fallen.'],
-  tree:['Neu: Talentbaum (Taste T)','Jede Stufe bringt einen Talentpunkt, den du hier verteilst. Du startest in der Mitte und lernst nur Knoten neben gelernten Knoten. Es gibt keine Klassen: Jeder Weg ist erlaubt. Besiegte Wächter lassen außerdem einen goldenen Aufstiegsschrein zurück.'],
+  tree:['Neu: Talentbaum (Taste T)','Jede Stufe bringt einen Talentpunkt, den du hier verteilst. Du startest in der Mitte und lernst nur Knoten neben gelernten Knoten. Der Baum ist für alle Klassen gleich: Jeder Weg ist erlaubt. Besiegte Wächter lassen außerdem einen goldenen Aufstiegsschrein zurück.'],
   labor:['Neu: Python-Labor (Taste L)','Deine erste Schriftrolle! Im Python-Labor programmierst du dein Spiel selbst, zum Beispiel einen Beutefilter oder einen Begleiter-Golem. Jede Schriftrolle schaltet ein neues Python-Werkzeug frei und erklärt es. Was noch gesperrt ist, kann dein Code noch nicht benutzen.'],
   craft:['Neu: Werkbank (Taste K)','Kugeln verändern Ausrüstung, Fähigkeiten und Karten. Bevor eine Kugel wirkt, beantwortest du eine Frage. Ist die Antwort falsch, ist die Kugel verbraucht.']};
 function intro(k){if(C.seen[k])return;C.seen[k]=1;save();const [t,d]=INTRO[k],open={gems:()=>openGems('play'),tree:()=>openTree('play'),craft:()=>openCraft('play'),labor:()=>openLabor('play')}[k];
@@ -774,7 +774,7 @@ function levelUp(){C.xp-=nextXp(C.lvl);C.lvl++;sfx('lvl');{const q=new V3(P.x,P.
   if(AUTO_UNLOCK.includes(C.lvl)){applyGems();toast('Stufe '+C.lvl+'! Neuer Auto-Platz frei (Tab) und +1 Talentpunkt (T)','#3fe0b0')}
   else toast('Stufe '+C.lvl+'! +1 Talentpunkt · Taste T','#f2c14e');if(!C.seen.tree)soon('tree')}
 function offerGem(){if(state!=='play'||enc){later.push({t:1,f:offerGem});return}const own=owned(),ids=shuffle(GEMSK().filter(k=>!own.includes(k))).slice(0,3);
-  openPick('Wähle eine neue Fähigkeit','Der Wächter hinterlässt drei Fähigkeiten, eine darfst du behalten. Du setzt es gleich mit Tab ein. Die anderen findest du später oder kaufst sie beim Händler.',
+  openPick('Wähle eine neue Fähigkeit','Der Wächter hinterlässt drei Fähigkeiten, eine darfst du behalten. Du setzt sie gleich mit Tab ein. Die anderen findest du später oder kaufst sie beim Händler.',
     ids.map(id=>({n:SKILLS[id].n+(SKILLS[id].auto?' · Auto':' · aktiv'),d:SKILLS[id].d,f:()=>{C.inv.push({id,sup:[null]});save();closePick();toast('Neue Fähigkeit: '+SKILLS[id].n,'#3fe0b0');soon('gems',.8)}})))}
 function soon(k,t=1.2){later.push({t,f:()=>{if(state==='play'&&!enc)intro(k);else if(!C.seen[k])soon(k,1)}})}
 function openQuiz(kind){const afb=kind==='asc'?2:stAfb(enc?enc.stage:0),q=drawQ(afb),right=q.r;run.asked++;
@@ -790,11 +790,11 @@ function answer(ok,q,kind){const right=q.r;learn(q,ok);
   if(enc.stage===0){endEnc();return openPick('Leider falsch','Richtig wäre: „'+right+'“.'+merke(q)+'\n\nDer Schrein erlischt und erscheint gleich woanders neu. Ein paar Gegner kriechen heraus.',
     [{n:'Kämpfen',f:()=>{closePick();for(let i=0;i<2+A;i++)spawn(poolType(),0,false,{x:P.x+rand(-12,12),z:P.z+rand(-12,12)});shrineT=6}}])}
   const lost=enc.gold,li=enc.items.length+enc.gems.length+enc.orbs.length;shrineDone();endEnc();
-  openPick('Leider falsch','Richtig wäre: „'+right+'“.'+merke(q)+'\n\nDer Schatz ist verloren ('+lost+' Gold und '+li+' weitere Schätze). Der Schrein bleibt aber gereinigt, denn die erste Frage hattest du richtig.',[{n:'Weiter',f:closePick}])}
+  openPick('Leider falsch','Richtig wäre: „'+right+'“.'+merke(q)+'\n\nDer Schatz ist verloren ('+lost+' Gold'+(li?' und '+li+(li===1?' weiterer Schatz':' weitere Schätze'):'')+')'. Der Schrein bleibt aber gereinigt, denn die erste Frage hattest du richtig.',[{n:'Weiter',f:closePick}])}
 function openAsc(){const all=ASCT.reduce((n,c)=>n+c.nodes.length,0);
   if(C.ascE>=all){C.gold+=150;return openPick('Aufstieg vollendet','Alle Aufstiegsknoten sind schon verdient. Du bekommst 150 Gold.',[{n:'Weiter',f:()=>{closePick();openPortal()}}])}
   C.ascE=Math.min(all,C.ascE+2);save();
-  openPick('Aufstieg!','Du bekommst 2 Aufstiegspunkte. Verteile sie im Talentbaum, gern auch auf verschiedene Klassen.',
+  openPick('Aufstieg!','Du bekommst 2 Aufstiegspunkte. Verteile sie im Talentbaum, gern auch auf verschiedene Aufstiegswege.',
     [{n:'Jetzt verteilen',r:2,f:()=>{$('pick').hidden=true;openPortal();openTree('play')}},{n:'Später (Taste T)',f:()=>{closePick();openPortal()}}])}
 
 /* ---------- Schrein-Prüfung: Frage richtig → Welle → sichern oder höher pokern ---------- */
@@ -841,12 +841,19 @@ function openCode(x,z){codeUsed=true;run.codeN++;C.codeDone=C.codeDone||[];
     $('code').hidden=true;kc=null;state='play';toast('Python konnte nicht geladen werden (kein Internet?). Hier steht stattdessen ein Wissensschrein.','#ff8a7a');startEnc(x,z)})}
 function kOut(t,cls){const el=$('kout'),sp=document.createElement('span');if(cls)sp.className=cls;sp.textContent=t;el.appendChild(sp);el.scrollTop=el.scrollHeight}
 function pyStr(s){return JSON.stringify(s)}
-const DEERR={NameError:[/name '(.+)' is not defined/,"Der Name '$1' ist nicht bekannt. Tippfehler, oder wurde die Variable noch nicht angelegt?"],
-  TypeError:[/.*/,'Falscher Datentyp: Hier passen Werte nicht zusammen (z. B. Text und Zahl, oder None).'],IndexError:[/.*/,'Der Index liegt außerhalb der Liste bzw. des Textes.'],
-  KeyError:[/(.*)/,'Den Schlüssel $1 gibt es im Dictionary nicht.'],ZeroDivisionError:[/.*/,'Durch null kann man nicht teilen.'],ValueError:[/.*/,'Der Wert passt nicht, z. B. int() mit einem Text, der keine Zahl ist.'],
-  AttributeError:[/'(\w+)' object has no attribute '(\w+)'/,"Ein Objekt vom Typ '$1' hat kein Attribut bzw. keine Methode '$2'."],RecursionError:[/.*/,'Zu viele Selbstaufrufe: Fehlt bei der Rekursion der Abbruchfall?'],
-  UnboundLocalError:[/.*/,'Eine Variable wird benutzt, bevor sie in der Funktion einen Wert bekommt.']};
-function deErr(s){const m=String(s).match(/^(\w+): ?(.*)$/);if(!m||!DEERR[m[1]])return s;const [re,txt]=DEERR[m[1]],mm=m[2].match(re);return m[1]+': '+(mm?m[2].replace(re,txt):txt).trim()}
+const DEERR={NameError:[[/name '(.+)' is not defined/,"Der Name '$1' ist nicht bekannt. Tippfehler, oder wurde die Variable noch nicht angelegt?"]],
+  TypeError:[[/(\w+)\(\) takes (\d+) positional arguments? but (\d+) (?:was|were) given/,"$1() erwartet $2 Parameter, bekommt beim Aufruf aber $3. Prüfe die Klammern hinter def $1."],
+    [/(\w+)\(\) missing (\d+) required positional arguments?: (.*)/,"$1() fehlen $2 Werte beim Aufruf: $3."],
+    [/unsupported operand type\(s\) for (\S+): '(\w+)' and '(\w+)'/,"Mit $1 kann man '$2' und '$3' nicht verrechnen. Wandle vorher um, z. B. mit int() oder str()."],
+    [/can only concatenate str \(not "(\w+)"\) to str/,"An einen Text kann man nur Text anhängen, nicht '$1'. Nutze str()."],
+    [/'(\w+)' object is not (subscriptable|iterable|callable)/,"Ein Wert vom Typ '$1' ist hier nicht $2."],
+    [/.*/,'Falscher Datentyp: Hier passen Werte nicht zusammen (z. B. Text und Zahl, oder None).']],
+  IndexError:[[/.*/,'Der Index liegt außerhalb der Liste bzw. des Textes.']],
+  KeyError:[[/(.*)/,'Den Schlüssel $1 gibt es im Dictionary nicht.']],ZeroDivisionError:[[/.*/,'Durch null kann man nicht teilen.']],ValueError:[[/.*/,'Der Wert passt nicht, z. B. int() mit einem Text, der keine Zahl ist.']],
+  AttributeError:[[/'(\w+)' object has no attribute '(\w+)'/,"Ein Objekt vom Typ '$1' hat kein Attribut bzw. keine Methode '$2'."]],RecursionError:[[/.*/,'Zu viele Selbstaufrufe: Fehlt bei der Rekursion der Abbruchfall?']],
+  UnboundLocalError:[[/(?:local variable|cannot access local variable) '(\w+)'.*/,"Die Variable '$1' wird benutzt, bevor sie in der Funktion einen Wert bekommt."],[/.*/,'Eine Variable wird benutzt, bevor sie in der Funktion einen Wert bekommt.']]};
+function deErr(s){const m=String(s).match(/^(\w+): ?(.*)$/);if(!m||!DEERR[m[1]])return s;const p=DEERR[m[1]].find(([re])=>re.test(m[2]));if(!p)return s;
+  const de=m[2].match(p[0])[0]===m[2]?m[2].replace(p[0],p[1]):p[1];return m[1]+': '+de.trim()+(m[2]&&de!==m[2]?' (Original: '+m[2]+')':'')}
 async function runCode(check){if(!kc||kc.busy)return;let N;try{N=await loadNatter()}catch(e){return}
   const t=kc.t,src=$('ked').value;try{localStorage.setItem('aschenhain-code-'+t.f,src)}catch(e){}
   kc.busy=true;$('kout').textContent='';if(check)$('ktests').innerHTML='';$('kstat').textContent='läuft …';
@@ -866,8 +873,9 @@ async function runCode(check){if(!kc||kc.busy)return;let N;try{N=await loadNatte
   if(!check){$('kstat').textContent=res==='done'?'fertig':'';return}
   const got={};for(const l of out.split('\n'))if(l.startsWith(tok+'|')){const [,i,st,...rest]=l.split('|');got[i]=[st,rest.join('|')]}
   const bad=(t.v||[]).filter(([re])=>new RegExp(re).test(src.replace(/#.*$/gm,''))).map(v=>v[1]);
-  let ok=0;$('ktests').innerHTML=t.t.map(([c,e],i)=>{const g=got[i];if(g&&g[0]==='1')ok++;
-    return `<li class="${g&&g[0]==='1'?'ok':'no'}">${g&&g[0]==='1'?'✔':'✘'} ${esc(c)}<br>${g?(g[0]==='E'?'Fehler: '+esc(deErr(g[1])):(g[0]==='1'?'= '+esc(e):'erwartet '+esc(e)+', bekommen '+esc(g[1]))):'nicht erreicht'}</li>`}).join('');
+  let ok=0,lastE='';const e1=Object.values(got).find(x=>x[0]==='E');if(e1)kOut(deErr(e1[1])+'\n','err');
+  $('ktests').innerHTML=t.t.map(([c,e],i)=>{const g=got[i];if(g&&g[0]==='1')ok++;const same=g&&g[0]==='E'&&g[1]===lastE;if(g&&g[0]==='E')lastE=g[1];
+    return `<li class="${g&&g[0]==='1'?'ok':'no'}">${g&&g[0]==='1'?'✔':'✘'} ${esc(c)}<br>${g?(g[0]==='E'?(same?'derselbe Fehler wie oben':'Fehler: '+esc(deErr(g[1]))):(g[0]==='1'?'= '+esc(e):'erwartet '+esc(e)+', bekommen '+esc(g[1]))):'nicht erreicht'}</li>`}).join('');
   $('kstat').textContent=ok+' von '+t.t.length+' Tests bestanden';
   if(bad.length){$('ktests').insertAdjacentHTML('beforeend','<li class="no">✘ Die Aufgabe verlangt einen eigenen Lösungsweg. Nicht erlaubt: '+esc(bad.join(', '))+'</li>');$('kstat').textContent+=', aber mit verbotenem Hilfsmittel';sfx('wrong');return}
   if(ok===t.t.length&&res==='done'){sfx('lvl');setTimeout(()=>codeWon(),700)}else sfx('wrong')}
@@ -912,7 +920,7 @@ function openPortal(){phase='portal';const f=fwd2(),x=clamp(P.x+f.x*6,-ARENA+3,A
 /* ================= Talentbaum ================= */
 const TN={},TE=[];
 (()=>{const add=(id,r,a,k,spec,col,sec)=>{TN[id]={id,x:Math.sin(a)*r*52,y:-Math.cos(a)*r*52,k,col,sec,n:k==='s'?spec[0]:spec[0],d:k==='s'?'':spec[1],fx:k==='s'?spec[1]:spec[2]}};
-  TN.start={id:'start',x:0,y:0,k:'start',col:'#f3ecff',n:'Anfang',d:'Hier beginnt jeder Weg. Lerne in jede Richtung, ganz ohne Klasse.',fx:{}};
+  TN.start={id:'start',x:0,y:0,k:'start',col:'#f3ecff',n:'Anfang',d:'Hier beginnt jeder Weg. Lerne in jede Richtung, egal mit welcher Klasse du spielst.',fx:{}};
   SECTORS.forEach((S,s)=>{const a=s/6*TAU,p='s'+s+'_';
     add(p+1,1,a,'s',S.small,S.col,s);add(p+2,2,a,'s',S.small,S.col,s);add(p+3,3,a,'n',S.notable,S.col,s);add(p+4,4,a,'s',S.small,S.col,s);add(p+5,5,a,'s',S.small,S.col,s);add(p+6,6.15,a,'k',S.key,S.col,s);
     add(p+'a',2.85,a+.3,'s',S.spur,S.col,s);add(p+'b',3.75,a+.33,'s',S.spur,S.col,s);add(p+'c',4.7,a+.34,'n',S.spurN,S.col,s);
@@ -950,7 +958,7 @@ function renderTree(){const D=treeDist(),fd=id=>D[id]===undefined?9:D[id];
   else $('tinfo').innerHTML=`<h4 style="color:${n.col}">${esc(n.n)}</h4><p style="opacity:.75">${kind}${n.sec!==undefined?' · '+esc(SECTORS[n.sec].n):''}</p>${n.d?`<p>${esc(n.d)}</p>`:''}
     ${n.id==='start'?'':on?`<button class="mini ghost" data-tact="drop" ${canDrop(n.id)?'':'disabled'}>Verlernen</button>${canDrop(n.id)?'':'<p style="font-size:13px;opacity:.7;margin-top:6px">Erst die Knoten dahinter verlernen.</p>'}`
       :`<button class="mini" data-tact="take" ${canTake(n.id)&&treePts()>0?'':'disabled'}>Lernen (1 Punkt)</button>${canTake(n.id)?'':'<p style="font-size:13px;opacity:.7;margin-top:6px">Nur Knoten neben gelernten Knoten lassen sich lernen.</p>'}`}`;
-  $('apts').innerHTML=`Aufstiegspunkte frei: <b style="color:var(--gold)">${ascPts()}</b> · 2 pro bestandener Aufstiegsprüfung. Klassen lassen sich frei mischen.`;
+  $('apts').innerHTML=`Aufstiegspunkte frei: <b style="color:var(--gold)">${ascPts()}</b> · 2 pro bestandener Aufstiegsprüfung. Aufstiegswege lassen sich frei mischen.`;
   $('asc').innerHTML=ASCT.map(c=>`<div><h5 style="color:${c.col}">${esc(c.n)}</h5>${c.nodes.map(([id,nm,d],i)=>{const on=!!C.asc[id],can=!on&&(i===0||C.asc[c.nodes[i-1][0]])&&ascPts()>0,
     last=on&&(i===2||!C.asc[c.nodes[i+1][0]]);return `<button class="an${on?' on':can?' can':''}" data-asc="${id}" ${on&&!last||!on&&!can?'disabled':''} title="${on?'Klick: verlernen':'Klick: lernen'}"><b>${esc(nm)}</b>${esc(d)}</button>`}).join('')}</div>`).join('');
 }
