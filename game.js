@@ -80,12 +80,19 @@ let C=null;
 /* Weihnachts-Escape: ?welt=frostbert spielt Gebiet 1, Gebiet 2 und die Boss-Arena von Akt 1.
    Der Boss ist Eisbart, Frostberts Gehilfe, und verrät besiegt die Zahl für die Zahlenwand (LK 12 über ?lk=12). */
 const XQ=new URLSearchParams(location.search),XMAS=XQ.get('welt')==='frostbert',XMAS_ZAHL=XQ.get('lk')==='12'?12:4;
-/* Fragenmix fürs Escape (Stand LK 11 im Dez. 2026): KI nur Lernarten, Trainings-/Testdaten und Overfitting,
-   dazu Projektmanagement, etwas Algorithmen und wenig Logik. Gewichte je Topf, innerhalb eines Topfs erst ungesehene Fragen. */
-const XMAS_KI=['Bei welchem Lernverfahren lernt das Modell','Welches Lernverfahren findet Gruppen','Wozu dienen Testdaten','Trainingsgenauigkeit 99 %','Ein Team testet sein Modell mit denselben Daten'];
-function xmasQ(){const t=(a,f)=>(QS[a]||[]).filter(f),pots=[
-  [.35,t(8,q=>XMAS_KI.some(k=>q.q.startsWith(k)))],[.30,t(8,q=>q.u===0&&q.afb===1)],
-  [.25,t(1,q=>q.u<=2&&q.afb===1)],[.10,t(0,q=>q.u===1&&q.afb===1)]].filter(p=>p[1].length);
+/* Fragenmix fürs Escape (Stand Dez. 2026). KI nur Grundlagen aus 10.0–10.3 (Sprachmodelle, Begriff KI, Lernarten,
+   wissensbasiert, Test-/Trainingsdaten, Overfitting). LK 11: KI + Projektmanagement 11.1–11.3, etwas Algorithmen, wenig Logik.
+   LK 12 (lk=12): kein Projektmanagement, keine Softwareentwicklung, keine vertiefte KI; KI-Grundlagen + alle übrigen Lernbereiche.
+   Gewichte je Topf, innerhalb eines Topfs erst ungesehene Fragen. */
+const XMAS_KI=['Wie nennt man KI, die auf bestimmte','Was berechnet ein Sprachmodell','Was ist eine Halluzination','Was ist ein Token',
+  'Was kennzeichnet wissensbasierte KI','Bei welchem Lernverfahren lernt das Modell','Welches Lernverfahren findet Gruppen','Ein Agent lernt durch Ausprobieren',
+  'Wozu dienen Testdaten','Trainingsgenauigkeit 99 %','Regeln: R1','Ein Team testet sein Modell mit denselben Daten',
+  'Ein Sprachmodell nennt selbstsicher','Ein Chatbot der Schulbibliothek'];
+function xmasPots(){const t=(a,f)=>(QS[a]||[]).filter(f),ki=t(8,q=>XMAS_KI.some(k=>q.q.startsWith(k)));
+  if(XMAS_ZAHL===12)return[[.16,ki],[.105,t(0,q=>q.afb<=2)],[.105,t(1,q=>q.afb<=2)],[.105,t(2,q=>q.afb<=2)],[.105,t(3,q=>q.u<=1&&q.afb<=2)],
+    [.105,t(4,q=>q.afb<=2)],[.105,t(5,q=>q.afb<=2)],[.105,t(6,q=>q.afb<=2)],[.105,t(7,q=>q.u<=1&&q.afb<=2)]];
+  return[[.35,ki],[.30,t(8,q=>q.u===0)],[.25,t(1,q=>q.u<=2&&q.afb===1)],[.10,t(0,q=>q.u===1&&q.afb===1)]]}
+function xmasQ(){const pots=xmasPots().filter(p=>p[1].length);
   if(!pots.length)return null;const seen=run&&run.seenQ||new Set();let r=R()*pots.reduce((a,p)=>a+p[0],0),pot=pots[0][1];
   for(const p of pots){if((r-=p[0])<=0){pot=p[1];break}}
   const un=pot.filter(q=>!seen.has(q.id)),q=pick(un.length?un:pot);seen.add(q.id);C.qLast=C.qLast||{};C.qN=C.qN||0;C.qLast[q.id]=++C.qN;return q}
