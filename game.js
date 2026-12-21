@@ -583,7 +583,7 @@ const INTRO={
   labor:['Neu: Python-Labor (Taste {labor})','Deine erste Schriftrolle! Im Python-Labor programmierst du dein Spiel selbst, zum Beispiel einen Beutefilter oder einen Begleiter-Golem. Jede Schriftrolle schaltet ein neues Python-Werkzeug frei und erklärt es. Was noch gesperrt ist, kann dein Code noch nicht benutzen.'],
   craft:['Neu: Werkbank (Taste {craft})','Kugeln verändern Ausrüstung, Fähigkeiten und Karten. Bevor eine Kugel wirkt, beantwortest du eine Frage. Ist die Antwort falsch, ist die Kugel verbraucht.']};
 const ktxt=s=>s.replace(/\{(\w+)\}/g,(m,a)=>KDEF[a]?kn(a):m);
-function intro(k){if(C.seen[k])return;C.seen[k]=1;save();const [t,d]=INTRO[k].map(ktxt),open={gems:()=>openGems('play'),tree:()=>openTree('play'),craft:()=>openCraft('play'),labor:()=>openLabor('play')}[k];
+function intro(k){if(C.seen[k]||XMAS&&k!=='start')return;C.seen[k]=1;save();const [t,d]=INTRO[k].map(ktxt),open={gems:()=>openGems('play'),tree:()=>openTree('play'),craft:()=>openCraft('play'),labor:()=>openLabor('play')}[k];
   openPick(t,d,open?[{n:'Jetzt ansehen',r:2,f:()=>{closePick();open()}},{n:'Später',f:closePick}]:[{n:'Los geht’s',r:2,f:closePick}])}
 function enterArea(ai,zi=0){if(buddy){rmMate(buddy);buddy=null}mins.forEach(rmMate);mins=[];
   if(run.start!==ai)run.map=0;clearArea();A=ai;Z=zi;if(keepP()){if(run.statA!==undefined&&run.statA!==ai)for(const k of STATK)run[k]=0;run.statA=ai}bossHint=null;const ar=isArena(),dm=run.atlas?[28,50]:ar?[26,26]:ZDIM[Z%ZDIM.length];
