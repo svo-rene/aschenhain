@@ -293,7 +293,7 @@ body.ovl #merk,body.ovl #loottip,body.ovl #banner,body.ovl #toast,body.ovl #dn,b
 #toast{top:17%}#banner{top:36%}
 /* Dialog mit nur einer Wahl: eine schmale Karte statt einer breiten Leiste */
 .cards.one{grid-template-columns:minmax(0,440px);justify-content:center}.cards.one .card{min-height:0}
-#pausetag{top:auto;left:8px;bottom:6px;transform:none;font-size:11px;padding:2px 9px;opacity:.75}
+#pausetag{top:0;left:4px;bottom:auto;transform:none;font-size:11px;line-height:14px;padding:0 9px;opacity:.8;border-top:0;border-radius:0 0 8px 8px}
 #keysov,#dead{background:#120d1af7}
 #isellall.arm{background:#e0453a;color:#fff;border-bottom-color:#7a1c15}
 /* Scrollbalken in Fenstern gut sichtbar */

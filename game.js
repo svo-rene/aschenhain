@@ -44,7 +44,7 @@ const itype=it=>it.wt?(WPN[it.wt]||OFF[it.wt]).n:SLOTS[it.slot][0];
 /* Klassen: Startwaffe und ein fester Bonus. Fähigkeiten, Talente und Aufstieg stehen allen offen. */
 const CLS={ritter:{n:'Ritter',w:'schwert',o:'schild',fx:{lifeMul:.3},d:'Schwert und Schild. +30 % Leben und 6 Plätze mehr im Rucksack.'},
   magier:{n:'Magier',w:'stab',fx:{cdr:.2},d:'Stab mit Feuerball. Aktive Fähigkeiten laden 20 % schneller.'},
-  golem:{n:'Golemancer',w:'zauberstab',d:'Zauberstab mit arkanen Pfeilen. Ein Steingolem kämpft mit, ab Stufe 10 ein zweiter. Golems machen 50 % mehr Schaden.'},
+  golem:{n:'Golemancer',w:'zauberstab',d:'Zauberstab mit arkanen Pfeilen. Ein Steingolem kämpft mit, ab Stufe 10 ein zweiter. Golems machen 30 % mehr Schaden.'},
   pfad:{n:'Pfadfinderin',w:'bogen',o:'koecher',fx:{spd:.15},d:'Bogen und Köcher. 15 % schneller unterwegs.'}};
 const BAGBUY=[300,700,1500],bagMax=()=>16+(C&&C.cls==='ritter'?6:0)+4*(C&&C.bagX||0);
 const lockTxt=k=>k==='labor'?'mit der ersten Schriftrolle':k==='gems'?'nach dem ersten Akt-Boss':'ab Akt '+(UNL[k]+1);
@@ -781,7 +781,7 @@ const UNIQ={
   mandelbrot:{n:'Mandelbrots Splitterbogen',slot:'weapon',wt:'bogen',lb:1,base:{dmg:22},u:1,e:'Splitterpfeile: Pfeile zerspringen beim ersten Treffer in 3 Splitter (je 40 % Schaden).',lore:'Benoît Mandelbrot prägte 1975 das Wort Fraktal für Formen, die im Kleinen so aussehen wie im Großen. Am Computer wurden sie sichtbar.'},
   erlang:{n:'Erlangs Warteschlangenköcher',slot:'off',wt:'koecher',lb:2,base:{dmg:12,crit:4},fx:{as:.1},u:1,e:'+10 % Tempo der Auto-Attacken. Jeder Kill löst mit 35 % Chance sofort eine Extra-Salve deiner Waffe aus.',lore:'Agner Krarup Erlang berechnete ab 1909, wie viele Leitungen eine Telefonvermittlung braucht. Daraus entstand die Warteschlangentheorie.'},
   coffman:{n:'Coffmans Verklemmungshelm',slot:'helm',lb:3,base:{arm:14,life:18},u:1,e:'Fällt dein Leben unter 35 %, erstarren alle Gegner in der Nähe für 3 s (alle 30 s).',lore:'Edward Coffman nannte 1971 vier Bedingungen, unter denen sich Prozesse gegenseitig blockieren. Fehlt eine, gibt es keine Verklemmung.'},
-  sutherland:{n:'Sutherlands Lichtklinge',slot:'weapon',wt:'schwert',lb:3,base:{dmg:22},u:1,e:'Jeder Schwerthieb, der trifft, schickt eine Lichtklinge los. Sie durchschlägt alle Gegner (80 % Schaden).',lore:'Ivan Sutherland schrieb 1963 Sketchpad. Mit einem Lichtgriffel zeichnete man direkt auf den Bildschirm, der Anfang der Computergrafik.'},
+  sutherland:{n:'Sutherlands Lichtklinge',slot:'weapon',wt:'schwert',lb:3,base:{dmg:17},u:1,e:'Jeder Schwerthieb, der trifft, schickt eine Lichtklinge los. Sie durchschlägt alle Gegner (50 % Schaden).',lore:'Ivan Sutherland schrieb 1963 Sketchpad. Mit einem Lichtgriffel zeichnete man direkt auf den Bildschirm, der Anfang der Computergrafik.'},
   mccarthy:{n:'McCarthys Rekursionsarmbrust',slot:'weapon',wt:'armbrust',lb:4,base:{dmg:24},u:1,e:'Bolzen kehren am Ende ihrer Bahn zu dir zurück und treffen noch einmal.',lore:'John McCarthy entwarf 1958 die Sprache Lisp, in der Funktionen sich selbst aufrufen. 1955 prägte er den Begriff „künstliche Intelligenz“.'},
   metcalfe:{n:'Metcalfes Äthergewand',slot:'chest',lb:5,base:{arm:24,life:18},u:1,e:'Wirst du getroffen, springt ein Kettenblitz auf bis zu 5 Gegner über (einmal pro Sekunde).',lore:'Robert Metcalfe entwickelte 1973 bei Xerox PARC das Ethernet. Der Name erinnert an den Äther, den man einst als Träger aller Wellen vermutete.'},
   abramson:{n:'Abramsons ALOHA-Rute',slot:'weapon',wt:'zauberstab',lb:5,base:{dmg:17},u:1,e:'Jeder 5. Schuss sendet zusätzlich 8 Geschosse ringsum in alle Richtungen.',lore:'Norman Abramson nahm 1971 auf Hawaii das ALOHAnet in Betrieb, das erste Funknetz für Datenpakete. Seine Ideen stecken in Ethernet und WLAN.'},
@@ -1054,7 +1054,7 @@ const SKF={
   slash(g){const f=fwd2(),r=3.4*g.m.area*AR();let any=false;
     for(const e of enemies){const dx=e.g.position.x-P.x,dz=e.g.position.z-P.z,d=Math.hypot(dx,dz)||1;if(d<reach(e,r)&&(dx*f.x+dz*f.z)/d>.2){hit(e,dmgOf(g,30),'#fff',g);spark(chest(e),0xffffff,4,4,{life:.2,size:.1});any=true}}
     if(!any)return false;sfx('slash');
-    if(P.U.sutherland&&g===RT.auto[0]){const b=bolt(g,null,24,'arcane',new V3(P.x,P.gy+1.1,P.z),dirAt(0));b.pierce=99;b.chain=0;b.m.scale.set(1.5,.08,.3);b.blade=1;b.m.rotation.set(0,P.yaw,0)}
+    if(P.U.sutherland&&g===RT.auto[0]){const b=bolt(g,null,15,'arcane',new V3(P.x,P.gy+1.1,P.z),dirAt(0));b.pierce=99;b.chain=0;b.m.scale.set(1.5,.08,.3);b.blade=1;b.m.rotation.set(0,P.yaw,0)}
     if(P.U.boole&&g===RT.auto[0]&&(P.boN=(P.boN||0)+1)%3===0){const rr=6.5*AR();for(const e of nearList(P.x,P.z,rr+2))if(Math.hypot(e.g.position.x-P.x,e.g.position.z-P.z)<reach(e,rr))hit(e,dmgOf(g,60),'#ffe9a0',g);ring(P.x,P.z,rr,0xffe9a0,.45,true);ring(P.x,P.z,rr*.6,0xffffff,.3,true);addShake(.15);sfx('nova')}
     const grp=new T.Group(),m=new T.Mesh(new T.RingGeometry(r*.55,r,20,1,Math.PI/2-1.1,2.2),ADD(0xe8eeff,.9)),m2=new T.Mesh(new T.RingGeometry(r*.85,r,20,1,Math.PI/2-1.1,2.2),ADD(0xffffff,1));
     m.rotation.x=m2.rotation.x=-Math.PI/2;m2.position.y=.02;grp.add(m,m2);grp.position.set(P.x,P.gy+1,P.z);grp.rotation.y=P.yaw;
@@ -1362,7 +1362,7 @@ function refreshP(){const keep={x:P.x,z:P.z,y:P.y,gy:P.gy||0,yaw:P.yaw,pitch:P.p
 /* Nebel: Abstand jedes Knotens zum Gelernten. 0–1 klar, 2 Umriss mit Namen, ab 3 nur ein Fragezeichen. */
 function treeDist(){const D={},q=[];for(const id in TN)if(has(id)){D[id]=0;q.push(id)}
   for(let i=0;i<q.length;i++){const c=q[i];for(const n of NB[c]||[])if(D[n]===undefined){D[n]=D[c]+1;q.push(n)}}return D}
-const CLSREC={ritter:['s4_3','s5_3','s4_c','s5_f','j4','s4_5','s5_5','s2_3'],magier:['s0_3','s0_c','j0','s0_5','s2_3','s3_3','s0_6','s1_3'],golem:['s3_3','s5_3','s3_f','j2','s5_f','s3_5','s5_5'],pfad:['s3_3','s3_f','j2','s3_5','s5_3','s5_f','r3','r2']};
+const CLSREC={ritter:['s4_3','s5_3','s4_c','s5_f','j4','s4_5','s5_5','s2_3'],magier:['s0_3','s0_c','j0','s0_5','s2_3','s3_3','s0_6','s1_3'],golem:['s3_3','s3_f','j2','s5_3','s3_5','s5_f','s5_5'],pfad:['s3_3','s3_f','j2','s3_5','s5_3','s5_f','r3','r2']};
 /* kürzester Weg von den gelernten Knoten zu id (nur noch nicht gelernte, ohne versiegelte) */
 function tPath(id){if(has(id)||sealed(id))return null;const prev={},q=[];for(const k in TN)if(has(k)){prev[k]=null;q.push(k)}
   for(let i=0;i<q.length;i++){const c=q[i];if(c===id)break;for(const n of NB[c]||[])if(!(n in prev)&&!sealed(n)){prev[n]=c;q.push(n)}}
@@ -1532,7 +1532,7 @@ addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('textarea,i
   if(!press(c)&&state==='pick'&&/^(Digit|Numpad)[1-6]$/.test(c))choose(+c.slice(-1)-1)});
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
-document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===canvas;if(locked)lockOk=true;else if(state==='play'&&lockOk)pause();$('hint').hidden=locked||state!=='play'});
+document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===canvas;/* Die Maus darf nur im laufenden Spiel gefangen sein: Kommt die Erlaubnis verspätet (z. B. erst im Tod-Bildschirm), sofort wieder freigeben */if(locked&&state!=='play'){document.exitPointerLock();return}if(locked)lockOk=true;else if(state==='play'&&lockOk)pause();$('hint').hidden=locked||state!=='play'});
 addEventListener('mousemove',e=>{if(state!=='play'||!(locked||drag)||Math.abs(e.movementX)>250||Math.abs(e.movementY)>250)return;P.yaw-=e.movementX*sens;P.pitch=clamp(P.pitch-e.movementY*sens,-1.45,1.45)});
 /* Maustasten und Mausrad zählen nur im Spiel mit gefangener Maus als Aktionen. Ohne gefangene Maus dient die linke Taste zum Umsehen. */
 const wheelT={};
@@ -1572,7 +1572,7 @@ function renderKeyHelp(){const k=a=>'<kbd>'+esc(kn(a))+'</kbd>';const row=(n,...
   $('keyhelp').innerHTML=row('Laufen',k('fwd'),k('left'),k('back'),k('right'))+row('Fähigkeiten einsetzen',k('act0'),k('act1'),k('act2'),k('act3'))+row('Umsehen','<kbd>Maus</kbd>')+row('Springen',k('jump'))+row('Ausweichen',k('dash'))+row('Heiltrank',k('flask'))+
     row('Inventar',k('inv'))+row('Talentbaum',k('tree'))+row('Fähigkeiten',k('gems'))+row('Werkbank',k('craft'))+row('Kodex',k('kodex'))+row('Python-Labor',k('labor'))+row('Pause','<kbd>Esc</kbd>',k('pause'))}
 function tryLock(){try{const p=canvas.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
-function pause(){state='pause';for(const [b,k,n] of [['pgems','gems','Fähigkeiten'],['ptree','tree','Talente'],['pcraft','craft','Werkbank'],['plabor','labor','Labor']]){const ok=unl(k);$(b).disabled=!ok;$(b).textContent=(ok?'':'🔒 ')+n;$(b).title=ok?'':UNLN[k]+' gibt es '+lockTxt(k)+'.'}$('pause').hidden=false}
+function pause(){state='pause';document.exitPointerLock?.();for(const [b,k,n] of [['pgems','gems','Fähigkeiten'],['ptree','tree','Talente'],['pcraft','craft','Werkbank'],['plabor','labor','Labor']]){const ok=unl(k);$(b).disabled=!ok;$(b).textContent=(ok?'':'🔒 ')+n;$(b).title=ok?'':UNLN[k]+' gibt es '+lockTxt(k)+'.'}$('pause').hidden=false}
 $('pinv').onclick=()=>{$('pause').hidden=true;state='play';openInv('play')};$('pkeys').onclick=()=>openKeys('play');$('mkeys').onclick=()=>openKeys('menu');
 function toMenu(){state='menu';clearArea();['dead','pause','pick','char','gems','tree','craft','code','kodex','atlas','labor'].forEach(i=>$(i).hidden=true);$('hud').hidden=true;C=null;renderMenu();$('menu').hidden=false;document.exitPointerLock?.()}
 $('again').onclick=()=>{if(run&&run.atlas){$('dead').hidden=true;clearArea();openAtlas()}else startArea(A,run&&run.short,undefined,Z)};
@@ -1689,7 +1689,7 @@ async function flushFilter(){if(fBusy||!fq.length)return;fBusy=true;const batch=
   let n=0,g=0;batch.forEach((o,i)=>{o.pending=0;if(o.got||!drops.includes(o))return;if(res[i]===false){o.got=1;n++;const gg=3+o.v.rar*6+A*3;g+=gg;C.gold+=gg;run.gold+=gg;burst(o.m.position.clone(),0x8a8278,6,2)}else o.m.children.forEach(c=>c.visible=true)});
   if(n)toast('Beutefilter: '+n+' verschrottet (+'+g+' Gold)','#c9b89a');if(fq.length)setTimeout(flushFilter,250)}
 /* Begleiter-Golem */
-let buddy=null,mins=[];const golK=()=>C.cls==='golem'?1.5:1;
+let buddy=null,mins=[];const golK=()=>C.cls==='golem'?1.3:1;
 /* Begleiter bekommen eigenes, durchscheinendes Material: Stehen sie nah vor der Kamera, werden sie fast unsichtbar und verdecken das Ziel nicht. */
 function ownMats(b){const ms={};b.g.traverse(o=>{if(!o.isMesh)return;const k=o.material.color.getHex()+(o.material.isMeshBasicMaterial?'e':'');o.material=ms[k]||(ms[k]=o.material.isMeshBasicMaterial?new T.MeshBasicMaterial({color:o.material.color,toneMapped:false,transparent:true}):new T.MeshLambertMaterial({color:o.material.color,transparent:true}))});b.ms=Object.values(ms);b.op=1;return b}
 function fadeNear(b,dt){const p=b.g.position,dx=p.x-P.x,dz=p.z-P.z,d=Math.hypot(dx,dz)||1,f=fwd2(),front=(dx*f.x+dz*f.z)/d>.25,to=front&&d<5?clamp((d-1.3)/3.7,.1,1):1;
