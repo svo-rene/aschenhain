@@ -80,8 +80,15 @@ let C=null;
 /* Weihnachts-Escape: ?welt=frostbert spielt Gebiet 1, Gebiet 2 und die Boss-Arena von Akt 1.
    Der Boss ist Eisbart, Frostberts Gehilfe, und verrät besiegt die Zahl für die Zahlenwand (LK 12 über ?lk=12). */
 const XQ=new URLSearchParams(location.search),XMAS=XQ.get('welt')==='frostbert',XMAS_ZAHL=XQ.get('lk')==='12'?12:4;
-/* Fragenmix fürs Escape: KI und Projektmanagement, Algorithmen, ein wenig Technische Informatik (Logik) */
-const XMAS_SUBS=['8.0','8.1','8.2','1.0','1.1','1.2','0.1'];
+/* Fragenmix fürs Escape (Stand LK 11 im Dez. 2026): KI nur Lernarten, Trainings-/Testdaten und Overfitting,
+   dazu Projektmanagement, etwas Algorithmen und wenig Logik. Gewichte je Topf, innerhalb eines Topfs erst ungesehene Fragen. */
+const XMAS_KI=['Bei welchem Lernverfahren lernt das Modell','Welches Lernverfahren findet Gruppen','Wozu dienen Testdaten','Trainingsgenauigkeit 99 %','Ein Team testet sein Modell mit denselben Daten'];
+function xmasQ(){const t=(a,f)=>(QS[a]||[]).filter(f),pots=[
+  [.35,t(8,q=>XMAS_KI.some(k=>q.q.startsWith(k)))],[.30,t(8,q=>q.u===0&&q.afb===1)],
+  [.25,t(1,q=>q.u<=2&&q.afb===1)],[.10,t(0,q=>q.u===1&&q.afb===1)]].filter(p=>p[1].length);
+  if(!pots.length)return null;const seen=run&&run.seenQ||new Set();let r=R()*pots.reduce((a,p)=>a+p[0],0),pot=pots[0][1];
+  for(const p of pots){if((r-=p[0])<=0){pot=p[1];break}}
+  const un=pot.filter(q=>!seen.has(q.id)),q=pick(un.length?un:pot);seen.add(q.id);C.qLast=C.qLast||{};C.qN=C.qN||0;C.qLast[q.id]=++C.qN;return q}
 function newChar(name,cls='ritter'){const id='c'+Date.now().toString(36)+Math.floor(R()*1e4),K=CLS[cls],gear={weapon:genItem(0,0,'weapon',K.w)};if(K.o)gear.off=genItem(0,0,'off',K.o);
   M.chars[id]=fixChar({id,name,cls,gear,auto:[{id:WPN[K.w].sk,sup:[null],wpn:1},null,null,null],act:[{id:'nova',sup:[null]},null,null,null],inv:[{s:WPN[K.w].sk==='slash'?'brut':'multi'}],orbs:{aug:1,map:1}});
   save();return id}
@@ -548,7 +555,7 @@ const focusLbs=(ai=A)=>focusOn()?[...new Set([...(C.focus.lb||[]),...(C.focus.su
 const focusQs=(ai=A)=>focusOn()?QS.flatMap((a,i)=>(C.focus.lb||[]).includes(i)?a:a.filter(q=>(C.focus.sub||[]).includes(i+'.'+q.u))):(QS[ai]||[]);
 /* Die Stufe wird nie von selbst schwerer: Erst kommen alle Fragen der Stufe einmal (im Lauf noch nicht gesehene), ab ★★ danach ungesehene leichtere,
    dann wiederholen sich die Fragen der Stufe, die am längsten nicht dran waren. Schwerere Stufen gibt es nur, wenn die Auswahl gar keine leichteren enthält. */
-function drawQ(afb,ai=A){const c=customQs(),own=focusQs(ai),base=M.only&&c.length?c:c.concat(own);C.qLast=C.qLast||{};C.qN=C.qN||0;
+function drawQ(afb,ai=A){if(XMAS){const q=xmasQ();if(q)return q}const c=customQs(),own=focusQs(ai),base=M.only&&c.length?c:c.concat(own);C.qLast=C.qLast||{};C.qN=C.qN||0;
   const lv=k=>base.filter(q=>!q.afb||q.afb===k),seen=run&&run.seenQ||new Set(),un=a=>a.filter(q=>!seen.has(q.id));
   let pool=afb?lv(afb):base,k=afb||0;
   if(afb)for(const j of [afb-1,afb-2,afb+1,afb+2])if(!pool.length&&j>=1&&j<=3){pool=lv(j);k=j}
@@ -1969,7 +1976,7 @@ function xmasStart(){AREAS[0].boss='Eisbart (Frostberts Gehilfe)';document.body.
   document.body.appendChild(o);$('menu').hidden=true;
   for(const k of Object.keys(CLS)){const b=document.createElement('button');b.textContent=CLS[k].n;b.onclick=()=>{
     let id=Object.keys(M.chars).find(i=>M.chars[i].name==='Weihnachtswichtel'&&M.chars[i].cls===k);if(!id)id=newChar('Weihnachtswichtel',k);
-    o.remove();openChar(id);C.focus={st:0,lb:[],sub:XMAS_SUBS.slice()};save();startArea(0,true)};$('xcls').appendChild(b)}}
+    o.remove();openChar(id);startArea(0,true)};$('xcls').appendChild(b)}}
 hot?.ready?hot.ready(boot):boot(hot?.data);
 let prev=performance.now(),clock=0,fpsA=60,adT=0;const SUND=sun.position.clone().normalize();
 function frame(now){let dt=Math.min(.05,(now-prev)/1000);prev=now;clock+=dt;
