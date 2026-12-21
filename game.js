@@ -80,6 +80,8 @@ let C=null;
 /* Weihnachts-Escape: ?welt=frostbert spielt Gebiet 1, Gebiet 2 und die Boss-Arena von Akt 1.
    Der Boss ist Eisbart, Frostberts Gehilfe, und verrät besiegt die Zahl für die Zahlenwand (LK 12 über ?lk=12). */
 const XQ=new URLSearchParams(location.search),XMAS=XQ.get('welt')==='frostbert',XMAS_ZAHL=XQ.get('lk')==='12'?12:4;
+/* Fragenmix fürs Escape: KI und Projektmanagement, Algorithmen, ein wenig Technische Informatik (Logik) */
+const XMAS_SUBS=['8.0','8.1','8.2','1.0','1.1','1.2','0.1'];
 function newChar(name,cls='ritter'){const id='c'+Date.now().toString(36)+Math.floor(R()*1e4),K=CLS[cls],gear={weapon:genItem(0,0,'weapon',K.w)};if(K.o)gear.off=genItem(0,0,'off',K.o);
   M.chars[id]=fixChar({id,name,cls,gear,auto:[{id:WPN[K.w].sk,sup:[null],wpn:1},null,null,null],act:[{id:'nova',sup:[null]},null,null,null],inv:[{s:WPN[K.w].sk==='slash'?'brut':'multi'}],orbs:{aug:1,map:1}});
   save();return id}
@@ -1967,7 +1969,7 @@ function xmasStart(){AREAS[0].boss='Eisbart (Frostberts Gehilfe)';document.body.
   document.body.appendChild(o);$('menu').hidden=true;
   for(const k of Object.keys(CLS)){const b=document.createElement('button');b.textContent=CLS[k].n;b.onclick=()=>{
     let id=Object.keys(M.chars).find(i=>M.chars[i].name==='Weihnachtswichtel'&&M.chars[i].cls===k);if(!id)id=newChar('Weihnachtswichtel',k);
-    o.remove();openChar(id);startArea(0,true)};$('xcls').appendChild(b)}}
+    o.remove();openChar(id);C.focus={st:0,lb:[],sub:XMAS_SUBS.slice()};save();startArea(0,true)};$('xcls').appendChild(b)}}
 hot?.ready?hot.ready(boot):boot(hot?.data);
 let prev=performance.now(),clock=0,fpsA=60,adT=0;const SUND=sun.position.clone().normalize();
 function frame(now){let dt=Math.min(.05,(now-prev)/1000);prev=now;clock+=dt;
