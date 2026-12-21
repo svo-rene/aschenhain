@@ -9,17 +9,17 @@ Die Angriffe feuern von selbst, du läufst, weichst aus und setzt Fähigkeiten m
 
 ## Worum es geht
 
-- **Neun Akte**, jeder mit **fünf kleinen Gebieten** und einer **Boss-Arena**. In jedem Gebiet stehen feste Gegnergruppen, es kommen keine neuen nach. Sind die ein bis zwei Wissensschreine gereinigt, erscheint ein kleiner Wächter und danach das Portal ins nächste Gebiet. Der Akt-Boss hat drei Phasen und viele Angriffe, die sich rot am Boden ankündigen. Nach einem Tod startet nur das aktuelle Gebiet neu.
+- **Neun Akte**, jeder mit **fünf kleinen Gebieten** und einer **Boss-Arena**. In jedem Gebiet stehen feste Gegnergruppen, es kommen keine neuen nach. Sind die ein bis zwei Wissensschreine gereinigt, erscheint ein kleiner Wächter und danach das Portal ins nächste Gebiet. Der Akt-Boss hat drei Phasen und viele Angriffe, die sich am Boden ankündigen: pinke Flächen mit weißem Rand füllen sich, grüne Flächen sind sicher. Wer mehrmals am selben Boss scheitert, bekommt einen Tipp zum Angriff und den entspannten Modus angeboten. Nach dem Akt-Boss führt das Portal direkt ins Lager. Nach einem Tod startet nur das aktuelle Gebiet neu.
 - **Wissensschreine:** Eine richtige Antwort ruft Wächter mit Beute herbei, und der Merksatz zur Frage wird kurz eingeblendet. Danach entscheidest du: Schatz sichern oder noch eine Frage wagen (★ Grundwissen, ★★ Anwenden, ★★★ Beurteilen). Bei der ersten Frage gibt es eine zweite Chance. Akt 1 bleibt bei ★.
 - **Gezielt üben:** Im Lager wählst du Klassenstufe, Lernbereiche oder einzelne Unterthemen. Die Auswahl gilt in allen Akten, auch an den Code-Schreinen. Ohne Auswahl folgt jeder Akt seinem Lernbereich.
 - **Code-Schreine:** einmal pro Akt eine echte Python-Aufgabe. Der Code läuft mit [Natter](https://github.com/wi-wissen/natter) direkt im Browser und wird mit Testfällen geprüft.
 - **Vier Klassen:** Ritter, Magier, Golemancer und Pfadfinderin. Die Klasse legt nur Startwaffe und Bonus fest, alles andere steht allen offen.
 - **Gegenstände:** Waffe, Nebenhand, Helm, Brust, Stiefel, Ring mit vielen Zusatzwerten (Angriffstempo, Abklingzeit, Krit, Elementarschaden, Leben pro Kill …). Legendäre Gegenstände tragen die Namen von Informatik-Pionierinnen und -Pionieren und haben eine eigene Mechanik, zum Beispiel eine Flammenspur, zusätzliche Feuerbälle oder eine Dornen-Aura.
-- **Inventar und Charakter** in einem Fenster: Figur mit Ausrüstungsplätzen, Rucksack als Raster, Vergleich im Tooltip, Doppelklick oder Rechtsklick legt an. Beim Händler steht links das Angebot, rechts der eigene Rucksack.
-- **Fähigkeiten und Verstärker**, ein **Talentbaum ohne Klassen** (jede Stufe ein Punkt, Empfehlung je Klasse, Suche) und **Aufstiegswege** nach dem ersten Akt-Boss.
+- **Inventar und Charakter** in einem Fenster: Figur mit Ausrüstungsplätzen, Rucksack als Raster, Vergleich im Tooltip, Doppelklick oder Rechtsklick legt an. Beim Händler steht links das Angebot, rechts der eigene Rucksack. Beute und Händlerware passen meist zur eigenen Waffe, das Angebot lässt sich gegen Gold neu würfeln, und der Rucksack (16 Plätze) lässt sich dreimal vergrößern. Einzigartiges wird nie automatisch eingeschmolzen.
+- **Fähigkeiten und Verstärker**, ein **Talentbaum ohne Klassen** (jede Stufe ein Punkt, Empfehlung je Klasse, Suche) und **Aufstiegswege** (besonders starke Talente, die es für bestandene Aufstiegsprüfungen nach einem Akt-Boss gibt). Im Talentbaum zoomt das Mausrad, Ziehen verschiebt den Ausschnitt.
 - **Python-Labor mit Schriftrollen:** Schritt für Schritt einen Beutefilter und einen Begleiter-Golem programmieren.
 - **Atlas** als Endgame, **Kurzrunde** und **entspannter Modus**.
-- **Werkbank:** Kugeln verändern Gegenstände, Fähigkeiten und Karten, wirken aber nur nach einer richtig beantworteten Frage.
+- **Werkbank (ab Akt 2):** Kugeln verändern Gegenstände, Fähigkeiten und Karten, wirken aber nur nach einer richtig beantworteten Frage. Einzigartige Gegenstände wachsen mit dem Akt, in dem sie gefunden wurden, und lassen sich an der Werkbank für Gold und eine Kugel auf den aktuellen Akt aufwerten.
 - **Eigene Fragen** der Lehrkraft (im Hauptmenü), Spielstand als JSON sichern und laden.
 - **Pause:** Solange ein Fenster offen ist (Inventar, Talente, Händler, Fragen …), steht das Spiel vollständig still.
 
@@ -37,3 +37,5 @@ Three.js r128 und Natter werden von CDNs geladen. Spielstände liegen im `localS
 ## Fragen prüfen
 
 `node tools/qcheck.js` prüft `data.js`: Anzahl je Lernbereich, doppelte Fragen, Unterthemen und ob die richtige Antwort zu oft die längste ist.
+
+`data.js` ist die einzige Quelle der Fragen. Der Ordner `content/` enthält dieselben Fragen je Lernbereich als gut lesbare JSON-Dateien, zum Nachschlagen und Weiterverwenden. Das Spiel liest ihn nicht. Nach jeder Änderung an den Fragen schreibt `node tools/export-content.js` die Dateien neu, `node tools/export-content.js --check` meldet, ob sie noch zum Stand von `data.js` passen.

@@ -1,17 +1,25 @@
 {
  "lb": "lb2-programmieren-algorithmen",
+ "thema": "Programmieren & Algorithmen",
+ "hinweis": "Erzeugt aus data.js mit tools/export-content.js. Nicht von Hand ändern.",
+ "unterthemen": [
+  "Algorithmen & Python-Grundlagen",
+  "Suchen & Sortieren",
+  "Rekursion & Laufzeit"
+ ],
  "fragen": [
   {
    "q": "Welche Eigenschaft fordert, dass ein Algorithmus für jede zulässige Eingabe nach endlich vielen Schritten endet?",
    "r": "Terminierung",
    "f": [
-    "Finitheit",
+    "Allgemeinheit",
     "Determiniertheit",
     "Determinismus"
    ],
    "afb": 1,
-   "m": "Terminierung: Der Algorithmus endet für jede zulässige Eingabe nach endlich vielen Schritten. Finitheit meint dagegen die endlich lange Beschreibung und endlichen Speicher.",
-   "thema": "2-1-2-algorithmus"
+   "u": 0,
+   "thema": "Algorithmen & Python-Grundlagen",
+   "m": "Terminierung: Der Algorithmus endet für jede zulässige Eingabe nach endlich vielen Schritten."
   },
   {
    "q": "Welchen Datentyp liefert input() in Python immer?",
@@ -22,8 +30,9 @@
     "je nach Eingabe int oder str"
    ],
    "afb": 1,
-   "m": "input() liest eine Eingabe immer als Text (str) ein. Zum Rechnen muss der Text erst mit int() oder float() in eine Zahl umgewandelt werden.",
-   "thema": "2-1-3-eva-python"
+   "u": 0,
+   "thema": "Algorithmen & Python-Grundlagen",
+   "m": "input() liest eine Eingabe immer als Text (str) ein. Zum Rechnen muss der Text erst mit int() oder float() in eine Zahl umgewandelt werden."
   },
   {
    "q": "Was ist eine Prozedur?",
@@ -34,20 +43,9 @@
     "Ein Unterprogramm, das sich selbst aufruft"
    ],
    "afb": 1,
-   "m": "Eine Funktion gibt mit return einen Wert zurück. Eine Prozedur bewirkt etwas (z. B. eine Ausgabe), gibt aber keinen Wert zurück.",
-   "thema": "2-1-5-unterprogramme"
-  },
-  {
-   "q": "Was ist ein Commit?",
-   "r": "Ein gespeicherter Stand aller Dateien des Repositorys",
-   "f": [
-    "Die Darstellung der Unterschiede zweier Fassungen",
-    "Ein Projektordner unter Versionsverwaltung",
-    "Die Liste aller Stände einer Datei"
-   ],
-   "afb": 1,
-   "m": "Ein Commit ist ein Schnappschuss aller Dateien mit Kennung, Autor bzw. Autorin, Zeitpunkt und Nachricht. Der Diff zeigt Unterschiede, die Historie listet alle Commits.",
-   "thema": "2-1-8-git-einstieg"
+   "u": 0,
+   "thema": "Algorithmen & Python-Grundlagen",
+   "m": "Eine Funktion gibt mit return einen Wert zurück. Eine Prozedur bewirkt etwas (z. B. eine Ausgabe), gibt aber keinen Wert zurück."
   },
   {
    "q": "Welche Laufzeit hat Bubblesort im schlechtesten Fall?",
@@ -58,8 +56,9 @@
     "O(log n)"
    ],
    "afb": 1,
-   "m": "Bubblesort vergleicht immer wieder benachbarte Elemente: im schlechtesten und mittleren Fall O(n²). Nur bei bereits sortierter Liste mit Abbruch gilt O(n).",
-   "thema": "2-2-2-bubblesort"
+   "u": 1,
+   "thema": "Suchen & Sortieren",
+   "m": "Bubblesort vergleicht immer wieder benachbarte Elemente: im schlechtesten und mittleren Fall O(n²). Nur bei bereits sortierter Liste mit Abbruch gilt O(n)."
   },
   {
    "q": "Welche Reihe ordnet die Komplexitätsklassen richtig nach ihrem Wachstum?",
@@ -70,8 +69,9 @@
     "O(log n), O(n), O(2ⁿ), O(n log n)"
    ],
    "afb": 1,
-   "m": "Geordnet nach Wachstum: O(1), O(log n), O(n), O(n log n), O(n²), O(2ⁿ), O(n!). Exponentielle Laufzeiten sind schon für mittlere n nicht mehr praktikabel.",
-   "thema": "2-2-4-komplexitaetsklassen"
+   "u": 2,
+   "thema": "Rekursion & Laufzeit",
+   "m": "Geordnet nach Wachstum: O(1), O(log n), O(n), O(n log n), O(n²), O(2ⁿ), O(n!). Exponentielle Laufzeiten sind schon für mittlere n nicht mehr praktikabel."
   },
   {
    "q": "Welches Symbol steht im Programmablaufplan (PAP) für eine Verzweigung?",
@@ -82,8 +82,9 @@
     "Kreis"
    ],
    "afb": 1,
-   "m": "Im PAP (DIN 66001) gilt: Rechteck = Anweisung, Raute = Verzweigung, abgerundetes Rechteck = Start/Ende. Die Symbole werden mit Pfeilen verbunden.",
-   "thema": "2-2-6-darstellung"
+   "u": 0,
+   "thema": "Algorithmen & Python-Grundlagen",
+   "m": "Im PAP (DIN 66001) gilt: Rechteck = Anweisung, Raute = Verzweigung, abgerundetes Rechteck = Start/Ende. Die Symbole werden mit Pfeilen verbunden."
   },
   {
    "q": "Was braucht jede rekursive Funktion, damit sie endet?",
@@ -94,8 +95,9 @@
     "Einen Rückgabewert vom Typ int"
    ],
    "afb": 1,
-   "m": "Rekursion braucht einen Basisfall, der das Ergebnis direkt liefert, und einen Rekursionsschritt, der das Problem verkleinert. Ohne Basisfall folgt ein RecursionError.",
-   "thema": "2-2-7-rekursion"
+   "u": 2,
+   "thema": "Rekursion & Laufzeit",
+   "m": "Rekursion braucht einen Basisfall, der direkt ein Ergebnis liefert, und einen Schritt, der das Problem verkleinert."
   },
   {
    "q": "Welche drei Schritte gehören zu Divide and Conquer?",
@@ -106,20 +108,22 @@
     "Teilen, Sortieren, Suchen"
    ],
    "afb": 1,
-   "m": "Divide and Conquer: Problem in kleinere gleichartige Teilprobleme teilen, diese rekursiv lösen (herrschen) und die Teillösungen kombinieren.",
-   "thema": "2-2-8-divide-and-conquer"
+   "u": 2,
+   "thema": "Rekursion & Laufzeit",
+   "m": "Divide and Conquer: Problem in kleinere gleichartige Teilprobleme teilen, diese rekursiv lösen (herrschen) und die Teillösungen kombinieren."
   },
   {
-   "q": "Wie heißt das bekannteste Problem, das prinzipiell kein Algorithmus lösen kann?",
-   "r": "Halteproblem",
+   "q": "Was bedeutet es, wenn ein Sortierverfahren stabil ist?",
+   "r": "Gleiche Elemente behalten ihre Reihenfolge",
    "f": [
-    "Problem des Handlungsreisenden",
-    "Rucksackproblem",
-    "Sortierproblem"
+    "Es braucht immer gleich viele Vergleiche",
+    "Es stürzt auch bei leeren Listen nicht ab",
+    "Es sortiert ganz ohne zusätzlichen Speicher"
    ],
    "afb": 1,
-   "m": "Das Halteproblem ist unentscheidbar: Kein Algorithmus kann für jedes Programm entscheiden, ob es anhält. Das gilt unabhängig von der Rechenleistung.",
-   "thema": "2-2-10-berechenbarkeit"
+   "u": 1,
+   "thema": "Suchen & Sortieren",
+   "m": "Stabil heißt: Elemente mit gleichem Schlüssel stehen nach dem Sortieren in derselben Reihenfolge wie vorher. Mergesort ist stabil."
   },
   {
    "q": "liste = [4, 8, 15, 16, 23]. Was liefert liste[len(liste) - 2]?",
@@ -130,8 +134,9 @@
     "8"
    ],
    "afb": 2,
-   "m": "len(liste) ist 5, also wird liste[3] abgerufen. Der Index beginnt bei 0: liste[0] = 4, …, liste[3] = 16. Das letzte Element hat den Index len(liste) - 1.",
-   "thema": "2-1-4-array"
+   "u": 0,
+   "thema": "Algorithmen & Python-Grundlagen",
+   "m": "len(liste) ist 5, also wird liste[3] abgerufen. Der Index beginnt bei 0: liste[0] = 4, …, liste[3] = 16. Das letzte Element hat den Index len(liste) - 1."
   },
   {
    "q": "def f(l): l.append(1) – danach a = [0] und f(a). Welchen Wert hat a jetzt?",
@@ -142,8 +147,9 @@
     "None"
    ],
    "afb": 2,
-   "m": "Python übergibt eine Referenz auf dasselbe Listenobjekt (call by sharing). Verändert die Funktion die Liste mit append, sieht der Aufrufer die Änderung.",
-   "thema": "2-1-6-parameter"
+   "u": 0,
+   "thema": "Algorithmen & Python-Grundlagen",
+   "m": "Python übergibt eine Referenz auf dasselbe Listenobjekt (call by sharing). Verändert die Funktion die Liste mit append, sieht der Aufrufer die Änderung."
   },
   {
    "q": "Global gilt x = 1. Die Funktion g() führt nur x = 5 aus, ohne global x. Welchen Wert hat das globale x nach g()?",
@@ -154,20 +160,22 @@
     "Fehler: x ist nicht definiert"
    ],
    "afb": 2,
-   "m": "Ohne global x erzeugt die Zuweisung in der Funktion eine neue lokale Variable gleichen Namens. Die globale Variable bleibt unverändert bei 1.",
-   "thema": "2-1-7-global-var"
+   "u": 0,
+   "thema": "Algorithmen & Python-Grundlagen",
+   "m": "Ohne global x erzeugt die Zuweisung in der Funktion eine neue lokale Variable gleichen Namens. Die globale Variable bleibt unverändert bei 1."
   },
   {
    "q": "Ein Algorithmus braucht 3n² + 5n + 2 Schritte. In welcher Klasse liegt er?",
    "r": "O(n²)",
    "f": [
-    "O(3n²)",
-    "O(n² + n)",
-    "O(n)"
+    "O(n)",
+    "O(n³)",
+    "O(2ⁿ)"
    ],
    "afb": 2,
-   "m": "In der O-Notation zählt nur der am schnellsten wachsende Teil. Konstante Faktoren und niedrigere Terme fallen weg, angegeben wird die kleinste passende Klasse.",
-   "thema": "2-2-3-einfuehrung-komplexitaet"
+   "u": 2,
+   "thema": "Rekursion & Laufzeit",
+   "m": "In der O-Notation zählt nur der am schnellsten wachsende Term. Konstante Faktoren und kleinere Terme fallen weg."
   },
   {
    "q": "Verdoppelt man n, steigt die gemessene Laufzeit jedes Mal etwa auf das Vierfache. Welche Klasse passt?",
@@ -178,8 +186,9 @@
     "O(2ⁿ)"
    ],
    "afb": 2,
-   "m": "Bei O(n²) gilt (2n)² = 4n², die Zeit vervierfacht sich. Bei O(n) würde sie sich nur verdoppeln, bei O(2ⁿ) weit stärker als auf das Vierfache wachsen.",
-   "thema": "2-2-4-komplexitaetsklassen"
+   "u": 2,
+   "thema": "Rekursion & Laufzeit",
+   "m": "Bei O(n²) gilt (2n)² = 4n², die Zeit vervierfacht sich. Bei O(n) würde sie sich nur verdoppeln, bei O(2ⁿ) weit stärker als auf das Vierfache wachsen."
   },
   {
    "q": "Selectionsort auf [5, 3, 8, 1, 4]: Wie sieht die Liste nach dem ersten Durchlauf aus?",
@@ -190,8 +199,9 @@
     "[1, 5, 3, 8, 4]"
    ],
    "afb": 2,
-   "m": "Selectionsort sucht das kleinste Element des unsortierten Teils (1) und vertauscht es mit dessen erstem Element (5). Der Rest bleibt an seinem Platz.",
-   "thema": "2-2-5-weitere-sortieralgorithmen"
+   "u": 1,
+   "thema": "Suchen & Sortieren",
+   "m": "Selectionsort sucht das kleinste Element des unsortierten Teils (1) und vertauscht es mit dessen erstem Element (5). Der Rest bleibt an seinem Platz."
   },
   {
    "q": "Binäre Suche nach 23 in [2, 5, 8, 12, 16, 23, 38]: Wie viele Elemente werden angeschaut, bis 23 gefunden ist?",
@@ -202,8 +212,9 @@
     "6"
    ],
    "afb": 2,
-   "m": "Erst die Mitte (Index 3, Wert 12). 23 > 12, also rechts weiter: Mitte von Index 4 bis 6 ist Index 5 mit Wert 23. Gefunden nach 2 Elementen.",
-   "thema": "2-2-8-divide-and-conquer"
+   "u": 1,
+   "thema": "Suchen & Sortieren",
+   "m": "Erst die Mitte (Index 3, Wert 12). 23 > 12, also rechts weiter: Mitte von Index 4 bis 6 ist Index 5 mit Wert 23. Gefunden nach 2 Elementen."
   },
   {
    "q": "def f(n): return 1 if n == 0 else 2 * f(n - 1). Was liefert f(3)?",
@@ -214,8 +225,9 @@
     "16"
    ],
    "afb": 2,
-   "m": "f(3) = 2 · f(2) = 2 · 2 · f(1) = 2 · 2 · 2 · f(0) = 8 · 1 = 8. Der Basisfall f(0) = 1 beendet die Rekursion.",
-   "thema": "2-2-7-rekursion"
+   "u": 2,
+   "thema": "Rekursion & Laufzeit",
+   "m": "f(3) = 2 · f(2) = 2 · 2 · f(1) = 2 · 2 · 2 · f(0) = 8 · 1 = 8. Der Basisfall f(0) = 1 beendet die Rekursion."
   },
   {
    "q": "Mergesort halbiert eine Liste mit 1024 Elementen immer weiter. Wie viele Halbierungsebenen gibt es bis zu Einzelelementen?",
@@ -226,8 +238,9 @@
     "1023"
    ],
    "afb": 2,
-   "m": "Beim Halbieren entstehen etwa log₂ n Ebenen: log₂ 1024 = 10. Auf jeder Ebene werden n Elemente bewegt, daher O(n · log n).",
-   "thema": "2-2-9-effiziente-sortieralgorithmen"
+   "u": 1,
+   "thema": "Suchen & Sortieren",
+   "m": "Beim Halbieren entstehen etwa log₂ n Ebenen: log₂ 1024 = 10. Auf jeder Ebene werden n Elemente bewegt, daher O(n · log n)."
   },
   {
    "q": "Quicksort nimmt immer das erste Element als Pivot. Bei welcher Eingabe ist er am langsamsten?",
@@ -238,8 +251,9 @@
     "Bei einer Liste aus lauter verschiedenen Zahlen"
    ],
    "afb": 3,
-   "m": "Ist die Liste sortiert, ist das erste Element immer das kleinste. Ein Teil bleibt leer, der andere schrumpft nur um 1: Es entsteht der schlechteste Fall O(n²).",
-   "thema": "2-2-9b-quicksort"
+   "u": 1,
+   "thema": "Suchen & Sortieren",
+   "m": "Ist die Liste sortiert, ist das erste Element immer das kleinste. Ein Teil bleibt leer, der andere schrumpft nur um 1: Es entsteht der schlechteste Fall O(n²)."
   },
   {
    "q": "Eine Liste ist fast sortiert, nur zwei Nachbarn sind vertauscht. Welches Verfahren ist am besten geeignet?",
@@ -250,8 +264,9 @@
     "Bubblesort ohne Abbruch bei fehlendem Tausch"
    ],
    "afb": 3,
-   "m": "Insertionsort ist bei fast sortierten Daten schnell (bester Fall O(n)). Selectionsort braucht immer n(n − 1)/2 Vergleiche, Quicksort mit erstem Pivot läuft hier nahe O(n²).",
-   "thema": "2-2-5-weitere-sortieralgorithmen"
+   "u": 1,
+   "thema": "Suchen & Sortieren",
+   "m": "Insertionsort ist bei fast sortierten Daten schnell (bester Fall O(n)). Quicksort mit erstem Pivot läuft hier nahe O(n²)."
   },
   {
    "q": "Für ein Problem lässt sich eine vorgeschlagene Lösung schnell prüfen, ein schneller Lösungsweg ist unbekannt. Was folgt sicher?",
@@ -262,8 +277,9 @@
     "Das Problem ist praktisch nie lösbar"
    ],
    "afb": 3,
-   "m": "NP heißt: Eine Lösung lässt sich in polynomialer Zeit überprüfen. Jedes Problem aus P liegt auch in NP, NP schließt also einen schnellen Lösungsweg nicht aus.",
-   "thema": "2-2-10-berechenbarkeit"
+   "u": 2,
+   "thema": "Rekursion & Laufzeit",
+   "m": "NP heißt: Eine Lösung lässt sich in polynomialer Zeit überprüfen. Jedes Problem aus P liegt auch in NP, NP schließt also einen schnellen Lösungsweg nicht aus."
   },
   {
    "q": "Ein Würfelprogramm liefert beim gleichen Start verschiedene Zahlen. Welche Eigenschaft ist hier bewusst gelockert?",
@@ -274,8 +290,9 @@
     "Ausführbarkeit"
    ],
    "afb": 3,
-   "m": "Determiniertheit heißt: gleiche Eingabe, gleiches Ergebnis. Ein Würfelprogramm lockert sie bewusst. Das gehört zum erweiterten Algorithmusbegriff.",
-   "thema": "2-1-2-algorithmus"
+   "u": 0,
+   "thema": "Algorithmen & Python-Grundlagen",
+   "m": "Determiniertheit heißt: gleiche Eingabe, gleiches Ergebnis. Ein Würfelprogramm lockert sie bewusst. Das gehört zum erweiterten Algorithmusbegriff."
   },
   {
    "q": "A liegt in O(n log n), B in O(n²). Für n = 10 ist B gemessen schneller. Was gilt für sehr große n?",
@@ -283,110 +300,363 @@
    "f": [
     "B bleibt für jedes n schneller als A",
     "Beide werden irgendwann gleich schnell",
-    "Das hängt nur vom verwendeten Rechner ab"
+    "Das hängt allein vom verwendeten Rechner ab"
    ],
    "afb": 3,
-   "m": "Die O-Notation beschreibt das Wachstum. Für kleine n können konstante Faktoren dominieren, aber n² wächst schneller als n log n, daher überholt A ab einem gewissen n.",
-   "thema": "2-2-4-komplexitaetsklassen"
-  }
- ],
- "code": [
-  {
-   "f": "zaehle_gerade",
-   "a": "Schreibe zaehle_gerade(liste), die zurückgibt, wie viele gerade Zahlen in der Liste stehen. Bei einer leeren Liste ist das Ergebnis 0.",
-   "s": "def zaehle_gerade(liste):\n    # dein Code\n    return -1\n",
-   "t": [
-    [
-     "zaehle_gerade([1, 2, 3, 4])",
-     "2"
-    ],
-    [
-     "zaehle_gerade([])",
-     "0"
-    ],
-    [
-     "zaehle_gerade([7])",
-     "0"
-    ],
-    [
-     "zaehle_gerade([0, -2, 5])",
-     "2"
-    ]
-   ],
-   "h": [
-    "Durchlaufe die Liste mit einer for-Schleife und zähle mit einer Variable mit.",
-    "Eine Zahl z ist gerade, wenn z % 2 == 0 gilt. Dann erhöhst du den Zähler um 1."
-   ],
-   "l": "def zaehle_gerade(liste):\n    anzahl = 0\n    for z in liste:\n        if z % 2 == 0:\n            anzahl = anzahl + 1\n    return anzahl\n"
+   "u": 2,
+   "thema": "Rekursion & Laufzeit",
+   "m": "Für kleine n können konstante Faktoren entscheiden. n² wächst aber schneller als n log n, daher überholt A irgendwann B."
   },
   {
-   "f": "binaere_suche",
-   "a": "Schreibe binaere_suche(liste, ziel) für eine aufsteigend sortierte Liste. Gib den Index von ziel zurück oder -1, wenn ziel nicht vorkommt. Halbiere den Suchbereich in jedem Schritt.",
-   "s": "def binaere_suche(liste, ziel):\n    # dein Code\n    return -1\n",
-   "t": [
-    [
-     "binaere_suche([2, 5, 8, 12, 16, 23, 38], 23)",
-     "5"
-    ],
-    [
-     "binaere_suche([2, 5, 8, 12, 16, 23, 38], 2)",
-     "0"
-    ],
-    [
-     "binaere_suche([2, 5, 8, 12, 16, 23, 38], 9)",
-     "-1"
-    ],
-    [
-     "binaere_suche([], 4)",
-     "-1"
-    ],
-    [
-     "binaere_suche([7], 7)",
-     "0"
-    ]
+   "q": "Welche drei Grundstrukturen reichen aus, um jeden Algorithmus zu formulieren?",
+   "r": "Sequenz, Verzweigung, Wiederholung",
+   "f": [
+    "Eingabe, Verarbeitung und Ausgabe (EVA)",
+    "Teilen, Herrschen, Kombinieren",
+    "Variable, Funktion, Klasse"
    ],
-   "h": [
-    "Merke dir links = 0 und rechts = len(liste) - 1. Solange links <= rechts ist, schaust du dir die Mitte an.",
-    "mitte = (links + rechts) // 2. Ist liste[mitte] zu klein, setze links = mitte + 1, ist es zu groß, setze rechts = mitte - 1, sonst gib mitte zurück."
-   ],
-   "l": "def binaere_suche(liste, ziel):\n    links = 0\n    rechts = len(liste) - 1\n    while links <= rechts:\n        mitte = (links + rechts) // 2\n        if liste[mitte] == ziel:\n            return mitte\n        elif liste[mitte] < ziel:\n            links = mitte + 1\n        else:\n            rechts = mitte - 1\n    return -1\n"
+   "afb": 1,
+   "u": 0,
+   "thema": "Algorithmen & Python-Grundlagen",
+   "m": "Jeder Algorithmus lässt sich aus Sequenz, Verzweigung (if) und Wiederholung (Schleife) aufbauen."
   },
   {
-   "f": "merge_sort",
-   "a": "Schreibe merge_sort(liste), die eine neue, aufsteigend sortierte Liste zurückgibt. Teile die Liste in zwei Hälften, sortiere beide rekursiv und führe sie anschließend zusammen.",
-   "s": "def merge_sort(liste):\n    # dein Code\n    return liste\n",
-   "t": [
-    [
-     "merge_sort([5, 1, 7, 2, 8, 6, 3, 4])",
-     "[1, 2, 3, 4, 5, 6, 7, 8]"
-    ],
-    [
-     "merge_sort([])",
-     "[]"
-    ],
-    [
-     "merge_sort([3])",
-     "[3]"
-    ],
-    [
-     "merge_sort([2, 1, 2])",
-     "[1, 2, 2]"
-    ]
+   "q": "Wofür steht das EVA-Prinzip?",
+   "r": "Eingabe, Verarbeitung, Ausgabe",
+   "f": [
+    "Entwurf, Validierung und Abnahme",
+    "Ereignis, Variable, Anweisung",
+    "Eingabe, Vergleich, Abbruch"
    ],
-   "h": [
-    "Basisfall: Eine Liste mit höchstens einem Element ist schon sortiert. Sonst teilst du bei mitte = len(liste) // 2 und rufst merge_sort für beide Hälften auf.",
-    "Zum Zusammenführen vergleichst du mit zwei Indizes i und j jeweils die vordersten Elemente beider Hälften und hängst das kleinere an. Am Ende hängst du den Rest an."
+   "afb": 1,
+   "u": 0,
+   "thema": "Algorithmen & Python-Grundlagen",
+   "m": "EVA: Ein Programm liest Daten ein, verarbeitet sie und gibt das Ergebnis aus. Das ist das Grundmuster vieler Programme."
+  },
+  {
+   "q": "Was ist ein Parameter einer Funktion?",
+   "r": "Ein Platzhalter für einen Wert, der beim Aufruf übergeben wird",
+   "f": [
+    "Der Wert, den die Funktion mit return zurückgibt",
+    "Eine Variable, die im ganzen Programm gilt",
+    "Der Name, unter dem die Funktion gespeichert ist"
    ],
-   "l": "def merge_sort(liste):\n    if len(liste) <= 1:\n        return liste\n    mitte = len(liste) // 2\n    a = merge_sort(liste[:mitte])\n    b = merge_sort(liste[mitte:])\n    ergebnis = []\n    i = 0\n    j = 0\n    while i < len(a) and j < len(b):\n        if a[i] <= b[j]:\n            ergebnis.append(a[i])\n            i = i + 1\n        else:\n            ergebnis.append(b[j])\n            j = j + 1\n    return ergebnis + a[i:] + b[j:]\n"
+   "afb": 1,
+   "u": 0,
+   "thema": "Algorithmen & Python-Grundlagen",
+   "m": "Parameter stehen in der Funktionsdefinition, Argumente sind die Werte beim Aufruf. Parameter gelten nur in der Funktion."
+  },
+  {
+   "q": "Was ist eine lokale Variable?",
+   "r": "Eine Variable, die nur innerhalb ihrer Funktion gilt",
+   "f": [
+    "Eine Variable, die im ganzen Programm und in allen Dateien gilt",
+    "Eine Variable, die man nie ändern darf",
+    "Eine Variable, die nur Zahlen speichert"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Algorithmen & Python-Grundlagen",
+   "m": "Lokale Variablen entstehen beim Funktionsaufruf und verschwinden danach. Globale Variablen gelten im ganzen Programm."
+  },
+  {
+   "q": "Welche Laufzeitklasse hat die binäre Suche?",
+   "r": "O(log n)",
+   "f": [
+    "O(n)",
+    "O(n²)",
+    "O(1)"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Suchen & Sortieren",
+   "m": "Die binäre Suche halbiert den Suchbereich in jedem Schritt: O(log n). Sie funktioniert nur auf sortierten Listen."
+  },
+  {
+   "q": "Was gibt for i in range(2, 8, 2): print(i) aus?",
+   "r": "2, 4, 6",
+   "f": [
+    "2, 4, 6, 8",
+    "2, 3, 4, 5, 6, 7",
+    "4, 6, 8"
+   ],
+   "afb": 2,
+   "u": 0,
+   "thema": "Algorithmen & Python-Grundlagen",
+   "m": "range(start, stop, schritt) beginnt bei start und endet vor stop. Die 8 selbst wird nicht mehr erreicht."
+  },
+  {
+   "q": "Was liefern 17 // 5 und 17 % 5 in Python?",
+   "r": "3 und 2",
+   "f": [
+    "3,4 und 2",
+    "2 und 3",
+    "3 und 0,4"
+   ],
+   "afb": 2,
+   "u": 0,
+   "thema": "Algorithmen & Python-Grundlagen",
+   "m": "// ist die ganzzahlige Division, % liefert den Rest: 17 = 3 · 5 + 2."
+  },
+  {
+   "q": "Bubblesort auf [4, 2, 5, 1]: Wie sieht die Liste nach dem ersten Durchlauf aus?",
+   "r": "[2, 4, 1, 5]",
+   "f": [
+    "[1, 2, 4, 5]",
+    "[2, 1, 4, 5]",
+    "[1, 4, 2, 5]"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "Suchen & Sortieren",
+   "m": "Bubblesort tauscht benachbarte Paare in falscher Reihenfolge. Nach dem ersten Durchlauf steht das größte Element ganz hinten."
+  },
+  {
+   "q": "Insertionsort: Der sortierte Teil ist [2, 5, 9], als Nächstes kommt 4. Wie sieht der sortierte Teil danach aus?",
+   "r": "[2, 4, 5, 9]",
+   "f": [
+    "[2, 5, 9, 4]",
+    "[4, 2, 5, 9]",
+    "[2, 5, 4, 9]"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "Suchen & Sortieren",
+   "m": "Insertionsort fügt das nächste Element an der passenden Stelle in den sortierten Teil ein. Größere Elemente rücken nach rechts."
+  },
+  {
+   "q": "def s(n): return 0 if n == 0 else n + s(n - 1). Was liefert s(4)?",
+   "r": "10",
+   "f": [
+    "4",
+    "24",
+    "9"
+   ],
+   "afb": 2,
+   "u": 2,
+   "thema": "Rekursion & Laufzeit",
+   "m": "s(4) = 4 + 3 + 2 + 1 + 0 = 10. Jeder Aufruf addiert n und reicht den Rest an den nächsten Aufruf weiter."
+  },
+  {
+   "q": "Wie viele Elemente prüft die binäre Suche in einer sortierten Liste mit 1000 Elementen höchstens?",
+   "r": "10",
+   "f": [
+    "500",
+    "100",
+    "1000"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "Suchen & Sortieren",
+   "m": "Jeder Schritt halbiert den Suchbereich. Wegen 2^10 = 1024 reichen höchstens 10 Prüfungen für 1000 Elemente."
+  },
+  {
+   "q": "Eine unsortierte Liste mit einer Million Einträgen wird genau einmal durchsucht. Lohnt es sich, sie vorher für die binäre Suche zu sortieren?",
+   "r": "Nein, Sortieren kostet mehr als einmal linear suchen",
+   "f": [
+    "Ja, die binäre Suche ist immer schneller",
+    "Ja, Sortieren kostet nur O(log n)",
+    "Nein, binäre Suche geht nur bei Zahlen"
+   ],
+   "afb": 3,
+   "u": 1,
+   "thema": "Suchen & Sortieren",
+   "m": "Sortieren kostet mindestens O(n · log n), lineare Suche nur O(n). Sortieren lohnt sich erst bei vielen Suchen."
+  },
+  {
+   "q": "Eine rekursive Summenfunktion bricht bei n = 100 000 mit RecursionError ab. Was ist die beste Lösung?",
+   "r": "Die Summe mit einer Schleife berechnen",
+   "f": [
+    "Den Basisfall aus der Funktion entfernen",
+    "Die Variable n als global deklarieren",
+    "Den Parameter n als float übergeben"
+   ],
+   "afb": 3,
+   "u": 2,
+   "thema": "Rekursion & Laufzeit",
+   "m": "Jeder rekursive Aufruf belegt Platz auf dem Aufrufstapel. Bei großer Tiefe ist eine Schleife die bessere Lösung."
+  },
+  {
+   "q": "Die rekursive Funktion fib(n) = fib(n − 1) + fib(n − 2) wird schon für n = 40 sehr langsam. Warum?",
+   "r": "Dieselben Teilprobleme werden immer wieder neu berechnet",
+   "f": [
+    "Der Basisfall wird nie erreicht",
+    "Python kann keine großen Zahlen speichern",
+    "Jeder Aufruf kopiert die ganze Liste"
+   ],
+   "afb": 3,
+   "u": 2,
+   "thema": "Rekursion & Laufzeit",
+   "m": "Die naive Fibonacci-Rekursion berechnet fib(38), fib(37) usw. viele Male. Die Zahl der Aufrufe wächst exponentiell."
+  },
+  {
+   "q": "Eine Funktion prüft mit zwei verschachtelten Schleifen, ob eine Liste doppelte Werte enthält. Wie ist das bei einer Million Einträgen zu beurteilen?",
+   "r": "Zu langsam, O(n²) heißt rund eine Billion Vergleiche",
+   "f": [
+    "Unproblematisch, zwei Schleifen brauchen nur 2 · n Schritte",
+    "Gut, verschachtelte Schleifen laufen in O(log n)",
+    "Unmöglich, Python erlaubt nur eine Schleifenebene"
+   ],
+   "afb": 3,
+   "u": 2,
+   "thema": "Rekursion & Laufzeit",
+   "m": "Zwei verschachtelte Schleifen über n Elemente brauchen etwa n² Schritte. Schneller geht es, wenn man erst sortiert oder eine Menge (set) nutzt."
+  },
+  {
+   "q": "Eine Liste mit einer Million Zahlen soll sortiert werden. Welche Wahl ist sinnvoll?",
+   "r": "Mergesort, da er O(n · log n) garantiert",
+   "f": [
+    "Bubblesort, da er am einfachsten ist",
+    "Selectionsort, da er wenig tauscht",
+    "Bubblesort, da er bei großen n wieder aufholt"
+   ],
+   "afb": 3,
+   "u": 1,
+   "thema": "Suchen & Sortieren",
+   "m": "Für große n zählt das Wachstum: n² sind bei einer Million rund 10¹² Schritte, n · log n nur etwa 2 · 10⁷."
+  },
+  {
+   "q": "Mehrere Funktionen ändern dieselbe globale Variable. Wie ist das zu beurteilen?",
+   "r": "Fehleranfällig, besser Parameter und return nutzen",
+   "f": [
+    "Gut, weil so weniger Parameter nötig sind",
+    "Gut, weil globale Variablen schneller sind",
+    "Unmöglich, Python verbietet globale Variablen in Funktionen"
+   ],
+   "afb": 3,
+   "u": 0,
+   "thema": "Algorithmen & Python-Grundlagen",
+   "m": "Globale Variablen machen Programme schwer nachvollziehbar. Werte besser über Parameter übergeben und mit return zurückgeben."
+  },
+  {
+   "q": "Ein Schüler speichert nach jedem Arbeitsschritt eine Kopie wie projekt_final_v7.py. Was spricht für Git?",
+   "r": "Jeder Stand ist mit Nachricht nachvollziehbar",
+   "f": [
+    "Git verhindert jeden Programmfehler",
+    "Git macht Python-Programme schneller",
+    "Git ersetzt das Testen des Codes"
+   ],
+   "afb": 3,
+   "u": 0,
+   "thema": "Algorithmen & Python-Grundlagen",
+   "m": "Versionsverwaltung speichert jeden Stand mit Nachricht. So lässt sich nachvollziehen und zurückholen, was wann geändert wurde."
+  },
+  {
+   "q": "Ein Algorithmus mit O(2ⁿ) braucht für n = 30 eine Sekunde. Was ist für n = 40 zu erwarten?",
+   "r": "Etwa 1000-mal so lange, rund 17 Minuten",
+   "f": [
+    "Etwa doppelt so lange, also rund 2 Sekunden",
+    "Etwa 10 Sekunden, da n um 10 wächst",
+    "Etwa 2 Sekunden, da n² gilt"
+   ],
+   "afb": 3,
+   "u": 2,
+   "thema": "Rekursion & Laufzeit",
+   "m": "Bei O(2ⁿ) verdoppelt jedes weitere n die Laufzeit. 10 mehr bedeuten 2^10 ≈ 1000-mal so lange."
+  },
+  {
+   "q": "Wie lässt sich der schlechteste Fall von Quicksort bei bereits sortierten Eingaben meist vermeiden?",
+   "r": "Das Pivot zufällig oder aus der Mitte wählen",
+   "f": [
+    "Immer das erste Element als Pivot wählen",
+    "Die Liste vorher einmal mit Bubblesort sortieren",
+    "Nur Listen mit gerader Länge sortieren"
+   ],
+   "afb": 3,
+   "u": 1,
+   "thema": "Suchen & Sortieren",
+   "m": "Ein zufälliges oder mittleres Pivot teilt auch sortierte Listen gut. Dann bleibt Quicksort meist bei O(n · log n)."
+  },
+  {
+   "q": "Wie geht die lineare Suche vor?",
+   "r": "Sie prüft die Elemente der Reihe nach",
+   "f": [
+    "Sie halbiert den Suchbereich in jedem Schritt",
+    "Sie sortiert die Liste und nimmt das erste",
+    "Sie springt zufällig durch die Liste"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Suchen & Sortieren",
+   "m": "Lineare Suche: Element für Element prüfen. Sie braucht keine Sortierung, im schlechtesten Fall aber n Vergleiche."
+  },
+  {
+   "q": "Was muss für die binäre Suche gelten?",
+   "r": "Die Liste muss sortiert sein",
+   "f": [
+    "Die Liste muss eine gerade Länge haben",
+    "Die Liste darf nur Zahlen enthalten",
+    "Die Liste muss doppelte Werte enthalten"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Suchen & Sortieren",
+   "m": "Binäre Suche halbiert den Suchbereich in jedem Schritt. Das geht nur, wenn die Liste sortiert ist."
+  },
+  {
+   "q": "Welche Laufzeit hat die lineare Suche im schlechtesten Fall?",
+   "r": "O(n)",
+   "f": [
+    "O(1)",
+    "O(log n)",
+    "O(n²)"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Suchen & Sortieren",
+   "m": "Lineare Suche schaut im schlechtesten Fall alle n Elemente an: O(n). Die binäre Suche schafft O(log n)."
+  },
+  {
+   "q": "Was tut Bubblesort in jedem Schritt?",
+   "r": "Es vergleicht zwei Nachbarn und tauscht sie bei Bedarf",
+   "f": [
+    "Es sucht das kleinste Element und stellt es ganz nach vorn",
+    "Es teilt die Liste in zwei Hälften und mischt sie",
+    "Es wählt ein Pivot und teilt nach kleiner und größer"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Suchen & Sortieren",
+   "m": "Bubblesort vergleicht Nachbarn und tauscht sie, wenn sie falsch stehen. Große Werte steigen wie Blasen nach hinten."
+  },
+  {
+   "q": "Was ist Rekursion?",
+   "r": "Eine Funktion ruft sich selbst auf",
+   "f": [
+    "Eine Schleife läuft ohne Ende weiter",
+    "Zwei Funktionen haben denselben Namen",
+    "Ein Programm wird doppelt gestartet"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Rekursion & Laufzeit",
+   "m": "Rekursion: Eine Funktion ruft sich selbst mit einem kleineren Problem auf, bis der Basisfall erreicht ist."
+  },
+  {
+   "q": "Was gibt die O-Notation an?",
+   "r": "Wie der Aufwand mit der Eingabegröße wächst",
+   "f": [
+    "Wie viele Sekunden ein Programm genau braucht",
+    "Wie viele Zeilen der Quelltext hat",
+    "Wie viel Speicher der Rechner besitzt"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Rekursion & Laufzeit",
+   "m": "Die O-Notation beschreibt, wie stark der Aufwand mit der Eingabegröße n wächst – unabhängig vom Rechner."
+  },
+  {
+   "q": "Welche Laufzeitklasse bedeutet: Der Aufwand hängt nicht von der Eingabegröße ab?",
+   "r": "O(1)",
+   "f": [
+    "O(n)",
+    "O(log n)",
+    "O(n²)"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Rekursion & Laufzeit",
+   "m": "O(1) heißt konstant: Der Aufwand bleibt gleich, egal wie groß die Eingabe ist, z. B. beim Zugriff liste[i]."
   }
- ],
- "hueter": {
-  "name": "Rekursia, die Spiegelmagierin",
-  "zeilen": [
-   "Um mich zu besiegen, musst du zuerst mich besiegen. Außer du findest meinen Basisfall.",
-   "Meine Wachen sortiere ich mit Bubblesort. Sie tauschen noch heute die Plätze, Paar für Paar, Durchlauf für Durchlauf.",
-   "Halbiere mein Labyrinth zehnmal, und von tausend Gängen bleibt einer. So freundlich ist log n.",
-   "Ob mein Zauber je endet? Das ist das Halteproblem. Nicht einmal ich kann es entscheiden."
-  ]
- }
+ ]
 }

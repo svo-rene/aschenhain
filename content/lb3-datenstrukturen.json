@@ -1,5 +1,12 @@
 {
  "lb": "lb3-datenstrukturen",
+ "thema": "Datenstrukturen",
+ "hinweis": "Erzeugt aus data.js mit tools/export-content.js. Nicht von Hand ändern.",
+ "unterthemen": [
+  "Listen, Stapel & Schlangen",
+  "Bäume",
+  "Graphen & Suche"
+ ],
  "fragen": [
   {
    "q": "Nach welchem Prinzip arbeitet eine Schlange (Queue)?",
@@ -10,8 +17,9 @@
     "Das größte Element wird zuerst entnommen"
    ],
    "afb": 1,
-   "m": "Eine Schlange arbeitet nach FIFO (First In – First Out): enqueue fügt hinten an, dequeue entnimmt vorne. Ein Stapel arbeitet dagegen nach LIFO.",
-   "thema": "3-2-queue"
+   "u": 0,
+   "thema": "Listen, Stapel & Schlangen",
+   "m": "Eine Schlange arbeitet nach FIFO (First In – First Out): enqueue fügt hinten an, dequeue entnimmt vorne. Ein Stapel arbeitet dagegen nach LIFO."
   },
   {
    "q": "Was liefert top() bei einem Stapel (Stack)?",
@@ -22,8 +30,9 @@
     "Die Anzahl der Elemente auf dem Stapel"
    ],
    "afb": 1,
-   "m": "top() (auch peek()) zeigt das oberste Element, ohne den Stapel zu verändern. pop() entfernt das oberste Element und gibt es zurück.",
-   "thema": "3-3-stack"
+   "u": 0,
+   "thema": "Listen, Stapel & Schlangen",
+   "m": "top() (auch peek()) zeigt das oberste Element, ohne den Stapel zu verändern. pop() entfernt das oberste Element und gibt es zurück."
   },
   {
    "q": "Worauf verweist der letzte Knoten einer einfach verketteten Liste?",
@@ -34,8 +43,9 @@
     "Auf den vorletzten Knoten"
    ],
    "afb": 1,
-   "m": "Jeder Knoten speichert Daten und einen Verweis auf den nächsten Knoten. Die Liste kennt nur den Kopf (head), der letzte Knoten verweist auf None.",
-   "thema": "3-1-linkedlists"
+   "u": 0,
+   "thema": "Listen, Stapel & Schlangen",
+   "m": "Jeder Knoten speichert Daten und einen Verweis auf den nächsten Knoten. Die Liste kennt nur den Kopf (head), der letzte Knoten verweist auf None."
   },
   {
    "q": "Wie heißt ein Knoten in einem Baum, der keine Kinder hat?",
@@ -46,8 +56,9 @@
     "Geschwisterknoten"
    ],
    "afb": 1,
-   "m": "Ein Knoten ohne Kinder heißt Blatt. Die Wurzel ist der einzige Knoten ohne Elternknoten, jeder andere hat genau einen Elternknoten.",
-   "thema": "3-4-baum"
+   "u": 1,
+   "thema": "Bäume",
+   "m": "Ein Knoten ohne Kinder heißt Blatt. Die Wurzel ist der einzige Knoten ohne Elternknoten, jeder andere hat genau einen Elternknoten."
   },
   {
    "q": "Was gilt im binären Suchbaum für den linken Teilbaum eines Knotens?",
@@ -58,8 +69,9 @@
     "Er hat höchstens so viele Knoten wie der rechte"
    ],
    "afb": 1,
-   "m": "Im binären Suchbaum sind alle Werte im gesamten linken Teilbaum kleiner und alle im rechten Teilbaum größer als der Knoten, nicht nur die direkten Kinder.",
-   "thema": "3-5-bin-baum"
+   "u": 1,
+   "thema": "Bäume",
+   "m": "Im binären Suchbaum sind alle Werte im gesamten linken Teilbaum kleiner und alle im rechten Teilbaum größer als der Knoten, nicht nur die direkten Kinder."
   },
   {
    "q": "In welcher Reihenfolge besucht die Post-Order-Traversierung einen Binärbaum?",
@@ -70,8 +82,9 @@
     "Ebene für Ebene"
    ],
    "afb": 1,
-   "m": "Pre-Order: Knoten, links, rechts. In-Order: links, Knoten, rechts. Post-Order: links, rechts, Knoten. Ebene für Ebene ist die Breitensuche (Level-Order).",
-   "thema": "3-6-traversierung"
+   "u": 1,
+   "thema": "Bäume",
+   "m": "Pre-Order: Knoten, links, rechts. In-Order: links, Knoten, rechts. Post-Order: links, rechts, Knoten. Ebene für Ebene ist die Breitensuche (Level-Order)."
   },
   {
    "q": "Was ist ein Baum, wenn man ihn als Graph betrachtet?",
@@ -82,8 +95,9 @@
     "Ein gewichteter Graph mit genau einer Wurzel"
    ],
    "afb": 1,
-   "m": "Ein Baum ist ein besonderer Graph: zusammenhängend und ohne Zyklen. Deshalb führt von der Wurzel zu jedem Knoten genau ein Weg.",
-   "thema": "3-7-graph"
+   "u": 2,
+   "thema": "Graphen & Suche",
+   "m": "Ein Baum ist ein besonderer Graph: zusammenhängend und ohne Zyklen. Deshalb führt von der Wurzel zu jedem Knoten genau ein Weg."
   },
   {
    "q": "Welche Datenstruktur nutzt die Breitensuche (BFS), um die nächsten Knoten zu verwalten?",
@@ -94,8 +108,9 @@
     "Eine Adjazenzmatrix"
    ],
    "afb": 1,
-   "m": "Die Breitensuche verwaltet die Knoten mit einer Schlange und besucht sie dadurch Ebene für Ebene. Mit einem Stapel würde man stattdessen in die Tiefe gehen.",
-   "thema": "3-8-graph-code"
+   "u": 2,
+   "thema": "Graphen & Suche",
+   "m": "Die Breitensuche verwaltet die Knoten mit einer Schlange und besucht sie dadurch Ebene für Ebene. Mit einem Stapel würde man stattdessen in die Tiefe gehen."
   },
   {
    "q": "Wann liefert der Dijkstra-Algorithmus nicht garantiert korrekte Ergebnisse?",
@@ -106,20 +121,22 @@
     "Bei Graphen mit sehr vielen Knoten"
    ],
    "afb": 1,
-   "m": "Dijkstra legt die kleinste Distanz endgültig fest. Das ist nur bei nichtnegativen Gewichten sicher. Moore-Bellman-Ford kommt auch mit negativen Kantengewichten zurecht.",
-   "thema": "3-9-dijkstra"
+   "u": 2,
+   "thema": "Graphen & Suche",
+   "m": "Dijkstra legt die kleinste Distanz eines Knotens endgültig fest. Das ist nur bei nichtnegativen Kantengewichten sicher."
   },
   {
-   "q": "Warum gehören Passwörter nie in ein Repository?",
-   "r": "Sie bleiben in der Historie, auch nach dem Löschen",
+   "q": "Woraus besteht ein Knoten einer einfach verketteten Liste?",
+   "r": "Aus einem Wert und einem Verweis auf den Nachfolger",
    "f": [
-    "Git kann keine Sonderzeichen speichern",
-    "Commits dürfen nur Python-Dateien enthalten",
-    "Ein Commit verschlüsselt sie nicht vollständig"
+    "Aus einem Wert und seinem festen Index in der Liste",
+    "Aus Verweisen auf Vorgänger und Wurzel",
+    "Aus einem Schlüssel und zwei Kindknoten"
    ],
    "afb": 1,
-   "m": "Was einmal committet wurde, bleibt in der Historie abrufbar, auch wenn die Datei später gelöscht wird. Passwörter und persönliche Daten gehören daher nie hinein.",
-   "thema": "3-0-2-git-im-kurs"
+   "u": 0,
+   "thema": "Listen, Stapel & Schlangen",
+   "m": "Jeder Knoten speichert seinen Wert und einen Verweis auf den nächsten Knoten. So lässt sich vorn in O(1) einfügen."
   },
   {
    "q": "Eine Python-Liste hat 8 Elemente. Wie viele Elemente werden bei liste.insert(0, \"x\") verschoben?",
@@ -130,8 +147,9 @@
     "7"
    ],
    "afb": 2,
-   "m": "Beim Einfügen an Position k müssen n − k Elemente nach hinten verschoben werden. Am Anfang (k = 0) sind das alle 8, deshalb kostet das O(n).",
-   "thema": "3-0-1-einfuegen"
+   "u": 0,
+   "thema": "Listen, Stapel & Schlangen",
+   "m": "Beim Einfügen an Position k müssen n − k Elemente nach hinten verschoben werden. Am Anfang (k = 0) sind das alle 8, deshalb kostet das O(n)."
   },
   {
    "q": "Ein leerer Stapel erhält push(4), push(7), push(2), pop(), push(9), pop(). Was liefert danach top()?",
@@ -142,8 +160,9 @@
     "2"
    ],
    "afb": 2,
-   "m": "Nach push(4), push(7), push(2) liegt 2 oben. pop() entfernt 2, push(9) legt 9 oben auf, pop() entfernt 9 wieder. Oben liegt nun 7.",
-   "thema": "3-3-stack"
+   "u": 0,
+   "thema": "Listen, Stapel & Schlangen",
+   "m": "Nach push(4), push(7), push(2) liegt 2 oben. pop() entfernt 2, push(9) legt 9 oben auf, pop() entfernt 9 wieder. Oben liegt nun 7."
   },
   {
    "q": "Eine leere Schlange erhält enqueue(5), enqueue(8), dequeue(), enqueue(3). Was liefert danach peek()?",
@@ -154,8 +173,9 @@
     "None"
    ],
    "afb": 2,
-   "m": "FIFO: dequeue() entfernt die zuerst eingefügte 5. Vorn steht nun 8, dahinter 3. peek() liefert das vordere Element 8, ohne es zu entfernen.",
-   "thema": "3-2-queue"
+   "u": 0,
+   "thema": "Listen, Stapel & Schlangen",
+   "m": "FIFO: dequeue() entfernt die zuerst eingefügte 5. Vorn steht nun 8, dahinter 3. peek() liefert das vordere Element 8, ohne es zu entfernen."
   },
   {
    "q": "Die Werte 15, 8, 20, 3, 11 werden in dieser Reihenfolge in einen leeren binären Suchbaum eingefügt. Wo steht 11?",
@@ -166,8 +186,9 @@
     "Rechtes Kind von 15"
    ],
    "afb": 2,
-   "m": "15 wird Wurzel. 8 < 15 geht nach links, 20 nach rechts, 3 links unter 8. 11 < 15 geht nach links, 11 > 8 geht nach rechts: rechtes Kind von 8.",
-   "thema": "3-5-bin-baum"
+   "u": 1,
+   "thema": "Bäume",
+   "m": "15 wird Wurzel. 8 < 15 geht nach links, 20 nach rechts, 3 links unter 8. 11 < 15 geht nach links, 11 > 8 geht nach rechts: rechtes Kind von 8."
   },
   {
    "q": "Wurzel 10, links 5 mit Kindern 3 und 7, rechts 15 mit rechtem Kind 20. Wie lautet die Pre-Order?",
@@ -178,8 +199,9 @@
     "10, 5, 15, 3, 7, 20"
    ],
    "afb": 2,
-   "m": "Pre-Order besucht erst den Knoten, dann den linken, dann den rechten Teilbaum. In-Order würde sortiert ausgeben, Level-Order Ebene für Ebene.",
-   "thema": "3-6-traversierung"
+   "u": 1,
+   "thema": "Bäume",
+   "m": "Pre-Order besucht erst den Knoten, dann den linken, dann den rechten Teilbaum. In-Order würde sortiert ausgeben, Level-Order Ebene für Ebene."
   },
   {
    "q": "Wie viele Einträge hat die Adjazenzmatrix eines Graphen mit 6 Knoten?",
@@ -190,8 +212,9 @@
     "15"
    ],
    "afb": 2,
-   "m": "Die Adjazenzmatrix braucht n² Einträge, unabhängig von der Zahl der Kanten: 6 · 6 = 36. Die Adjazenzliste braucht nur Speicher für Knoten und Kanten.",
-   "thema": "3-8-graph-code"
+   "u": 2,
+   "thema": "Graphen & Suche",
+   "m": "Die Adjazenzmatrix braucht n² Einträge, unabhängig von der Zahl der Kanten: 6 · 6 = 36. Die Adjazenzliste braucht nur Speicher für Knoten und Kanten."
   },
   {
    "q": "Ungerichteter Graph mit den Kanten A–B, B–C, C–A und C–D. Welche Knotenfolge ist ein Zyklus?",
@@ -202,8 +225,9 @@
     "A, B, D, A"
    ],
    "afb": 2,
-   "m": "Ein Zyklus führt über Kanten zum Ausgangsknoten zurück. A–B, B–C und C–A existieren. Zwischen A und D oder B und D gibt es keine Kante.",
-   "thema": "3-7-graph"
+   "u": 2,
+   "thema": "Graphen & Suche",
+   "m": "Ein Zyklus führt über Kanten zum Ausgangsknoten zurück. A–B, B–C und C–A existieren. Zwischen A und D oder B und D gibt es keine Kante."
   },
   {
    "q": "Kanten S–A (7), S–B (3), A–B (2), A–Z (1), B–Z (8). Wie lang ist der kürzeste Weg von S nach Z?",
@@ -214,20 +238,22 @@
     "7"
    ],
    "afb": 2,
-   "m": "Der kürzeste Weg ist S–B–A–Z mit 3 + 2 + 1 = 6. Der direkte Weg über A kostet 7 + 1 = 8, der über B direkt 3 + 8 = 11.",
-   "thema": "3-9-dijkstra"
+   "u": 2,
+   "thema": "Graphen & Suche",
+   "m": "Der kürzeste Weg ist S–B–A–Z mit 3 + 2 + 1 = 6. Der direkte Weg über A kostet 7 + 1 = 8, der über B direkt 3 + 8 = 11."
   },
   {
    "q": "Was bewirkt self.head = self.head.next in einer einfach verketteten Liste?",
    "r": "Der bisherige erste Knoten gehört nicht mehr zur Liste",
    "f": [
-    "Der zweite Knoten wird aus der Liste gelöscht",
+    "Der zweite Knoten wird gelöscht, der erste bleibt in der Liste",
     "Die Reihenfolge der Liste wird umgedreht",
     "Ein neuer Knoten wird am Anfang eingefügt"
    ],
    "afb": 2,
-   "m": "Die Liste kennt nur ihren Kopf. Zeigt head auf den nächsten Knoten, ist der alte erste Knoten nicht mehr erreichbar. Zum Durchlaufen nimmt man deshalb eine Hilfsvariable.",
-   "thema": "3-1-linkedlists"
+   "u": 0,
+   "thema": "Listen, Stapel & Schlangen",
+   "m": "Die Liste kennt nur ihren Kopf. Zeigt head auf den nächsten Knoten, ist der alte erste Knoten nicht mehr erreichbar."
   },
   {
    "q": "Ein Programm fügt sehr oft Elemente am Anfang einer Folge ein. Welche Wahl ist günstiger?",
@@ -238,8 +264,9 @@
     "Verkettete Liste, weil der Indexzugriff O(1) ist"
    ],
    "afb": 3,
-   "m": "In der Python-Liste kostet Einfügen am Anfang O(n), weil alles verschoben wird. Die verkettete Liste setzt nur einen neuen Kopf: O(1). Dafür ist ihr Indexzugriff O(n).",
-   "thema": "3-1-linkedlists"
+   "u": 0,
+   "thema": "Listen, Stapel & Schlangen",
+   "m": "Python-Liste: Einfügen am Anfang kostet O(n), da alles verschoben wird. Verkettete Liste: neuer Kopf in O(1), Indexzugriff aber O(n)."
   },
   {
    "q": "Die Werte 1, 2, 3, 4, 5 werden in dieser Reihenfolge in einen leeren binären Suchbaum eingefügt. Wie ist das zu beurteilen?",
@@ -250,8 +277,9 @@
     "Alle Werte landen im linken Teilbaum von 1"
    ],
    "afb": 3,
-   "m": "Jeder neue Wert ist größer als alle bisherigen und hängt rechts an. Der Baum wird zur Kette. Nur ausgeglichene Suchbäume erreichen O(log n).",
-   "thema": "3-5-bin-baum"
+   "u": 1,
+   "thema": "Bäume",
+   "m": "Jeder neue Wert ist größer als alle bisherigen und hängt rechts an. Der Baum wird zur Kette. Nur ausgeglichene Suchbäume erreichen O(log n)."
   },
   {
    "q": "Ein Straßennetz hat sehr viele Knoten, aber jeder hat nur wenige Nachbarn. Wie speichert man den Graphen sinnvoll?",
@@ -262,8 +290,9 @@
     "Als Adjazenzliste, da sie keine Gewichte speichert"
    ],
    "afb": 3,
-   "m": "Die Adjazenzmatrix braucht immer n² Einträge, auch wenn fast alle leer sind. Für dünn besetzte Graphen ist die Adjazenzliste mit Speicher für Knoten + Kanten besser.",
-   "thema": "3-8-graph-code"
+   "u": 2,
+   "thema": "Graphen & Suche",
+   "m": "Die Adjazenzmatrix braucht immer n² Einträge. Für Graphen mit wenigen Kanten ist die Adjazenzliste viel sparsamer."
   },
   {
    "q": "Ein Navi sucht die kürzeste Fahrzeit, die Kanten tragen Minuten. Warum genügt die Breitensuche dafür nicht?",
@@ -274,119 +303,360 @@
     "Sie benötigt negative Kantengewichte"
    ],
    "afb": 3,
-   "m": "Die Breitensuche findet in ungewichteten Graphen Wege mit den wenigsten Kanten. Bei Gewichten wie Minuten braucht man z. B. Dijkstra, der Distanzen über Kantenrelaxation bestimmt.",
-   "thema": "3-9-dijkstra"
+   "u": 2,
+   "thema": "Graphen & Suche",
+   "m": "Die Breitensuche findet Wege mit den wenigsten Kanten. Für Gewichte wie Minuten braucht man z. B. den Dijkstra-Algorithmus."
   },
   {
    "q": "Warum ist Backtracking beim Sudoku meist viel schneller als das Ausprobieren aller vollständigen Belegungen?",
    "r": "Es verwirft Äste früh, sobald eine Regel verletzt ist",
    "f": [
-    "Es probiert jede vollständige Belegung genau einmal",
+    "Es probiert jede vollständige Belegung genau einmal durch",
     "Es nutzt eine Breitensuche statt einer Tiefensuche",
     "Es findet die Lösung stets ohne Zurückgehen"
    ],
    "afb": 3,
-   "m": "Backtracking setzt nur Kandidaten, die keine Regel verletzen. Führt ein Schritt in eine Sackgasse, wird er zurückgenommen. So werden ganze Äste des Entscheidungsbaums übersprungen.",
-   "thema": "3-10-backtracking"
-  }
- ],
- "code": [
-  {
-   "f": "Schlange",
-   "a": "Schreibe die Klasse Schlange mit einer Python-Liste. enqueue(x) fügt x hinten an und gibt self zurück, dequeue() entfernt das vordere Element und gibt es zurück (bei leerer Schlange None), groesse() liefert die Anzahl der Elemente.",
-   "s": "class Schlange:\n    def __init__(self):\n        self.daten = []\n\n    def enqueue(self, x):\n        # dein Code\n        return self\n\n    def dequeue(self):\n        # dein Code\n        return None\n\n    def groesse(self):\n        # dein Code\n        return 0\n",
-   "t": [
-    [
-     "Schlange().enqueue(5).enqueue(8).dequeue()",
-     "5"
-    ],
-    [
-     "Schlange().dequeue()",
-     "None"
-    ],
-    [
-     "Schlange().enqueue(1).enqueue(2).enqueue(3).groesse()",
-     "3"
-    ],
-    [
-     "Schlange().groesse()",
-     "0"
-    ]
-   ],
-   "h": [
-    "enqueue hängt mit append hinten an. dequeue muss das Element mit dem Index 0 holen, denn FIFO heißt: Wer zuerst kam, geht zuerst.",
-    "In dequeue: Ist len(self.daten) == 0, gib None zurück. Sonst merke dir self.daten[0], entferne es mit pop(0) und gib es zurück."
-   ],
-   "l": "class Schlange:\n    def __init__(self):\n        self.daten = []\n\n    def enqueue(self, x):\n        self.daten.append(x)\n        return self\n\n    def dequeue(self):\n        if len(self.daten) == 0:\n            return None\n        return self.daten.pop(0)\n\n    def groesse(self):\n        return len(self.daten)\n"
+   "u": 2,
+   "thema": "Graphen & Suche",
+   "m": "Backtracking nimmt einen Schritt zurück, sobald eine Regel verletzt ist. So werden ganze Äste ungeprüft übersprungen."
   },
   {
-   "f": "klammern_ok",
-   "a": "Schreibe klammern_ok(text), die mit einem Stapel prüft, ob alle runden und eckigen Klammern im Text richtig geschlossen sind. Andere Zeichen werden ignoriert. Rückgabe: True oder False.",
-   "s": "def klammern_ok(text):\n    # dein Code\n    return False\n",
-   "t": [
-    [
-     "klammern_ok(\"(a[b])\")",
-     "True"
-    ],
-    [
-     "klammern_ok(\"(]\")",
-     "False"
-    ],
-    [
-     "klammern_ok(\"\")",
-     "True"
-    ],
-    [
-     "klammern_ok(\"(()\")",
-     "False"
-    ],
-    [
-     "klammern_ok(\"())\")",
-     "False"
-    ]
+   "q": "Wie heißt der oberste Knoten eines Baums?",
+   "r": "Wurzel",
+   "f": [
+    "Blatt",
+    "Ast",
+    "Kind"
    ],
-   "h": [
-    "Lege jede öffnende Klammer mit append auf einen Stapel (eine Liste). Bei einer schließenden Klammer muss oben die passende öffnende liegen.",
-    "Bei ) oder ]: Ist der Stapel leer oder passt stapel.pop() nicht, gib False zurück. Am Ende ist alles richtig, wenn der Stapel leer ist."
-   ],
-   "l": "def klammern_ok(text):\n    stapel = []\n    for z in text:\n        if z == \"(\" or z == \"[\":\n            stapel.append(z)\n        elif z == \")\" or z == \"]\":\n            if len(stapel) == 0:\n                return False\n            oben = stapel.pop()\n            if (z == \")\" and oben != \"(\") or (z == \"]\" and oben != \"[\"):\n                return False\n    return len(stapel) == 0\n"
+   "afb": 1,
+   "u": 1,
+   "thema": "Bäume",
+   "m": "Die Wurzel ist der einzige Knoten ohne Elternknoten. Von ihr führt zu jedem anderen Knoten genau ein Weg."
   },
   {
-   "f": "breitensuche",
-   "a": "Schreibe breitensuche(graph, start). graph ist eine Adjazenzliste als Dictionary (Knoten → Liste der Nachbarn). Gib die Liste der Knoten in der Reihenfolge zurück, in der die Breitensuche sie besucht. Nachbarn werden in der Reihenfolge der Liste eingereiht.",
-   "s": "def breitensuche(graph, start):\n    # dein Code\n    return []\n",
-   "t": [
-    [
-     "breitensuche({0: [1, 2], 1: [0, 3], 2: [0, 3], 3: [1, 2, 4], 4: [3]}, 0)",
-     "[0, 1, 2, 3, 4]"
-    ],
-    [
-     "breitensuche({0: [1, 2], 1: [0, 3], 2: [0, 3], 3: [1, 2, 4], 4: [3]}, 4)",
-     "[4, 3, 1, 2, 0]"
-    ],
-    [
-     "breitensuche({\"A\": []}, \"A\")",
-     "[\"A\"]"
-    ],
-    [
-     "breitensuche({\"A\": [\"B\"], \"B\": [\"A\"], \"C\": []}, \"A\")",
-     "[\"A\", \"B\"]"
-    ]
+   "q": "Was ist ein Binärbaum?",
+   "r": "Ein Baum, in dem jeder Knoten höchstens zwei Kinder hat",
+   "f": [
+    "Ein Baum, in dem jeder Knoten genau zwei Kinder hat",
+    "Ein Baum, der nur die Werte 0 und 1 speichert",
+    "Ein Baum mit genau zwei Ebenen"
    ],
-   "h": [
-    "Nutze eine Liste als Schlange und eine Liste besucht. Am Anfang steht nur start in beiden.",
-    "Nimm vorn einen Knoten aus der Schlange (z. B. mit einem Leseindex i). Jeden Nachbarn, der noch nicht in besucht ist, hängst du an besucht und an die Schlange an."
+   "afb": 1,
+   "u": 1,
+   "thema": "Bäume",
+   "m": "Im Binärbaum hat jeder Knoten höchstens zwei Kinder: ein linkes und ein rechtes. Blätter haben gar keine."
+  },
+  {
+   "q": "Was ist ein gewichteter Graph?",
+   "r": "Ein Graph, dessen Kanten Werte wie Längen tragen",
+   "f": [
+    "Ein Graph, dessen Knoten nach Größe sortiert sind",
+    "Ein Graph, in dem jede Kante eine Richtung hat",
+    "Ein Graph, in dem alle Knoten verbunden sind"
    ],
-   "l": "def breitensuche(graph, start):\n    besucht = [start]\n    schlange = [start]\n    i = 0\n    while i < len(schlange):\n        knoten = schlange[i]\n        i = i + 1\n        for nachbar in graph[knoten]:\n            if nachbar not in besucht:\n                besucht.append(nachbar)\n                schlange.append(nachbar)\n    return besucht\n"
+   "afb": 1,
+   "u": 2,
+   "thema": "Graphen & Suche",
+   "m": "Im gewichteten Graphen trägt jede Kante einen Wert, z. B. Entfernung oder Fahrzeit. Gerichtete Graphen haben Pfeile."
+  },
+  {
+   "q": "Welche Operation legt ein Element auf einen Stapel?",
+   "r": "push",
+   "f": [
+    "pop",
+    "enqueue",
+    "top"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Listen, Stapel & Schlangen",
+   "m": "push legt oben auf, pop nimmt oben weg, top zeigt das oberste Element. Bei der Schlange heißt es enqueue und dequeue."
+  },
+  {
+   "q": "Welche Datenstruktur nutzt die Tiefensuche (DFS), um die nächsten Knoten zu verwalten?",
+   "r": "Einen Stapel (Stack)",
+   "f": [
+    "Eine Schlange (Queue)",
+    "Eine Adjazenzmatrix",
+    "Einen binären Suchbaum"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Graphen & Suche",
+   "m": "Die Tiefensuche geht mit einem Stapel (oder per Rekursion) erst in die Tiefe. Die Breitensuche nutzt eine Schlange."
+  },
+  {
+   "q": "Wurzel 8, links 4 mit Kindern 2 und 6, rechts 12 mit linkem Kind 10. Wie lautet die In-Order?",
+   "r": "2, 4, 6, 8, 10, 12",
+   "f": [
+    "8, 4, 2, 6, 12, 10",
+    "2, 6, 4, 10, 12, 8",
+    "8, 4, 12, 2, 6, 10"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "Bäume",
+   "m": "In-Order: links, Knoten, rechts. Beim binären Suchbaum liefert das alle Werte aufsteigend sortiert."
+  },
+  {
+   "q": "Wurzel 20, links 9 mit rechtem Kind 14, rechts 30 mit Kindern 25 und 40. Wie lautet die Post-Order?",
+   "r": "14, 9, 25, 40, 30, 20",
+   "f": [
+    "9, 14, 20, 25, 30, 40",
+    "20, 9, 14, 30, 25, 40",
+    "40, 30, 25, 20, 14, 9"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "Bäume",
+   "m": "Post-Order: links, rechts, Knoten. Die Wurzel kommt deshalb immer ganz zuletzt."
+  },
+  {
+   "q": "Ein vollständig ausgeglichener binärer Suchbaum hat 15 Knoten. Wie viele Ebenen hat er?",
+   "r": "4",
+   "f": [
+    "15",
+    "8",
+    "3"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "Bäume",
+   "m": "Die Ebenen fassen 1, 2, 4, 8 Knoten: zusammen 15. Ausgeglichen reichen also 4 Ebenen, Suchen kostet O(log n)."
+  },
+  {
+   "q": "Graph mit den Kanten A–B, A–C, B–D, C–E. Breitensuche ab A, Nachbarn alphabetisch. In welcher Reihenfolge werden die Knoten besucht?",
+   "r": "A, B, C, D, E",
+   "f": [
+    "A, B, D, C, E",
+    "A, C, E, B, D",
+    "A, D, B, E, C"
+   ],
+   "afb": 2,
+   "u": 2,
+   "thema": "Graphen & Suche",
+   "m": "Die Breitensuche besucht erst alle Nachbarn von A (B, C), dann deren Nachbarn (D, E): Ebene für Ebene."
+  },
+  {
+   "q": "Graph mit den Kanten A–B, A–C, B–D, C–E. Tiefensuche ab A, Nachbarn alphabetisch. In welcher Reihenfolge werden die Knoten besucht?",
+   "r": "A, B, D, C, E",
+   "f": [
+    "A, B, C, D, E",
+    "A, C, E, B, D",
+    "A, D, E, B, C"
+   ],
+   "afb": 2,
+   "u": 2,
+   "thema": "Graphen & Suche",
+   "m": "Die Tiefensuche folgt einem Weg so weit wie möglich (A, B, D) und geht erst dann zurück zu C und E."
+  },
+  {
+   "q": "Ein ungerichteter Graph hat 5 Knoten und 6 Kanten. Wie viele Einträge haben alle Adjazenzlisten zusammen?",
+   "r": "12",
+   "f": [
+    "6",
+    "25",
+    "11"
+   ],
+   "afb": 2,
+   "u": 2,
+   "thema": "Graphen & Suche",
+   "m": "Im ungerichteten Graphen steht jede Kante bei beiden Endknoten. 6 Kanten ergeben also 12 Listeneinträge."
+  },
+  {
+   "q": "Ein Texteditor soll die letzten Änderungen in umgekehrter Reihenfolge rückgängig machen. Welche Datenstruktur passt?",
+   "r": "Stapel, die letzte Änderung wird zuerst zurückgenommen",
+   "f": [
+    "Schlange, die älteste Änderung wird zuerst zurückgenommen",
+    "Binärer Suchbaum, sortiert nach der Uhrzeit",
+    "Adjazenzliste, eine Änderung pro Knoten"
+   ],
+   "afb": 3,
+   "u": 0,
+   "thema": "Listen, Stapel & Schlangen",
+   "m": "Rückgängig machen folgt LIFO: Was zuletzt geschah, wird zuerst zurückgenommen. Das ist genau ein Stapel."
+  },
+  {
+   "q": "Druckaufträge sollen in der Reihenfolge ihres Eingangs gedruckt werden. Welche Datenstruktur passt?",
+   "r": "Schlange, wer zuerst kommt, wird zuerst gedruckt",
+   "f": [
+    "Stapel, der neueste Auftrag wird zuerst gedruckt",
+    "Binärer Suchbaum, sortiert nach Dateigröße",
+    "Adjazenzmatrix, ein Eintrag pro Drucker"
+   ],
+   "afb": 3,
+   "u": 0,
+   "thema": "Listen, Stapel & Schlangen",
+   "m": "Faire Warteschlangen arbeiten nach FIFO: Was zuerst kommt, wird zuerst bearbeitet. Dafür nutzt man eine Schlange."
+  },
+  {
+   "q": "Ein Spiel sucht in einem Labyrinth ohne Gewichte den Weg mit den wenigsten Schritten. Welches Verfahren ist geeignet?",
+   "r": "Breitensuche, sie findet Wege mit den wenigsten Kanten",
+   "f": [
+    "Tiefensuche, sie nimmt immer zuerst den kürzesten Weg zum Ziel",
+    "Backtracking, da es nie zurückgehen muss",
+    "In-Order-Traversierung des Labyrinths"
+   ],
+   "afb": 3,
+   "u": 2,
+   "thema": "Graphen & Suche",
+   "m": "In ungewichteten Graphen findet die Breitensuche den Weg mit den wenigsten Kanten. Die Tiefensuche findet nur irgendeinen."
+  },
+  {
+   "q": "Eine Schlange wird mit einer Python-Liste umgesetzt, dequeue nutzt pop(0). Was ist bei sehr vielen Elementen problematisch?",
+   "r": "pop(0) verschiebt alle übrigen Elemente: O(n)",
+   "f": [
+    "pop(0) entfernt das hinterste Element",
+    "Listen fassen höchstens 1000 Elemente",
+    "pop(0) liefert immer None zurück"
+   ],
+   "afb": 3,
+   "u": 0,
+   "thema": "Listen, Stapel & Schlangen",
+   "m": "Entfernen am Anfang einer Python-Liste kostet O(n). Eine verkettete Liste oder collections.deque schafft das in O(1)."
+  },
+  {
+   "q": "Eine Telefonliste wird sehr oft durchsucht und ständig ergänzt. Warum ist ein ausgeglichener Suchbaum günstiger als eine sortierte Python-Liste?",
+   "r": "Suchen und Einfügen gelingen beide in O(log n)",
+   "f": [
+    "Er braucht weniger Speicher als jede Liste",
+    "Eine Liste kann man nicht binär durchsuchen",
+    "Im Baum ist der Indexzugriff stets in O(1) möglich"
+   ],
+   "afb": 3,
+   "u": 1,
+   "thema": "Bäume",
+   "m": "Die sortierte Liste sucht in O(log n), muss beim Einfügen aber verschieben: O(n). Ein ausgeglichener Baum schafft beides in O(log n)."
+  },
+  {
+   "q": "Warum lassen sich Baumtraversierungen besonders elegant rekursiv programmieren?",
+   "r": "Jeder Teilbaum ist selbst wieder ein Baum",
+   "f": [
+    "Bäume haben immer genau zwei Ebenen",
+    "Rekursion ist stets schneller als Schleifen",
+    "Bäume dürfen keine Blätter enthalten"
+   ],
+   "afb": 3,
+   "u": 1,
+   "thema": "Bäume",
+   "m": "Ein Baum ist rekursiv aufgebaut: Jeder Teilbaum ist wieder ein Baum. Der Basisfall ist der leere Teilbaum."
+  },
+  {
+   "q": "In einem Graphen gibt es negative Kantengewichte, aber keine negativen Zyklen. Welches Verfahren wählt man für kürzeste Wege?",
+   "r": "Moore-Bellman-Ford statt Dijkstra",
+   "f": [
+    "Dijkstra, unverändert wie in jedem Fall",
+    "Die Breitensuche ohne Gewichte",
+    "Alle Gewichte auf 1 setzen"
+   ],
+   "afb": 3,
+   "u": 2,
+   "thema": "Graphen & Suche",
+   "m": "Dijkstra kann bei negativen Gewichten falsche Distanzen festlegen. Moore-Bellman-Ford kommt damit zurecht."
+  },
+  {
+   "q": "Ein Programm greift sehr oft auf das 5000. Element einer Folge zu. Welche Wahl ist günstiger?",
+   "r": "Python-Liste, der Indexzugriff kostet O(1)",
+   "f": [
+    "Verkettete Liste, der Indexzugriff kostet O(1)",
+    "Verkettete Liste, sie braucht keinen Index",
+    "Stapel, das Element liegt immer oben"
+   ],
+   "afb": 3,
+   "u": 0,
+   "thema": "Listen, Stapel & Schlangen",
+   "m": "Die Python-Liste springt direkt zum Index: O(1). Die verkettete Liste hangelt sich Knoten für Knoten vor: O(n)."
+  },
+  {
+   "q": "Ein Rucksack soll optimal gepackt werden. Backtracking findet die beste Lösung, wird bei vielen Gegenständen aber sehr langsam. Warum?",
+   "r": "Die Zahl der Möglichkeiten wächst exponentiell",
+   "f": [
+    "Backtracking kann nicht zurückgehen",
+    "Das Problem hat keine Abbruchbedingung",
+    "Backtracking nutzt eine Breitensuche"
+   ],
+   "afb": 3,
+   "u": 2,
+   "thema": "Graphen & Suche",
+   "m": "Mit n Gegenständen gibt es 2ⁿ Kombinationen. Backtracking spart Äste ein, im schlechtesten Fall bleibt es exponentiell."
+  },
+  {
+   "q": "Nach welchem Prinzip arbeitet ein Stapel (Stack)?",
+   "r": "LIFO: zuletzt eingefügt, zuerst entnommen",
+   "f": [
+    "FIFO: zuerst eingefügt, zuerst entnommen",
+    "Sortiert: das kleinste Element kommt zuerst",
+    "Zufällig: irgendein Element kommt zuerst"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Listen, Stapel & Schlangen",
+   "m": "Stapel = LIFO (last in, first out): Was zuletzt daraufgelegt wurde, kommt zuerst wieder herunter."
+  },
+  {
+   "q": "Welche Operation entfernt das oberste Element eines Stapels?",
+   "r": "pop",
+   "f": [
+    "push",
+    "top",
+    "enqueue"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Listen, Stapel & Schlangen",
+   "m": "pop() entfernt das oberste Element und gibt es zurück. push() legt eines darauf, top() schaut nur nach."
+  },
+  {
+   "q": "Wie viele Elternknoten hat jeder Knoten eines Baums außer der Wurzel?",
+   "r": "Genau einen",
+   "f": [
+    "Höchstens zwei",
+    "Mindestens zwei",
+    "Beliebig viele"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Bäume",
+   "m": "In einem Baum hat jeder Knoten genau einen Elternknoten. Nur die Wurzel hat keinen."
+  },
+  {
+   "q": "In welcher Reihenfolge besucht die In-Order-Traversierung einen Binärbaum?",
+   "r": "links, Knoten, rechts",
+   "f": [
+    "Knoten, links, rechts",
+    "rechts, links, Knoten",
+    "Knoten, rechts, links"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Bäume",
+   "m": "In-Order: links, Knoten, rechts. Im binären Suchbaum liefert das die Werte aufsteigend sortiert."
+  },
+  {
+   "q": "Woraus besteht ein Graph?",
+   "r": "Aus Knoten und Kanten",
+   "f": [
+    "Aus Wurzeln und Blättern",
+    "Aus Zeilen und Spalten",
+    "Aus Schlüsseln und Werten"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Graphen & Suche",
+   "m": "Ein Graph besteht aus Knoten und Kanten, die je zwei Knoten verbinden. Beispiel: Orte und Straßen."
+  },
+  {
+   "q": "Was kennzeichnet einen gerichteten Graphen?",
+   "r": "Jede Kante hat eine Richtung",
+   "f": [
+    "Jede Kante trägt ein Gewicht",
+    "Alle Knoten sind verbunden",
+    "Es gibt keinen Zyklus"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Graphen & Suche",
+   "m": "Im gerichteten Graphen sind Kanten Pfeile: Von A nach B heißt nicht, dass es auch von B nach A geht."
   }
- ],
- "hueter": {
-  "name": "Ast, der Wurzelalte",
-  "zeilen": [
-   "Ich bin die Wurzel dieses Waldes. Über mir niemand, unter mir nur Kinder. Und ganz unten die Blätter.",
-   "Wer zuletzt kommt, geht bei mir zuerst. Das ist kein Unrecht, Reisende, das ist LIFO.",
-   "Zu jedem Blatt führt bei mir genau ein Weg. Wer einen zweiten findet, hat einen Zyklus und keinen Baum mehr.",
-   "Negative Kantengewichte? Nicht in meinem Wald. Sonst verläuft sich Dijkstra, und ich muss ihn suchen."
-  ]
- }
+ ]
 }

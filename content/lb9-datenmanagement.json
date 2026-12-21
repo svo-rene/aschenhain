@@ -1,17 +1,25 @@
 {
  "lb": "lb9-datenmanagement",
+ "thema": "Datenmanagement",
+ "hinweis": "Erzeugt aus data.js mit tools/export-content.js. Nicht von Hand ändern.",
+ "unterthemen": [
+  "Datenmodellierung",
+  "SQL",
+  "Daten auswerten & verwalten"
+ ],
  "fragen": [
   {
-   "q": "Woraus besteht eine Datenbank?",
+   "q": "Woraus besteht ein Datenbanksystem?",
    "r": "aus Datenbasis und Datenbankmanagementsystem",
    "f": [
-    "aus Tabellen und einer Tabellenkalkulation",
+    "aus Tabellen und einer passenden Tabellenkalkulation",
     "aus Primärschlüsseln und Fremdschlüsseln",
     "aus CSV-Dateien und einem Texteditor"
    ],
    "afb": 1,
-   "m": "Eine Datenbank besteht aus der Datenbasis mit den eigentlichen Daten und dem DBMS, das die Daten verwaltet und den Zugriff regelt.",
-   "thema": "1-1-datenbanken"
+   "u": 0,
+   "thema": "Datenmodellierung",
+   "m": "Datenbanksystem = Datenbasis (die eigentlichen Daten) + Datenbankmanagementsystem (DBMS), das sie verwaltet und den Zugriff regelt."
   },
   {
    "q": "Welche Eigenschaft muss ein Primärschlüssel haben?",
@@ -22,8 +30,9 @@
     "Er besteht immer aus zwei Spalten"
    ],
    "afb": 1,
-   "m": "Ein Primärschlüssel ist eindeutig (unique) und nie NULL. So identifiziert er jeden Datensatz. Auf andere Tabellen verweist der Fremdschlüssel.",
-   "thema": "1-2-relationale-db"
+   "u": 0,
+   "thema": "Datenmodellierung",
+   "m": "Ein Primärschlüssel ist eindeutig (unique) und nie NULL. So identifiziert er jeden Datensatz. Auf andere Tabellen verweist der Fremdschlüssel."
   },
   {
    "q": "Wofür steht der Platzhalter _ bei LIKE?",
@@ -34,8 +43,9 @@
     "für genau ein Leerzeichen"
    ],
    "afb": 1,
-   "m": "Bei LIKE steht _ für genau ein Zeichen, % für beliebig viele (auch null). Die Platzhalter wirken nur mit LIKE, nicht mit =.",
-   "thema": "1-4-sql-where"
+   "u": 1,
+   "thema": "SQL",
+   "m": "Bei LIKE steht _ für genau ein Zeichen, % für beliebig viele (auch null). Die Platzhalter wirken nur mit LIKE, nicht mit =."
   },
   {
    "q": "Wie heißt die Anomalie, bei der durch Löschen ungewollt andere wichtige Informationen verloren gehen?",
@@ -46,8 +56,9 @@
     "Redundanzanomalie"
    ],
    "afb": 1,
-   "m": "Löschanomalie: Mit einem Datensatz verschwinden auch andere Informationen. Ursache ist redundante, schlecht strukturierte Speicherung.",
-   "thema": "1-13-normalisierung"
+   "u": 0,
+   "thema": "Datenmodellierung",
+   "m": "Löschanomalie: Mit einem Datensatz verschwinden auch andere Informationen. Ursache ist redundante, schlecht strukturierte Speicherung."
   },
   {
    "q": "Wann ist eine Relation in der ersten Normalform?",
@@ -58,8 +69,9 @@
     "wenn jede Tabelle einen Fremdschlüssel hat"
    ],
    "afb": 1,
-   "m": "1NF: nur atomare Werte, ein Datentyp je Spalte, eindeutige Spaltennamen. Transitive Abhängigkeiten betreffen erst die 3NF.",
-   "thema": "1-14-erste-normalform"
+   "u": 0,
+   "thema": "Datenmodellierung",
+   "m": "1NF: nur atomare Werte, ein Datentyp je Spalte, eindeutige Spaltennamen. Transitive Abhängigkeiten betreffen erst die 3NF."
   },
   {
    "q": "Wofür steht das P im CAP-Theorem?",
@@ -70,8 +82,9 @@
     "Performanz"
    ],
    "afb": 1,
-   "m": "CAP: Consistency (Konsistenz), Availability (Verfügbarkeit), Partition Tolerance (das System arbeitet weiter, auch wenn Nachrichten zwischen Knoten verloren gehen).",
-   "thema": "2-1-cap"
+   "u": 2,
+   "thema": "Daten auswerten & verwalten",
+   "m": "CAP: Consistency (Konsistenz), Availability (Verfügbarkeit), Partition Tolerance (Weiterarbeiten trotz Netzstörung)."
   },
   {
    "q": "Was bedeutet Atomarität bei ACID?",
@@ -82,8 +95,9 @@
     "Eine Transaktion bleibt dauerhaft gespeichert"
    ],
    "afb": 1,
-   "m": "Atomarität: Eine Transaktion wird vollständig oder gar nicht ausgeführt. Bei einem Fehler werden alle Änderungen zurückgenommen.",
-   "thema": "2-1-cap"
+   "u": 2,
+   "thema": "Daten auswerten & verwalten",
+   "m": "Atomarität: Eine Transaktion wird vollständig oder gar nicht ausgeführt. Bei einem Fehler werden alle Änderungen zurückgenommen."
   },
   {
    "q": "Welche Phase folgt im Data Life Cycle des Kurses auf die Archivierung?",
@@ -94,8 +108,9 @@
     "Nutzung und Weitergabe"
    ],
    "afb": 1,
-   "m": "Die fünf Phasen: Erstellung, Speicherung, Nutzung und Weitergabe, Archivierung, Löschung. Gelöscht wird, wenn Zweck und Fristen erfüllt sind.",
-   "thema": "3-1-data-life-cycle"
+   "u": 2,
+   "thema": "Daten auswerten & verwalten",
+   "m": "Die fünf Phasen: Erstellung, Speicherung, Nutzung und Weitergabe, Archivierung, Löschung. Gelöscht wird, wenn Zweck und Fristen erfüllt sind."
   },
   {
    "q": "Was wird in Python aus einem JSON-Array?",
@@ -106,20 +121,22 @@
     "ein str"
    ],
    "afb": 1,
-   "m": "Ein JSON-Array [ ] wird in Python zu einer list, ein JSON-Objekt { } zu einem dict.",
-   "thema": "3-10-json"
+   "u": 2,
+   "thema": "Daten auswerten & verwalten",
+   "m": "Ein JSON-Array [ ] wird in Python zu einer list, ein JSON-Objekt { } zu einem dict."
   },
   {
    "q": "Was beschreibt eine Korrelation?",
    "r": "Zwei Variablen ändern sich in Beziehung zueinander",
    "f": [
-    "Eine Variable verursacht nachweislich die andere",
+    "Eine Variable verursacht nachweislich die jeweils andere",
     "Eine Stichprobe ist nicht repräsentativ",
     "Eine Messmethode verzerrt die Daten"
    ],
    "afb": 1,
-   "m": "Korrelation heißt nur: Zwei Größen ändern sich gemeinsam. Kausalität bedeutet, dass eine die andere nachweislich verursacht.",
-   "thema": "3-14-iug"
+   "u": 2,
+   "thema": "Daten auswerten & verwalten",
+   "m": "Korrelation heißt nur: Zwei Größen ändern sich gemeinsam. Kausalität bedeutet, dass eine die andere nachweislich verursacht."
   },
   {
    "q": "Die Tabelle Schueler enthält 3 verschiedene Klassen. Wie viele Zeilen liefert SELECT Klasse, COUNT(*) FROM Schueler GROUP BY Klasse?",
@@ -130,8 +147,9 @@
     "0 Zeilen, da ein Fehler auftritt"
    ],
    "afb": 2,
-   "m": "GROUP BY bildet je Wert der Gruppierungsspalte eine Gruppe, und jede Gruppe liefert eine Ergebniszeile: 3 Klassen, 3 Zeilen.",
-   "thema": "1-5-sql-aggregation"
+   "u": 1,
+   "thema": "SQL",
+   "m": "GROUP BY bildet je Wert der Gruppierungsspalte eine Gruppe, und jede Gruppe liefert eine Ergebniszeile: 3 Klassen, 3 Zeilen."
   },
   {
    "q": "Es sollen nur Klassen mit mehr als 25 Schülern erscheinen. Wo steht COUNT(*) > 25?",
@@ -142,8 +160,9 @@
     "in der FROM-Klausel"
    ],
    "afb": 2,
-   "m": "WHERE filtert Zeilen vor dem Gruppieren, HAVING filtert Gruppen danach. Steht eine Aggregatfunktion in der Bedingung, muss es HAVING sein.",
-   "thema": "1-5-sql-aggregation"
+   "u": 1,
+   "thema": "SQL",
+   "m": "WHERE filtert Zeilen vor dem Gruppieren, HAVING filtert Gruppen danach. Steht eine Aggregatfunktion in der Bedingung, muss es HAVING sein."
   },
   {
    "q": "Kunde LEFT JOIN Bestellung: Was passiert mit Kunden ohne Bestellung?",
@@ -154,8 +173,9 @@
     "Die Abfrage bricht mit einem Fehler ab"
    ],
    "afb": 2,
-   "m": "LEFT JOIN liefert alle Zeilen der linken Tabelle. Fehlt rechts ein Partner, werden dessen Spalten mit NULL gefüllt. INNER JOIN ließe diese Kunden weg.",
-   "thema": "1-6-sql-joins"
+   "u": 1,
+   "thema": "SQL",
+   "m": "LEFT JOIN liefert alle Zeilen der linken Tabelle. Fehlt rechts ein Partner, werden dessen Spalten mit NULL gefüllt. INNER JOIN ließe diese Kunden weg."
   },
   {
    "q": "Ein ERM hat 3 Entitäten, zwei 1:n-Beziehungen und eine m:n-Beziehung. Wie viele Relationen entstehen?",
@@ -166,8 +186,9 @@
     "5"
    ],
    "afb": 2,
-   "m": "Anzahl der Relationen = Entitäten + m:n-Beziehungen = 3 + 1 = 4. Für 1:n-Beziehungen genügt ein Fremdschlüssel auf der n-Seite.",
-   "thema": "1-11-relationenmodell"
+   "u": 0,
+   "thema": "Datenmodellierung",
+   "m": "Anzahl der Relationen = Entitäten + m:n-Beziehungen = 3 + 1 = 4. Für 1:n-Beziehungen genügt ein Fremdschlüssel auf der n-Seite."
   },
   {
    "q": "Jeder Schüler gehört zu genau einer Klasse, eine Klasse hat viele Schüler. Wo steht der Fremdschlüssel?",
@@ -178,20 +199,22 @@
     "in beiden Tabellen"
    ],
    "afb": 2,
-   "m": "Bei 1:n gilt: Der Fremdschlüssel steht dort, wo das n steht. Die Tabelle Schüler bekommt also die Klassen-ID als Fremdschlüssel.",
-   "thema": "1-11-relationenmodell"
+   "u": 0,
+   "thema": "Datenmodellierung",
+   "m": "Bei 1:n gilt: Der Fremdschlüssel steht dort, wo das n steht. Die Tabelle Schüler bekommt also die Klassen-ID als Fremdschlüssel."
   },
   {
    "q": "Was bewirkt DELETE FROM Kunde ohne WHERE?",
    "r": "Es löscht jede Zeile der Tabelle",
    "f": [
     "Es löscht nur die erste Zeile",
-    "Es löscht nichts ohne Bedingung",
+    "Es löscht ohne Bedingung überhaupt nichts",
     "Es meldet einen Syntaxfehler"
    ],
    "afb": 2,
-   "m": "Ohne WHERE trifft DELETE (und UPDATE) jede Zeile, und das lässt sich nicht rückgängig machen. Die Bedingung vorher als SELECT testen.",
-   "thema": "1-8-crud"
+   "u": 1,
+   "thema": "SQL",
+   "m": "Ohne WHERE trifft DELETE (und UPDATE) jede Zeile, und das lässt sich nicht rückgängig machen. Die Bedingung vorher als SELECT testen."
   },
   {
    "q": "Welche der Namen Meier, Maier, Mayer und Mainzer passen zu LIKE 'M_ier'?",
@@ -202,8 +225,9 @@
     "keiner, da _ nur mit = wirkt"
    ],
    "afb": 2,
-   "m": "_ steht für genau ein Zeichen: M, ein beliebiges Zeichen, dann ier. Das passt auf Meier und Maier, nicht auf Mayer oder Mainzer.",
-   "thema": "1-4-sql-where"
+   "u": 1,
+   "thema": "SQL",
+   "m": "_ steht für genau ein Zeichen: M, ein beliebiges Zeichen, dann ier. Das passt auf Meier und Maier, nicht auf Mayer oder Mainzer."
   },
   {
    "q": "d = {'a': [1, {'b': 5}]}. Welcher Ausdruck liefert 5?",
@@ -214,8 +238,9 @@
     "d[1]['b']"
    ],
    "afb": 2,
-   "m": "Schritt für Schritt: d['a'] ist die Liste, [1] ihr zweites Element (das Dictionary), ['b'] darin der Wert 5.",
-   "thema": "3-2-verschachtelte-datentypen"
+   "u": 2,
+   "thema": "Daten auswerten & verwalten",
+   "m": "Schritt für Schritt: d['a'] ist die Liste, [1] ihr zweites Element (das Dictionary), ['b'] darin der Wert 5."
   },
   {
    "q": "Relation (SchuelerNr, KursNr, Note, Kursname), Schlüssel: SchuelerNr und KursNr. Was verletzt die 2NF?",
@@ -226,8 +251,9 @@
     "Kursname ist kein atomarer Wert"
    ],
    "afb": 2,
-   "m": "2NF: Jedes Nicht-Schlüssel-Attribut hängt vom gesamten Schlüssel ab. Der Kursname hängt nur vom Teil KursNr ab und gehört in eine eigene Relation.",
-   "thema": "1-15-zweite-normalform"
+   "u": 0,
+   "thema": "Datenmodellierung",
+   "m": "2NF: Jedes Nicht-Schlüssel-Attribut hängt vom gesamten Schlüssel ab. Der Kursname hängt nur vom Teil KursNr ab und gehört in eine eigene Relation."
   },
   {
    "q": "Tabelle Schueler (Nr, Name, PLZ, Ort) mit Primärschlüssel Nr. Wie ist sie zu beurteilen?",
@@ -238,8 +264,9 @@
     "nicht in 2NF, der Schlüssel ist zusammengesetzt"
    ],
    "afb": 3,
-   "m": "Der Ort hängt von der PLZ ab, die PLZ von Nr: eine transitive Abhängigkeit. Für die 3NF kommen PLZ und Ort in eine eigene Relation.",
-   "thema": "1-16-dritte-normalform"
+   "u": 0,
+   "thema": "Datenmodellierung",
+   "m": "Der Ort hängt von der PLZ ab, die PLZ von Nr: eine transitive Abhängigkeit. Für die 3NF kommen PLZ und Ort in eine eigene Relation."
   },
   {
    "q": "Ein soziales Netzwerk soll Freundschaftsvorschläge über mehrere Ecken berechnen. Welches Datenbankmodell passt am besten?",
@@ -250,8 +277,9 @@
     "dokumentenorientierte Datenbank"
    ],
    "afb": 3,
-   "m": "Graph-Datenbanken folgen direkt den gespeicherten Kanten und eignen sich für stark vernetzte Daten. Relational bräuchte man viele JOINs.",
-   "thema": "2-2-nosql-db"
+   "u": 2,
+   "thema": "Daten auswerten & verwalten",
+   "m": "Graph-Datenbanken folgen direkt den gespeicherten Kanten und eignen sich für stark vernetzte Daten. Relational bräuchte man viele JOINs."
   },
   {
    "q": "Bei einer Netzstörung darf ein Kontostand nie veraltet angezeigt werden. Wofür entscheidet sich das System?",
@@ -262,20 +290,22 @@
     "AP: Partitionstoleranz wird aufgegeben"
    ],
    "afb": 3,
-   "m": "Netzstörungen lassen sich nicht ausschließen. Bei einer Störung wählt das System Konsistenz (CP) oder Verfügbarkeit (AP). Für Kontostände ist Konsistenz wichtiger.",
-   "thema": "2-1-cap"
+   "u": 2,
+   "thema": "Daten auswerten & verwalten",
+   "m": "Netzstörungen lassen sich nicht ausschließen. Dann muss das System zwischen Konsistenz (CP) und Verfügbarkeit (AP) wählen."
   },
   {
    "q": "Eisverkauf und Sonnenbrände steigen im Sommer gemeinsam. Welche Schlussfolgerung ist richtig?",
    "r": "Korrelation, aber keine nachgewiesene Kausalität",
    "f": [
     "Eis verursacht nachweislich Sonnenbrand",
-    "Sonnenbrand verursacht nachweislich Eiskauf",
+    "Sonnenbrand verursacht nachweislich den Kauf von Eis",
     "kein Zusammenhang wegen Sampling Bias"
    ],
    "afb": 3,
-   "m": "Beides steigt gemeinsam, weil eine dritte Größe (Sonne, Wärme) wirkt. Eine Korrelation allein beweist keine Ursache.",
-   "thema": "3-14-iug"
+   "u": 2,
+   "thema": "Daten auswerten & verwalten",
+   "m": "Beides steigt gemeinsam, weil eine dritte Größe (Sonne, Wärme) wirkt. Eine Korrelation allein beweist keine Ursache."
   },
   {
    "q": "Für eine Auswertung der Lieblingsfächer werden auch Namen und E-Mail-Adressen erhoben. Wie ist das zu beurteilen?",
@@ -286,107 +316,347 @@
     "Es verstößt nur gegen die Archivierung"
    ],
    "afb": 3,
-   "m": "Datenminimierung: nur erheben, was die Fragestellung braucht. Für eine Auswertung braucht man Namen fast nie, man anonymisiert sie.",
-   "thema": "3-9-data-life-cycle-csv"
-  }
- ],
- "code": [
-  {
-   "f": "zaehle",
-   "a": "Schreibe zaehle(werte), die eine Liste von Texten erhält und ein Dictionary zurückgibt: Schlüssel ist jeder vorkommende Wert, Wert ist seine Anzahl (wie GROUP BY mit COUNT).",
-   "s": "def zaehle(werte):\n    # dein Code\n    return {}\n",
-   "t": [
-    [
-     "zaehle(['a', 'b', 'a'])",
-     "{'a': 2, 'b': 1}"
-    ],
-    [
-     "zaehle(['10A', '10A', '10A'])",
-     "{'10A': 3}"
-    ],
-    [
-     "zaehle(['x', 'y', 'z', 'y'])",
-     "{'x': 1, 'y': 2, 'z': 1}"
-    ],
-    [
-     "zaehle([])",
-     "{}"
-    ]
-   ],
-   "h": [
-    "Lege ein leeres Dictionary als Zähler an und gehe die Liste mit einer Schleife durch.",
-    "Ist der Wert schon ein Schlüssel (w in zaehler), erhöhe um 1, sonst setze zaehler[w] = 1."
-   ],
-   "l": "def zaehle(werte):\n    zaehler = {}\n    for w in werte:\n        if w in zaehler:\n            zaehler[w] = zaehler[w] + 1\n        else:\n            zaehler[w] = 1\n    return zaehler\n"
+   "u": 2,
+   "thema": "Daten auswerten & verwalten",
+   "m": "Datenminimierung: nur erheben, was die Fragestellung braucht. Für eine Auswertung braucht man Namen fast nie, man anonymisiert sie."
   },
   {
-   "f": "bereinige",
-   "a": "Schreibe bereinige(noten): Die Liste enthält Noten, aber auch fehlende Werte (None) und Tippfehler außerhalb von 1 bis 6. Gib eine neue Liste nur mit den gültigen Noten in der ursprünglichen Reihenfolge zurück.",
-   "s": "def bereinige(noten):\n    # dein Code\n    return noten\n",
-   "t": [
-    [
-     "bereinige([2, None, 7, 3, 0])",
-     "[2, 3]"
-    ],
-    [
-     "bereinige([1, 6, 4])",
-     "[1, 6, 4]"
-    ],
-    [
-     "bereinige([None, None])",
-     "[]"
-    ],
-    [
-     "bereinige([])",
-     "[]"
-    ],
-    [
-     "bereinige([5, 66, 1, -2])",
-     "[5, 1]"
-    ]
+   "q": "Was ist ein Fremdschlüssel?",
+   "r": "Ein Attribut, das auf den Primärschlüssel einer anderen Tabelle verweist",
+   "f": [
+    "Ein zweiter Primärschlüssel in derselben Tabelle",
+    "Ein verschlüsselter Schlüssel für den Datenbankzugriff",
+    "Ein Attribut, das niemals leer sein darf"
    ],
-   "h": [
-    "Lege eine leere Ergebnisliste an und übernimm in der Schleife nur passende Werte mit append.",
-    "Prüfe zuerst n != None und erst danach 1 <= n <= 6, sonst vergleichst du None mit einer Zahl."
-   ],
-   "l": "def bereinige(noten):\n    gueltig = []\n    for n in noten:\n        if n != None and 1 <= n <= 6:\n            gueltig.append(n)\n    return gueltig\n"
+   "afb": 1,
+   "u": 0,
+   "thema": "Datenmodellierung",
+   "m": "Ein Fremdschlüssel verweist auf den Primärschlüssel einer anderen Tabelle. So werden Tabellen miteinander verknüpft."
   },
   {
-   "f": "schnitt_pro_klasse",
-   "a": "Schreibe schnitt_pro_klasse(daten): daten ist eine Liste von Dictionaries mit den Schlüsseln 'klasse' und 'note'. Gib ein Dictionary zurück, das jeder Klasse den Notendurchschnitt zuordnet (wie AVG mit GROUP BY).",
-   "s": "def schnitt_pro_klasse(daten):\n    # dein Code\n    return {}\n",
-   "t": [
-    [
-     "schnitt_pro_klasse([{'klasse': '11a', 'note': 2}, {'klasse': '11a', 'note': 3}, {'klasse': '11b', 'note': 1}])",
-     "{'11a': 2.5, '11b': 1.0}"
-    ],
-    [
-     "schnitt_pro_klasse([{'klasse': '12', 'note': 4}])",
-     "{'12': 4.0}"
-    ],
-    [
-     "schnitt_pro_klasse([])",
-     "{}"
-    ],
-    [
-     "schnitt_pro_klasse([{'klasse': 'x', 'note': 1}, {'klasse': 'y', 'note': 2}, {'klasse': 'x', 'note': 2}, {'klasse': 'x', 'note': 3}])",
-     "{'x': 2.0, 'y': 2.0}"
-    ]
+   "q": "Welcher SQL-Befehl liest Daten aus einer Tabelle?",
+   "r": "SELECT",
+   "f": [
+    "INSERT",
+    "UPDATE",
+    "DELETE"
    ],
-   "h": [
-    "Sammle in zwei Dictionaries pro Klasse die Summe der Noten und die Anzahl.",
-    "Am Ende: für jede Klasse k in summe: ergebnis[k] = summe[k] / anzahl[k]."
+   "afb": 1,
+   "u": 1,
+   "thema": "SQL",
+   "m": "CRUD in SQL: INSERT legt an, SELECT liest, UPDATE ändert, DELETE löscht."
+  },
+  {
+   "q": "Was ist eine Entität im Entity-Relationship-Modell?",
+   "r": "Ein Objekt der realen Welt, über das Daten gespeichert werden",
+   "f": [
+    "Eine Verbindung zwischen zwei Tabellen",
+    "Eine einzelne Spalte einer Tabelle",
+    "Ein Befehl zum Abfragen von Daten"
    ],
-   "l": "def schnitt_pro_klasse(daten):\n    summe = {}\n    anzahl = {}\n    for d in daten:\n        k = d['klasse']\n        if k in summe:\n            summe[k] = summe[k] + d['note']\n            anzahl[k] = anzahl[k] + 1\n        else:\n            summe[k] = d['note']\n            anzahl[k] = 1\n    ergebnis = {}\n    for k in summe:\n        ergebnis[k] = summe[k] / anzahl[k]\n    return ergebnis\n"
+   "afb": 1,
+   "u": 0,
+   "thema": "Datenmodellierung",
+   "m": "Eine Entität ist z. B. ein Schüler oder ein Buch. Gleichartige Entitäten bilden einen Entitätstyp, im ERM ein Rechteck."
+  },
+  {
+   "q": "Was ist Redundanz in einer Datenbank?",
+   "r": "Dieselbe Information ist mehrfach gespeichert",
+   "f": [
+    "Ein Wert fehlt in einer Spalte",
+    "Zwei Tabellen haben denselben Namen",
+    "Eine Spalte enthält nur Zahlen"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Datenmodellierung",
+   "m": "Redundanz heißt mehrfache Speicherung derselben Information. Sie führt zu Anomalien und wird durch Normalisierung abgebaut."
+  },
+  {
+   "q": "Was bedeutet der Eintrag NULL in einer Datenbank?",
+   "r": "Der Wert fehlt oder ist unbekannt",
+   "f": [
+    "Der Wert ist die Zahl 0",
+    "Der Wert ist ein leerer Text",
+    "Der Datensatz wurde gelöscht"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "SQL",
+   "m": "NULL steht für einen fehlenden Wert. Er ist weder 0 noch leerer Text und wird mit IS NULL statt mit = geprüft."
+  },
+  {
+   "q": "SELECT Name FROM Schueler WHERE Alter >= 16 AND Klasse = '11a'. Wer erscheint im Ergebnis?",
+   "r": "Alle aus der 11a, die mindestens 16 sind",
+   "f": [
+    "Alle aus der 11a und zusätzlich alle ab 16",
+    "Alle aus der 11a, die jünger als 16 sind",
+    "Alle Schüler, die genau 16 Jahre alt sind"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "SQL",
+   "m": "AND verlangt, dass beide Bedingungen erfüllt sind. Mit OR würde schon eine der beiden reichen."
+  },
+  {
+   "q": "Die Spalte Note enthält 1, 2, 2, 3 und 5. Was liefert SELECT AVG(Note)?",
+   "r": "2,6",
+   "f": [
+    "2",
+    "3",
+    "13"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "SQL",
+   "m": "AVG berechnet den Mittelwert: (1 + 2 + 2 + 3 + 5) / 5 = 13 / 5 = 2,6. SUM würde 13 liefern."
+  },
+  {
+   "q": "Welcher Zusatz sortiert das Ergebnis absteigend nach Punkten?",
+   "r": "ORDER BY Punkte DESC",
+   "f": [
+    "ORDER BY Punkte ASC",
+    "GROUP BY Punkte DESC",
+    "SORT BY Punkte DOWN"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "SQL",
+   "m": "ORDER BY sortiert das Ergebnis: ASC aufsteigend (Standard), DESC absteigend. GROUP BY bildet dagegen Gruppen."
+  },
+  {
+   "q": "Tabelle A hat 4 Zeilen, Tabelle B hat 5 Zeilen. Wie viele Zeilen liefert SELECT * FROM A, B ohne WHERE?",
+   "r": "20",
+   "f": [
+    "9",
+    "5",
+    "4"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "SQL",
+   "m": "Ohne Bedingung entsteht das Kreuzprodukt: Jede Zeile von A wird mit jeder Zeile von B kombiniert, also 4 · 5 = 20."
+  },
+  {
+   "q": "Welcher Befehl erhöht den Preis aller Artikel der Kategorie Obst um 10 %?",
+   "r": "UPDATE Artikel SET Preis = Preis * 1.1 WHERE Kategorie = 'Obst'",
+   "f": [
+    "UPDATE Artikel SET Preis = 1.1 WHERE Kategorie = 'Obst'",
+    "SELECT Preis * 1.1 AS Preis FROM Artikel WHERE Kategorie = 'Obst'",
+    "UPDATE Artikel SET Preis = Preis * 1.1"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "SQL",
+   "m": "UPDATE ändert vorhandene Zeilen, SET gibt den neuen Wert an, WHERE begrenzt die Zeilen. SELECT würde nur anzeigen."
+  },
+  {
+   "q": "Schüler wählen mehrere Kurse, ein Kurs hat viele Schüler. Wie setzt man das relational um?",
+   "r": "Mit einer Verbindungstabelle aus beiden Schlüsseln",
+   "f": [
+    "Mit einem Fremdschlüssel in der Tabelle Kurs",
+    "Mit einem Fremdschlüssel direkt in der Tabelle Schüler",
+    "Mit einer Liste von Kursen in einer Zelle"
+   ],
+   "afb": 2,
+   "u": 0,
+   "thema": "Datenmodellierung",
+   "m": "Eine m:n-Beziehung wird eine eigene Relation. Ihr Schlüssel setzt sich aus den Primärschlüsseln beider Seiten zusammen."
+  },
+  {
+   "q": "Eine Tabelle speichert bei jeder Bestellung Name und Adresse des Kunden erneut. Was droht, wenn ein Kunde umzieht?",
+   "r": "Änderungsanomalie: Die Adresse muss überall geändert werden",
+   "f": [
+    "Löschanomalie: Alle Bestellungen verschwinden",
+    "Einfügeanomalie: Neue Kunden sind unmöglich",
+    "Kein Problem, die Daten sind ja vollständig"
+   ],
+   "afb": 3,
+   "u": 0,
+   "thema": "Datenmodellierung",
+   "m": "Redundante Daten muss man an vielen Stellen ändern. Vergisst man eine, widersprechen sich die Daten: eine Änderungsanomalie."
+  },
+  {
+   "q": "Ein Webshop speichert Warenkörbe, die nur über eine Sitzungs-ID abgerufen werden. Welches Datenbankmodell passt am besten?",
+   "r": "Key-Value-Datenbank, Zugriff nur über den Schlüssel",
+   "f": [
+    "Graph-Datenbank, da Warenkörbe vernetzt sind",
+    "Relationale Datenbank mit vielen JOINs",
+    "Dokumentenorientiert, da sie gezielt nach Inhalten sucht"
+   ],
+   "afb": 3,
+   "u": 2,
+   "thema": "Daten auswerten & verwalten",
+   "m": "Key-Value-Datenbanken greifen nur über den Schlüssel zu und sind dadurch sehr schnell. Nach Inhalten suchen können sie nicht."
+  },
+  {
+   "q": "Eine Umfrage zur Internetnutzung älterer Menschen wird nur online verteilt. Wie ist das Ergebnis zu beurteilen?",
+   "r": "Verzerrt, wer offline ist, fehlt (Sampling Bias)",
+   "f": [
+    "Repräsentativ, online erreicht man alle",
+    "Verzerrt durch eine falsche Messmethode",
+    "Unverzerrt, solange viele teilnehmen"
+   ],
+   "afb": 3,
+   "u": 2,
+   "thema": "Daten auswerten & verwalten",
+   "m": "Sampling Bias: Die Stichprobe ist nicht repräsentativ. Mehr Teilnehmende helfen nicht, wenn eine Gruppe systematisch fehlt."
+  },
+  {
+   "q": "Bei einer Überweisung stürzt der Server nach der Abbuchung, aber vor der Gutschrift ab. Was stellt die Datenbank sicher?",
+   "r": "Atomarität: Die Abbuchung wird zurückgenommen",
+   "f": [
+    "Dauerhaftigkeit: Die Abbuchung bleibt bestehen",
+    "Konsistenz: Das Geld wird doppelt gutgeschrieben",
+    "Isolation: Die Gutschrift folgt später von selbst"
+   ],
+   "afb": 3,
+   "u": 2,
+   "thema": "Daten auswerten & verwalten",
+   "m": "Eine Transaktion läuft ganz oder gar nicht. Bricht sie ab, werden alle bisherigen Änderungen zurückgerollt."
+  },
+  {
+   "q": "Eine Lehrkraft verwaltet alle Noten in einer großen Tabellenkalkulation. Was spricht für eine relationale Datenbank?",
+   "r": "Schlüssel verhindern Widersprüche, mehrere können zugleich arbeiten",
+   "f": [
+    "Tabellenkalkulationen können keine Zahlen speichern",
+    "Datenbanken brauchen keinerlei Struktur",
+    "Eine Datenbank berechnet Noten selbst"
+   ],
+   "afb": 3,
+   "u": 0,
+   "thema": "Datenmodellierung",
+   "m": "Ein DBMS prüft Schlüssel und Datentypen, regelt gleichzeitigen Zugriff und vermeidet Redundanz durch Normalisierung."
+  },
+  {
+   "q": "Eine App zählt Schritte nur, wenn das Handy in der Hosentasche steckt. Welcher Fehler droht in der Auswertung?",
+   "r": "Measurement Bias: Schritte werden zu wenig gezählt",
+   "f": [
+    "Sampling Bias: zu wenige Personen befragt",
+    "Kein Fehler, Sensoren messen immer exakt",
+    "Eine Löschanomalie in der Datenbank"
+   ],
+   "afb": 3,
+   "u": 2,
+   "thema": "Daten auswerten & verwalten",
+   "m": "Measurement Bias: Die Messmethode verzerrt die Daten systematisch. Mehr Daten helfen dann nicht, nur eine bessere Messung."
+  },
+  {
+   "q": "Produkte eines Onlineshops haben sehr verschiedene Eigenschaften (Schuhe: Größe, Laptops: Prozessor). Welches Modell passt?",
+   "r": "Dokumentenorientierte Datenbank ohne festes Schema",
+   "f": [
+    "Key-Value-Datenbank mit schneller Suche nach Inhalten",
+    "Relationale Tabelle mit hunderten leeren Spalten",
+    "Graph-Datenbank, da Produkte vernetzt sind"
+   ],
+   "afb": 3,
+   "u": 2,
+   "thema": "Daten auswerten & verwalten",
+   "m": "Dokumentenorientierte Datenbanken erlauben je Dokument andere Felder. Dafür prüft die Datenbank die Struktur nicht mehr."
+  },
+  {
+   "q": "In einer CSV-Datei steht das Alter einmal als 17, einmal als „siebzehn“ und einmal gar nicht. Was ist vor der Auswertung nötig?",
+   "r": "Bereinigen: Werte vereinheitlichen, Lücken behandeln",
+   "f": [
+    "Nichts, Python erkennt jede Schreibweise",
+    "Die ganze Datei löschen und neu erheben",
+    "Die Spalte einfach als Text mitteln"
+   ],
+   "afb": 3,
+   "u": 2,
+   "thema": "Daten auswerten & verwalten",
+   "m": "Rohdaten sind oft uneinheitlich oder lückenhaft. Erst nach dem Bereinigen liefern Auswertungen verlässliche Ergebnisse."
+  },
+  {
+   "q": "Für eine Studie werden Namen durch Nummern ersetzt, eine Zuordnungsliste bleibt erhalten. Wie ist das einzuordnen?",
+   "r": "Pseudonymisiert, die Personen bleiben zuordenbar",
+   "f": [
+    "Anonymisiert, die Namen sind ja entfernt",
+    "Verschlüsselt nach dem AES-Verfahren",
+    "Normalisiert nach der 3. Normalform"
+   ],
+   "afb": 3,
+   "u": 2,
+   "thema": "Daten auswerten & verwalten",
+   "m": "Pseudonymisierte Daten bleiben personenbezogen, solange die Zuordnung existiert. Anonym sind sie erst ohne jede Rückführung."
+  },
+  {
+   "q": "Welche SQL-Klausel filtert Zeilen nach einer Bedingung?",
+   "r": "WHERE",
+   "f": [
+    "FROM",
+    "ORDER BY",
+    "SELECT"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "SQL",
+   "m": "WHERE filtert Zeilen: Nur Zeilen, die die Bedingung erfüllen, kommen ins Ergebnis."
+  },
+  {
+   "q": "Welcher SQL-Befehl fügt eine neue Zeile in eine Tabelle ein?",
+   "r": "INSERT INTO",
+   "f": [
+    "ADD ROW",
+    "UPDATE",
+    "CREATE TABLE"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "SQL",
+   "m": "INSERT INTO fügt Zeilen ein, UPDATE ändert vorhandene, DELETE löscht sie, SELECT liest sie."
+  },
+  {
+   "q": "Was zählt die Aggregatfunktion COUNT(*)?",
+   "r": "Die Anzahl der Zeilen",
+   "f": [
+    "Die Summe aller Werte",
+    "Die Anzahl der Spalten",
+    "Den größten Wert"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "SQL",
+   "m": "COUNT(*) zählt Zeilen. SUM addiert, AVG bildet den Mittelwert, MIN und MAX liefern den kleinsten und größten Wert."
+  },
+  {
+   "q": "Was bewirkt DISTINCT in SELECT DISTINCT Ort FROM Kunde?",
+   "r": "Jeder Ort erscheint nur einmal",
+   "f": [
+    "Die Orte werden alphabetisch sortiert",
+    "Nur der erste Ort wird angezeigt",
+    "Leere Orte werden gelöscht"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "SQL",
+   "m": "DISTINCT entfernt doppelte Zeilen aus dem Ergebnis. Die Tabelle selbst bleibt unverändert."
+  },
+  {
+   "q": "Welches Dateiformat speichert Tabellendaten als Text, mit einem Trennzeichen zwischen den Werten?",
+   "r": "CSV",
+   "f": [
+    "JSON",
+    "PDF",
+    "PNG"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Daten auswerten & verwalten",
+   "m": "CSV (comma-separated values): eine Zeile pro Datensatz, die Werte durch Komma oder Semikolon getrennt."
+  },
+  {
+   "q": "Was sind personenbezogene Daten?",
+   "r": "Angaben, die sich einer bestimmten Person zuordnen lassen",
+   "f": [
+    "Alle Daten, die auf einem privaten Gerät gespeichert sind",
+    "Nur Daten, die jemand selbst veröffentlicht hat",
+    "Daten, die ein Programm über sich selbst speichert"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Daten auswerten & verwalten",
+   "m": "Personenbezogen sind Daten, die sich auf eine bestimmbare Person beziehen, z. B. Name, Adresse, Noten. Die DSGVO schützt sie."
   }
- ],
- "hueter": {
-  "name": "Tabulara, Hüterin der Relationen",
-  "zeilen": [
-   "In meinem Reich hat jedes Wesen einen Primärschlüssel. Doppelgänger werfe ich schon beim INSERT hinaus.",
-   "Früher stand mein Wohnort dreimal im Buch. Seit der dritten Normalform streite ich nicht mehr mit mir selbst.",
-   "Wer bei mir DELETE ohne WHERE ruft, darf danach die ganze Bibliothek neu schreiben.",
-   "Bei Sturm im Netz wähle ich Konsistenz. Lieber schweige ich, als dir einen veralteten Wert zu nennen."
-  ]
- }
+ ]
 }

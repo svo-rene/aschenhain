@@ -1,5 +1,12 @@
 {
  "lb": "lb7-rechnernetze",
+ "thema": "Rechnernetze",
+ "hinweis": "Erzeugt aus data.js mit tools/export-content.js. Nicht von Hand ändern.",
+ "unterthemen": [
+  "Aufbau & Geräte",
+  "IP-Adressen & Subnetze",
+  "Protokolle & Dienste"
+ ],
  "fragen": [
   {
    "q": "Wie viele Bit hat eine MAC-Adresse?",
@@ -10,8 +17,9 @@
     "128 Bit"
    ],
    "afb": 1,
-   "m": "Eine MAC-Adresse hat 48 Bit und gilt nur im lokalen Netz bis zum nächsten Router. IPv4-Adressen haben 32 Bit, IPv6-Adressen 128 Bit.",
-   "thema": "7-4-netzzugangsschicht"
+   "u": 0,
+   "thema": "Aufbau & Geräte",
+   "m": "Eine MAC-Adresse hat 48 Bit und gilt nur im lokalen Netz bis zum nächsten Router. IPv4-Adressen haben 32 Bit, IPv6-Adressen 128 Bit."
   },
   {
    "q": "Was beschreibt die physische Topologie eines Netzes?",
@@ -22,32 +30,35 @@
     "Die Reihenfolge der Schichten im Modell"
    ],
    "afb": 1,
-   "m": "Physische Topologie: tatsächliche Verkabelung und Anordnung (Bus, Stern, Ring …). Logische Topologie: der Weg der Daten durch das Netz.",
-   "thema": "7-1-topologien"
+   "u": 0,
+   "thema": "Aufbau & Geräte",
+   "m": "Physische Topologie: tatsächliche Verkabelung und Anordnung (Bus, Stern, Ring …). Logische Topologie: der Weg der Daten durch das Netz."
   },
   {
    "q": "Was kennzeichnet ein Peer-to-Peer-Netz?",
    "r": "Alle Teilnehmenden bieten Dienste an und nutzen sie",
    "f": [
-    "Ein zentraler Server stellt alle Dienste bereit",
+    "Ein zentraler Server stellt alle Dienste für die Clients bereit",
     "Clients fordern Daten nur beim Server an",
     "Ein externer Anbieter stellt Ressourcen bereit"
    ],
    "afb": 1,
-   "m": "Bei P2P sind alle gleichwertig, kommunizieren direkt und sind Anbieter und Nutzer zugleich. Beim Client-Server-Modell stellt der Server die Dienste bereit.",
-   "thema": "7-2-vermittlung-dienste"
+   "u": 0,
+   "thema": "Aufbau & Geräte",
+   "m": "Bei P2P sind alle gleichwertig, kommunizieren direkt und sind Anbieter und Nutzer zugleich. Beim Client-Server-Modell stellt der Server die Dienste bereit."
   },
   {
    "q": "Was ist das Standard-Gateway eines Hosts?",
    "r": "Der Router für Ziele außerhalb des eigenen Netzes",
    "f": [
-    "Der Switch, an dem der Host angeschlossen ist",
+    "Der Switch, an dem der Host direkt angeschlossen ist",
     "Der DNS-Server, der Namen auflöst",
     "Der DHCP-Server, der Adressen vergibt"
    ],
    "afb": 1,
-   "m": "Liegt das Ziel außerhalb des eigenen Netzes, schickt der Host das Paket an sein Standard-Gateway, also an den Router im eigenen Netz.",
-   "thema": "7-5-ip-adressierung-routing"
+   "u": 1,
+   "thema": "IP-Adressen & Subnetze",
+   "m": "Liegt das Ziel außerhalb des eigenen Netzes, schickt der Host das Paket an sein Standard-Gateway, also an den Router im eigenen Netz."
   },
   {
    "q": "Wofür steht DORA beim DHCP?",
@@ -58,20 +69,22 @@
     "Domain, Offer, Request, Address"
    ],
    "afb": 1,
-   "m": "DHCP läuft in vier Nachrichten ab: Discover, Offer, Request, Acknowledgement. Offer und Acknowledgement kommen vom Server und enthalten die Konfiguration.",
-   "thema": "7-7-dhcp"
+   "u": 2,
+   "thema": "Protokolle & Dienste",
+   "m": "DHCP läuft in vier Nachrichten ab: Discover, Offer, Request, Acknowledgement. Offer und Acknowledgement kommen vom Server und enthalten die Konfiguration."
   },
   {
    "q": "Was kennzeichnet UDP?",
    "r": "Verbindungslos, ohne Bestätigung und Wiederholung",
    "f": [
-    "Verbindungsorientiert mit Drei-Wege-Handshake",
+    "Verbindungsorientiert mit einem Drei-Wege-Handshake",
     "Verbindungslos, aber mit fester Reihenfolge",
     "Verschlüsselt und mit Bestätigungen"
    ],
    "afb": 1,
-   "m": "UDP ist verbindungslos und schlank: keine Bestätigung, kein erneutes Senden. TCP baut mit dem Drei-Wege-Handshake eine zuverlässige Verbindung auf.",
-   "thema": "7-9-tcp-udp"
+   "u": 2,
+   "thema": "Protokolle & Dienste",
+   "m": "UDP ist verbindungslos und schlank: keine Bestätigung, kein erneutes Senden. TCP baut mit dem Drei-Wege-Handshake eine zuverlässige Verbindung auf."
   },
   {
    "q": "Welche Schichten hat das TCP/IP-Modell, von oben nach unten?",
@@ -82,8 +95,9 @@
     "Anwendung, Sitzung, Internet, Netzzugang"
    ],
    "afb": 1,
-   "m": "Das TCP/IP-Modell hat vier Schichten: Anwendungs-, Transport-, Internet- und Netzzugangsschicht. Das OSI-Modell hat sieben Schichten.",
-   "thema": "7-3-schichtenmodelle"
+   "u": 2,
+   "thema": "Protokolle & Dienste",
+   "m": "Das TCP/IP-Modell hat vier Schichten: Anwendungs-, Transport-, Internet- und Netzzugangsschicht. Das OSI-Modell hat sieben Schichten."
   },
   {
    "q": "Welches Protokoll lässt E-Mails auf dem Server und synchronisiert alle Geräte?",
@@ -94,20 +108,22 @@
     "HTTP"
    ],
    "afb": 1,
-   "m": "SMTP versendet E-Mails. POP3 lädt sie herunter (meist mit Löschen auf dem Server), IMAP lässt sie auf dem Server und synchronisiert alle Geräte.",
-   "thema": "7-10-anwendungsschicht-protokolle"
+   "u": 2,
+   "thema": "Protokolle & Dienste",
+   "m": "SMTP versendet E-Mails. POP3 lädt sie herunter (meist mit Löschen auf dem Server), IMAP lässt sie auf dem Server und synchronisiert alle Geräte."
   },
   {
    "q": "Was adressiert ein Port in der Transportschicht?",
    "r": "Einen Dienst bzw. Prozess auf einem Host",
    "f": [
     "Einen Rechner im lokalen Netz",
-    "Ein Subnetz innerhalb des Internets",
+    "Ein Subnetz innerhalb des gesamten Internets",
     "Eine Netzwerkkarte über ihre MAC"
    ],
    "afb": 1,
-   "m": "Die IP-Adresse bestimmt den Rechner, der Port das Programm darauf, z. B. Port 443 für HTTPS.",
-   "thema": "7-9-tcp-udp"
+   "u": 2,
+   "thema": "Protokolle & Dienste",
+   "m": "Die IP-Adresse bestimmt den Rechner, der Port das Programm darauf, z. B. Port 443 für HTTPS."
   },
   {
    "q": "Welches Vermittlungsprinzip nutzt das Internet?",
@@ -118,8 +134,9 @@
     "Leitungsvermittlung nach dem Datagrammprinzip"
    ],
    "afb": 1,
-   "m": "Leitungsvermittlung reserviert einen Kanal für die ganze Verbindung. Das Internet nutzt Paketvermittlung: Jedes Datagramm wird unabhängig zugestellt.",
-   "thema": "7-2-vermittlung-dienste"
+   "u": 0,
+   "thema": "Aufbau & Geräte",
+   "m": "Leitungsvermittlung reserviert einen Kanal für die ganze Verbindung. Das Internet nutzt Paketvermittlung: Jedes Datagramm wird unabhängig zugestellt."
   },
   {
    "q": "Wie viele nutzbare Hostadressen hat ein Subnetz mit der Präfixlänge /26?",
@@ -130,8 +147,9 @@
     "126"
    ],
    "afb": 2,
-   "m": "Bei /26 bleiben 32 − 26 = 6 Bit Hostanteil, also 2^6 = 64 Adressen. Netz- und Broadcast-Adresse fallen weg: 62 nutzbare.",
-   "thema": "7-6-subnetting-cidr"
+   "u": 1,
+   "thema": "IP-Adressen & Subnetze",
+   "m": "Bei /26 bleiben 32 − 26 = 6 Bit Hostanteil, also 2^6 = 64 Adressen. Netz- und Broadcast-Adresse fallen weg: 62 nutzbare."
   },
   {
    "q": "Welche Netzadresse gehört zu 192.168.5.77/26?",
@@ -142,8 +160,9 @@
     "192.168.5.32"
    ],
    "afb": 2,
-   "m": "Netzadresse = IP AND Maske. /26 heißt Maske 255.255.255.192, Blöcke zu 64 Adressen. 77 liegt im Block 64 bis 127, also 192.168.5.64.",
-   "thema": "7-6-subnetting-cidr"
+   "u": 1,
+   "thema": "IP-Adressen & Subnetze",
+   "m": "Netzadresse = IP AND Maske. /26 heißt Maske 255.255.255.192, Blöcke zu 64 Adressen. 77 liegt im Block 64 bis 127, also 192.168.5.64."
   },
   {
    "q": "Host 192.168.0.10/24 sendet ein Paket an 192.168.1.20. Wohin schickt er es zuerst?",
@@ -154,8 +173,9 @@
     "Per Broadcast an alle Hosts im Netz"
    ],
    "afb": 2,
-   "m": "Mit /24 vergleicht der Host die ersten drei Byte: 192.168.0 ≠ 192.168.1. Das Ziel liegt außerhalb, also geht das Paket an das Standard-Gateway.",
-   "thema": "7-13-filius-gateway"
+   "u": 1,
+   "thema": "IP-Adressen & Subnetze",
+   "m": "Mit /24 vergleicht der Host die ersten drei Byte: 192.168.0 ≠ 192.168.1. Das Ziel liegt außerhalb, also geht das Paket an das Standard-Gateway."
   },
   {
    "q": "Routingtabelle: 10.0.0.0/8 → R1, 10.1.0.0/16 → R2, 0.0.0.0/0 → R3. Wohin geht ein Paket an 10.1.2.3?",
@@ -166,8 +186,9 @@
     "An alle drei Router"
    ],
    "afb": 2,
-   "m": "Longest-Prefix-Match: Passen mehrere Einträge, gilt der mit dem längsten Präfix, hier /16. Die Default-Route 0.0.0.0/0 greift nur, wenn nichts Genaueres passt.",
-   "thema": "7-5-ip-adressierung-routing"
+   "u": 1,
+   "thema": "IP-Adressen & Subnetze",
+   "m": "Longest-Prefix-Match: Passen mehrere Einträge, gilt der mit dem längsten Präfix, hier /16. Die Default-Route 0.0.0.0/0 greift nur, wenn nichts Genaueres passt."
   },
   {
    "q": "Ein Switch kennt die Ziel-MAC-Adresse eines Frames noch nicht. Was tut er?",
@@ -178,8 +199,9 @@
     "Er schickt den Frame zum Absender zurück"
    ],
    "afb": 2,
-   "m": "Ein Switch lernt aus Quell-MAC-Adressen, wo welches Gerät hängt. Unbekannte Ziele und Broadcasts flutet er an alle Ports.",
-   "thema": "7-4-netzzugangsschicht"
+   "u": 0,
+   "thema": "Aufbau & Geräte",
+   "m": "Ein Switch lernt aus Quell-MAC-Adressen, wo welches Gerät hängt. Unbekannte Ziele und Broadcasts flutet er an alle Ports."
   },
   {
    "q": "Eine HTTP-Anfrage wird gesendet. Welcher Header steht im fertigen Frame ganz außen?",
@@ -190,8 +212,9 @@
     "Der IP-Header der Internetschicht"
    ],
    "afb": 2,
-   "m": "Kapselung: Jede Schicht fügt den Daten der Schicht darüber ihren Header hinzu. Die unterste Schicht kommt zuletzt und steht daher außen.",
-   "thema": "7-3-schichtenmodelle"
+   "u": 2,
+   "thema": "Protokolle & Dienste",
+   "m": "Kapselung: Jede Schicht fügt den Daten der Schicht darüber ihren Header hinzu. Die unterste Schicht kommt zuletzt und steht daher außen."
   },
   {
    "q": "In welcher Reihenfolge verläuft die Namensauflösung für www.schule.de?",
@@ -202,8 +225,9 @@
     "Root → Nameserver von schule.de → .de"
    ],
    "afb": 2,
-   "m": "DNS ist hierarchisch: von der Root über die Top-Level-Domain .de bis zum autoritativen Nameserver der Domain. Resolver speichern Antworten für die TTL.",
-   "thema": "7-8-dns"
+   "u": 2,
+   "thema": "Protokolle & Dienste",
+   "m": "DNS ist hierarchisch: von der Root über die Top-Level-Domain .de bis zum autoritativen Nameserver der Domain. Resolver speichern Antworten für die TTL."
   },
   {
    "q": "Ein Browser ruft eine Seite per HTTPS auf. Welcher Zielport wird standardmäßig verwendet?",
@@ -214,8 +238,9 @@
     "25"
    ],
    "afb": 2,
-   "m": "HTTPS nutzt Port 443, HTTP Port 80, DNS Port 53 und SMTP Port 25. Der Port legt fest, welcher Dienst auf dem Server antwortet.",
-   "thema": "7-10-anwendungsschicht-protokolle"
+   "u": 2,
+   "thema": "Protokolle & Dienste",
+   "m": "HTTPS nutzt Port 443, HTTP Port 80, DNS Port 53 und SMTP Port 25. Der Port legt fest, welcher Dienst auf dem Server antwortet."
   },
   {
    "q": "Wie viele nutzbare Hostadressen hat ein Transfernetz mit der Maske 255.255.255.252?",
@@ -226,8 +251,9 @@
     "6"
    ],
    "afb": 2,
-   "m": "255.255.255.252 entspricht /30: 2 Bit Hostanteil, also 4 Adressen. Ohne Netz- und Broadcast-Adresse bleiben genau 2 – eine pro Router.",
-   "thema": "7-14-filius-routingtabelle"
+   "u": 1,
+   "thema": "IP-Adressen & Subnetze",
+   "m": "255.255.255.252 entspricht /30: 2 Bit Hostanteil, also 4 Adressen. Ohne Netz- und Broadcast-Adresse bleiben genau 2 – eine pro Router."
   },
   {
    "q": "Zwei Firmenstandorte 20 km entfernt sollen mit sehr hoher Datenrate verbunden werden. Was ist die beste Wahl?",
@@ -238,8 +264,9 @@
     "Mobilfunk"
    ],
    "afb": 3,
-   "m": "Glasfaser ist die bevorzugte Wahl für große Datenmengen über weite Strecken. Funk passt für mobile Geräte, teilt sich aber die Datenrate.",
-   "thema": "7-1-topologien"
+   "u": 0,
+   "thema": "Aufbau & Geräte",
+   "m": "Glasfaser ist die bevorzugte Wahl für große Datenmengen über weite Strecken. Funk passt für mobile Geräte, teilt sich aber die Datenrate."
   },
   {
    "q": "Für ein Live-Videotelefonat ist Tempo wichtiger als jedes einzelne Paket. Welches Protokoll passt besser?",
@@ -247,11 +274,12 @@
    "f": [
     "TCP, da es die Daten verschlüsselt",
     "TCP, da nur TCP Ports verwendet",
-    "UDP, da es die Reihenfolge garantiert"
+    "UDP, da es die richtige Reihenfolge garantiert"
    ],
    "afb": 3,
-   "m": "TCP sendet verlorene Daten erneut, das kostet Zeit. Bei Live-Video ist ein altes Bild nutzlos, daher passt das schlanke UDP besser.",
-   "thema": "7-9-tcp-udp"
+   "u": 2,
+   "thema": "Protokolle & Dienste",
+   "m": "TCP sendet verlorene Daten erneut, das kostet Zeit. Bei Live-Video ist ein altes Bild nutzlos, daher passt das schlanke UDP besser."
   },
   {
    "q": "Eine Schule will einen Messenger, bei dem kein Betreiber alle Daten sieht und kein Serverausfall alles stoppt. Was passt?",
@@ -262,8 +290,9 @@
     "Ein zentraler Dienst mit schnellerem Server"
    ],
    "afb": 3,
-   "m": "Ein zentraler Server ist ein Single Point of Failure, und der Betreiber sieht alle Daten. Dezentrale Dienste sind ausfallsicherer und oft datenschutzfreundlicher.",
-   "thema": "7-2-vermittlung-dienste"
+   "u": 0,
+   "thema": "Aufbau & Geräte",
+   "m": "Ein zentraler Server ist ein Single Point of Failure, und der Betreiber sieht alle Daten. Dezentrale Dienste vermeiden beides."
   },
   {
    "q": "Ein Paket läuft über drei Router zum Ziel. Was bleibt auf dem ganzen Weg gleich (ohne NAT)?",
@@ -274,8 +303,9 @@
     "Keine der beiden Adressen"
    ],
    "afb": 3,
-   "m": "Die IP-Adresse bleibt vom Sender bis zum Empfänger erhalten. Die MAC-Adresse gilt nur bis zum nächsten Router und wird bei jedem Abschnitt neu gesetzt.",
-   "thema": "7-5-ip-adressierung-routing"
+   "u": 1,
+   "thema": "IP-Adressen & Subnetze",
+   "m": "Die IP-Adresse bleibt vom Sender bis zum Empfänger erhalten. Die MAC-Adresse gilt nur bis zum nächsten Router und wird bei jedem Abschnitt neu gesetzt."
   },
   {
    "q": "Ein Subnetz braucht Adressen für 25 Geräte und das Gateway. Welche Präfixlänge ist der kleinste passende Block?",
@@ -286,111 +316,347 @@
     "/25"
    ],
    "afb": 3,
-   "m": "25 Geräte + Gateway + Netz- und Broadcast-Adresse = 28 Adressen. /28 hat nur 16, /27 hat 32 Adressen und reicht.",
-   "thema": "7-6-subnetting-cidr"
-  }
- ],
- "code": [
-  {
-   "f": "hosts",
-   "a": "Schreibe hosts(praefix). Gib die Anzahl der nutzbaren Hostadressen eines IPv4-Subnetzes mit der Präfixlänge praefix zurück (Netz- und Broadcast-Adresse abziehen). Du darfst annehmen, dass praefix höchstens 30 ist.",
-   "s": "def hosts(praefix):\n    # dein Code\n    return 0\n",
-   "t": [
-    [
-     "hosts(24)",
-     "254"
-    ],
-    [
-     "hosts(26)",
-     "62"
-    ],
-    [
-     "hosts(30)",
-     "2"
-    ],
-    [
-     "hosts(16)",
-     "65534"
-    ]
-   ],
-   "h": [
-    "Der Hostanteil hat 32 − praefix Bit. Damit gibt es 2 hoch (32 − praefix) Adressen.",
-    "Berechne 2 ** (32 - praefix) und ziehe 2 ab."
-   ],
-   "l": "def hosts(praefix):\n    adressen = 2 ** (32 - praefix)\n    return adressen - 2\n"
+   "u": 1,
+   "thema": "IP-Adressen & Subnetze",
+   "m": "25 Geräte + Gateway + Netz- und Broadcast-Adresse = 28 Adressen. /28 hat nur 16, /27 hat 32 Adressen und reicht."
   },
   {
-   "f": "maske",
-   "a": "Schreibe maske(praefix). Gib die Subnetzmaske zur Präfixlänge praefix (0 bis 32) als Text in Punktschreibweise zurück, z. B. maske(24) ergibt \"255.255.255.0\".",
-   "s": "def maske(praefix):\n    # dein Code\n    return \"\"\n",
-   "t": [
-    [
-     "maske(24)",
-     "\"255.255.255.0\""
-    ],
-    [
-     "maske(26)",
-     "\"255.255.255.192\""
-    ],
-    [
-     "maske(20)",
-     "\"255.255.240.0\""
-    ],
-    [
-     "maske(0)",
-     "\"0.0.0.0\""
-    ],
-    [
-     "maske(32)",
-     "\"255.255.255.255\""
-    ]
+   "q": "Welche Aufgabe hat ein DNS-Server?",
+   "r": "Er übersetzt Domainnamen in IP-Adressen",
+   "f": [
+    "Er vergibt IP-Adressen an neue Geräte",
+    "Er verbindet verschiedene Netze miteinander",
+    "Er verschlüsselt den gesamten Datenverkehr"
    ],
-   "h": [
-    "Betrachte die vier Bytes einzeln: Wie viele der praefix Einsen fallen in Byte i (0 bis 8)? Ein Byte mit n Einsen von links hat den Wert 256 - 2 ** (8 - n).",
-    "Für Byte i gilt n = min(max(praefix - 8 * i, 0), 8). Sammle die vier Werte mit str() in einer Liste und verbinde sie mit \".\".join(...)."
-   ],
-   "l": "def maske(praefix):\n    teile = []\n    for i in range(4):\n        n = min(max(praefix - 8 * i, 0), 8)\n        teile.append(str(256 - 2 ** (8 - n)))\n    return \".\".join(teile)\n"
+   "afb": 1,
+   "u": 2,
+   "thema": "Protokolle & Dienste",
+   "m": "DNS übersetzt Namen wie www.schule.de in IP-Adressen. Die Vergabe von Adressen übernimmt DHCP."
   },
   {
-   "f": "netzadresse",
-   "a": "Schreibe netzadresse(ip, praefix). ip ist eine IPv4-Adresse als Text. Gib die Netzadresse (IP-Adresse AND Subnetzmaske) als Text in Punktschreibweise zurück, z. B. netzadresse(\"192.168.5.77\", 26) ergibt \"192.168.5.64\".",
-   "s": "def netzadresse(ip, praefix):\n    teile = ip.split(\".\")\n    # dein Code\n    return ip\n",
-   "t": [
-    [
-     "netzadresse(\"192.168.5.77\", 26)",
-     "\"192.168.5.64\""
-    ],
-    [
-     "netzadresse(\"10.1.2.3\", 8)",
-     "\"10.0.0.0\""
-    ],
-    [
-     "netzadresse(\"172.16.200.9\", 20)",
-     "\"172.16.192.0\""
-    ],
-    [
-     "netzadresse(\"192.168.0.10\", 24)",
-     "\"192.168.0.0\""
-    ],
-    [
-     "netzadresse(\"8.8.8.8\", 32)",
-     "\"8.8.8.8\""
-    ]
+   "q": "Welches Gerät verbindet verschiedene Netze und leitet Pakete anhand der IP-Adresse weiter?",
+   "r": "Router",
+   "f": [
+    "Switch",
+    "Access Point",
+    "Netzwerkkarte"
    ],
-   "h": [
-    "Die Netzadresse entsteht, wenn man in jedem Byte die Hostbits auf 0 setzt. Hat Byte i n Masken-Einsen, sind die Adressen in Blöcke der Größe 2 ** (8 - n) geteilt.",
-    "Mit n = min(max(praefix - 8 * i, 0), 8) und b = int(teile[i]) ist der Blockanfang b - b % block. Verbinde die vier Ergebnisse mit Punkten."
+   "afb": 1,
+   "u": 0,
+   "thema": "Aufbau & Geräte",
+   "m": "Der Router verbindet Netze und entscheidet anhand der Ziel-IP-Adresse. Der Switch verbindet Geräte im selben Netz per MAC-Adresse."
+  },
+  {
+   "q": "Was kennzeichnet TCP?",
+   "r": "Verbindungsorientiert, mit Bestätigung und Wiederholung",
+   "f": [
+    "Verbindungslos, ohne Bestätigung",
+    "Nur für Sprach- und Videodaten gedacht",
+    "Arbeitet auf der Netzzugangsschicht"
    ],
-   "l": "def netzadresse(ip, praefix):\n    teile = ip.split(\".\")\n    ergebnis = []\n    for i in range(4):\n        n = min(max(praefix - 8 * i, 0), 8)\n        block = 2 ** (8 - n)\n        b = int(teile[i])\n        ergebnis.append(str(b - b % block))\n    return \".\".join(ergebnis)\n"
+   "afb": 1,
+   "u": 2,
+   "thema": "Protokolle & Dienste",
+   "m": "TCP baut per Drei-Wege-Handshake eine Verbindung auf, bestätigt empfangene Daten und sendet Verlorenes erneut."
+  },
+  {
+   "q": "Welche Topologie hat ein Netz, in dem alle Geräte an einem zentralen Switch hängen?",
+   "r": "Stern",
+   "f": [
+    "Bus",
+    "Ring",
+    "Vollvermascht"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Aufbau & Geräte",
+   "m": "Beim Stern hängt jedes Gerät an einem zentralen Verteiler. Fällt ein Kabel aus, ist nur ein Gerät betroffen."
+  },
+  {
+   "q": "Was gibt die Angabe /24 hinter einer IP-Adresse an?",
+   "r": "Die ersten 24 Bit bilden den Netzanteil",
+   "f": [
+    "Im Netz gibt es genau 24 Hosts",
+    "Die Adresse ist die 24. im Netz",
+    "Das Netz hat 24 Subnetze"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "IP-Adressen & Subnetze",
+   "m": "Die Präfixlänge gibt an, wie viele Bit zum Netzanteil gehören. /24 entspricht der Maske 255.255.255.0."
+  },
+  {
+   "q": "Welche Subnetzmaske gehört zur Präfixlänge /20?",
+   "r": "255.255.240.0",
+   "f": [
+    "255.255.255.240",
+    "255.255.224.0",
+    "255.240.0.0"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "IP-Adressen & Subnetze",
+   "m": "/20 heißt 8 + 8 + 4 Einsen. Die 4 Einsen im dritten Byte ergeben 128 + 64 + 32 + 16 = 240."
+  },
+  {
+   "q": "Welche Broadcast-Adresse hat das Netz 10.0.0.0/24?",
+   "r": "10.0.0.255",
+   "f": [
+    "10.0.0.0",
+    "10.0.0.254",
+    "255.255.255.0"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "IP-Adressen & Subnetze",
+   "m": "Die Broadcast-Adresse hat im Hostanteil nur Einsen. Bei /24 ist das letzte Byte also 255."
+  },
+  {
+   "q": "Liegen 172.16.5.10/16 und 172.16.200.3/16 im selben Netz?",
+   "r": "Ja, die ersten 16 Bit sind gleich",
+   "f": [
+    "Nein, das dritte Byte ist verschieden",
+    "Nein, private Adressen sind immer getrennt",
+    "Ja, alle 172er-Adressen bilden ein Netz"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "IP-Adressen & Subnetze",
+   "m": "Bei /16 zählen nur die ersten zwei Byte: 172.16 ist gleich. Das dritte Byte gehört schon zum Hostanteil."
+  },
+  {
+   "q": "Ein Client sendet beim Verbindungsaufbau ein TCP-SYN. Was antwortet der Server?",
+   "r": "SYN-ACK",
+   "f": [
+    "ACK",
+    "FIN",
+    "SYN"
+   ],
+   "afb": 2,
+   "u": 2,
+   "thema": "Protokolle & Dienste",
+   "m": "Drei-Wege-Handshake: Der Client sendet SYN, der Server antwortet mit SYN-ACK, der Client bestätigt mit ACK."
+  },
+  {
+   "q": "Das Netz 192.168.1.0/24 wird in vier gleich große Subnetze geteilt. Welche Präfixlänge haben sie?",
+   "r": "/26",
+   "f": [
+    "/25",
+    "/28",
+    "/22"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "IP-Adressen & Subnetze",
+   "m": "Vier Subnetze brauchen 2 zusätzliche Netzbits, denn 2^2 = 4. Aus /24 wird also /26 mit je 64 Adressen."
+  },
+  {
+   "q": "Host 192.168.2.40/24 mit Gateway 192.168.2.1 will 192.168.2.99 erreichen. Wohin sendet er das Paket?",
+   "r": "Direkt an 192.168.2.99",
+   "f": [
+    "An das Gateway 192.168.2.1",
+    "An den DHCP-Server des Netzes",
+    "An den DNS-Server des Netzes"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "IP-Adressen & Subnetze",
+   "m": "Gleicher Netzanteil heißt gleiches Netz: Der Host stellt direkt zu. Das Gateway braucht er nur für fremde Netze."
+  },
+  {
+   "q": "Im Schulnetz bekommen neue Geräte keine IP-Adresse mehr, Geräte mit fester Adresse funktionieren. Was ist wahrscheinlich ausgefallen?",
+   "r": "Der DHCP-Server",
+   "f": [
+    "Der DNS-Server",
+    "Der zentrale Switch",
+    "Das Standard-Gateway"
+   ],
+   "afb": 3,
+   "u": 2,
+   "thema": "Protokolle & Dienste",
+   "m": "Feste Adressen brauchen kein DHCP. Funktionieren nur sie noch, vergibt der DHCP-Server keine Adressen mehr."
+  },
+  {
+   "q": "Webseiten lassen sich über ihre IP-Adresse aufrufen, aber nicht über ihren Namen. Wo liegt der Fehler am wahrscheinlichsten?",
+   "r": "Bei der Namensauflösung per DNS",
+   "f": [
+    "Beim Standard-Gateway",
+    "Bei der MAC-Adresse der Netzwerkkarte",
+    "Beim TCP-Handshake des Servers"
+   ],
+   "afb": 3,
+   "u": 2,
+   "thema": "Protokolle & Dienste",
+   "m": "Klappt der Zugriff per IP, funktionieren Gateway und Verbindung. Nur die Übersetzung von Namen in Adressen fehlt: DNS."
+  },
+  {
+   "q": "In einem Bus-Netz fällt das zentrale Kabel aus, in einem Stern-Netz ein Kabel zu einem Gerät. Wie ist das zu beurteilen?",
+   "r": "Beim Bus fällt das ganze Netz aus, beim Stern nur ein Gerät",
+   "f": [
+    "Bei beiden fällt jeweils nur ein Gerät aus",
+    "Beim Stern fällt das ganze Netz aus",
+    "Bei beiden fällt das ganze Netz aus"
+   ],
+   "afb": 3,
+   "u": 0,
+   "thema": "Aufbau & Geräte",
+   "m": "Beim Bus teilen sich alle ein Kabel. Beim Stern hat jedes Gerät eine eigene Leitung, nur der zentrale Verteiler ist kritisch."
+  },
+  {
+   "q": "Eine Schule trennt das Netz der Verwaltung vom Netz der Unterrichtsräume in eigene Subnetze. Was ist der Hauptvorteil?",
+   "r": "Broadcasts bleiben getrennt, Zugriffe lassen sich filtern",
+   "f": [
+    "Jeder Rechner bekommt dadurch eine MAC-Adresse",
+    "Das Internet wird für alle schneller",
+    "Ein DNS-Server wird überflüssig"
+   ],
+   "afb": 3,
+   "u": 1,
+   "thema": "IP-Adressen & Subnetze",
+   "m": "Subnetze trennen den Datenverkehr. Der Router dazwischen kann Zugriffe filtern, z. B. auf die Notenverwaltung."
+  },
+  {
+   "q": "Ein Spiel überträgt Punktestände an eine Online-Rangliste. Jeder Wert muss sicher ankommen. Welches Protokoll passt?",
+   "r": "TCP, da Verlorenes erneut gesendet wird",
+   "f": [
+    "UDP, da es schneller zustellt",
+    "UDP, da es jede Nachricht einzeln bestätigt",
+    "TCP, da es keine Ports braucht"
+   ],
+   "afb": 3,
+   "u": 2,
+   "thema": "Protokolle & Dienste",
+   "m": "Wenn alles vollständig ankommen muss, ist TCP die Wahl. UDP passt, wenn Tempo wichtiger ist als Vollständigkeit."
+  },
+  {
+   "q": "Warum bekommen Drucker und Server im Schulnetz meist feste IP-Adressen?",
+   "r": "Andere Geräte finden sie stets unter derselben Adresse",
+   "f": [
+    "Feste Adressen machen das Netz schneller",
+    "DHCP kann Druckern keine Adressen geben",
+    "So brauchen sie kein Standard-Gateway"
+   ],
+   "afb": 3,
+   "u": 1,
+   "thema": "IP-Adressen & Subnetze",
+   "m": "Dienste wie Drucker oder Server müssen dauerhaft erreichbar sein. Feste Adressen oder DHCP-Reservierungen sorgen dafür."
+  },
+  {
+   "q": "IPv4 bietet rund 4,3 Milliarden Adressen. Warum reicht das heute nicht mehr aus?",
+   "r": "Es gibt mehr Geräte als Adressen, daher NAT und IPv6",
+   "f": [
+    "IPv4-Adressen werden nach genau einem Jahr wieder ungültig",
+    "Jedes Gerät braucht 32 IPv4-Adressen",
+    "Router verwalten nur 256 Adressen"
+   ],
+   "afb": 3,
+   "u": 1,
+   "thema": "IP-Adressen & Subnetze",
+   "m": "2^32 ≈ 4,3 Milliarden Adressen reichen für heutige Geräte nicht. Abhilfe schaffen NAT und IPv6 mit 128 Bit."
+  },
+  {
+   "q": "Eine große Datei soll an sehr viele Personen verteilt werden. Warum kann Peer-to-Peer den Server entlasten?",
+   "r": "Jeder Empfänger gibt Teile an andere weiter",
+   "f": [
+    "Peer-to-Peer braucht gar kein Netzwerk",
+    "Peer-to-Peer komprimiert Dateien automatisch",
+    "Peer-to-Peer nutzt ausschließlich UDP"
+   ],
+   "afb": 3,
+   "u": 0,
+   "thema": "Aufbau & Geräte",
+   "m": "Bei P2P sind Nutzende zugleich Anbieter. Je mehr mitmachen, desto mehr Kapazität, statt einen Server zu überlasten."
+  },
+  {
+   "q": "Warum ist das Schichtenmodell bei der Entwicklung neuer Netzwerktechnik nützlich?",
+   "r": "Eine Schicht lässt sich tauschen, ohne die anderen zu ändern",
+   "f": [
+    "Jede Schicht verschlüsselt die Daten erneut",
+    "Die Schichten machen Router überflüssig",
+    "Nur so passen Pakete durch das Kabel"
+   ],
+   "afb": 3,
+   "u": 2,
+   "thema": "Protokolle & Dienste",
+   "m": "Jede Schicht bietet der darüber einen Dienst. Ob WLAN oder Kabel: HTTP funktioniert darüber unverändert."
+  },
+  {
+   "q": "Wie viele Bit hat eine IPv4-Adresse?",
+   "r": "32 Bit",
+   "f": [
+    "8 Bit",
+    "48 Bit",
+    "128 Bit"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "IP-Adressen & Subnetze",
+   "m": "IPv4-Adressen haben 32 Bit, geschrieben als vier Zahlen von 0 bis 255. IPv6-Adressen haben 128 Bit."
+  },
+  {
+   "q": "Welche zwei Teile hat eine IP-Adresse?",
+   "r": "Netzanteil und Hostanteil",
+   "f": [
+    "Portnummer und Protokoll",
+    "MAC-Adresse und Hersteller",
+    "Domainname und Endung"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "IP-Adressen & Subnetze",
+   "m": "Eine IP-Adresse besteht aus Netzanteil (welches Netz?) und Hostanteil (welches Gerät darin?). Die Maske trennt beide."
+  },
+  {
+   "q": "Wofür wird die Broadcast-Adresse eines Netzes genutzt?",
+   "r": "Um alle Geräte im Netz zu erreichen",
+   "f": [
+    "Um den Router des Netzes zu erreichen",
+    "Um das Netz selbst zu benennen",
+    "Um das Internet zu erreichen"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "IP-Adressen & Subnetze",
+   "m": "Broadcast-Adresse (alle Hostbits 1): erreicht alle Geräte im Netz. Netzadresse (alle Hostbits 0): benennt das Netz."
+  },
+  {
+   "q": "Welche Aufgabe hat die Subnetzmaske?",
+   "r": "Sie trennt Netzanteil und Hostanteil",
+   "f": [
+    "Sie verschlüsselt alle Daten im lokalen Netz",
+    "Sie ordnet Namen den Adressen zu",
+    "Sie vergibt Adressen automatisch"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "IP-Adressen & Subnetze",
+   "m": "Die Subnetzmaske zeigt, welche Bits der IP-Adresse zum Netz gehören (Einsen) und welche zum Host (Nullen)."
+  },
+  {
+   "q": "Welches Gerät verbindet die Geräte eines lokalen Netzes und leitet Frames anhand der MAC-Adresse weiter?",
+   "r": "Switch",
+   "f": [
+    "Router",
+    "Modem",
+    "Repeater"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Aufbau & Geräte",
+   "m": "Ein Switch arbeitet im lokalen Netz mit MAC-Adressen. Ein Router verbindet Netze und arbeitet mit IP-Adressen."
+  },
+  {
+   "q": "Welches Protokoll vergibt IP-Adressen automatisch an Geräte im Netz?",
+   "r": "DHCP",
+   "f": [
+    "DNS",
+    "HTTP",
+    "IMAP"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Protokolle & Dienste",
+   "m": "DHCP verteilt IP-Adresse, Subnetzmaske, Gateway und DNS-Server automatisch an neue Geräte."
   }
- ],
- "hueter": {
-  "name": "Paketus, der Herr der Weichen",
-  "zeilen": [
-   "Ich kenne nicht den ganzen Weg zu deinem Ziel. Nur den nächsten Router. Das nennt man Vertrauen – oder Next Hop.",
-   "Wer mich nach dem Weg fragt, bekommt den Eintrag mit dem längsten Präfix. Die Default-Route ist für die Ahnungslosen.",
-   "Meine Briefe bekommen bei jeder Schicht einen neuen Umschlag. Beim Empfänger packt jede Schicht ihren wieder aus.",
-   "Ich habe dir dreimal SYN geschickt und nie ein SYN-ACK bekommen. Unsere Verbindung steht nicht, Abenteurer."
-  ]
- }
+ ]
 }

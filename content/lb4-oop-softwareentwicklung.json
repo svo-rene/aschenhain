@@ -1,5 +1,12 @@
 {
  "lb": "lb4-oop-softwareentwicklung",
+ "thema": "OOP & Softwareentwicklung",
+ "hinweis": "Erzeugt aus data.js mit tools/export-content.js. Nicht von Hand ändern.",
+ "unterthemen": [
+  "Klassen & Objekte",
+  "Entwurf: UML, Vererbung, MVC",
+  "Testen, Git & Vorgehensmodelle"
+ ],
  "fragen": [
   {
    "q": "Was ist eine Klasse in der objektorientierten Programmierung?",
@@ -10,8 +17,9 @@
     "Eine Liste aller Objekte im laufenden Programm"
    ],
    "afb": 1,
-   "m": "Eine Klasse ist der Bauplan. Ein Objekt (Instanz) ist eine konkrete Ausprägung davon, das Erzeugen heißt Instanziieren.",
-   "thema": "4-3-klassen"
+   "u": 0,
+   "thema": "Klassen & Objekte",
+   "m": "Eine Klasse ist der Bauplan. Ein Objekt (Instanz) ist eine konkrete Ausprägung davon, das Erzeugen heißt Instanziieren."
   },
   {
    "q": "Was bezeichnet man als Zustand eines Objekts?",
@@ -22,8 +30,9 @@
     "Die Botschaften, die es bisher erhielt"
    ],
    "afb": 1,
-   "m": "Zustand = aktuelle Attributwerte. Verhalten = Methoden. Zusammen machen sie ein Objekt aus.",
-   "thema": "4-2-objektorientierung"
+   "u": 0,
+   "thema": "Klassen & Objekte",
+   "m": "Zustand = aktuelle Attributwerte. Verhalten = Methoden. Zusammen machen sie ein Objekt aus."
   },
   {
    "q": "Was beschreibt ein Programm in einer deklarativen Sprache?",
@@ -34,20 +43,22 @@
     "In welcher Reihenfolge Objekte entstehen"
    ],
    "afb": 1,
-   "m": "Imperative Sprachen beschreiben, wie das Ergebnis berechnet wird. Deklarative Sprachen beschreiben, was herauskommen soll.",
-   "thema": "4-0-klassifizierung"
+   "u": 0,
+   "thema": "Klassen & Objekte",
+   "m": "Imperative Sprachen beschreiben, wie das Ergebnis berechnet wird. Deklarative Sprachen beschreiben, was herauskommen soll."
   },
   {
    "q": "Wie wird eine Komposition im UML-Klassendiagramm dargestellt?",
    "r": "Linie mit gefüllter Raute am Ganzen",
    "f": [
-    "Linie mit leerer Raute am Ganzen",
+    "Linie mit leerer Raute am Ende des Ganzen",
     "Linie mit gefüllter Raute am Teil",
     "Linie mit leerer Raute am Teil"
    ],
    "afb": 1,
-   "m": "Komposition („besteht aus“): gefüllte Raute am Ganzen. Aggregation („hat“): leere Raute am Ganzen.",
-   "thema": "4-8-beziehungen"
+   "u": 1,
+   "thema": "Entwurf: UML, Vererbung, MVC",
+   "m": "Komposition („besteht aus“): gefüllte Raute am Ganzen. Aggregation („hat“): leere Raute am Ganzen."
   },
   {
    "q": "Was bedeutet ein Minuszeichen vor einem Attribut im UML-Klassendiagramm?",
@@ -58,8 +69,9 @@
     "Das Attribut ist schreibgeschützt"
    ],
    "afb": 1,
-   "m": "Im UML-Klassendiagramm steht + für öffentlich und - für privat. Private Attribute erreicht man von außen nur über Methoden.",
-   "thema": "4-6-kapselung"
+   "u": 1,
+   "thema": "Entwurf: UML, Vererbung, MVC",
+   "m": "Im UML-Klassendiagramm steht + für öffentlich und - für privat. Private Attribute erreicht man von außen nur über Methoden."
   },
   {
    "q": "Wo wird in Python ein Klassenattribut angelegt?",
@@ -70,20 +82,22 @@
     "Im Hauptprogramm nach dem Instanziieren"
    ],
    "afb": 1,
-   "m": "Ein Klassenattribut steht direkt im Klassenrumpf und gehört allen Objekten gemeinsam. Instanzattribute legt man im Konstruktor mit self.name = … an.",
-   "thema": "4-4-attribute"
+   "u": 0,
+   "thema": "Klassen & Objekte",
+   "m": "Ein Klassenattribut steht direkt im Klassenrumpf und gehört allen Objekten gemeinsam. Instanzattribute legt man im Konstruktor mit self.name = … an."
   },
   {
    "q": "Was kennzeichnet eine sondierende Methode?",
    "r": "Sie liest Werte, ohne den Zustand zu ändern",
    "f": [
-    "Sie ändert über self die Attributwerte",
+    "Sie ändert über self die Werte der Attribute",
     "Sie erzeugt ein neues Objekt der Klasse",
     "Sie läuft nur beim Instanziieren"
    ],
    "afb": 1,
-   "m": "Sondierende Methoden lesen oder zeigen nur an. Verändernde Methoden ändern über self Attributwerte, also den Zustand.",
-   "thema": "4-5-methoden"
+   "u": 0,
+   "thema": "Klassen & Objekte",
+   "m": "Sondierende Methoden lesen oder zeigen nur an. Verändernde Methoden ändern über self Attributwerte, also den Zustand."
   },
   {
    "q": "Was ist die Definition of Done in einem Projekt?",
@@ -94,8 +108,9 @@
     "Das Protokoll der Retrospektive im Team"
    ],
    "afb": 1,
-   "m": "Die Definition of Done legt gemeinsam fest, wann eine User Story wirklich fertig ist. „Fast fertig“ zählt nicht.",
-   "thema": "5-6-projektleitfaden"
+   "u": 2,
+   "thema": "Testen, Git & Vorgehensmodelle",
+   "m": "Die Definition of Done legt gemeinsam fest, wann eine User Story wirklich fertig ist. „Fast fertig“ zählt nicht."
   },
   {
    "q": "Wann entsteht bei Git ein Merge-Konflikt?",
@@ -103,11 +118,12 @@
    "f": [
     "Zwei Branches ändern verschiedene Dateien",
     "Ein Branch wird nach dem Merge gelöscht",
-    "Zwei Personen klonen dasselbe Repository"
+    "Zwei Personen klonen gleichzeitig dasselbe Repository"
    ],
    "afb": 1,
-   "m": "Ein Merge-Konflikt entsteht, wenn zwei Branches dieselbe Stelle derselben Datei unterschiedlich ändern. Ein Mensch muss dann entscheiden, welche Fassung gilt.",
-   "thema": "5-4-git-im-team"
+   "u": 2,
+   "thema": "Testen, Git & Vorgehensmodelle",
+   "m": "Ein Merge-Konflikt entsteht, wenn zwei Branches dieselbe Stelle derselben Datei unterschiedlich ändern. Ein Mensch muss dann entscheiden, welche Fassung gilt."
   },
   {
    "q": "Wofür ist im MVC-Muster das Model zuständig?",
@@ -118,8 +134,9 @@
     "Für das Speichern der Tests"
    ],
    "afb": 1,
-   "m": "MVC trennt Logik (Model), Darstellung (View) und Ablaufsteuerung (Controller). So lassen sich Teile austauschen, z. B. die Konsole gegen eine Oberfläche.",
-   "thema": "5-1-vom-programm-zum-projekt"
+   "u": 1,
+   "thema": "Entwurf: UML, Vererbung, MVC",
+   "m": "MVC trennt Logik (Model), Darstellung (View) und Ablaufsteuerung (Controller). So lassen sich Teile austauschen, z. B. die Konsole gegen eine Oberfläche."
   },
   {
    "q": "Gegeben ist class Hund(Tier):. Welche Aussage trifft zu?",
@@ -130,8 +147,9 @@
     "Hund und Tier sind nur assoziiert"
    ],
    "afb": 2,
-   "m": "Bei class Unterklasse(Oberklasse): übernimmt die Unterklasse alle Attribute und Methoden der Oberklasse und kann eigene ergänzen („ist-ein“).",
-   "thema": "4-10-vererbung"
+   "u": 1,
+   "thema": "Entwurf: UML, Vererbung, MVC",
+   "m": "Bei class Unterklasse(Oberklasse): übernimmt die Unterklasse alle Attribute und Methoden der Oberklasse und kann eigene ergänzen („ist-ein“)."
   },
   {
    "q": "Ein Haus besteht aus Räumen, die ohne das Haus nicht existieren. Welche Beziehung liegt vor?",
@@ -142,8 +160,9 @@
     "Vererbung"
    ],
    "afb": 2,
-   "m": "Können die Teile nicht ohne das Ganze existieren, ist es eine Komposition. Existieren sie auch allein, ist es eine Aggregation.",
-   "thema": "4-8-beziehungen"
+   "u": 1,
+   "thema": "Entwurf: UML, Vererbung, MVC",
+   "m": "Können die Teile nicht ohne das Ganze existieren, ist es eine Komposition. Existieren sie auch allein, ist es eine Aggregation."
   },
   {
    "q": "Eine Person hat 0..1 Ausweis. Wie setzt man das in der Klasse Person um?",
@@ -154,20 +173,22 @@
     "Als Klassenattribut für alle Personen"
    ],
    "afb": 2,
-   "m": "Genau 1 wird ein Pflichtparameter, 0..1 ein Attribut, das None sein darf, und * eine Liste von Verweisen.",
-   "thema": "4-9-multiplizitaeten"
+   "u": 1,
+   "thema": "Entwurf: UML, Vererbung, MVC",
+   "m": "Genau 1 wird ein Pflichtparameter, 0..1 ein Attribut, das None sein darf, und * eine Liste von Verweisen."
   },
   {
    "q": "Nach a = Konto(5) und b = a: Was liefert a is b?",
    "r": "True, beide Namen zeigen auf ein Objekt",
    "f": [
     "False, b ist eine Kopie von a",
-    "False, is vergleicht nur die Klassen",
+    "False, is vergleicht nur die beiden Klassen",
     "True, weil nur die Werte gleich sind"
    ],
    "afb": 2,
-   "m": "b = a gibt dem vorhandenen Objekt einen zweiten Namen, es entsteht kein neues Objekt. a is b prüft, ob beide auf dasselbe Objekt zeigen.",
-   "thema": "4-4-attribute"
+   "u": 0,
+   "thema": "Klassen & Objekte",
+   "m": "b = a gibt dem vorhandenen Objekt einen zweiten Namen, es entsteht kein neues Objekt. a is b prüft, ob beide auf dasselbe Objekt zeigen."
   },
   {
    "q": "Gültig ist ein Alter ab 14 Jahren (ganze Zahlen). Welche Werte testet die Grenzwertanalyse an dieser Grenze?",
@@ -178,8 +199,9 @@
     "0 und 14"
    ],
    "afb": 2,
-   "m": "An jeder Grenze testet man den letzten Wert der einen und den ersten Wert der nächsten Klasse, hier also 13 und 14.",
-   "thema": "5-3-testen"
+   "u": 2,
+   "thema": "Testen, Git & Vorgehensmodelle",
+   "m": "An jeder Grenze testet man den letzten Wert der einen und den ersten Wert der nächsten Klasse, hier also 13 und 14."
   },
   {
    "q": "Kreis und Quadrat haben beide eine Methode flaeche(). Für jede Figur f einer Liste wird f.flaeche() aufgerufen. Was zeigt das?",
@@ -190,8 +212,9 @@
     "Aggregation"
    ],
    "afb": 2,
-   "m": "Polymorphie: gleiche Botschaft, unterschiedliches Verhalten je nach Klasse. Welche Methode läuft, wird erst zur Laufzeit entschieden (dynamisches Binden).",
-   "thema": "4-11-polymorphie"
+   "u": 1,
+   "thema": "Entwurf: UML, Vererbung, MVC",
+   "m": "Polymorphie: gleiche Botschaft, unterschiedliches Verhalten je nach Klasse. Welche Methode läuft, wird erst zur Laufzeit entschieden (dynamisches Binden)."
   },
   {
    "q": "Die Funktion def f(x: int) -> str wird mit f(2.5) aufgerufen. Was macht Python?",
@@ -199,35 +222,38 @@
    "f": [
     "Es bricht mit einem Typfehler ab",
     "Es wandelt 2.5 vorher in 2 um",
-    "Es gibt eine Warnung aus und stoppt"
+    "Es gibt eine Warnung aus und stoppt dann"
    ],
    "afb": 2,
-   "m": "Python prüft Typhinweise beim Ausführen nicht. Entwicklungsumgebungen und Werkzeuge wie mypy werten sie aber aus.",
-   "thema": "4-7-typisierung"
+   "u": 0,
+   "thema": "Klassen & Objekte",
+   "m": "Python prüft Typhinweise beim Ausführen nicht. Entwicklungsumgebungen und Werkzeuge wie mypy werten sie aber aus."
   },
   {
    "q": "Eine Methode im Model gibt ihr Ergebnis mit print aus. Wie sollte sie nach MVC arbeiten?",
    "r": "Sie gibt das Ergebnis mit return zurück",
    "f": [
     "Sie fragt den Wert mit input neu ab",
-    "Sie ruft selbst die View-Klasse auf",
+    "Sie ruft selbst eine Methode der View-Klasse auf",
     "Sie speichert das Ergebnis in main.py"
    ],
    "afb": 2,
-   "m": "Faustregel: Im Model steht kein print und kein input. Das Model gibt Ergebnisse mit return zurück, die View entscheidet über die Anzeige.",
-   "thema": "5-1-vom-programm-zum-projekt"
+   "u": 1,
+   "thema": "Entwurf: UML, Vererbung, MVC",
+   "m": "Faustregel: Im Model steht kein print und kein input. Das Model gibt Ergebnisse mit return zurück, die View entscheidet über die Anzeige."
   },
   {
-   "q": "Im V-Modell: Gegen welchen Entwurf prüft der Integrationstest?",
-   "r": "Gegen den Architekturentwurf",
+   "q": "Im V-Modell steht jeder Entwurfsphase eine Testphase gegenüber. Welcher Test gehört zum Modulentwurf?",
+   "r": "Der Modultest (Unit-Test)",
    "f": [
-    "Gegen die Anforderungen",
-    "Gegen den Systementwurf",
-    "Gegen den Modulentwurf"
+    "Der Abnahmetest mit der Kundschaft",
+    "Der Systemtest",
+    "Der Integrationstest"
    ],
    "afb": 2,
-   "m": "V-Modell: Anforderungen ↔ Abnahmetest, System ↔ Systemtest, Architektur ↔ Integrationstest, Modul ↔ Modultest.",
-   "thema": "5-2-vorgehensmodelle"
+   "u": 2,
+   "thema": "Testen, Git & Vorgehensmodelle",
+   "m": "V-Modell: Jede Entwurfsphase hat ihre Testphase. Anforderungen ↔ Abnahmetest, Modulentwurf ↔ Modultest. Dazwischen liegen System- und Integrationstest."
   },
   {
    "q": "Für eine Schul-App sind die Anforderungen unklar und ändern sich oft. Welches Vorgehen passt am besten?",
@@ -238,20 +264,22 @@
     "Wasserfall, weil er am einfachsten ist"
    ],
    "afb": 3,
-   "m": "Stabile Anforderungen und Nachweise nötig: V-Modell oder Wasserfall. Unklare oder wechselnde Anforderungen: agil, z. B. Scrum.",
-   "thema": "5-2-vorgehensmodelle"
+   "u": 2,
+   "thema": "Testen, Git & Vorgehensmodelle",
+   "m": "Stabile Anforderungen und Nachweise nötig: V-Modell oder Wasserfall. Unklare oder wechselnde Anforderungen: agil, z. B. Scrum."
   },
   {
    "q": "Warum ist ein Setter besser als der direkte Zugriff auf ein Attribut kontostand?",
    "r": "Er prüft den neuen Wert vor dem Übernehmen",
    "f": [
     "Er macht den Zugriff schneller als direkt",
-    "Er macht das Attribut völlig unsichtbar",
+    "Er macht das Attribut von außen völlig unsichtbar",
     "Er erzeugt beim Aufruf ein neues Objekt"
    ],
    "afb": 3,
-   "m": "Kapselung: Der Setter prüft den neuen Wert, bevor er ihn übernimmt. So bleibt das Objekt in einem gültigen Zustand.",
-   "thema": "4-6-kapselung"
+   "u": 0,
+   "thema": "Klassen & Objekte",
+   "m": "Kapselung: Der Setter prüft den neuen Wert, bevor er ihn übernimmt. So bleibt das Objekt in einem gültigen Zustand."
   },
   {
    "q": "class B(A) hat einen eigenen __init__ ohne super().__init__(…). Was ist die Folge?",
@@ -262,20 +290,22 @@
     "Das Programm startet wegen Syntaxfehler nicht"
    ],
    "afb": 3,
-   "m": "Hat die Unterklasse einen eigenen Konstruktor, werden die Attribute der Oberklasse nur gesetzt, wenn super().__init__(…) aufgerufen wird.",
-   "thema": "4-10-vererbung"
+   "u": 1,
+   "thema": "Entwurf: UML, Vererbung, MVC",
+   "m": "Hat die Unterklasse einen eigenen Konstruktor, werden die Attribute der Oberklasse nur gesetzt, wenn super().__init__(…) aufgerufen wird."
   },
   {
    "q": "Warum ist assert (x > 0, \"x positiv\") als Test wertlos?",
    "r": "Es prüft ein Tupel, das immer wahr ist",
    "f": [
-    "Es prüft nur den Text der Meldung",
+    "Es prüft nur den Text der Meldung, nicht x",
     "Es prüft x nur beim ersten Aufruf",
     "Es läuft nur in der Datei main.py"
    ],
    "afb": 3,
-   "m": "Ohne Klammern schreiben: assert bedingung, \"meldung\". Mit Klammern entsteht ein nichtleeres Tupel, und das ist immer wahr.",
-   "thema": "5-3-testen"
+   "u": 2,
+   "thema": "Testen, Git & Vorgehensmodelle",
+   "m": "Ohne Klammern schreiben: assert bedingung, \"meldung\". Mit Klammern entsteht ein nichtleeres Tupel, und das ist immer wahr."
   },
   {
    "q": "Warum arbeitet ein Team mit Feature-Branches und Pull Requests statt direkt auf main?",
@@ -286,111 +316,347 @@
     "So muss niemand den Code lesen"
    ],
    "afb": 3,
-   "m": "Jede Änderung entsteht auf einem eigenen Branch und wird per Pull Request geprüft (Review), bevor sie nach main kommt. Konflikte sind trotzdem möglich.",
-   "thema": "5-4-git-im-team"
-  }
- ],
- "code": [
-  {
-   "f": "Konto",
-   "a": "Ergänze die Klasse Konto: Der Konstruktor speichert den Startbetrag stand im Attribut self.stand. Die Methode einzahlen(betrag) erhöht den Stand um betrag, wenn betrag positiv ist, sonst bleibt er gleich. Sie gibt den neuen Stand zurück.",
-   "s": "class Konto:\n    def __init__(self, stand):\n        # dein Code\n        pass\n\n    def einzahlen(self, betrag):\n        # dein Code\n        return 0\n",
-   "t": [
-    [
-     "Konto(10).einzahlen(5)",
-     "15"
-    ],
-    [
-     "Konto(0).einzahlen(7)",
-     "7"
-    ],
-    [
-     "Konto(10).einzahlen(-3)",
-     "10"
-    ],
-    [
-     "Konto(4).einzahlen(0)",
-     "4"
-    ]
-   ],
-   "h": [
-    "Im Konstruktor legst du das Instanzattribut mit self.stand = stand an.",
-    "In einzahlen: Wenn betrag > 0 ist, addiere ihn zu self.stand. Gib danach self.stand zurück."
-   ],
-   "l": "class Konto:\n    def __init__(self, stand):\n        self.stand = stand\n\n    def einzahlen(self, betrag):\n        if betrag > 0:\n            self.stand = self.stand + betrag\n        return self.stand\n"
+   "u": 2,
+   "thema": "Testen, Git & Vorgehensmodelle",
+   "m": "Jede Änderung entsteht auf einem eigenen Branch und wird per Pull Request geprüft (Review), bevor sie nach main kommt. Konflikte sind trotzdem möglich."
   },
   {
-   "f": "Spieler",
-   "a": "Ergänze die Klasse Spieler mit dem geschützten Attribut _leben. Der Setter set_leben(wert) übernimmt den Wert nur, wenn er zwischen 0 und 100 liegt (beide eingeschlossen), und gibt danach den aktuellen Wert zurück. Der Getter get_leben() gibt _leben zurück.",
-   "s": "class Spieler:\n    def __init__(self, leben):\n        self._leben = leben\n\n    def get_leben(self):\n        # dein Code\n        return 0\n\n    def set_leben(self, wert):\n        # dein Code\n        return 0\n",
-   "t": [
-    [
-     "Spieler(50).get_leben()",
-     "50"
-    ],
-    [
-     "Spieler(50).set_leben(80)",
-     "80"
-    ],
-    [
-     "Spieler(50).set_leben(120)",
-     "50"
-    ],
-    [
-     "Spieler(50).set_leben(-1)",
-     "50"
-    ],
-    [
-     "Spieler(50).set_leben(0)",
-     "0"
-    ]
+   "q": "Was ist ein Objekt in der objektorientierten Programmierung?",
+   "r": "Eine konkrete Instanz einer Klasse",
+   "f": [
+    "Der Bauplan für viele gleichartige Instanzen",
+    "Eine Methode ohne Rückgabewert",
+    "Ein Attribut mit festem Wert"
    ],
-   "h": [
-    "Der Getter gibt einfach self._leben zurück. Der Setter prüft zuerst, ob der neue Wert gültig ist.",
-    "Prüfe 0 <= wert <= 100. Nur dann setzt du self._leben = wert. Gib am Ende in jedem Fall self._leben zurück."
-   ],
-   "l": "class Spieler:\n    def __init__(self, leben):\n        self._leben = leben\n\n    def get_leben(self):\n        return self._leben\n\n    def set_leben(self, wert):\n        if 0 <= wert <= 100:\n            self._leben = wert\n        return self._leben\n"
+   "afb": 1,
+   "u": 0,
+   "thema": "Klassen & Objekte",
+   "m": "Ein Objekt ist eine konkrete Instanz einer Klasse mit eigenen Attributwerten. Aus einer Klasse entstehen beliebig viele Objekte."
   },
   {
-   "f": "gesamtflaeche",
-   "a": "Rechteck(a, b) und Quadrat(a) erben von Figur und überschreiben flaeche(). Ergänze beide Methoden und schreibe gesamtflaeche(figuren), die die Summe der Flächen aller Figuren der Liste zurückgibt (leere Liste: 0).",
-   "s": "class Figur:\n    def flaeche(self):\n        return 0\n\nclass Rechteck(Figur):\n    def __init__(self, a, b):\n        self.a = a\n        self.b = b\n\n    def flaeche(self):\n        # dein Code\n        return 0\n\nclass Quadrat(Figur):\n    def __init__(self, a):\n        self.a = a\n\n    def flaeche(self):\n        # dein Code\n        return 0\n\ndef gesamtflaeche(figuren):\n    # dein Code\n    return 0\n",
-   "t": [
-    [
-     "Rechteck(2, 3).flaeche()",
-     "6"
-    ],
-    [
-     "Quadrat(5).flaeche()",
-     "25"
-    ],
-    [
-     "gesamtflaeche([Rechteck(2, 3), Quadrat(4)])",
-     "22"
-    ],
-    [
-     "gesamtflaeche([])",
-     "0"
-    ],
-    [
-     "gesamtflaeche([Figur(), Quadrat(1)])",
-     "1"
-    ]
+   "q": "Wie heißt der Konstruktor einer Klasse in Python?",
+   "r": "__init__",
+   "f": [
+    "__str__",
+    "self",
+    "__main__"
    ],
-   "h": [
-    "Jede Klasse berechnet ihre eigene Fläche: a mal b beim Rechteck, a mal a beim Quadrat.",
-    "In gesamtflaeche läufst du mit einer Schleife über die Liste und addierst f.flaeche() – Polymorphie sorgt für die passende Methode."
+   "afb": 1,
+   "u": 0,
+   "thema": "Klassen & Objekte",
+   "m": "Der Konstruktor __init__ läuft beim Erzeugen eines Objekts und legt die Instanzattribute mit self.name = … an."
+  },
+  {
+   "q": "Was bedeutet Kapselung?",
+   "r": "Attribute sind nur über Methoden zugänglich",
+   "f": [
+    "Eine Klasse erbt alle Methoden der Oberklasse",
+    "Objekte werden gemeinsam in einer Liste gespeichert",
+    "Gleiche Methoden verhalten sich verschieden"
    ],
-   "l": "class Figur:\n    def flaeche(self):\n        return 0\n\nclass Rechteck(Figur):\n    def __init__(self, a, b):\n        self.a = a\n        self.b = b\n\n    def flaeche(self):\n        return self.a * self.b\n\nclass Quadrat(Figur):\n    def __init__(self, a):\n        self.a = a\n\n    def flaeche(self):\n        return self.a * self.a\n\ndef gesamtflaeche(figuren):\n    summe = 0\n    for f in figuren:\n        summe = summe + f.flaeche()\n    return summe\n"
+   "afb": 1,
+   "u": 0,
+   "thema": "Klassen & Objekte",
+   "m": "Kapselung schützt den Zustand: Attribute sind privat und werden nur über Methoden wie Getter und Setter gelesen oder geändert."
+  },
+  {
+   "q": "Was ist eine User Story?",
+   "r": "Eine Anforderung aus Sicht der Nutzenden",
+   "f": [
+    "Ein Protokoll aller Fehler im Programm",
+    "Die Dokumentation einer einzelnen Klasse",
+    "Ein Testfall für einen Grenzwert"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Testen, Git & Vorgehensmodelle",
+   "m": "Eine User Story beschreibt eine Anforderung aus Nutzersicht: „Als … möchte ich …, damit …“."
+  },
+  {
+   "q": "Was kennzeichnet das Wasserfallmodell?",
+   "r": "Die Phasen laufen streng nacheinander ab",
+   "f": [
+    "Jede Phase wird in kurzen Sprints wiederholt",
+    "Jede Phase hat eine eigene Teststufe",
+    "Die Anforderungen ändern sich laufend"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Testen, Git & Vorgehensmodelle",
+   "m": "Im Wasserfallmodell folgen die Phasen streng aufeinander. Das V-Modell ordnet zusätzlich jeder Entwurfsphase eine Teststufe zu."
+  },
+  {
+   "q": "class Konto: zins = 2. Danach a = Konto(), b = Konto() und Konto.zins = 3. Welchen Wert hat b.zins?",
+   "r": "3",
+   "f": [
+    "2",
+    "None",
+    "Fehler: zins ist privat"
+   ],
+   "afb": 2,
+   "u": 0,
+   "thema": "Klassen & Objekte",
+   "m": "Ein Klassenattribut gehört allen Objekten gemeinsam. Ändert man es über die Klasse, sehen alle Objekte den neuen Wert."
+  },
+  {
+   "q": "Die Klasse Ampel legt im Konstruktor self.__farbe an. Was passiert bei a.__farbe außerhalb der Klasse?",
+   "r": "Es gibt einen AttributeError",
+   "f": [
+    "Die Farbe wird ausgegeben",
+    "Die Farbe wird auf None gesetzt",
+    "Python ignoriert den Zugriff"
+   ],
+   "afb": 2,
+   "u": 0,
+   "thema": "Klassen & Objekte",
+   "m": "Zwei Unterstriche lösen Name Mangling aus: Das Attribut heißt intern _Ampel__farbe. Das schützt vor Versehen, ist aber nicht echt privat."
+  },
+  {
+   "q": "Im Klassendiagramm steht + einzahlen(betrag: float). Was beschreibt diese Zeile?",
+   "r": "Eine öffentliche Methode mit einem Parameter",
+   "f": [
+    "Ein privates Attribut mit Startwert",
+    "Eine private Methode ohne Parameter",
+    "Ein öffentliches Attribut mit dem Datentyp float"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "Entwurf: UML, Vererbung, MVC",
+   "m": "Im unteren Teil der Klasse stehen die Methoden. + heißt öffentlich, in Klammern stehen die Parameter mit Datentyp."
+  },
+  {
+   "q": "Ein Kurs hat 1..* Schüler. Wie setzt man das in der Klasse Kurs um?",
+   "r": "Als Liste von Verweisen, die nie leer ist",
+   "f": [
+    "Als Attribut, das auch den Wert None haben darf",
+    "Als ein einzelner Pflichtparameter",
+    "Als Klassenattribut vom Typ int"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "Entwurf: UML, Vererbung, MVC",
+   "m": "Bei * oder 1..* speichert man eine Liste von Verweisen. Die 1 vorn verlangt, dass mindestens ein Objekt darin steht."
+  },
+  {
+   "q": "Gültig sind Noten von 1 bis 6 (ganze Zahlen). Welche Äquivalenzklassen bildet man für den Test?",
+   "r": "Zu klein, gültig und zu groß",
+   "f": [
+    "Eine eigene Klasse für jede Note",
+    "Nur gerade und ungerade Noten",
+    "Nur gültig, ungültige testet man nicht"
+   ],
+   "afb": 2,
+   "u": 2,
+   "thema": "Testen, Git & Vorgehensmodelle",
+   "m": "Äquivalenzklassen fassen Werte zusammen, die sich gleich verhalten: unter 1, 1 bis 6, über 6. Aus jeder testet man einen Wert."
+  },
+  {
+   "q": "git status zeigt eine Datei als geändert, aber nicht vorgemerkt. Welcher Befehl merkt sie für den nächsten Commit vor?",
+   "r": "git add",
+   "f": [
+    "git commit",
+    "git push",
+    "git clone"
+   ],
+   "afb": 2,
+   "u": 2,
+   "thema": "Testen, Git & Vorgehensmodelle",
+   "m": "git add merkt Änderungen vor, git commit speichert sie als neuen Stand, git push lädt sie ins entfernte Repository."
+  },
+  {
+   "q": "Ein Auto hat einen Motor. Ein Entwickler lässt die Klasse Auto von Motor erben. Wie ist das zu beurteilen?",
+   "r": "Ungünstig, ein Auto ist kein Motor, es hat einen",
+   "f": [
+    "Richtig, so nutzt Auto alle Motor-Methoden",
+    "Richtig, Vererbung ist immer besser",
+    "Ungünstig, Python verbietet Vererbung an dieser Stelle"
+   ],
+   "afb": 3,
+   "u": 1,
+   "thema": "Entwurf: UML, Vererbung, MVC",
+   "m": "Vererbung passt nur bei „ist ein“. Bei „hat ein“ ist eine Aggregation oder Komposition richtig: Auto bekommt ein Attribut motor."
+  },
+  {
+   "q": "Alle Modultests sind grün, trotzdem stürzt das Programm im Zusammenspiel der Module ab. Was folgt daraus?",
+   "r": "Es fehlen Integrationstests für das Zusammenspiel",
+   "f": [
+    "Die Modultests sind mit Sicherheit falsch geschrieben",
+    "Der Fehler liegt sicher an Python selbst",
+    "Es helfen nur noch mehr Modultests"
+   ],
+   "afb": 3,
+   "u": 2,
+   "thema": "Testen, Git & Vorgehensmodelle",
+   "m": "Modultests prüfen Teile einzeln. Ob die Teile richtig zusammenarbeiten, zeigen erst Integrationstests."
+  },
+  {
+   "q": "Ein Spiel soll später weitere Figurentypen bekommen. Was bringt es, wenn alle Figuren eine Methode zeichne() besitzen?",
+   "r": "Die Hauptschleife bleibt für neue Typen unverändert",
+   "f": [
+    "Das Programm läuft dadurch deutlich schneller",
+    "Die Figuren brauchen keine Attribute mehr",
+    "Neue Typen erben automatisch von allen"
+   ],
+   "afb": 3,
+   "u": 1,
+   "thema": "Entwurf: UML, Vererbung, MVC",
+   "m": "Polymorphie: Die Schleife ruft für jede Figur zeichne() auf. Neue Klassen müssen nur diese Methode anbieten."
+  },
+  {
+   "q": "Ein Test findet keinen Fehler. Was lässt sich daraus schließen?",
+   "r": "Für die getesteten Fälle stimmt es, fehlerfrei ist es nicht bewiesen",
+   "f": [
+    "Das Programm ist sicher fehlerfrei",
+    "Weitere Tests sind nun überflüssig",
+    "Der Test selbst muss fehlerhaft sein"
+   ],
+   "afb": 3,
+   "u": 2,
+   "thema": "Testen, Git & Vorgehensmodelle",
+   "m": "Tests können Fehler zeigen, aber nie ihre Abwesenheit beweisen. Gute Testfälle decken deshalb Grenzen und Sonderfälle ab."
+  },
+  {
+   "q": "Ein großes Python-Projekt mit vielen Beteiligten nutzt keine Typhinweise. Was spricht für ihre Einführung?",
+   "r": "Werkzeuge finden Typfehler schon vor der Ausführung",
+   "f": [
+    "Python prüft sie dann bei jedem Aufruf",
+    "Das Programm läuft dadurch deutlich schneller",
+    "Ohne sie lässt sich Python nicht ausführen"
+   ],
+   "afb": 3,
+   "u": 0,
+   "thema": "Klassen & Objekte",
+   "m": "Typhinweise dokumentieren, was erwartet wird. Werkzeuge wie mypy finden damit Fehler, bevor das Programm läuft."
+  },
+  {
+   "q": "Ein Programm mit 2000 Zeilen steht komplett in einer Datei ohne Klassen. Was spricht für eine Aufteilung nach MVC?",
+   "r": "Teile lassen sich einzeln ändern, testen und austauschen",
+   "f": [
+    "Das Programm läuft dadurch immer schneller",
+    "Man braucht danach keine Tests mehr",
+    "Python verlangt Klassen ab 1000 Zeilen"
+   ],
+   "afb": 3,
+   "u": 1,
+   "thema": "Entwurf: UML, Vererbung, MVC",
+   "m": "MVC trennt Logik, Anzeige und Steuerung. So lässt sich z. B. die Oberfläche tauschen, ohne die Logik anzufassen."
+  },
+  {
+   "q": "Ein Team schreibt erst ganz am Projektende Tests. Wie ist das zu beurteilen?",
+   "r": "Ungünstig, Fehler werden spät und teuer gefunden",
+   "f": [
+    "Gut, dann ist der Code schon fertig",
+    "Gut, späte Tests sind am genauesten",
+    "Egal, Tests ändern nichts am Code"
+   ],
+   "afb": 3,
+   "u": 0,
+   "thema": "Klassen & Objekte",
+   "m": "Je später ein Fehler entdeckt wird, desto teurer ist seine Behebung. Deshalb testet man früh und begleitend."
+  },
+  {
+   "q": "Ein Getter gibt die interne Liste eines Objekts direkt zurück. Was ist das Problem?",
+   "r": "Von außen kann die Liste unkontrolliert geändert werden",
+   "f": [
+    "Getter dürfen keine Listen zurückgeben",
+    "Die Liste wird dabei automatisch gelöscht",
+    "Python kopiert Listen dabei immer"
+   ],
+   "afb": 3,
+   "u": 0,
+   "thema": "Klassen & Objekte",
+   "m": "Der Getter liefert eine Referenz auf die Liste. Wer sie ändert, umgeht die Kapselung. Abhilfe: eine Kopie zurückgeben."
+  },
+  {
+   "q": "Ein Teammitglied committet alles mit der Nachricht „Update“. Wie ist das zu beurteilen?",
+   "r": "Ungünstig, die Historie wird nicht nachvollziehbar",
+   "f": [
+    "Gut, kurze Nachrichten sparen Speicher",
+    "Gut, Git erkennt den Inhalt ohnehin",
+    "Egal, Nachrichten liest niemand"
+   ],
+   "afb": 3,
+   "u": 2,
+   "thema": "Testen, Git & Vorgehensmodelle",
+   "m": "Gute Commit-Nachrichten sagen kurz, was und warum geändert wurde. So findet das Team später Fehlerursachen schneller."
+  },
+  {
+   "q": "Warum gehören Passwörter nie in ein Repository?",
+   "r": "Sie bleiben in der Historie, auch nach dem Löschen",
+   "f": [
+    "Git kann keine Sonderzeichen speichern",
+    "Commits dürfen nur Python-Dateien enthalten",
+    "Git verweigert Commits mit geheimen Inhalten"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Testen, Git & Vorgehensmodelle",
+   "m": "Was einmal committet ist, bleibt in der Historie, auch nach dem Löschen. Passwörter gehören nie ins Repository."
+  },
+  {
+   "q": "Was ist ein Commit?",
+   "r": "Ein gespeicherter Stand des Repositorys mit Nachricht",
+   "f": [
+    "Die Darstellung der Unterschiede zweier Fassungen",
+    "Ein Projektordner unter Versionsverwaltung",
+    "Die Liste aller Stände einer Datei"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Testen, Git & Vorgehensmodelle",
+   "m": "Ein Commit ist ein gespeicherter Stand mit Kennung, Autor bzw. Autorin, Zeitpunkt und Nachricht. Alle Commits bilden die Historie."
+  },
+  {
+   "q": "Was bedeutet Vererbung?",
+   "r": "Eine Unterklasse übernimmt Attribute und Methoden der Oberklasse",
+   "f": [
+    "Ein Objekt wird beim Programmende automatisch gelöscht und freigegeben",
+    "Zwei Klassen dürfen im Programm denselben Namen tragen",
+    "Ein Attribut ist nur innerhalb der Klasse sichtbar"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Entwurf: UML, Vererbung, MVC",
+   "m": "Vererbung: Die Unterklasse übernimmt alles von der Oberklasse und kann es ergänzen oder überschreiben („ist ein“)."
+  },
+  {
+   "q": "Wie wird Vererbung im UML-Klassendiagramm dargestellt?",
+   "r": "Pfeil mit hohler Dreiecksspitze zur Oberklasse",
+   "f": [
+    "Gestrichelte Linie mit gefüllter Raute an der Oberklasse",
+    "Doppellinie zwischen beiden Klassen",
+    "Pfeil mit Kreis an der Unterklasse"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Entwurf: UML, Vererbung, MVC",
+   "m": "UML: Vererbung ist ein Pfeil mit hohler Dreiecksspitze, der von der Unterklasse auf die Oberklasse zeigt."
+  },
+  {
+   "q": "Wofür ist im MVC-Muster die View zuständig?",
+   "r": "Für die Darstellung und die Oberfläche",
+   "f": [
+    "Für die Logik und die Daten des Programms",
+    "Für das Speichern in der Datenbank",
+    "Für die Tests des Programms"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Entwurf: UML, Vererbung, MVC",
+   "m": "MVC: Das Model hält Daten und Logik, die View zeigt an, der Controller verbindet beide und reagiert auf Eingaben."
+  },
+  {
+   "q": "Was prüft ein Modultest (Unit-Test)?",
+   "r": "Eine einzelne Funktion oder Klasse für sich",
+   "f": [
+    "Das Zusammenspiel aller Module im fertigen System",
+    "Die Zufriedenheit der Kundschaft bei der Abnahme",
+    "Die Rechtschreibung der Kommentare im Code"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Testen, Git & Vorgehensmodelle",
+   "m": "Ein Modultest prüft den kleinsten Baustein allein, z. B. eine Funktion. Das Zusammenspiel prüft der Integrationstest."
   }
- ],
- "hueter": {
-  "name": "Klassika, Hüterin der Baupläne",
-  "zeilen": [
-   "Ich besitze nur einen Bauplan, aber tausend Golems. Jeder hat eigene Attribute – und alle hören auf dieselben Botschaften.",
-   "Mein Schatz ist gekapselt. Wer an kontostand will, muss höflich den Setter fragen – und der prüft jeden Betrag.",
-   "Mein Drache erbt von Echse. Er kann alles, was Echsen können – nur fliegen hat er selbst ergänzt.",
-   "Ich rufe „angreifen()“, und jeder Gegner tut etwas anderes. Polymorphie nennt ihr das. Ich nenne es Chaos mit Methode."
-  ]
- }
+ ]
 }

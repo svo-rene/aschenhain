@@ -1,5 +1,12 @@
 {
  "lb": "lb10-ki-projektmanagement",
+ "thema": "KI & Projektmanagement",
+ "hinweis": "Erzeugt aus data.js mit tools/export-content.js. Nicht von Hand ändern.",
+ "unterthemen": [
+  "Projektmanagement",
+  "Maschinelles Lernen",
+  "KI bewerten & Sprachmodelle"
+ ],
  "fragen": [
   {
    "q": "Welche drei Größen bilden das magische Dreieck des Projektmanagements?",
@@ -10,8 +17,9 @@
     "Kosten, Umfang und Stakeholder"
    ],
    "afb": 1,
-   "m": "Magisches Dreieck: Zeit, Kosten und Qualität hängen voneinander ab. Ändert sich eine Größe, wirkt das auf mindestens eine andere.",
-   "thema": "10-1-grundlagen"
+   "u": 0,
+   "thema": "Projektmanagement",
+   "m": "Magisches Dreieck: Zeit, Kosten und Qualität hängen voneinander ab. Ändert sich eine Größe, wirkt das auf mindestens eine andere."
   },
   {
    "q": "Welche der folgenden Verantwortlichkeiten gibt es in Scrum?",
@@ -22,20 +30,22 @@
     "Stakeholder Lead"
    ],
    "afb": 1,
-   "m": "Scrum kennt drei Verantwortlichkeiten: Product Owner, Scrum Master und Developers. Eine klassische Projektleitung gibt es nicht.",
-   "thema": "10-2-klassisch-vs-agil"
+   "u": 0,
+   "thema": "Projektmanagement",
+   "m": "Scrum kennt drei Verantwortlichkeiten: Product Owner, Scrum Master und Developers. Eine klassische Projektleitung gibt es nicht."
   },
   {
-   "q": "Was ist ein Commit in Git?",
-   "r": "ein gespeicherter Änderungsstand mit Nachricht",
+   "q": "Was zeigt ein Gantt-Diagramm?",
+   "r": "Aufgaben als Balken über einer Zeitachse",
    "f": [
-    "ein Online-Dienst für Repositories",
-    "der Projektordner mit der Historie",
-    "eine Liste aller früheren Stände"
+    "Alle Risiken mit ihrer Eintrittswahrscheinlichkeit",
+    "Die Beteiligten mit ihrem Einfluss",
+    "Die Kosten des Projekts nach Posten"
    ],
    "afb": 1,
-   "m": "Ein Commit ist ein gespeicherter Änderungsstand mit Nachricht, Autor, Zeitpunkt und Kennung. Der Projektordner heißt Repository, die Liste aller Commits Historie.",
-   "thema": "10-3-versionsverwaltung-git"
+   "u": 0,
+   "thema": "Projektmanagement",
+   "m": "Ein Gantt-Diagramm zeigt jede Aufgabe als Balken über der Zeit. So sieht man Dauer, Reihenfolge und Überschneidungen auf einen Blick."
   },
   {
    "q": "Wie nennt man KI, die auf bestimmte Aufgaben spezialisiert ist?",
@@ -46,8 +56,9 @@
     "symbolische KI"
    ],
    "afb": 1,
-   "m": "Schwache KI ist auf bestimmte Aufgaben spezialisiert und heute überall im Einsatz. Starke KI (AGI) wäre in praktisch allen Bereichen einsetzbar.",
-   "thema": "11-1-begriff-ki"
+   "u": 2,
+   "thema": "KI bewerten & Sprachmodelle",
+   "m": "Schwache KI ist auf bestimmte Aufgaben spezialisiert und heute überall im Einsatz. Starke KI (AGI) wäre in praktisch allen Bereichen einsetzbar."
   },
   {
    "q": "Bei welchem Lernverfahren lernt das Modell aus Beispielen mit bekanntem richtigem Ergebnis (Label)?",
@@ -58,8 +69,9 @@
     "wissensbasiertes Lernen"
    ],
    "afb": 1,
-   "m": "Überwachtes Lernen nutzt Beispiele mit Label. Unüberwachtes Lernen findet Muster ohne Labels, bestärkendes Lernen arbeitet mit Belohnungen.",
-   "thema": "11-2-wissens-datenbasierte-ki"
+   "u": 1,
+   "thema": "Maschinelles Lernen",
+   "m": "Überwachtes Lernen nutzt Beispiele mit Label. Unüberwachtes Lernen findet Muster ohne Labels, bestärkendes Lernen arbeitet mit Belohnungen."
   },
   {
    "q": "Was berechnet ein Sprachmodell für jedes Token seines Vokabulars?",
@@ -70,20 +82,22 @@
     "wie oft es im Prompt schon vorkam"
    ],
    "afb": 1,
-   "m": "Ein Sprachmodell berechnet für jedes Token die Wahrscheinlichkeit, als Nächstes zu kommen. Es lernt statistische Muster, keine Faktendatenbank.",
-   "thema": "11-0-kickstart-sprachmodelle"
+   "u": 2,
+   "thema": "KI bewerten & Sprachmodelle",
+   "m": "Ein Sprachmodell berechnet für jedes Token die Wahrscheinlichkeit, als Nächstes zu kommen. Es lernt statistische Muster, keine Faktendatenbank."
   },
   {
    "q": "Was ist eine Halluzination eines Sprachmodells?",
    "r": "eine selbstsicher klingende, aber erfundene Aussage",
    "f": [
-    "eine Antwort, die das Kontextfenster sprengt",
+    "eine Antwort, die das Kontextfenster des Modells sprengt",
     "ein Bild, das ein Modell erzeugt hat",
     "eine Antwort, die zu wenige Tokens hat"
    ],
    "afb": 1,
-   "m": "Halluzination: eine überzeugend klingende, aber falsche oder erfundene Aussage, z. B. eine nicht existierende Quelle.",
-   "thema": "11-10-generative-ki"
+   "u": 2,
+   "thema": "KI bewerten & Sprachmodelle",
+   "m": "Halluzination: eine überzeugend klingende, aber falsche oder erfundene Aussage, z. B. eine nicht existierende Quelle."
   },
   {
    "q": "Was bewertet bei einem genetischen Algorithmus, wie gut eine Lösung ist?",
@@ -94,20 +108,22 @@
     "die Verlustschicht"
    ],
    "afb": 1,
-   "m": "Die Fitnessfunktion bewertet jede Lösung. Lösungen mit besserer Fitness werden bei der Selektion bevorzugt.",
-   "thema": "11-9-genetische-algorithmen"
+   "u": 1,
+   "thema": "Maschinelles Lernen",
+   "m": "Die Fitnessfunktion bewertet jede Lösung. Lösungen mit besserer Fitness werden bei der Selektion bevorzugt."
   },
   {
    "q": "Wie wird bei k-Means das neue Zentrum eines Clusters bestimmt?",
    "r": "als Mittelwert der Punkte des Clusters",
    "f": [
-    "als Punkt mit der häufigsten Klasse",
+    "als Punkt mit der häufigsten Klasse im Cluster",
     "als zufälliger Punkt des Clusters",
     "als Punkt mit dem größten Abstand"
    ],
    "afb": 1,
-   "m": "k-Means wiederholt zwei Schritte: Jeder Punkt kommt zum nächsten Zentrum, dann wird jedes Zentrum zum Mittelwert seiner Punkte.",
-   "thema": "11-7-k-means"
+   "u": 1,
+   "thema": "Maschinelles Lernen",
+   "m": "k-Means wiederholt zwei Schritte: Jeder Punkt kommt zum nächsten Zentrum, dann wird jedes Zentrum zum Mittelwert seiner Punkte."
   },
   {
    "q": "Was sagt eine Regression im Unterschied zu einer Klassifikation voraus?",
@@ -118,8 +134,9 @@
     "eine Regel, z. B. wenn-dann"
    ],
    "afb": 1,
-   "m": "Klassifikation sagt eine Kategorie voraus, Regression eine Zahl. Die lineare Regression ist das einfachste Regressionsverfahren.",
-   "thema": "11-4-lineare-regression"
+   "u": 1,
+   "thema": "Maschinelles Lernen",
+   "m": "Klassifikation sagt eine Kategorie voraus, Regression eine Zahl. Die lineare Regression ist das einfachste Regressionsverfahren."
   },
   {
    "q": "Perzeptron: x₁ = x₂ = 1, w₁ = w₂ = 0,4, Schwellenwert Θ = 0,9. Was gibt es aus?",
@@ -130,8 +147,9 @@
     "0,4"
    ],
    "afb": 2,
-   "m": "Gewichtete Summe: 1 · 0,4 + 1 · 0,4 = 0,8. Da 0,8 kleiner als Θ = 0,9 ist, feuert das Perzeptron nicht: Ausgabe 0.",
-   "thema": "11-8-neuronale-netze"
+   "u": 1,
+   "thema": "Maschinelles Lernen",
+   "m": "Gewichtete Summe: 1 · 0,4 + 1 · 0,4 = 0,8. Da 0,8 kleiner als Θ = 0,9 ist, feuert das Perzeptron nicht: Ausgabe 0."
   },
   {
    "q": "Ein Klassifikator hat TP = 40, FP = 10 und FN = 20. Wie groß ist die Präzision?",
@@ -142,8 +160,9 @@
     "0,5"
    ],
    "afb": 2,
-   "m": "Präzision = TP / (TP + FP) = 40 / 50 = 0,8. Sie sagt, wie oft eine positive Vorhersage stimmt. TP / (TP + FN) wäre die Sensitivität.",
-   "thema": "11-3-ki-modelle-optimieren"
+   "u": 1,
+   "thema": "Maschinelles Lernen",
+   "m": "Präzision = TP / (TP + FP) = 40 / 50 = 0,8. Sie sagt, wie oft eine positive Vorhersage stimmt. TP / (TP + FN) wäre die Sensitivität."
   },
   {
    "q": "Trainingsgenauigkeit 99 %, Testgenauigkeit 62 %. Was liegt vor?",
@@ -154,8 +173,9 @@
     "ein Fehler in der Baseline"
    ],
    "afb": 2,
-   "m": "Overfitting: hohe Trainingsgenauigkeit, deutlich niedrigere Validierungs- und Testgenauigkeit. Das Modell hat Einzelfälle auswendig gelernt.",
-   "thema": "11-3-ki-modelle-optimieren"
+   "u": 1,
+   "thema": "Maschinelles Lernen",
+   "m": "Overfitting: hohe Trainingsgenauigkeit, deutlich niedrigere Validierungs- und Testgenauigkeit. Das Modell hat Einzelfälle auswendig gelernt."
   },
   {
    "q": "k-NN mit k = 3, neuer Punkt (0|0). Training: A(1|0) rot, B(0|2) blau, C(3|4) blau, D(1|1) rot. Vorhersage?",
@@ -166,8 +186,9 @@
     "keine, da k gerade sein muss"
    ],
    "afb": 2,
-   "m": "Abstände: A = 1, D ≈ 1,41, B = 2, C = 5. Die drei nächsten sind A, D (rot) und B (blau). Die Mehrheit ist rot.",
-   "thema": "11-6-k-naechster-nachbar"
+   "u": 1,
+   "thema": "Maschinelles Lernen",
+   "m": "Abstände: A = 1, D ≈ 1,41, B = 2, C = 5. Die drei nächsten sind A, D (rot) und B (blau). Die Mehrheit ist rot."
   },
   {
    "q": "Ein Blatt eines Entscheidungsbaums erreichen 7 Trainingsdatensätze: 5 × ja, 2 × nein. Was sagt das Blatt vorher?",
@@ -178,8 +199,9 @@
     "nichts, das Blatt ist nicht rein"
    ],
    "afb": 2,
-   "m": "Ein Blatt sagt die Mehrheitsklasse der Trainingsdatensätze vorher, die dort ankommen: hier 5 von 7, also ja.",
-   "thema": "11-5-entscheidungsbaum"
+   "u": 1,
+   "thema": "Maschinelles Lernen",
+   "m": "Ein Blatt sagt die Mehrheitsklasse der Trainingsdatensätze vorher, die dort ankommen: hier 5 von 7, also ja."
   },
   {
    "q": "Das Alter liegt im Datensatz zwischen 20 und 60. Welcher Wert ergibt sich für 30 nach Min-Max-Skalierung?",
@@ -190,8 +212,9 @@
     "0,75"
    ],
    "afb": 2,
-   "m": "Min-Max-Skalierung: x' = (x − min) / (max − min) = (30 − 20) / (60 − 20) = 10 / 40 = 0,25.",
-   "thema": "11-6-k-naechster-nachbar"
+   "u": 1,
+   "thema": "Maschinelles Lernen",
+   "m": "Min-Max-Skalierung: x' = (x − min) / (max − min) = (30 − 20) / (60 − 20) = 10 / 40 = 0,25."
   },
   {
    "q": "Ein Team arbeitet in zweiwöchigen Sprints mit Daily Scrum und Sprint Review. Welches Vorgehen ist das?",
@@ -202,8 +225,9 @@
     "agil mit Kanban"
    ],
    "afb": 2,
-   "m": "Sprints, Daily Scrum und Sprint Review sind Events von Scrum, einem agilen Rahmenwerk. Jeder Sprint liefert ein nutzbares Inkrement.",
-   "thema": "10-2-klassisch-vs-agil"
+   "u": 0,
+   "thema": "Projektmanagement",
+   "m": "Sprints, Daily Scrum und Sprint Review sind Events von Scrum, einem agilen Rahmenwerk. Jeder Sprint liefert ein nutzbares Inkrement."
   },
   {
    "q": "80 % der Datensätze gehören zu Klasse A. Welche Genauigkeit erreicht die Baseline?",
@@ -214,8 +238,9 @@
     "100 %"
    ],
    "afb": 2,
-   "m": "Die Baseline sagt ohne Lernen immer die häufigste Klasse vorher. Sie liegt damit bei 80 % richtig.",
-   "thema": "10-5-ki-projektmanagement"
+   "u": 1,
+   "thema": "Maschinelles Lernen",
+   "m": "Die Baseline sagt ohne Lernen immer die häufigste Klasse vorher. Sie liegt damit bei 80 % richtig."
   },
   {
    "q": "Genetischer Algorithmus: Aus den Eltern 1100 und 0011 entsteht 1111. Welcher Schritt war das?",
@@ -226,32 +251,35 @@
     "Fitnessbewertung"
    ],
    "afb": 2,
-   "m": "Crossover kombiniert zwei Eltern: vordere Hälfte 11 vom ersten, hintere Hälfte 11 vom zweiten. Mutation würde einzelne Bits zufällig ändern.",
-   "thema": "11-9-genetische-algorithmen"
+   "u": 1,
+   "thema": "Maschinelles Lernen",
+   "m": "Crossover kombiniert zwei Eltern: vordere Hälfte 11 vom ersten, hintere Hälfte 11 vom zweiten. Mutation würde einzelne Bits zufällig ändern."
   },
   {
    "q": "Ein Spam-Filter erreicht im Test 72 % Genauigkeit, die Baseline liegt bei 70 %. Wie ist das Modell zu bewerten?",
    "r": "kaum brauchbar, kaum besser als die Baseline",
    "f": [
-    "gut, weil es über 70 % Genauigkeit hat",
+    "gut, weil es deutlich über 70 % Genauigkeit hat",
     "sehr gut, weil es besser als 50 % ist",
     "unbrauchbar, weil es unter 100 % liegt"
    ],
    "afb": 3,
-   "m": "Ein Modell ist nur brauchbar, wenn es im Test deutlich besser ist als die Baseline. 2 Prozentpunkte Vorsprung sind zu wenig.",
-   "thema": "11-3-ki-modelle-optimieren"
+   "u": 2,
+   "thema": "KI bewerten & Sprachmodelle",
+   "m": "Ein Modell ist nur brauchbar, wenn es im Test deutlich besser ist als die Baseline. 2 Prozentpunkte Vorsprung sind zu wenig."
   },
   {
    "q": "Das Ziel eines KI-Projekts ist am Anfang noch unklar. Welches Vorgehen eignet sich besser?",
    "r": "agil, weil die Planung laufend angepasst wird",
    "f": [
-    "klassisch, weil alles vorab geplant wird",
+    "klassisch, weil alles vorab genau geplant wird",
     "klassisch, weil Meilensteine sicher sind",
     "agil, weil es gar keine Planung braucht"
    ],
    "afb": 3,
-   "m": "Agil entsteht das Ergebnis in kurzen Iterationen, danach wird die Planung angepasst. Ist das Ziel anfangs unklar, passt das besser als ein fester Plan.",
-   "thema": "10-5-ki-projektmanagement"
+   "u": 0,
+   "thema": "Projektmanagement",
+   "m": "Agil entsteht das Ergebnis in kurzen Iterationen, danach wird die Planung angepasst. Ist das Ziel anfangs unklar, passt das besser als ein fester Plan."
   },
   {
    "q": "Eine Bewerbungs-KI lernt aus Daten, in denen fast nur Männer eingestellt wurden. Welche Folge ist zu erwarten?",
@@ -259,11 +287,12 @@
    "f": [
     "keine, das Modell entscheidet objektiv",
     "Overfitting, weil der Baum zu tief ist",
-    "Halluzination, weil das Modell Daten erfindet"
+    "Halluzination, weil das Modell seine Daten erfindet"
    ],
    "afb": 3,
-   "m": "Historisch verzerrte Trainingsdaten führen zu Bias. Ein Modellergebnis ist keine objektive Tatsache, und wer die KI einsetzt, trägt die Verantwortung.",
-   "thema": "11-11-ki-und-gesellschaft"
+   "u": 2,
+   "thema": "KI bewerten & Sprachmodelle",
+   "m": "Historisch verzerrte Trainingsdaten führen zu Bias. Ein Modellergebnis ist keine objektive Tatsache, und wer die KI einsetzt, trägt die Verantwortung."
   },
   {
    "q": "k-NN mit den Merkmalen Alter (in Jahren) und Einkommen (in Euro) ohne Skalierung. Was ist das Problem?",
@@ -274,115 +303,360 @@
     "Der Abstand kann negativ werden"
    ],
    "afb": 3,
-   "m": "Ohne Skalierung dominiert das Merkmal mit den größten Zahlen den Abstand. Darum vorher Min-Max-Skalierung oder Standardisierung.",
-   "thema": "11-6-k-naechster-nachbar"
+   "u": 1,
+   "thema": "Maschinelles Lernen",
+   "m": "Ohne Skalierung dominiert das Merkmal mit den größten Zahlen den Abstand. Darum vorher Min-Max-Skalierung oder Standardisierung."
   },
   {
    "q": "Ein Sprachmodell nennt selbstsicher eine Quelle zu einem sehr seltenen Thema. Wie gehst du am besten vor?",
    "r": "Quelle prüfen, da Seltenes oft falsch ist",
    "f": [
     "übernehmen, da es überzeugend klingt",
-    "übernehmen, da Modelle Fakten speichern",
+    "übernehmen, da Sprachmodelle Fakten sicher speichern",
     "verwerfen, da KI nie Quellen kennt"
    ],
    "afb": 3,
-   "m": "Häufiges gibt ein Sprachmodell meist richtig wieder, Seltenes oft nicht. Überzeugend heißt nicht richtig, also Quellen selbst prüfen.",
-   "thema": "11-10-generative-ki"
-  }
- ],
- "code": [
-  {
-   "f": "perzeptron",
-   "a": "Schreibe perzeptron(x, w, theta): x sind die Eingaben, w die Gewichte (zwei gleich lange Listen), theta der Schwellenwert. Gib 1 zurück, wenn die gewichtete Summe mindestens theta ist, sonst 0.",
-   "s": "def perzeptron(x, w, theta):\n    # dein Code\n    return -1\n",
-   "t": [
-    [
-     "perzeptron([1, 1], [0.5, 0.25], 0.75)",
-     "1"
-    ],
-    [
-     "perzeptron([1, 0], [0.5, 0.25], 0.75)",
-     "0"
-    ],
-    [
-     "perzeptron([2, 1], [1, -3], 0)",
-     "0"
-    ],
-    [
-     "perzeptron([], [], 0)",
-     "1"
-    ]
-   ],
-   "h": [
-    "Addiere in einer Schleife über range(len(x)) die Produkte x[i] * w[i].",
-    "Danach: if summe >= theta: return 1, sonst return 0."
-   ],
-   "l": "def perzeptron(x, w, theta):\n    summe = 0\n    for i in range(len(x)):\n        summe = summe + x[i] * w[i]\n    if summe >= theta:\n        return 1\n    return 0\n"
+   "u": 2,
+   "thema": "KI bewerten & Sprachmodelle",
+   "m": "Häufiges gibt ein Sprachmodell meist richtig wieder, Seltenes oft nicht. Überzeugend heißt nicht richtig, also Quellen selbst prüfen."
   },
   {
-   "f": "zuordnen",
-   "a": "Schreibe zuordnen(punkte, zentren) für einen k-Means-Schritt: Punkte und Zentren sind Tupel (x, y). Gib eine Liste zurück, die für jeden Punkt den Index des nächstgelegenen Zentrums enthält (bei Gleichstand das erste).",
-   "s": "def zuordnen(punkte, zentren):\n    # dein Code\n    return []\n",
-   "t": [
-    [
-     "zuordnen([(0, 0), (9, 9)], [(1, 1), (8, 8)])",
-     "[0, 1]"
-    ],
-    [
-     "zuordnen([(5, 5), (0, 1), (10, 0)], [(0, 0), (10, 0), (5, 6)])",
-     "[2, 0, 1]"
-    ],
-    [
-     "zuordnen([], [(0, 0)])",
-     "[]"
-    ],
-    [
-     "zuordnen([(2, 0)], [(0, 0), (4, 0)])",
-     "[0]"
-    ]
+   "q": "Was kennzeichnet ein Projekt?",
+   "r": "Ein einmaliges Vorhaben mit Ziel, Anfang und Ende",
+   "f": [
+    "Eine dauerhafte, regelmäßige Routineaufgabe",
+    "Eine Aufgabe mit unbegrenzten Ressourcen",
+    "Ein Vorhaben ohne festgelegtes Ziel"
    ],
-   "h": [
-    "Für den Vergleich reicht der quadrierte Abstand (x1 − x2)² + (y1 − y2)², die Wurzel ändert die Reihenfolge nicht.",
-    "Merke dir pro Punkt den besten Index und den kleinsten Abstand, ersetze beide nur bei echt kleinerem Abstand."
-   ],
-   "l": "def zuordnen(punkte, zentren):\n    ergebnis = []\n    for p in punkte:\n        bester = 0\n        best_d = -1\n        for i in range(len(zentren)):\n            z = zentren[i]\n            d = (p[0] - z[0]) ** 2 + (p[1] - z[1]) ** 2\n            if best_d == -1 or d < best_d:\n                bester = i\n                best_d = d\n        ergebnis.append(bester)\n    return ergebnis\n"
+   "afb": 1,
+   "u": 0,
+   "thema": "Projektmanagement",
+   "m": "Ein Projekt ist einmalig, hat ein klares Ziel, festen Anfang und Ende sowie begrenzte Zeit, Geld und Personal."
   },
   {
-   "f": "knn",
-   "a": "Schreibe knn(daten, neu, k): daten ist eine Liste von Tupeln (x, y, klasse), neu ein Tupel (x, y). Bestimme die k Trainingspunkte mit dem kleinsten euklidischen Abstand und gib die häufigste Klasse unter ihnen zurück.",
-   "s": "def knn(daten, neu, k):\n    # dein Code\n    return ''\n",
-   "t": [
-    [
-     "knn([(1, 0, 'rot'), (0, 2, 'blau'), (3, 4, 'blau'), (1, 1, 'rot')], (0, 0), 3)",
-     "'rot'"
-    ],
-    [
-     "knn([(1, 0, 'rot'), (0, 2, 'blau'), (3, 4, 'blau'), (1, 1, 'rot')], (3, 3), 1)",
-     "'blau'"
-    ],
-    [
-     "knn([(0, 0, 'A'), (5, 5, 'B'), (6, 5, 'B'), (0, 1, 'A'), (5, 6, 'B')], (4, 4), 3)",
-     "'B'"
-    ],
-    [
-     "knn([(2, 2, 'x')], (0, 0), 1)",
-     "'x'"
-    ]
+   "q": "Was erfasst eine Stakeholderanalyse?",
+   "r": "Alle Beteiligten mit ihren Interessen und ihrem Einfluss",
+   "f": [
+    "Alle Risiken mit ihrer Eintrittswahrscheinlichkeit",
+    "Alle Kosten des Projekts nach Posten",
+    "Alle Aufgaben mit Anfang und Ende"
    ],
-   "h": [
-    "Baue eine Liste von Tupeln (abstand², klasse) und sortiere sie mit sorted(), die k ersten sind die nächsten Nachbarn.",
-    "Zähle die Klassen der k ersten Einträge in einem Dictionary und gib den Schlüssel mit der größten Anzahl zurück."
+   "afb": 1,
+   "u": 0,
+   "thema": "Projektmanagement",
+   "m": "Stakeholder sind alle, die ein Interesse am Projekt haben oder betroffen sind. Die Analyse erfasst Interessen und Einfluss."
+  },
+  {
+   "q": "Was kennzeichnet wissensbasierte KI?",
+   "r": "Menschen geben Fakten und Regeln ausdrücklich vor",
+   "f": [
+    "Das System lernt Regeln selbst aus Beispielen",
+    "Ein Agent lernt allein durch Belohnungen",
+    "Das System erzeugt Texte aus Wahrscheinlichkeiten"
    ],
-   "l": "def knn(daten, neu, k):\n    abstaende = []\n    for p in daten:\n        abstaende.append(((p[0] - neu[0]) ** 2 + (p[1] - neu[1]) ** 2, p[2]))\n    zaehler = {}\n    for d, klasse in sorted(abstaende)[:k]:\n        if klasse not in zaehler:\n            zaehler[klasse] = 0\n        zaehler[klasse] += 1\n    beste = ''\n    for klasse in zaehler:\n        if beste == '' or zaehler[klasse] > zaehler[beste]:\n            beste = klasse\n    return beste\n"
+   "afb": 1,
+   "u": 2,
+   "thema": "KI bewerten & Sprachmodelle",
+   "m": "Wissensbasierte KI arbeitet mit vorgegebenen Regeln. Datenbasierte KI leitet die Regeln selbst aus Beispieldaten ab."
+  },
+  {
+   "q": "Welches Lernverfahren findet Gruppen in Daten ohne Labels?",
+   "r": "unüberwachtes Lernen",
+   "f": [
+    "überwachtes Lernen",
+    "bestärkendes Lernen",
+    "wissensbasiertes Lernen"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Maschinelles Lernen",
+   "m": "Unüberwachtes Lernen sucht Muster ohne vorgegebene Antworten, z. B. Kundengruppen mit k-Means."
+  },
+  {
+   "q": "Was sind die Gewichte eines Perzeptrons?",
+   "r": "Werte, die festlegen, wie stark eine Eingabe zählt",
+   "f": [
+    "Die Anzahl der Eingaben des Perzeptrons",
+    "Die Ausgaben der letzten Schicht",
+    "Die Labels der Trainingsdaten"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Maschinelles Lernen",
+   "m": "Gewichte legen fest, wie stark jede Eingabe in die Summe eingeht. Beim Training werden sie schrittweise angepasst."
+  },
+  {
+   "q": "Perzeptron: x₁ = 1, x₂ = 0, w₁ = 0,7, w₂ = 0,5, Schwellenwert Θ = 0,6. Was gibt es aus?",
+   "r": "1",
+   "f": [
+    "0",
+    "0,7",
+    "1,2"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "Maschinelles Lernen",
+   "m": "Gewichtete Summe: 1 · 0,7 + 0 · 0,5 = 0,7. Da 0,7 den Schwellenwert 0,6 erreicht, feuert das Perzeptron: Ausgabe 1."
+  },
+  {
+   "q": "Ein Klassifikator hat TP = 30, FN = 10 und FP = 20. Wie groß ist die Sensitivität?",
+   "r": "0,75",
+   "f": [
+    "0,6",
+    "0,5",
+    "0,67"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "Maschinelles Lernen",
+   "m": "Sensitivität = TP / (TP + FN) = 30 / 40 = 0,75. Sie sagt, welcher Anteil der echten Positiven erkannt wird."
+  },
+  {
+   "q": "Von 200 Testdaten werden 170 richtig klassifiziert. Wie hoch ist die Genauigkeit?",
+   "r": "85 %",
+   "f": [
+    "17 %",
+    "70 %",
+    "88 %"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "Maschinelles Lernen",
+   "m": "Genauigkeit = richtige Vorhersagen / alle Vorhersagen = 170 / 200 = 0,85, also 85 %."
+  },
+  {
+   "q": "Eine Regressionsgerade lautet y = 2x + 5. Welchen Wert sagt sie für x = 10 voraus?",
+   "r": "25",
+   "f": [
+    "20",
+    "17",
+    "70"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "Maschinelles Lernen",
+   "m": "Einsetzen: y = 2 · 10 + 5 = 25. Die lineare Regression sagt Zahlenwerte mit einer Geraden voraus."
+  },
+  {
+   "q": "k-Means: Ein Cluster enthält die Punkte (1|2), (3|2) und (2|5). Wo liegt sein neues Zentrum?",
+   "r": "(2|3)",
+   "f": [
+    "(3|5)",
+    "(2|2)",
+    "(6|9)"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "Maschinelles Lernen",
+   "m": "Das Zentrum ist der Mittelwert: x = (1 + 3 + 2) / 3 = 2 und y = (2 + 2 + 5) / 3 = 3."
+  },
+  {
+   "q": "Risiko A: Wahrscheinlichkeit 0,5, Schaden 2000 €. Risiko B: 0,1 und 8000 €. Welches hat höhere Priorität?",
+   "r": "A, denn 0,5 · 2000 € = 1000 € > 800 €",
+   "f": [
+    "B, denn sein Schaden ist größer",
+    "B, denn 0,1 · 8000 € = 8000 € > 1000 €",
+    "Keines, Risiken bewertet man nicht"
+   ],
+   "afb": 2,
+   "u": 0,
+   "thema": "Projektmanagement",
+   "m": "Risiko = Eintrittswahrscheinlichkeit × Schadenshöhe. A ergibt 1000 €, B nur 800 €, also hat A Vorrang."
+  },
+  {
+   "q": "Ein Entscheidungsbaum wächst so tief, dass jedes Blatt genau einen Trainingsdatensatz enthält. Wie ist das zu beurteilen?",
+   "r": "Overfitting droht, er verallgemeinert schlecht",
+   "f": [
+    "Ideal, die Trainingsgenauigkeit liegt dann bei 100 %",
+    "Underfitting, der Baum ist zu einfach",
+    "Unproblematisch, die Tiefe ist egal"
+   ],
+   "afb": 3,
+   "u": 1,
+   "thema": "Maschinelles Lernen",
+   "m": "Ein zu tiefer Baum lernt Einzelfälle auswendig. Begrenzte Tiefe oder Mindestgröße der Blätter verbessert die Verallgemeinerung."
+  },
+  {
+   "q": "Ein Team testet sein Modell mit denselben Daten, mit denen es trainiert wurde, und erhält 98 %. Wie ist das zu beurteilen?",
+   "r": "Wenig aussagekräftig, es braucht getrennte Testdaten",
+   "f": [
+    "Sehr gut, 98 % sind ein Spitzenwert",
+    "Schlecht, Trainingsdaten sind immer fehlerhaft",
+    "Gut, Testdaten sind dann überflüssig"
+   ],
+   "afb": 3,
+   "u": 1,
+   "thema": "Maschinelles Lernen",
+   "m": "Nur ungesehene Testdaten zeigen, ob ein Modell verallgemeinert. Auf Trainingsdaten wirkt auch Auswendiglernen gut."
+  },
+  {
+   "q": "Ein KI-Test soll möglichst keine kranke Person übersehen. Auf welche Kennzahl kommt es vor allem an?",
+   "r": "Sensitivität, also TP / (TP + FN)",
+   "f": [
+    "Präzision, also TP / (TP + FP)",
+    "Die Genauigkeit der Baseline",
+    "Die Genauigkeit auf den Trainingsdaten"
+   ],
+   "afb": 3,
+   "u": 2,
+   "thema": "KI bewerten & Sprachmodelle",
+   "m": "Übersehene Kranke sind falsch Negative (FN). Eine hohe Sensitivität bedeutet: Kaum ein echter Fall wird übersehen."
+  },
+  {
+   "q": "Kurz vor dem Abgabetermin fehlen Funktionen. Zeit und Budget lassen sich nicht erhöhen. Was folgt aus dem magischen Dreieck?",
+   "r": "Abstriche bei Qualität bzw. Umfang sind nötig",
+   "f": [
+    "Die Kosten sinken dann von allein",
+    "Der Termin verschiebt sich von selbst",
+    "Nichts, die drei Größen sind unabhängig"
+   ],
+   "afb": 3,
+   "u": 0,
+   "thema": "Projektmanagement",
+   "m": "Zeit, Kosten und Qualität hängen zusammen. Sind zwei fest, muss die dritte nachgeben, z. B. durch weniger Funktionen."
+  },
+  {
+   "q": "k-NN mit k = 1 reagiert stark auf einzelne falsch gelabelte Punkte. Was hilft am ehesten?",
+   "r": "Ein größeres, ungerades k wählen",
+   "f": [
+    "k auf 0 setzen, ganz ohne Nachbarn",
+    "Die Merkmale nicht mehr skalieren",
+    "Mehr bedeutungslose Merkmale ergänzen"
+   ],
+   "afb": 3,
+   "u": 1,
+   "thema": "Maschinelles Lernen",
+   "m": "Bei k = 1 entscheidet ein einziger Nachbar. Ein größeres k stimmt über mehrere ab, ein ungerades vermeidet Gleichstände."
+  },
+  {
+   "q": "Ein Chatbot der Schulbibliothek soll feste Ausleihregeln anwenden. Welcher KI-Ansatz eignet sich eher?",
+   "r": "Wissensbasiert, die Regeln sind klar bekannt",
+   "f": [
+    "Datenbasiert, denn solche Regeln sind nie bekannt",
+    "Bestärkendes Lernen mit Belohnungen",
+    "Unüberwachtes Lernen mit k-Means"
+   ],
+   "afb": 3,
+   "u": 2,
+   "thema": "KI bewerten & Sprachmodelle",
+   "m": "Sind die Regeln klar und stabil, reicht wissensbasierte KI. Datenbasierte KI lohnt sich, wenn Regeln schwer zu formulieren sind."
+  },
+  {
+   "q": "Eine Bank lehnt einen Kredit mithilfe eines neuronalen Netzes ab und kann den Grund nicht nennen. Was ist das Problem?",
+   "r": "Das Netz ist eine Black Box, die Entscheidung ist kaum nachvollziehbar",
+   "f": [
+    "Neuronale Netze machen grundsätzlich keine Fehler",
+    "Das Netz hat zu viele Gewichte gespeichert",
+    "Das Netz verwendet absichtlich Overfitting"
+   ],
+   "afb": 3,
+   "u": 2,
+   "thema": "KI bewerten & Sprachmodelle",
+   "m": "Neuronale Netze sind oft Black Boxes. Bei wichtigen Entscheidungen über Menschen muss eine Begründung aber nachvollziehbar sein."
+  },
+  {
+   "q": "Warum kann ein einzelnes Perzeptron XOR nicht berechnen?",
+   "r": "Keine Gerade trennt die Einsen von den Nullen",
+   "f": [
+    "XOR hat zu viele Eingänge",
+    "Die Gewichte müssten negativ sein",
+    "Der Schwellenwert müsste 0 sein"
+   ],
+   "afb": 3,
+   "u": 1,
+   "thema": "Maschinelles Lernen",
+   "m": "Ein Perzeptron trennt mit einer Geraden. Bei XOR liegen die Einsen diagonal, dafür braucht man ein Netz mit versteckter Schicht."
+  },
+  {
+   "q": "In der Ideenphase eines Projekts kritisiert ein Teammitglied sofort jeden Vorschlag. Was ist das Problem?",
+   "r": "Zu frühe Bewertung, erst sollen Ideen gesammelt werden",
+   "f": [
+    "Kritik ist in jeder Phase das Wichtigste",
+    "Ideen sollen sofort umgesetzt werden",
+    "Das Team braucht dann keinen Plan mehr"
+   ],
+   "afb": 3,
+   "u": 0,
+   "thema": "Projektmanagement",
+   "m": "Bei Kreativitätstechniken werden erst möglichst viele Ideen gesammelt, ohne zu bewerten. Sortiert und bewertet wird danach."
+  },
+  {
+   "q": "Was ist ein Meilenstein in einem Projekt?",
+   "r": "Ein wichtiges Zwischenziel mit Termin",
+   "f": [
+    "Eine Aufgabe, die eine Person erledigt",
+    "Die Summe aller Projektkosten",
+    "Das Abschlussfest des Teams"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Projektmanagement",
+   "m": "Ein Meilenstein ist ein überprüfbares Zwischenziel zu einem Termin. An ihm sieht man, ob das Projekt im Plan liegt."
+  },
+  {
+   "q": "Wie heißt in Scrum der feste Arbeitsabschnitt von meist zwei bis vier Wochen?",
+   "r": "Sprint",
+   "f": [
+    "Backlog",
+    "Meilenstein",
+    "Review"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Projektmanagement",
+   "m": "Ein Sprint ist ein fester Zeitraum von meist zwei bis vier Wochen, an dessen Ende ein nutzbares Ergebnis steht."
+  },
+  {
+   "q": "Was ist ein Token bei einem Sprachmodell?",
+   "r": "Ein Textstück, z. B. ein Wort oder Wortteil",
+   "f": [
+    "Ein geheimes Passwort für den Zugang zum Modell",
+    "Ein Fehler in der Ausgabe",
+    "Ein Bild in den Trainingsdaten"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "KI bewerten & Sprachmodelle",
+   "m": "Sprachmodelle zerlegen Text in Token: Wörter, Wortteile oder Satzzeichen. Sie sagen immer das nächste Token vorher."
+  },
+  {
+   "q": "Was meint man, wenn man einem KI-System einen Bias vorwirft?",
+   "r": "Es liefert systematisch verzerrte Ergebnisse",
+   "f": [
+    "Es rechnet langsamer als vergleichbare Systeme",
+    "Es stürzt während des Trainings ab",
+    "Es hat zu wenige Schichten"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "KI bewerten & Sprachmodelle",
+   "m": "Bias: Das System benachteiligt systematisch bestimmte Gruppen oder Fälle – oft, weil die Trainingsdaten einseitig sind."
+  },
+  {
+   "q": "Woraus lernt ein großes Sprachmodell?",
+   "r": "Aus sehr großen Mengen von Texten",
+   "f": [
+    "Aus Regeln, die Fachleute einzeln eintippen",
+    "Aus Gesprächen mit seinen Entwicklern",
+    "Aus einer Tabelle richtiger Antworten"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "KI bewerten & Sprachmodelle",
+   "m": "Sprachmodelle lernen aus riesigen Textmengen, welches Token wahrscheinlich folgt. Regeln gibt ihnen niemand einzeln vor."
+  },
+  {
+   "q": "Wozu dienen Testdaten beim maschinellen Lernen?",
+   "r": "Sie prüfen das Modell an Daten, die es noch nicht kennt",
+   "f": [
+    "Sie werden vor dem Training aus dem Datensatz herausgelöscht",
+    "Sie legen die Anzahl der Schichten fest",
+    "Sie ersetzen fehlende Labels"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Maschinelles Lernen",
+   "m": "Trainingsdaten zum Lernen, Testdaten zum Prüfen: Nur an unbekannten Daten zeigt sich, ob ein Modell verallgemeinert."
   }
- ],
- "hueter": {
-  "name": "Orakel Nebelstimme, Hüterin der Wahrscheinlichkeiten",
-  "zeilen": [
-   "Ich sage nicht die Wahrheit, ich sage das wahrscheinlichste nächste Token. Meistens ist das dasselbe.",
-   "Frag mich nach meinen drei nächsten Nachbarn. Zwei sind Drachen, also bist du vermutlich auch einer.",
-   "Mein Lehrling kannte alle Trainingsrunen auswendig und scheiterte an der ersten neuen. Overfitting, sagt man.",
-   "Mein Plan für dieses Reich? Zwei Wochen Sprint, dann Review. Wer alles vorab plant, verirrt sich im Nebel."
-  ]
- }
+ ]
 }

@@ -1,5 +1,12 @@
 {
  "lb": "lb1-technische-informatik",
+ "thema": "Technische Informatik",
+ "hinweis": "Erzeugt aus data.js mit tools/export-content.js. Nicht von Hand ändern.",
+ "unterthemen": [
+  "Zahlensysteme & Kodierung",
+  "Logik & Schaltnetze",
+  "Rechneraufbau & Systeme"
+ ],
  "fragen": [
   {
    "q": "Wie viele verschiedene Bitmuster gibt es mit 8 Bit?",
@@ -9,9 +16,10 @@
     "128",
     "512"
    ],
-   "afb": 1,
-   "m": "Mit n Bit gibt es 2^n Bitmuster, bei 8 Bit also 256. Der größte Wert ist 2^n − 1 = 255, weil die Zählung bei 0 beginnt.",
-   "thema": "1-1-zahlenformate"
+   "afb": 2,
+   "u": 0,
+   "thema": "Zahlensysteme & Kodierung",
+   "m": "Mit n Bit gibt es 2^n Bitmuster, bei 8 Bit also 256. Der größte Wert ist 2^n − 1 = 255, weil die Zählung bei 0 beginnt."
   },
   {
    "q": "Welchen Wertebereich hat das Zweierkomplement mit 8 Bit?",
@@ -21,9 +29,10 @@
     "−128 bis +128",
     "0 bis 255"
    ],
-   "afb": 1,
-   "m": "Mit n Bit reicht das Zweierkomplement von −2^(n−1) bis +2^(n−1) − 1. Der Bereich ist unsymmetrisch, weil die Null ein Muster mit führender 0 belegt.",
-   "thema": "1-2-zweierkomplement"
+   "afb": 2,
+   "u": 0,
+   "thema": "Zahlensysteme & Kodierung",
+   "m": "Mit n Bit reicht das Zweierkomplement von −2^(n−1) bis 2^(n−1) − 1. Bei 8 Bit also −128 bis +127, denn die 0 zählt zu den positiven Mustern."
   },
   {
    "q": "Wie viele Zeichen kann ASCII mit seinen 7 Bit darstellen?",
@@ -33,9 +42,10 @@
     "127",
     "64"
    ],
-   "afb": 1,
-   "m": "ASCII nutzt 7 Bit, also 2^7 = 128 Zeichen: englische Buchstaben, Ziffern, Satz- und Steuerzeichen. Unicode umfasst auch andere Schriftsysteme.",
-   "thema": "1-4-zeichenkodierung"
+   "afb": 2,
+   "u": 0,
+   "thema": "Zahlensysteme & Kodierung",
+   "m": "ASCII nutzt 7 Bit, also 2^7 = 128 Zeichen: englische Buchstaben, Ziffern, Satz- und Steuerzeichen. Unicode umfasst auch andere Schriftsysteme."
   },
   {
    "q": "In welchem Fall ist die Implikation A → B falsch?",
@@ -46,8 +56,9 @@
     "Wenn A und B beide falsch sind"
    ],
    "afb": 1,
-   "m": "A → B ist nur falsch, wenn A wahr und B falsch ist. Es gilt A → B = ¬A ∨ B. Ist A falsch, ist die Implikation immer wahr.",
-   "thema": "2-4-implikationundaequivalenz"
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "A → B ist nur falsch, wenn A wahr und B falsch ist. Es gilt A → B = ¬A ∨ B. Ist A falsch, ist die Implikation immer wahr."
   },
   {
    "q": "Was ist eine Tautologie?",
@@ -58,8 +69,9 @@
     "Ein Term mit nur einer einzigen Variablen"
    ],
    "afb": 1,
-   "m": "Eine Tautologie ist für jede Belegung ihrer Variablen wahr: In der Ergebnisspalte der Wahrheitstabelle steht überall 1, z. B. bei A ∨ ¬A.",
-   "thema": "2-5-gesetzeaussagenlogik"
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "Eine Tautologie ist für jede Belegung ihrer Variablen wahr: In der Ergebnisspalte der Wahrheitstabelle steht überall 1, z. B. bei A ∨ ¬A."
   },
   {
    "q": "Was ist ein Minterm?",
@@ -70,8 +82,9 @@
     "Konjunktion nur aus nicht negierten Variablen"
    ],
    "afb": 1,
-   "m": "Ein Minterm ist ein Konjunktionsterm (∧), in dem jede Variable genau einmal vorkommt. Er gehört zu genau einer Zeile mit f = 1. Die KDNF verbindet alle Minterme mit ∨.",
-   "thema": "2-6-kanonischenormalformen"
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "Ein Minterm ist eine Konjunktion (∧), in der jede Variable genau einmal vorkommt. Die KDNF verbindet die Minterme aller Zeilen mit f = 1 durch ∨."
   },
   {
    "q": "Welches Gatter ist allein schon funktional vollständig?",
@@ -82,44 +95,48 @@
     "ODER"
    ],
    "afb": 1,
-   "m": "Mit UND, ODER und NICHT lässt sich jede boolesche Funktion bauen. Schon das NAND-Gatter allein reicht dafür aus, es ist funktional vollständig.",
-   "thema": "3-1-technischeumsetzung"
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "Mit UND, ODER und NICHT lässt sich jede boolesche Funktion bauen. Schon das NAND-Gatter allein reicht dafür aus, es ist funktional vollständig."
   },
   {
    "q": "Was leistet ein Multiplexer (MUX)?",
    "r": "Er schaltet einen von mehreren Eingängen zum Ausgang durch",
    "f": [
-    "Er leitet ein Signal auf einen von mehreren Ausgängen",
+    "Er leitet ein Signal wahlweise auf einen von mehreren Ausgängen",
     "Er addiert zwei Binärzahlen Stelle für Stelle",
     "Er vergleicht zwei Eingänge auf Gleichheit"
    ],
    "afb": 1,
-   "m": "Ein Multiplexer wählt mit n Steuereingängen einen von 2^n Dateneingängen aus und schaltet ihn auf den Ausgang. Der Demultiplexer macht das Umgekehrte.",
-   "thema": "3-5-standardschaltnetze"
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "Ein Multiplexer wählt mit n Steuereingängen einen von 2^n Dateneingängen aus und schaltet ihn auf den Ausgang. Der Demultiplexer macht das Umgekehrte."
   },
   {
    "q": "Was bezeichnet man als Von-Neumann-Flaschenhals?",
    "r": "Befehle und Daten teilen sich einen Bus zum Speicher",
    "f": [
     "Der Speicher hat zu wenige adressierbare Zellen",
-    "Das Rechenwerk schafft nur eine Operation pro Takt",
+    "Das Rechenwerk schafft nur eine einzige Operation pro Takt",
     "Programm und Daten liegen in getrennten Speichern"
    ],
    "afb": 1,
-   "m": "Beim Von-Neumann-Rechner müssen alle Befehle und Daten durch denselben Bus zwischen Prozessor und Speicher. Der Prozessor wartet deshalb oft auf den Speicher.",
-   "thema": "4-1-neumann"
+   "u": 2,
+   "thema": "Rechneraufbau & Systeme",
+   "m": "Beim Von-Neumann-Rechner müssen alle Befehle und Daten durch denselben Bus zwischen Prozessor und Speicher. Der Prozessor wartet deshalb oft auf den Speicher."
   },
   {
    "q": "Welche Gruppe besteht nur aus Systemsoftware?",
    "r": "Betriebssystem, Treiber und Firmware",
    "f": [
     "Browser, Office und Spiele",
-    "Prozessor, Speicher und Grafikkarte",
+    "Prozessor, Arbeitsspeicher und Grafikkarte",
     "Betriebssystem, Browser und Office"
    ],
    "afb": 1,
-   "m": "Systemsoftware (Firmware, Betriebssystem, Treiber) ermöglicht den Betrieb des Computers und verwaltet die Hardware. Anwendungssoftware wie Browser oder Spiele setzt darauf auf.",
-   "thema": "5-1-systemsoftware"
+   "u": 2,
+   "thema": "Rechneraufbau & Systeme",
+   "m": "Systemsoftware (Firmware, Betriebssystem, Treiber) betreibt den Computer und verwaltet die Hardware. Anwendungen wie Browser setzen darauf auf."
   },
   {
    "q": "Welchen Dezimalwert hat die Hexadezimalzahl 2D?",
@@ -130,8 +147,9 @@
     "213"
    ],
    "afb": 2,
-   "m": "Jede Ziffer mal Stellenwert: 2 · 16 + D · 1 = 2 · 16 + 13 = 45. D steht für 13, die Ziffern werden nicht einfach aneinandergehängt.",
-   "thema": "1-1-zahlenformate"
+   "u": 0,
+   "thema": "Zahlensysteme & Kodierung",
+   "m": "Jede Ziffer mal Stellenwert: 2 · 16 + D · 1 = 2 · 16 + 13 = 45. D steht für 13, die Ziffern werden nicht einfach aneinandergehängt."
   },
   {
    "q": "Welches 8-Bit-Muster stellt −5 im Zweierkomplement dar?",
@@ -142,8 +160,9 @@
     "0000 0101"
    ],
    "afb": 2,
-   "m": "5 = 0000 0101. Alle Bits invertieren ergibt 1111 1010 (Einerkomplement), dann 1 addieren: 1111 1011. Das ist −5 im Zweierkomplement.",
-   "thema": "1-2-zweierkomplement"
+   "u": 0,
+   "thema": "Zahlensysteme & Kodierung",
+   "m": "5 = 0000 0101. Alle Bits invertieren ergibt 1111 1010 (Einerkomplement), dann 1 addieren: 1111 1011. Das ist −5 im Zweierkomplement."
   },
   {
    "q": "Welchen Dezimalwert hat die binäre Festkommazahl 101,11?",
@@ -154,8 +173,9 @@
     "5,25"
    ],
    "afb": 2,
-   "m": "Ganzzahlteil 101 = 5. Nach dem Komma haben die Stellen die Werte 1/2 und 1/4: 0,5 + 0,25 = 0,75. Zusammen ergibt das 5,75.",
-   "thema": "1-3-festkommazahlen"
+   "u": 0,
+   "thema": "Zahlensysteme & Kodierung",
+   "m": "Ganzzahlteil 101 = 5. Nach dem Komma haben die Stellen die Werte 1/2 und 1/4: 0,5 + 0,25 = 0,75. Zusammen ergibt das 5,75."
   },
   {
    "q": "Welchen ASCII-Code hat der Großbuchstabe „D“?",
@@ -166,8 +186,9 @@
     "52"
    ],
    "afb": 2,
-   "m": "Ankerwert 'A' = 65. „D“ ist der 4. Großbuchstabe, also 65 + 3 = 68. Kleinbuchstaben beginnen bei 97, Ziffern bei 48.",
-   "thema": "1-4-zeichenkodierung"
+   "u": 0,
+   "thema": "Zahlensysteme & Kodierung",
+   "m": "Ankerwert 'A' = 65. „D“ ist der 4. Großbuchstabe, also 65 + 3 = 68. Kleinbuchstaben beginnen bei 97, Ziffern bei 48."
   },
   {
    "q": "Welcher Term ist nach De Morgan äquivalent zu ¬(A ∧ B)?",
@@ -178,8 +199,9 @@
     "¬A ∧ B"
    ],
    "afb": 2,
-   "m": "De Morgan: Beim Hereinziehen der Negation wird jede Variable negiert und ∧ wird zu ∨ (und umgekehrt). Also ¬(A ∧ B) ↔ ¬A ∨ ¬B.",
-   "thema": "2-5-gesetzeaussagenlogik"
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "De Morgan: Beim Hereinziehen der Negation wird jede Variable negiert und ∧ wird zu ∨ (und umgekehrt). Also ¬(A ∧ B) ↔ ¬A ∨ ¬B."
   },
   {
    "q": "Ein Halbaddierer erhält A = 1 und B = 1. Welche Werte haben Übertrag C und Summenbit S?",
@@ -190,8 +212,9 @@
     "C = 0, S = 0"
    ],
    "afb": 2,
-   "m": "1 + 1 = 10 im Binärsystem. Das Summenbit S = A ⊕ B ist 0, der Übertrag C = A ∧ B ist 1.",
-   "thema": "3-6-halbaddierer"
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "1 + 1 = 10 im Binärsystem. Das Summenbit S = A ⊕ B ist 0, der Übertrag C = A ∧ B ist 1."
   },
   {
    "q": "Ein Volladdierer erhält A = 1, B = 1 und Cin = 1. Welche Werte haben Cout und S?",
@@ -202,8 +225,9 @@
     "Cout = 0, S = 0"
    ],
    "afb": 2,
-   "m": "1 + 1 + 1 = 3 = 11 im Binärsystem. S ist 1 bei ungerader Anzahl von Einsen, Cout ist 1, wenn mindestens zwei Eingänge 1 sind.",
-   "thema": "3-7-volladdierer"
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "1 + 1 + 1 = 3 = 11 im Binärsystem. S ist 1 bei ungerader Anzahl von Einsen, Cout ist 1, wenn mindestens zwei Eingänge 1 sind."
   },
   {
    "q": "Im KV-Diagramm mit 4 Variablen fasst eine Gruppe 4 Felder zusammen. Wie viele Variablen bleiben im Term übrig?",
@@ -214,11 +238,12 @@
     "4"
    ],
    "afb": 2,
-   "m": "Eine Gruppe aus 2^k Feldern verliert genau k Variablen. 4 = 2^2 Felder, also fallen 2 Variablen weg und 2 bleiben übrig.",
-   "thema": "3-4-kv-diagramme"
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "Eine Gruppe aus 2^k Feldern verliert genau k Variablen. 4 = 2^2 Felder, also fallen 2 Variablen weg und 2 bleiben übrig."
   },
   {
-   "q": "Cache: 1 ns, Arbeitsspeicher: 100 ns, Trefferquote 90 %. Wie groß ist die mittlere Zugriffszeit?",
+   "q": "Cache: 1 ns, Arbeitsspeicher: 100 ns, Trefferquote 90 %. Bei einem Fehlzugriff dauert der Zugriff 100 ns. Wie groß ist die mittlere Zugriffszeit?",
    "r": "10,9 ns",
    "f": [
     "50,5 ns",
@@ -226,20 +251,22 @@
     "1,9 ns"
    ],
    "afb": 2,
-   "m": "Gewichteter Mittelwert: 0,9 · 1 ns + 0,1 · 100 ns = 0,9 ns + 10 ns = 10,9 ns. Schon wenige Fehlzugriffe bestimmen die mittlere Zugriffszeit.",
-   "thema": "4-3-speichersysteme"
+   "u": 2,
+   "thema": "Rechneraufbau & Systeme",
+   "m": "Gewichteter Mittelwert: 0,9 · 1 ns + 0,1 · 100 ns = 0,9 ns + 10 ns = 10,9 ns. Schon wenige Fehlzugriffe bestimmen die mittlere Zugriffszeit."
   },
   {
    "q": "Ein 8-Bit-Zähler im Zweierkomplement steht auf 127 und wird um 1 erhöht. Was passiert?",
-   "r": "Er zeigt −128, ohne dass ein Fehler gemeldet wird",
+   "r": "Er zeigt −128, das Programm rechnet ohne Prüfung falsch weiter",
    "f": [
     "Er zeigt 128, denn 8 Bit reichen bis 255",
-    "Die Hardware bricht mit einem Überlauffehler ab",
+    "Die Hardware bricht das Programm mit einem Fehler ab",
     "Er bleibt bei 127 stehen, weil das Maximum erreicht ist"
    ],
    "afb": 3,
-   "m": "Das ist ein Überlauf: 0111 1111 + 1 = 1000 0000 = −128. Die Hardware meldet das nicht, das Programm rechnet mit einem falschen Wert weiter.",
-   "thema": "1-2-zweierkomplement"
+   "u": 0,
+   "thema": "Zahlensysteme & Kodierung",
+   "m": "Überlauf: 0111 1111 + 1 = 1000 0000 = −128. Die CPU setzt nur ein Flag. Prüft das Programm es nicht, rechnet es falsch weiter."
   },
   {
    "q": "Warum ergibt 0,1 + 0,2 im Rechner nicht exakt 0,3?",
@@ -250,8 +277,9 @@
     "Im Ganzzahlteil fehlen Bits für das Ergebnis"
    ],
    "afb": 3,
-   "m": "Exakt darstellbar sind nur Brüche mit einer Zweierpotenz im Nenner (z. B. 0,5 oder 0,25). 0,1 und 0,2 werden gerundet gespeichert, daher entsteht ein Rundungsfehler.",
-   "thema": "1-3-festkommazahlen"
+   "u": 0,
+   "thema": "Zahlensysteme & Kodierung",
+   "m": "Exakt darstellbar sind nur Brüche mit einer Zweierpotenz im Nenner, z. B. 0,5. 0,1 und 0,2 werden gerundet gespeichert."
   },
   {
    "q": "„Wenn du aufräumst, darfst du zocken.“ Das Kind räumt nicht auf und darf trotzdem zocken. Ist das Versprechen gebrochen?",
@@ -262,20 +290,22 @@
     "Nein, weil hier die Äquivalenz A ↔ B gilt"
    ],
    "afb": 3,
-   "m": "Eine Implikation A → B verspricht nur etwas für den Fall, dass A wahr ist. Gebrochen ist sie nur, wenn A wahr und B falsch ist.",
-   "thema": "2-4-implikationundaequivalenz"
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "Eine Implikation A → B verspricht nur etwas für den Fall, dass A wahr ist. Gebrochen ist sie nur, wenn A wahr und B falsch ist."
   },
   {
    "q": "Warum kann man auf einem Von-Neumann-Rechner ein neues Spiel spielen, ohne die Hardware umzubauen?",
    "r": "Der Aufbau ist problemunabhängig, nur das Programm wechselt",
    "f": [
     "Spiele laufen nur im Speicher der Grafikkarte",
-    "Programm und Daten liegen in getrennten Speichern",
+    "Programm und Daten liegen in zwei völlig getrennten Speichern",
     "Das Steuerwerk wird per Update neu verdrahtet"
    ],
    "afb": 3,
-   "m": "Ein Prinzip der Von-Neumann-Architektur: Der Aufbau ist unabhängig vom Problem. Für eine neue Aufgabe wird ein neues Programm in den Speicher geladen.",
-   "thema": "4-1-neumann"
+   "u": 2,
+   "thema": "Rechneraufbau & Systeme",
+   "m": "Ein Prinzip der Von-Neumann-Architektur: Der Aufbau ist unabhängig vom Problem. Für eine neue Aufgabe wird ein neues Programm in den Speicher geladen."
   },
   {
    "q": "Was senkt den ökologischen Fußabdruck eines Smartphones am stärksten?",
@@ -283,114 +313,376 @@
    "f": [
     "Den Akku nur nachts und langsam laden",
     "Die Helligkeit des Bildschirms senken",
+    "Jedes Jahr ein neues, sparsameres Modell kaufen"
+   ],
+   "afb": 3,
+   "u": 2,
+   "thema": "Rechneraufbau & Systeme",
+   "m": "Bei Smartphones entsteht der Großteil des Fußabdrucks bei der Herstellung. Lange Nutzung verteilt diesen Aufwand auf viele Jahre."
+  },
+  {
+   "q": "Welche Basis hat das Hexadezimalsystem?",
+   "r": "16",
+   "f": [
+    "8",
+    "10",
+    "12"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Zahlensysteme & Kodierung",
+   "m": "Das Hexadezimalsystem hat die Basis 16 und nutzt die Ziffern 0–9 und A–F. Eine Hexziffer fasst genau 4 Bit zusammen."
+  },
+  {
+   "q": "Was zeigt im Zweierkomplement ein führendes Bit mit dem Wert 1 an?",
+   "r": "Die Zahl ist negativ",
+   "f": [
+    "Die Zahl ist positiv",
+    "Die Zahl ist ungerade",
+    "Es gab einen Überlauf"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Zahlensysteme & Kodierung",
+   "m": "Im Zweierkomplement zeigt das höchstwertige Bit das Vorzeichen: 0 heißt nicht negativ, 1 heißt negativ."
+  },
+  {
+   "q": "Welche Verknüpfung ist genau dann wahr, wenn die beiden Eingänge verschiedene Werte haben?",
+   "r": "XOR (Antivalenz)",
+   "f": [
+    "UND (Konjunktion)",
+    "ODER (Disjunktion)",
+    "XNOR (Äquivalenz)"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "XOR (⊕) liefert 1, wenn die Eingänge verschieden sind. Die Äquivalenz liefert 1, wenn sie gleich sind."
+  },
+  {
+   "q": "Aus welchen zwei Einheiten besteht der Prozessor in der Von-Neumann-Architektur?",
+   "r": "Rechenwerk und Steuerwerk",
+   "f": [
+    "Speicherwerk und Bussystem",
+    "Rechenwerk und Arbeitsspeicher",
+    "Steuerwerk und Eingabewerk"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Rechneraufbau & Systeme",
+   "m": "Der Prozessor besteht aus Rechenwerk (ALU) und Steuerwerk. Dazu kommen Speicher, Ein-/Ausgabewerk und Bussystem."
+  },
+  {
+   "q": "Was ist eine Kontradiktion in der Aussagenlogik?",
+   "r": "Ein Term, der für jede Belegung falsch ist",
+   "f": [
+    "Ein Term, der für jede Belegung wahr ausfällt",
+    "Ein Term mit genau einer wahren Zeile",
+    "Zwei Terme mit gleicher Wahrheitstabelle"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "Eine Kontradiktion ist immer falsch, z. B. A ∧ ¬A. Das Gegenstück ist die Tautologie, die immer wahr ist."
+  },
+  {
+   "q": "Welche Zeichenkodierung kann Zeichen fast aller Schriftsysteme der Welt darstellen?",
+   "r": "Unicode, z. B. als UTF-8",
+   "f": [
+    "ASCII mit 7 Bit",
+    "Der BCD-Code",
+    "Das Zweierkomplement"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Zahlensysteme & Kodierung",
+   "m": "Unicode gibt Zeichen fast aller Schriften eine Nummer. UTF-8 speichert sie mit 1 bis 4 Byte, ASCII-Zeichen mit genau 1 Byte."
+  },
+  {
+   "q": "Welcher Speicher behält seine Daten auch ohne Strom?",
+   "r": "SSD oder Festplatte",
+   "f": [
+    "Arbeitsspeicher (RAM)",
+    "Cache des Prozessors",
+    "Register der CPU"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Rechneraufbau & Systeme",
+   "m": "RAM, Cache und Register sind flüchtig: Ohne Strom sind die Daten weg. Festplatten und SSDs speichern dauerhaft."
+  },
+  {
+   "q": "Welchen Dezimalwert hat die Binärzahl 1011 0010?",
+   "r": "178",
+   "f": [
+    "176",
+    "162",
+    "77"
+   ],
+   "afb": 2,
+   "u": 0,
+   "thema": "Zahlensysteme & Kodierung",
+   "m": "Stellenwerte der Einsen addieren: 128 + 32 + 16 + 2 = 178. Jede Stelle ist doppelt so viel wert wie die rechts daneben."
+  },
+  {
+   "q": "Welche Dezimalzahl stellt das 8-Bit-Zweierkomplement 1111 1110 dar?",
+   "r": "−2",
+   "f": [
+    "254",
+    "−126",
+    "−1"
+   ],
+   "afb": 2,
+   "u": 0,
+   "thema": "Zahlensysteme & Kodierung",
+   "m": "Erstes Bit 1, also negativ. Invertieren und 1 addieren ergibt 0000 0010 = 2. Das Muster steht also für −2."
+  },
+  {
+   "q": "Ein Multiplexer soll aus 8 Dateneingängen wählen. Wie viele Steuereingänge braucht er?",
+   "r": "3",
+   "f": [
+    "8",
+    "4",
+    "2"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "Mit n Steuereingängen wählt ein Multiplexer aus 2^n Dateneingängen. 2^3 = 8, also genügen 3 Steuereingänge."
+  },
+  {
+   "q": "Ein Kassenprogramm speichert Euro-Beträge als Gleitkommazahlen und summiert viele Cent-Beträge. Wie ist das zu beurteilen?",
+   "r": "Ungünstig, besser Cent als Ganzzahl speichern",
+   "f": [
+    "Unproblematisch, float rechnet Cent exakt",
+    "Unproblematisch, Fehler heben sich immer auf",
+    "Ungünstig, besser alle Beträge als Text speichern"
+   ],
+   "afb": 3,
+   "u": 0,
+   "thema": "Zahlensysteme & Kodierung",
+   "m": "Beträge wie 0,10 sind binär nicht exakt darstellbar. Rechnet man in ganzen Cent, entstehen keine Rundungsfehler."
+  },
+  {
+   "q": "Eine Software speichert Namen nur als 7-Bit-ASCII. Was passiert mit dem Namen „Jürgen“?",
+   "r": "Das ü ist nicht darstellbar, Unicode wäre nötig",
+   "f": [
+    "Das ü wird mit 7 Bit korrekt gespeichert",
+    "Der Name wird komplett in Großbuchstaben gespeichert",
+    "Das ü wird im Zweierkomplement gespeichert"
+   ],
+   "afb": 3,
+   "u": 0,
+   "thema": "Zahlensysteme & Kodierung",
+   "m": "ASCII kennt keine Umlaute. Für ä, ö, ü und andere Schriften braucht man Unicode, z. B. in der Kodierung UTF-8."
+  },
+  {
+   "q": "Ein KV-Diagramm liefert einen kürzeren Term als die KDNF derselben Funktion. Wie ist das zu beurteilen?",
+   "r": "Gleiche Funktion, aber die Schaltung braucht weniger Gatter",
+   "f": [
+    "Der kürzere Term liefert teils andere Werte",
+    "Die KDNF ist immer die einfachste Form",
+    "Der kürzere Term gilt nur für eine Zeile"
+   ],
+   "afb": 3,
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "Vereinfachen ändert die Wahrheitstabelle nicht. Ein kürzerer Term spart aber Gatter, Kosten und Energie."
+  },
+  {
+   "q": "Warum baut man nicht den gesamten Arbeitsspeicher aus schnellem Cache-Speicher?",
+   "r": "Cache ist pro Byte viel teurer und größer gebaut",
+   "f": [
+    "Cache behält seine Daten auch ohne Strom",
+    "Cache speichert nur Befehle, keine Daten",
+    "Mehr Cache macht den Prozessor grundsätzlich langsamer"
+   ],
+   "afb": 3,
+   "u": 2,
+   "thema": "Rechneraufbau & Systeme",
+   "m": "Je schneller ein Speicher, desto teurer und kleiner ist er. Deshalb gibt es eine Hierarchie: Register, Cache, RAM, SSD."
+  },
+  {
+   "q": "Zwei 8-Bit-Zahlen sollen addiert werden. Wie baut man das Addierwerk auf?",
+   "r": "8 Volladdierer, der Übertrag läuft zur nächsten Stelle",
+   "f": [
+    "8 Halbaddierer ohne Verbindung untereinander",
+    "Ein Volladdierer mit 16 Eingängen",
+    "8 Multiplexer, die je ein Bit auswählen"
+   ],
+   "afb": 3,
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "Im Addierwerk reicht jeder Volladdierer seinen Übertrag an die nächste Stelle weiter. Ohne diese Kette ginge jeder Übertrag verloren."
+  },
+  {
+   "q": "Regel: „Wenn es regnet, ist die Straße nass.“ Die Straße ist nass. Was folgt daraus sicher?",
+   "r": "Nichts Sicheres über den Regen",
+   "f": [
+    "Es hat sicher geregnet",
+    "Es hat ganz sicher nicht geregnet",
+    "Die Regel ist widerlegt"
+   ],
+   "afb": 3,
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "Aus A → B und B folgt nicht A: Die Straße kann auch anders nass werden. Die Implikation ist auch wahr, wenn A falsch und B wahr ist."
+  },
+  {
+   "q": "Bei Von Neumann liegen Programm und Daten im selben Speicher. Welches Risiko folgt daraus?",
+   "r": "Fehlerhafte Daten können Programmcode überschreiben",
+   "f": [
+    "Programme können keine Daten mehr lesen",
+    "Der Speicher fasst dann nur noch ein einziges Programm",
+    "Daten werden automatisch verschlüsselt"
+   ],
+   "afb": 3,
+   "u": 2,
+   "thema": "Rechneraufbau & Systeme",
+   "m": "Da Befehle und Daten im selben Speicher liegen, kann ein Programmfehler Code überschreiben. Darauf beruhen manche Angriffe."
+  },
+  {
+   "q": "Zwei positive 8-Bit-Zahlen im Zweierkomplement ergeben addiert ein Muster mit führender 1. Was ist passiert?",
+   "r": "Ein Überlauf, das Ergebnis ist falsch",
+   "f": [
+    "Das Ergebnis ist korrekt negativ",
+    "Ein harmloser Übertrag ohne Folgen",
+    "Ein Rundungsfehler im Nachkommateil der Zahl"
+   ],
+   "afb": 3,
+   "u": 0,
+   "thema": "Zahlensysteme & Kodierung",
+   "m": "Positiv plus positiv kann nie negativ sein. Die führende 1 zeigt: Das Ergebnis passt nicht in 8 Bit, es gab einen Überlauf."
+  },
+  {
+   "q": "Ein alter Schul-PC funktioniert noch, ist aber langsam. Was ist ökologisch meist am sinnvollsten?",
+   "r": "Aufrüsten, z. B. mit SSD und mehr RAM",
+   "f": [
+    "Sofort durch ein neues Gerät ersetzen",
+    "Im Hausmüll entsorgen und neu kaufen",
     "Jedes Jahr ein sparsameres Modell kaufen"
    ],
    "afb": 3,
-   "m": "Bei Smartphones und Laptops entfällt der Großteil des Fußabdrucks auf die Herstellung, nicht auf die Nutzung. Lange Nutzung verteilt diesen Aufwand auf viele Jahre.",
-   "thema": "5-2-hardware-life"
-  }
- ],
- "code": [
-  {
-   "f": "zu_dezimal",
-   "a": "Schreibe zu_dezimal(bits), die eine Binärzahl als Text (z. B. \"101011\") erhält und ihren Dezimalwert als int zurückgibt. Nutze die Stellenwerte, nicht int(bits, 2).",
-   "s": "def zu_dezimal(bits):\n    # dein Code\n    return 0\n",
-   "t": [
-    [
-     "zu_dezimal(\"101011\")",
-     "43"
-    ],
-    [
-     "zu_dezimal(\"0\")",
-     "0"
-    ],
-    [
-     "zu_dezimal(\"1\")",
-     "1"
-    ],
-    [
-     "zu_dezimal(\"11111111\")",
-     "255"
-    ]
-   ],
-   "h": [
-    "Gehe die Ziffern von links nach rechts durch. Jede neue Stelle verdoppelt den bisherigen Wert.",
-    "Starte mit wert = 0 und rechne für jede Ziffer z: wert = wert * 2 + int(z)."
-   ],
-   "l": "def zu_dezimal(bits):\n    wert = 0\n    for z in bits:\n        wert = wert * 2 + int(z)\n    return wert\n"
+   "u": 2,
+   "thema": "Rechneraufbau & Systeme",
+   "m": "Die Herstellung verursacht den Großteil der Umweltlast. Aufrüsten verlängert die Nutzung und spart Ressourcen."
   },
   {
-   "f": "zweierkomplement",
-   "a": "Schreibe zweierkomplement(x, n), die die ganze Zahl x im Zweierkomplement mit n Bit als Text aus Nullen und Einsen zurückgibt, z. B. zweierkomplement(-5, 8) ergibt \"11111011\". Du darfst annehmen, dass x in den Wertebereich passt.",
-   "s": "def zweierkomplement(x, n):\n    # dein Code\n    return \"\"\n",
-   "t": [
-    [
-     "zweierkomplement(-5, 8)",
-     "\"11111011\""
-    ],
-    [
-     "zweierkomplement(5, 8)",
-     "\"00000101\""
-    ],
-    [
-     "zweierkomplement(-1, 4)",
-     "\"1111\""
-    ],
-    [
-     "zweierkomplement(-8, 4)",
-     "\"1000\""
-    ],
-    [
-     "zweierkomplement(0, 4)",
-     "\"0000\""
-    ]
+   "q": "Wie lautet die Binärzahl 1010 1111 als Hexadezimalzahl?",
+   "r": "AF",
+   "f": [
+    "BF",
+    "9F",
+    "A7"
    ],
-   "h": [
-    "Eine negative Zahl x hat mit n Bit dasselbe Bitmuster wie die positive Zahl x + 2 hoch n.",
-    "Mache x bei Bedarf positiv (x = x + 2 ** n) und teile dann n-mal durch 2: Den Rest str(x % 2) setzt du jeweils vorne an den Text."
-   ],
-   "l": "def zweierkomplement(x, n):\n    if x < 0:\n        x = x + 2 ** n\n    bits = \"\"\n    for i in range(n):\n        bits = str(x % 2) + bits\n        x = x // 2\n    return bits\n"
+   "afb": 2,
+   "u": 0,
+   "thema": "Zahlensysteme & Kodierung",
+   "m": "Je vier Bit ergeben eine Hexziffer: 1010 = A (10) und 1111 = F (15)."
   },
   {
-   "f": "addiere_binaer",
-   "a": "Schreibe addiere_binaer(a, b), die zwei gleich lange Binärzahlen als Text wie eine Kette von Volladdierern Stelle für Stelle addiert und das Ergebnis als Text zurückgibt. Bleibt am Ende ein Übertrag, kommt vorn eine 1 dazu.",
-   "s": "def addiere_binaer(a, b):\n    # dein Code\n    return \"\"\n",
-   "t": [
-    [
-     "addiere_binaer(\"1011\", \"0110\")",
-     "\"10001\""
-    ],
-    [
-     "addiere_binaer(\"0101\", \"0011\")",
-     "\"1000\""
-    ],
-    [
-     "addiere_binaer(\"1111\", \"0001\")",
-     "\"10000\""
-    ],
-    [
-     "addiere_binaer(\"0000\", \"0000\")",
-     "\"0000\""
-    ],
-    [
-     "addiere_binaer(\"1\", \"0\")",
-     "\"1\""
-    ]
+   "q": "Wie viele Bit hat ein Byte?",
+   "r": "8",
+   "f": [
+    "4",
+    "10",
+    "16"
    ],
-   "h": [
-    "Beginne bei der rechten Stelle mit Übertrag 0. Jede Stelle ist ein Volladdierer mit den Eingängen a[i], b[i] und dem Übertrag.",
-    "Rechne summe = int(a[i]) + int(b[i]) + uebertrag. Das Summenbit ist summe % 2, der neue Übertrag summe // 2. Setze das Summenbit vorn an das Ergebnis."
+   "afb": 1,
+   "u": 0,
+   "thema": "Zahlensysteme & Kodierung",
+   "m": "Ein Byte besteht aus 8 Bit und kann damit 256 verschiedene Werte darstellen."
+  },
+  {
+   "q": "Welche Ziffern verwendet das Dualsystem (Binärsystem)?",
+   "r": "0 und 1",
+   "f": [
+    "1 und 2",
+    "0 bis 7",
+    "0 bis 9"
    ],
-   "l": "def addiere_binaer(a, b):\n    ergebnis = \"\"\n    uebertrag = 0\n    i = len(a) - 1\n    while i >= 0:\n        summe = int(a[i]) + int(b[i]) + uebertrag\n        ergebnis = str(summe % 2) + ergebnis\n        uebertrag = summe // 2\n        i = i - 1\n    if uebertrag == 1:\n        ergebnis = \"1\" + ergebnis\n    return ergebnis\n"
+   "afb": 1,
+   "u": 0,
+   "thema": "Zahlensysteme & Kodierung",
+   "m": "Das Dualsystem hat die Basis 2 und kennt nur die Ziffern 0 und 1. Ein Bit speichert genau eine davon."
+  },
+  {
+   "q": "Welchen Stellenwert hat die dritte Stelle von rechts in einer Binärzahl?",
+   "r": "4",
+   "f": [
+    "3",
+    "8",
+    "100"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Zahlensysteme & Kodierung",
+   "m": "Die Stellenwerte im Dualsystem sind Zweierpotenzen. Von rechts gelesen: 1, 2, 4, 8, 16 …"
+  },
+  {
+   "q": "Welche Zeichen nutzt das Hexadezimalsystem zusätzlich zu den Ziffern 0 bis 9?",
+   "r": "Die Buchstaben A bis F",
+   "f": [
+    "Die Buchstaben A bis Z",
+    "Die Zeichen + und −",
+    "Die Buchstaben X und H"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Zahlensysteme & Kodierung",
+   "m": "Hexadezimal: 16 Ziffern, nämlich 0 bis 9 und A bis F. A steht für 10, F für 15."
+  },
+  {
+   "q": "Wie viele Bit fasst eine Hexadezimalziffer zusammen?",
+   "r": "4",
+   "f": [
+    "2",
+    "8",
+    "16"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Zahlensysteme & Kodierung",
+   "m": "Eine Hexziffer steht für genau 4 Bit (ein Halbbyte). Zwei Hexziffern ergeben ein Byte."
+  },
+  {
+   "q": "Welche Aufgabe hat der Arbeitsspeicher (RAM)?",
+   "r": "Er hält Programme und Daten, die gerade laufen",
+   "f": [
+    "Er speichert alle Dateien dauerhaft auch ohne Strom",
+    "Er rechnet und führt die Befehle aus",
+    "Er verbindet den Rechner mit dem Netzwerk"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Rechneraufbau & Systeme",
+   "m": "Im Arbeitsspeicher liegen laufende Programme und ihre Daten. Er ist schnell, verliert aber ohne Strom seinen Inhalt."
+  },
+  {
+   "q": "Wofür steht die Abkürzung CPU?",
+   "r": "Central Processing Unit",
+   "f": [
+    "Computer Power Unit",
+    "Central Program Utility",
+    "Control Panel Unit"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Rechneraufbau & Systeme",
+   "m": "Die CPU (Central Processing Unit) ist der Prozessor. Sie führt die Befehle der Programme aus."
+  },
+  {
+   "q": "Welche Aufgabe hat das Betriebssystem?",
+   "r": "Es verwaltet Hardware und startet Programme",
+   "f": [
+    "Es übersetzt jeden Quelltext in Maschinensprache",
+    "Es schützt den Rechner vor allen Schadprogrammen",
+    "Es stellt Texte und Tabellen für das Büro bereit"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Rechneraufbau & Systeme",
+   "m": "Das Betriebssystem verwaltet Prozessor, Speicher und Geräte und stellt sie den Programmen zur Verfügung."
   }
- ],
- "hueter": {
-  "name": "Nandra, Hüterin der Gatter",
-  "zeilen": [
-   "Gib mir nur NAND-Gatter, Fremde, und ich baue dir daraus die ganze Welt. Funktional vollständig nennt man das.",
-   "Mein Schatz liegt im Zweierkomplement. Wer das Vorzeichenbit übersieht, findet dort nur Schulden.",
-   "Wenn du mich besiegst, öffne ich das Tor. Und wenn nicht? Dann ist mein Versprechen trotzdem nicht gebrochen.",
-   "Mein Bus ist eng. Befehle und Daten drängeln sich hindurch. Willkommen im Von-Neumann-Flaschenhals!"
-  ]
- }
+ ]
 }
