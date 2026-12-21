@@ -16,10 +16,140 @@
     "128",
     "512"
    ],
-   "afb": 2,
+   "afb": 1,
    "u": 0,
    "thema": "Zahlensysteme & Kodierung",
    "m": "Mit n Bit gibt es 2^n Bitmuster, bei 8 Bit also 256. Der größte Wert ist 2^n − 1 = 255, weil die Zählung bei 0 beginnt."
+  },
+  {
+   "q": "Welchen Dezimalwert hat die Binärzahl 1011?",
+   "r": "11",
+   "f": [
+    "13",
+    "9",
+    "22"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Zahlensysteme & Kodierung",
+   "m": "Stellenwerte der Einsen addieren: 1011 = 8 + 2 + 1 = 11."
+  },
+  {
+   "q": "Wie lautet die Dezimalzahl 13 als Binärzahl?",
+   "r": "1101",
+   "f": [
+    "1011",
+    "1110",
+    "1100"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Zahlensysteme & Kodierung",
+   "m": "13 = 8 + 4 + 1, also 1101. Probe: Die Stellenwerte der Einsen zusammenzählen."
+  },
+  {
+   "q": "Welchen Dezimalwert hat die Hexadezimalzahl 2D?",
+   "r": "45",
+   "f": [
+    "43",
+    "29",
+    "213"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Zahlensysteme & Kodierung",
+   "m": "Jede Ziffer mal Stellenwert: 2 · 16 + D · 1 = 32 + 13 = 45. D steht für 13."
+  },
+  {
+   "q": "Wie lautet die Binärzahl 1010 1111 als Hexadezimalzahl?",
+   "r": "AF",
+   "f": [
+    "BF",
+    "9F",
+    "A7"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Zahlensysteme & Kodierung",
+   "m": "Je vier Bit ergeben eine Hexziffer: 1010 = A (10) und 1111 = F (15)."
+  },
+  {
+   "q": "Was ergibt 1 + 1 bei der binären Addition?",
+   "r": "0, Übertrag 1",
+   "f": [
+    "2, kein Übertrag",
+    "1, Übertrag 1",
+    "1, kein Übertrag"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Zahlensysteme & Kodierung",
+   "m": "Im Binärsystem gibt es nur 0 und 1. Deshalb ist 1 + 1 = 10: Es bleibt 0 stehen, die 1 wandert als Übertrag in die nächste Stelle."
+  },
+  {
+   "q": "Was zeigt im Zweierkomplement ein führendes Bit mit dem Wert 1 an?",
+   "r": "Die Zahl ist negativ",
+   "f": [
+    "Die Zahl ist positiv",
+    "Die Zahl ist ungerade",
+    "Es gab einen Überlauf"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Zahlensysteme & Kodierung",
+   "m": "Im Zweierkomplement zeigt das höchstwertige Bit das Vorzeichen: 0 heißt nichtnegativ, 1 heißt negativ."
+  },
+  {
+   "q": "Wie stellt man eine negative Zahl −x im Zweierkomplement dar?",
+   "r": "x binär schreiben, alle Bits invertieren, 1 addieren",
+   "f": [
+    "x binär schreiben, 1 addieren, alle Bits invertieren",
+    "x binär schreiben und nur das erste Bit auf 1 setzen",
+    "x binär schreiben, alle Bits invertieren, 1 abziehen"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Zahlensysteme & Kodierung",
+   "m": "Zweierkomplement in drei Schritten: x mit n Bit binär darstellen, alle Bits invertieren (Einerkomplement), dann 1 addieren."
+  },
+  {
+   "q": "Welche Kommazahlen sind als binäre Festkommazahl exakt darstellbar?",
+   "r": "Brüche mit einer Zweierpotenz im Nenner, z. B. 0,25",
+   "f": [
+    "Alle Zahlen mit höchstens zwei Nachkommastellen",
+    "Alle Zahlen, die kleiner als 1 sind, z. B. 0,3",
+    "Alle Zahlen mit einer 5 am Ende, z. B. 0,15"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Zahlensysteme & Kodierung",
+   "m": "Exakt darstellbar sind nur Brüche, deren gekürzter Nenner eine Zweierpotenz ist, z. B. 0,5 oder 0,75. Zahlen wie 0,1 oder 0,3 werden gerundet."
+  },
+  {
+   "q": "Was legt eine Zeichenkodierung fest?",
+   "r": "Welcher binäre Code zu welchem Zeichen gehört",
+   "f": [
+    "In welcher Schriftart ein Text angezeigt wird",
+    "Wie groß ein Zeichen auf dem Bildschirm ist",
+    "Welche Zeichen ein Passwort enthalten darf"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Zahlensysteme & Kodierung",
+   "m": "Eine Zeichenkodierung ist eine feste Zuordnung zwischen Zeichen und binären Codes. Erst dadurch kann ein Computer Text speichern und übertragen."
+  },
+  {
+   "q": "Welche Zeichenkodierung kann Zeichen fast aller Schriftsysteme der Welt darstellen?",
+   "r": "Unicode, z. B. als UTF-8",
+   "f": [
+    "ASCII mit 7 Bit pro Zeichen",
+    "Das Zweierkomplement mit 8 Bit",
+    "Das Hexadezimalsystem mit 4 Bit"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Zahlensysteme & Kodierung",
+   "m": "Unicode gibt Zeichen fast aller Schriften eine Nummer. UTF-8 speichert sie mit 1 bis 4 Byte, ASCII-Zeichen mit genau 1 Byte."
   },
   {
    "q": "Welchen Wertebereich hat das Zweierkomplement mit 8 Bit?",
@@ -32,124 +162,7 @@
    "afb": 2,
    "u": 0,
    "thema": "Zahlensysteme & Kodierung",
-   "m": "Mit n Bit reicht das Zweierkomplement von −2^(n−1) bis 2^(n−1) − 1. Bei 8 Bit also −128 bis +127, denn die 0 zählt zu den positiven Mustern."
-  },
-  {
-   "q": "Wie viele Zeichen kann ASCII mit seinen 7 Bit darstellen?",
-   "r": "128",
-   "f": [
-    "256",
-    "127",
-    "64"
-   ],
-   "afb": 2,
-   "u": 0,
-   "thema": "Zahlensysteme & Kodierung",
-   "m": "ASCII nutzt 7 Bit, also 2^7 = 128 Zeichen: englische Buchstaben, Ziffern, Satz- und Steuerzeichen. Unicode umfasst auch andere Schriftsysteme."
-  },
-  {
-   "q": "In welchem Fall ist die Implikation A → B falsch?",
-   "r": "Nur wenn A wahr und B falsch ist",
-   "f": [
-    "Nur wenn A falsch und B wahr ist",
-    "Wenn A und B verschiedene Werte haben",
-    "Wenn A und B beide falsch sind"
-   ],
-   "afb": 1,
-   "u": 1,
-   "thema": "Logik & Schaltnetze",
-   "m": "A → B ist nur falsch, wenn A wahr und B falsch ist. Es gilt A → B = ¬A ∨ B. Ist A falsch, ist die Implikation immer wahr."
-  },
-  {
-   "q": "Was ist eine Tautologie?",
-   "r": "Ein Term, der für jede Belegung wahr ist",
-   "f": [
-    "Ein Term, der für jede Belegung falsch ist",
-    "Ein Term, der für eine Belegung wahr ist",
-    "Ein Term mit nur einer einzigen Variablen"
-   ],
-   "afb": 1,
-   "u": 1,
-   "thema": "Logik & Schaltnetze",
-   "m": "Eine Tautologie ist für jede Belegung ihrer Variablen wahr: In der Ergebnisspalte der Wahrheitstabelle steht überall 1, z. B. bei A ∨ ¬A."
-  },
-  {
-   "q": "Was ist ein Minterm?",
-   "r": "Konjunktion, in der jede Variable genau einmal vorkommt",
-   "f": [
-    "Disjunktion, in der jede Variable genau einmal vorkommt",
-    "Konjunktion mit möglichst wenigen Variablen",
-    "Konjunktion nur aus nicht negierten Variablen"
-   ],
-   "afb": 1,
-   "u": 1,
-   "thema": "Logik & Schaltnetze",
-   "m": "Ein Minterm ist eine Konjunktion (∧), in der jede Variable genau einmal vorkommt. Die KDNF verbindet die Minterme aller Zeilen mit f = 1 durch ∨."
-  },
-  {
-   "q": "Welches Gatter ist allein schon funktional vollständig?",
-   "r": "NAND",
-   "f": [
-    "XOR",
-    "UND",
-    "ODER"
-   ],
-   "afb": 1,
-   "u": 1,
-   "thema": "Logik & Schaltnetze",
-   "m": "Mit UND, ODER und NICHT lässt sich jede boolesche Funktion bauen. Schon das NAND-Gatter allein reicht dafür aus, es ist funktional vollständig."
-  },
-  {
-   "q": "Was leistet ein Multiplexer (MUX)?",
-   "r": "Er schaltet einen von mehreren Eingängen zum Ausgang durch",
-   "f": [
-    "Er leitet ein Signal wahlweise auf einen von mehreren Ausgängen",
-    "Er addiert zwei Binärzahlen Stelle für Stelle",
-    "Er vergleicht zwei Eingänge auf Gleichheit"
-   ],
-   "afb": 1,
-   "u": 1,
-   "thema": "Logik & Schaltnetze",
-   "m": "Ein Multiplexer wählt mit n Steuereingängen einen von 2^n Dateneingängen aus und schaltet ihn auf den Ausgang. Der Demultiplexer macht das Umgekehrte."
-  },
-  {
-   "q": "Was bezeichnet man als Von-Neumann-Flaschenhals?",
-   "r": "Befehle und Daten teilen sich einen Bus zum Speicher",
-   "f": [
-    "Der Speicher hat zu wenige adressierbare Zellen",
-    "Das Rechenwerk schafft nur eine einzige Operation pro Takt",
-    "Programm und Daten liegen in getrennten Speichern"
-   ],
-   "afb": 1,
-   "u": 2,
-   "thema": "Rechneraufbau & Systeme",
-   "m": "Beim Von-Neumann-Rechner müssen alle Befehle und Daten durch denselben Bus zwischen Prozessor und Speicher. Der Prozessor wartet deshalb oft auf den Speicher."
-  },
-  {
-   "q": "Welche Gruppe besteht nur aus Systemsoftware?",
-   "r": "Betriebssystem, Treiber und Firmware",
-   "f": [
-    "Browser, Office und Spiele",
-    "Prozessor, Arbeitsspeicher und Grafikkarte",
-    "Betriebssystem, Browser und Office"
-   ],
-   "afb": 1,
-   "u": 2,
-   "thema": "Rechneraufbau & Systeme",
-   "m": "Systemsoftware (Firmware, Betriebssystem, Treiber) betreibt den Computer und verwaltet die Hardware. Anwendungen wie Browser setzen darauf auf."
-  },
-  {
-   "q": "Welchen Dezimalwert hat die Hexadezimalzahl 2D?",
-   "r": "45",
-   "f": [
-    "43",
-    "29",
-    "213"
-   ],
-   "afb": 2,
-   "u": 0,
-   "thema": "Zahlensysteme & Kodierung",
-   "m": "Jede Ziffer mal Stellenwert: 2 · 16 + D · 1 = 2 · 16 + 13 = 45. D steht für 13, die Ziffern werden nicht einfach aneinandergehängt."
+   "m": "Mit n Bit reicht das Zweierkomplement von −2^(n−1) bis 2^(n−1) − 1. Bei 8 Bit also −128 bis +127, denn die 0 belegt ein Muster mit führender 0."
   },
   {
    "q": "Welches 8-Bit-Muster stellt −5 im Zweierkomplement dar?",
@@ -162,7 +175,7 @@
    "afb": 2,
    "u": 0,
    "thema": "Zahlensysteme & Kodierung",
-   "m": "5 = 0000 0101. Alle Bits invertieren ergibt 1111 1010 (Einerkomplement), dann 1 addieren: 1111 1011. Das ist −5 im Zweierkomplement."
+   "m": "5 = 0000 0101. Alle Bits invertieren ergibt 1111 1010 (Einerkomplement), dann 1 addieren: 1111 1011."
   },
   {
    "q": "Welchen Dezimalwert hat die binäre Festkommazahl 101,11?",
@@ -175,7 +188,7 @@
    "afb": 2,
    "u": 0,
    "thema": "Zahlensysteme & Kodierung",
-   "m": "Ganzzahlteil 101 = 5. Nach dem Komma haben die Stellen die Werte 1/2 und 1/4: 0,5 + 0,25 = 0,75. Zusammen ergibt das 5,75."
+   "m": "Ganzzahlteil 101 = 5. Nach dem Komma haben die Stellen die Werte 1/2 und 1/4: 0,5 + 0,25 = 0,75. Zusammen 5,75."
   },
   {
    "q": "Welchen ASCII-Code hat der Großbuchstabe „D“?",
@@ -191,73 +204,8 @@
    "m": "Ankerwert 'A' = 65. „D“ ist der 4. Großbuchstabe, also 65 + 3 = 68. Kleinbuchstaben beginnen bei 97, Ziffern bei 48."
   },
   {
-   "q": "Welcher Term ist nach De Morgan äquivalent zu ¬(A ∧ B)?",
-   "r": "¬A ∨ ¬B",
-   "f": [
-    "¬A ∧ ¬B",
-    "A ∨ B",
-    "¬A ∧ B"
-   ],
-   "afb": 2,
-   "u": 1,
-   "thema": "Logik & Schaltnetze",
-   "m": "De Morgan: Beim Hereinziehen der Negation wird jede Variable negiert und ∧ wird zu ∨ (und umgekehrt). Also ¬(A ∧ B) ↔ ¬A ∨ ¬B."
-  },
-  {
-   "q": "Ein Halbaddierer erhält A = 1 und B = 1. Welche Werte haben Übertrag C und Summenbit S?",
-   "r": "C = 1, S = 0",
-   "f": [
-    "C = 0, S = 1",
-    "C = 1, S = 1",
-    "C = 0, S = 0"
-   ],
-   "afb": 2,
-   "u": 1,
-   "thema": "Logik & Schaltnetze",
-   "m": "1 + 1 = 10 im Binärsystem. Das Summenbit S = A ⊕ B ist 0, der Übertrag C = A ∧ B ist 1."
-  },
-  {
-   "q": "Ein Volladdierer erhält A = 1, B = 1 und Cin = 1. Welche Werte haben Cout und S?",
-   "r": "Cout = 1, S = 1",
-   "f": [
-    "Cout = 1, S = 0",
-    "Cout = 0, S = 1",
-    "Cout = 0, S = 0"
-   ],
-   "afb": 2,
-   "u": 1,
-   "thema": "Logik & Schaltnetze",
-   "m": "1 + 1 + 1 = 3 = 11 im Binärsystem. S ist 1 bei ungerader Anzahl von Einsen, Cout ist 1, wenn mindestens zwei Eingänge 1 sind."
-  },
-  {
-   "q": "Im KV-Diagramm mit 4 Variablen fasst eine Gruppe 4 Felder zusammen. Wie viele Variablen bleiben im Term übrig?",
-   "r": "2",
-   "f": [
-    "1",
-    "3",
-    "4"
-   ],
-   "afb": 2,
-   "u": 1,
-   "thema": "Logik & Schaltnetze",
-   "m": "Eine Gruppe aus 2^k Feldern verliert genau k Variablen. 4 = 2^2 Felder, also fallen 2 Variablen weg und 2 bleiben übrig."
-  },
-  {
-   "q": "Cache: 1 ns, Arbeitsspeicher: 100 ns, Trefferquote 90 %. Bei einem Fehlzugriff dauert der Zugriff 100 ns. Wie groß ist die mittlere Zugriffszeit?",
-   "r": "10,9 ns",
-   "f": [
-    "50,5 ns",
-    "90,1 ns",
-    "1,9 ns"
-   ],
-   "afb": 2,
-   "u": 2,
-   "thema": "Rechneraufbau & Systeme",
-   "m": "Gewichteter Mittelwert: 0,9 · 1 ns + 0,1 · 100 ns = 0,9 ns + 10 ns = 10,9 ns. Schon wenige Fehlzugriffe bestimmen die mittlere Zugriffszeit."
-  },
-  {
    "q": "Ein 8-Bit-Zähler im Zweierkomplement steht auf 127 und wird um 1 erhöht. Was passiert?",
-   "r": "Er zeigt −128, das Programm rechnet ohne Prüfung falsch weiter",
+   "r": "Er zeigt −128, das Programm rechnet falsch weiter",
    "f": [
     "Er zeigt 128, denn 8 Bit reichen bis 255",
     "Die Hardware bricht das Programm mit einem Fehler ab",
@@ -266,202 +214,20 @@
    "afb": 3,
    "u": 0,
    "thema": "Zahlensysteme & Kodierung",
-   "m": "Überlauf: 0111 1111 + 1 = 1000 0000 = −128. Die CPU setzt nur ein Flag. Prüft das Programm es nicht, rechnet es falsch weiter."
+   "m": "Überlauf: 0111 1111 + 1 = 1000 0000 = −128. Der Rechner meldet keinen Fehler, das Programm rechnet mit dem falschen Wert weiter."
   },
   {
-   "q": "Warum ergibt 0,1 + 0,2 im Rechner nicht exakt 0,3?",
-   "r": "0,1 und 0,2 sind binär nicht exakt darstellbar",
-   "f": [
-    "Der Prozessor rundet jede Summe automatisch ab",
-    "Der Rechner rechnet Kommazahlen im Zehnersystem",
-    "Im Ganzzahlteil fehlen Bits für das Ergebnis"
-   ],
-   "afb": 3,
-   "u": 0,
-   "thema": "Zahlensysteme & Kodierung",
-   "m": "Exakt darstellbar sind nur Brüche mit einer Zweierpotenz im Nenner, z. B. 0,5. 0,1 und 0,2 werden gerundet gespeichert."
-  },
-  {
-   "q": "„Wenn du aufräumst, darfst du zocken.“ Das Kind räumt nicht auf und darf trotzdem zocken. Ist das Versprechen gebrochen?",
-   "r": "Nein, bei falschem A ist A → B immer wahr",
-   "f": [
-    "Ja, weil B ohne A eingetreten ist",
-    "Ja, weil A und B verschiedene Werte haben",
-    "Nein, weil hier die Äquivalenz A ↔ B gilt"
-   ],
-   "afb": 3,
-   "u": 1,
-   "thema": "Logik & Schaltnetze",
-   "m": "Eine Implikation A → B verspricht nur etwas für den Fall, dass A wahr ist. Gebrochen ist sie nur, wenn A wahr und B falsch ist."
-  },
-  {
-   "q": "Warum kann man auf einem Von-Neumann-Rechner ein neues Spiel spielen, ohne die Hardware umzubauen?",
-   "r": "Der Aufbau ist problemunabhängig, nur das Programm wechselt",
-   "f": [
-    "Spiele laufen nur im Speicher der Grafikkarte",
-    "Programm und Daten liegen in zwei völlig getrennten Speichern",
-    "Das Steuerwerk wird per Update neu verdrahtet"
-   ],
-   "afb": 3,
-   "u": 2,
-   "thema": "Rechneraufbau & Systeme",
-   "m": "Ein Prinzip der Von-Neumann-Architektur: Der Aufbau ist unabhängig vom Problem. Für eine neue Aufgabe wird ein neues Programm in den Speicher geladen."
-  },
-  {
-   "q": "Was senkt den ökologischen Fußabdruck eines Smartphones am stärksten?",
-   "r": "Das Gerät lange nutzen und reparieren lassen",
-   "f": [
-    "Den Akku nur nachts und langsam laden",
-    "Die Helligkeit des Bildschirms senken",
-    "Jedes Jahr ein neues, sparsameres Modell kaufen"
-   ],
-   "afb": 3,
-   "u": 2,
-   "thema": "Rechneraufbau & Systeme",
-   "m": "Bei Smartphones entsteht der Großteil des Fußabdrucks bei der Herstellung. Lange Nutzung verteilt diesen Aufwand auf viele Jahre."
-  },
-  {
-   "q": "Welche Basis hat das Hexadezimalsystem?",
-   "r": "16",
-   "f": [
-    "8",
-    "10",
-    "12"
-   ],
-   "afb": 1,
-   "u": 0,
-   "thema": "Zahlensysteme & Kodierung",
-   "m": "Das Hexadezimalsystem hat die Basis 16 und nutzt die Ziffern 0–9 und A–F. Eine Hexziffer fasst genau 4 Bit zusammen."
-  },
-  {
-   "q": "Was zeigt im Zweierkomplement ein führendes Bit mit dem Wert 1 an?",
-   "r": "Die Zahl ist negativ",
-   "f": [
-    "Die Zahl ist positiv",
-    "Die Zahl ist ungerade",
-    "Es gab einen Überlauf"
-   ],
-   "afb": 1,
-   "u": 0,
-   "thema": "Zahlensysteme & Kodierung",
-   "m": "Im Zweierkomplement zeigt das höchstwertige Bit das Vorzeichen: 0 heißt nicht negativ, 1 heißt negativ."
-  },
-  {
-   "q": "Welche Verknüpfung ist genau dann wahr, wenn die beiden Eingänge verschiedene Werte haben?",
-   "r": "XOR (Antivalenz)",
-   "f": [
-    "UND (Konjunktion)",
-    "ODER (Disjunktion)",
-    "XNOR (Äquivalenz)"
-   ],
-   "afb": 1,
-   "u": 1,
-   "thema": "Logik & Schaltnetze",
-   "m": "XOR (⊕) liefert 1, wenn die Eingänge verschieden sind. Die Äquivalenz liefert 1, wenn sie gleich sind."
-  },
-  {
-   "q": "Aus welchen zwei Einheiten besteht der Prozessor in der Von-Neumann-Architektur?",
-   "r": "Rechenwerk und Steuerwerk",
-   "f": [
-    "Speicherwerk und Bussystem",
-    "Rechenwerk und Arbeitsspeicher",
-    "Steuerwerk und Eingabewerk"
-   ],
-   "afb": 1,
-   "u": 2,
-   "thema": "Rechneraufbau & Systeme",
-   "m": "Der Prozessor besteht aus Rechenwerk (ALU) und Steuerwerk. Dazu kommen Speicher, Ein-/Ausgabewerk und Bussystem."
-  },
-  {
-   "q": "Was ist eine Kontradiktion in der Aussagenlogik?",
-   "r": "Ein Term, der für jede Belegung falsch ist",
-   "f": [
-    "Ein Term, der für jede Belegung wahr ausfällt",
-    "Ein Term mit genau einer wahren Zeile",
-    "Zwei Terme mit gleicher Wahrheitstabelle"
-   ],
-   "afb": 1,
-   "u": 1,
-   "thema": "Logik & Schaltnetze",
-   "m": "Eine Kontradiktion ist immer falsch, z. B. A ∧ ¬A. Das Gegenstück ist die Tautologie, die immer wahr ist."
-  },
-  {
-   "q": "Welche Zeichenkodierung kann Zeichen fast aller Schriftsysteme der Welt darstellen?",
-   "r": "Unicode, z. B. als UTF-8",
-   "f": [
-    "ASCII mit 7 Bit",
-    "Der BCD-Code",
-    "Das Zweierkomplement"
-   ],
-   "afb": 1,
-   "u": 0,
-   "thema": "Zahlensysteme & Kodierung",
-   "m": "Unicode gibt Zeichen fast aller Schriften eine Nummer. UTF-8 speichert sie mit 1 bis 4 Byte, ASCII-Zeichen mit genau 1 Byte."
-  },
-  {
-   "q": "Welcher Speicher behält seine Daten auch ohne Strom?",
-   "r": "SSD oder Festplatte",
-   "f": [
-    "Arbeitsspeicher (RAM)",
-    "Cache des Prozessors",
-    "Register der CPU"
-   ],
-   "afb": 1,
-   "u": 2,
-   "thema": "Rechneraufbau & Systeme",
-   "m": "RAM, Cache und Register sind flüchtig: Ohne Strom sind die Daten weg. Festplatten und SSDs speichern dauerhaft."
-  },
-  {
-   "q": "Welchen Dezimalwert hat die Binärzahl 1011 0010?",
-   "r": "178",
-   "f": [
-    "176",
-    "162",
-    "77"
-   ],
-   "afb": 2,
-   "u": 0,
-   "thema": "Zahlensysteme & Kodierung",
-   "m": "Stellenwerte der Einsen addieren: 128 + 32 + 16 + 2 = 178. Jede Stelle ist doppelt so viel wert wie die rechts daneben."
-  },
-  {
-   "q": "Welche Dezimalzahl stellt das 8-Bit-Zweierkomplement 1111 1110 dar?",
-   "r": "−2",
-   "f": [
-    "254",
-    "−126",
-    "−1"
-   ],
-   "afb": 2,
-   "u": 0,
-   "thema": "Zahlensysteme & Kodierung",
-   "m": "Erstes Bit 1, also negativ. Invertieren und 1 addieren ergibt 0000 0010 = 2. Das Muster steht also für −2."
-  },
-  {
-   "q": "Ein Multiplexer soll aus 8 Dateneingängen wählen. Wie viele Steuereingänge braucht er?",
-   "r": "3",
-   "f": [
-    "8",
-    "4",
-    "2"
-   ],
-   "afb": 2,
-   "u": 1,
-   "thema": "Logik & Schaltnetze",
-   "m": "Mit n Steuereingängen wählt ein Multiplexer aus 2^n Dateneingängen. 2^3 = 8, also genügen 3 Steuereingänge."
-  },
-  {
-   "q": "Ein Kassenprogramm speichert Euro-Beträge als Gleitkommazahlen und summiert viele Cent-Beträge. Wie ist das zu beurteilen?",
+   "q": "Ein Kassenprogramm speichert Euro-Beträge als binäre Kommazahlen und summiert viele Cent-Beträge. Wie ist das zu beurteilen?",
    "r": "Ungünstig, besser Cent als Ganzzahl speichern",
    "f": [
-    "Unproblematisch, float rechnet Cent exakt",
+    "Unproblematisch, Kommazahlen sind immer exakt",
     "Unproblematisch, Fehler heben sich immer auf",
     "Ungünstig, besser alle Beträge als Text speichern"
    ],
    "afb": 3,
    "u": 0,
    "thema": "Zahlensysteme & Kodierung",
-   "m": "Beträge wie 0,10 sind binär nicht exakt darstellbar. Rechnet man in ganzen Cent, entstehen keine Rundungsfehler."
+   "m": "Beträge wie 0,10 € sind binär nicht exakt darstellbar, der Fehler summiert sich auf. In ganzen Cent rechnet man ohne Rundungsfehler."
   },
   {
    "q": "Eine Software speichert Namen nur als 7-Bit-ASCII. Was passiert mit dem Namen „Jürgen“?",
@@ -477,82 +243,589 @@
    "m": "ASCII kennt keine Umlaute. Für ä, ö, ü und andere Schriften braucht man Unicode, z. B. in der Kodierung UTF-8."
   },
   {
-   "q": "Ein KV-Diagramm liefert einen kürzeren Term als die KDNF derselben Funktion. Wie ist das zu beurteilen?",
-   "r": "Gleiche Funktion, aber die Schaltung braucht weniger Gatter",
+   "q": "Im Speicher steht das Byte 0011 0111. Welche Bedeutung hat es?",
+   "r": "Das legt erst eine Vereinbarung fest, z. B. 55 oder „7“",
    "f": [
-    "Der kürzere Term liefert teils andere Werte",
-    "Die KDNF ist immer die einfachste Form",
-    "Der kürzere Term gilt nur für eine Zeile"
+    "Immer die Zahl 55, denn Bytes sind Zahlen",
+    "Immer das Zeichen „7“, denn Speicher nutzt ASCII",
+    "Keine, weil das höchste Bit 0 ist und nichts zählt"
+   ],
+   "afb": 3,
+   "u": 0,
+   "thema": "Zahlensysteme & Kodierung",
+   "m": "Ein Bitmuster bekommt erst durch eine Vereinbarung eine Bedeutung, etwa durch den Datentyp oder die Zeichenkodierung."
+  },
+  {
+   "q": "Welcher Satz ist eine Aussage im Sinne der Logik?",
+   "r": "„7 ist eine gerade Zahl.“",
+   "f": [
+    "„Wie spät ist es heute?“",
+    "„Mach bitte das Fenster zu!“",
+    "„x ist größer als 5.“"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "Eine Aussage ist entweder wahr oder falsch. Auch eine falsche Aussage ist eine Aussage. Fragen, Aufforderungen und Aussageformen mit offenem x sind keine."
+  },
+  {
+   "q": "Wann liefert ein ODER-Gatter mit zwei Eingängen eine 0?",
+   "r": "Nur wenn beide Eingänge 0 sind",
+   "f": [
+    "Nur wenn beide Eingänge 1 sind",
+    "Wenn genau ein Eingang 1 ist",
+    "Wenn die Eingänge verschieden sind"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "ODER (A ∨ B) ist wahr, wenn mindestens ein Eingang 1 ist. Nur bei 0 und 0 liefert es 0."
+  },
+  {
+   "q": "Es gilt A = 1 und B = 0. Welche Werte haben A ∧ B und A ∨ B?",
+   "r": "A ∧ B = 0, A ∨ B = 1",
+   "f": [
+    "A ∧ B = 1, A ∨ B = 1",
+    "A ∧ B = 0, A ∨ B = 0",
+    "A ∧ B = 1, A ∨ B = 0"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "UND (∧) ist nur wahr, wenn beide Eingänge 1 sind. ODER (∨) ist wahr, sobald mindestens ein Eingang 1 ist."
+  },
+  {
+   "q": "Es gilt A = 0 und B = 1. Welche Werte haben ¬A ∧ B und A ∨ ¬B?",
+   "r": "¬A ∧ B = 1, A ∨ ¬B = 0",
+   "f": [
+    "¬A ∧ B = 0, A ∨ ¬B = 1",
+    "¬A ∧ B = 1, A ∨ ¬B = 1",
+    "¬A ∧ B = 0, A ∨ ¬B = 0"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "Erst die Negation auswerten, dann verknüpfen: ¬A = 1, also ¬A ∧ B = 1 ∧ 1 = 1. ¬B = 0, also A ∨ ¬B = 0 ∨ 0 = 0."
+  },
+  {
+   "q": "Es gilt A = 1 und B = 1. Welcher Term hat den Wert 0?",
+   "r": "A ⊕ B",
+   "f": [
+    "A ∧ B",
+    "A ∨ B",
+    "¬A ∨ B"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "XOR (A ⊕ B) ist nur wahr, wenn die Eingänge verschieden sind. Bei 1 und 1 liefert es deshalb 0."
+  },
+  {
+   "q": "Es gilt A = 0 und B = 1. Was liefern ein NAND- und ein NOR-Gatter?",
+   "r": "NAND liefert 1, NOR liefert 0",
+   "f": [
+    "NAND liefert 0, NOR liefert 1",
+    "NAND liefert 1, NOR liefert 1",
+    "NAND liefert 0, NOR liefert 0"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "NAND = ¬(A ∧ B) ist nur bei 1 und 1 falsch. NOR = ¬(A ∨ B) ist nur bei 0 und 0 wahr."
+  },
+  {
+   "q": "In welcher Reihenfolge werden ¬, ∧ und ∨ ohne Klammern ausgewertet?",
+   "r": "¬ vor ∧ vor ∨",
+   "f": [
+    "∧ vor ∨ vor ¬",
+    "∨ vor ∧ vor ¬",
+    "Immer von links nach rechts"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "Bindungsstärke: Klammern zuerst, dann ¬ vor ∧ vor ∨. A ∧ B ∨ C bedeutet also (A ∧ B) ∨ C."
+  },
+  {
+   "q": "Wie viele Zeilen hat die Wahrheitstabelle eines Terms mit 3 Variablen?",
+   "r": "8",
+   "f": [
+    "6",
+    "9",
+    "3"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "Bei n Variablen hat die Wahrheitstabelle 2^n Zeilen, eine für jede Belegung. Bei 3 Variablen also 2^3 = 8."
+  },
+  {
+   "q": "In welchem Fall ist die Implikation A → B falsch?",
+   "r": "Nur wenn A wahr und B falsch ist",
+   "f": [
+    "Nur wenn A falsch und B wahr ist",
+    "Wenn A und B verschiedene Werte haben",
+    "Wenn A und B beide falsch sind"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "A → B ist nur falsch, wenn A wahr und B falsch ist. Ist A falsch, ist die Implikation immer wahr."
+  },
+  {
+   "q": "Wann ist die Äquivalenz A ↔ B wahr?",
+   "r": "Wenn A und B denselben Wahrheitswert haben",
+   "f": [
+    "Nur wenn A und B beide wahr sind",
+    "Wenn A und B verschiedene Werte haben",
+    "Nur wenn A wahr ist und B falsch ist"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "A ↔ B („A genau dann, wenn B“) ist wahr, wenn beide wahr oder beide falsch sind."
+  },
+  {
+   "q": "Welches Gesetz wendet man an, um die Klammer in ¬(A ∧ B) aufzulösen?",
+   "r": "De-Morgan’sche Regel",
+   "f": [
+    "Distributivgesetz",
+    "Absorptionsgesetz",
+    "Gesetz der doppelten Negation"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "Die De-Morgan’schen Regeln ziehen eine Negation in die Klammer: ¬(A ∧ B) ↔ ¬A ∨ ¬B und ¬(A ∨ B) ↔ ¬A ∧ ¬B."
+  },
+  {
+   "q": "Welches Gesetz beschreibt A ∧ (B ∨ C) ↔ (A ∧ B) ∨ (A ∧ C)?",
+   "r": "Distributivgesetz",
+   "f": [
+    "Assoziativgesetz",
+    "Absorptionsgesetz",
+    "De-Morgan’sche Regel"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "Das Distributivgesetz erlaubt Ausmultiplizieren und Ausklammern: A ∧ (B ∨ C) ↔ (A ∧ B) ∨ (A ∧ C)."
+  },
+  {
+   "q": "Welches Gesetz besagt A ∨ (A ∧ B) ↔ A?",
+   "r": "Absorptionsgesetz",
+   "f": [
+    "Distributivgesetz",
+    "Idempotenzgesetz",
+    "Kommutativgesetz"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "Absorptionsgesetz: A ∨ (A ∧ B) ↔ A und A ∧ (A ∨ B) ↔ A. Der Teil mit B wird „verschluckt“."
+  },
+  {
+   "q": "Welchen Wert hat A ∨ ¬A?",
+   "r": "Immer W (1)",
+   "f": [
+    "Immer F (0)",
+    "Den Wert von A",
+    "Den Wert von ¬A"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "Komplement: A ∨ ¬A ↔ W und A ∧ ¬A ↔ F. Eine Variable oder ihre Negation ist immer wahr."
+  },
+  {
+   "q": "Welche Zeilen der Wahrheitstabelle verwendet man für die KDNF?",
+   "r": "Alle Zeilen mit dem Ergebnis 1",
+   "f": [
+    "Alle Zeilen mit dem Ergebnis 0",
+    "Nur die erste und die letzte Zeile",
+    "Alle Zeilen, in denen A = 1 ist"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "Für die KDNF bildet man zu jeder Zeile mit f = 1 einen Minterm und verbindet alle Minterme mit ∨."
+  },
+  {
+   "q": "Ein Halbaddierer erhält A = 1 und B = 1. Welche Werte haben Übertrag C und Summenbit S?",
+   "r": "C = 1, S = 0",
+   "f": [
+    "C = 0, S = 1",
+    "C = 1, S = 1",
+    "C = 0, S = 0"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "1 + 1 = 10 im Binärsystem. Das Summenbit S = A ⊕ B ist 0, der Übertrag C = A ∧ B ist 1."
+  },
+  {
+   "q": "Wie viele der 8 Zeilen der Wahrheitstabelle von A ∧ (B ∨ C) sind wahr?",
+   "r": "3",
+   "f": [
+    "4",
+    "5",
+    "1"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "A muss 1 sein und mindestens eines von B, C. Das trifft auf die Zeilen 101, 110 und 111 zu."
+  },
+  {
+   "q": "Vereinfache den Term A ∨ (¬A ∧ B).",
+   "r": "A ∨ B",
+   "f": [
+    "A",
+    "B",
+    "A ∧ B"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "Distributivgesetz: (A ∨ ¬A) ∧ (A ∨ B). Komplement: A ∨ ¬A ↔ W. Neutrales Element: W ∧ (A ∨ B) ↔ A ∨ B."
+  },
+  {
+   "q": "Eine Funktion f(A, B) ist nur für A = 1 und B = 0 wahr. Wie lautet ihre KDNF?",
+   "r": "A ∧ ¬B",
+   "f": [
+    "¬A ∧ B",
+    "A ∨ ¬B",
+    "¬A ∨ B"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "Zu jeder 1-Zeile gehört ein Minterm. Variablen mit dem Wert 0 werden negiert: A = 1, B = 0 ergibt A ∧ ¬B."
+  },
+  {
+   "q": "Ein NAND-Gatter verknüpft A und B, sein Ausgang geht mit C in ein UND-Gatter. Bei welcher Belegung ist der Ausgang 1?",
+   "r": "A = 1, B = 0, C = 1",
+   "f": [
+    "A = 1, B = 1, C = 1",
+    "A = 0, B = 0, C = 0",
+    "A = 1, B = 1, C = 0"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "f = ¬(A ∧ B) ∧ C. Der Ausgang ist 1, wenn C = 1 ist und nicht beide A und B gleich 1 sind."
+  },
+  {
+   "q": "Der Chef öffnet den Tresor allein, die Sicherheitsbeauftragten S1 und S2 nur gemeinsam. Welche Funktion passt (C = Chef)?",
+   "r": "C ∨ (S1 ∧ S2)",
+   "f": [
+    "C ∧ (S1 ∨ S2)",
+    "(C ∨ S1) ∧ S2",
+    "C ∨ S1 ∨ S2"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "„Gemeinsam“ heißt UND, „allein reicht“ heißt ODER. Also C ∨ (S1 ∧ S2)."
+  },
+  {
+   "q": "Im KV-Diagramm mit 4 Variablen fasst eine Gruppe 4 Felder zusammen. Wie viele Variablen bleiben im Term übrig?",
+   "r": "2",
+   "f": [
+    "1",
+    "3",
+    "4"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "Eine Gruppe aus 2^k Feldern verliert genau k Variablen. 4 = 2^2 Felder, also fallen 2 Variablen weg und 2 bleiben übrig."
+  },
+  {
+   "q": "Ein Volladdierer erhält A = 1, B = 1 und Cin = 1. Welche Werte haben Cout und S?",
+   "r": "Cout = 1, S = 1",
+   "f": [
+    "Cout = 1, S = 0",
+    "Cout = 0, S = 1",
+    "Cout = 0, S = 0"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "1 + 1 + 1 = 3 = 11 im Binärsystem. S ist 1 bei ungerader Anzahl von Einsen, Cout ist 1, wenn mindestens zwei Eingänge 1 sind."
+  },
+  {
+   "q": "„Wenn du aufräumst, darfst du zocken.“ Das Kind räumt nicht auf und darf trotzdem zocken. Ist das Versprechen gebrochen?",
+   "r": "Nein, bei falschem A ist A → B immer wahr",
+   "f": [
+    "Ja, weil B ohne A eingetreten ist",
+    "Ja, weil A und B verschiedene Werte haben",
+    "Nein, weil hier die Äquivalenz A ↔ B gilt"
    ],
    "afb": 3,
    "u": 1,
    "thema": "Logik & Schaltnetze",
-   "m": "Vereinfachen ändert die Wahrheitstabelle nicht. Ein kürzerer Term spart aber Gatter, Kosten und Energie."
+   "m": "Eine Implikation A → B verspricht nur etwas für den Fall, dass A wahr ist. Gebrochen ist sie nur, wenn A wahr und B falsch ist."
   },
   {
-   "q": "Warum baut man nicht den gesamten Arbeitsspeicher aus schnellem Cache-Speicher?",
-   "r": "Cache ist pro Byte viel teurer und größer gebaut",
+   "q": "Regel: Ausleihe, wenn das Konto nicht gesperrt ist und (Ausweis oder Lehrkraft). Der Code lautet: not gesperrt and ausweis or lehrkraft. Was ist falsch?",
+   "r": "Lehrkräfte dürfen auch mit gesperrtem Konto ausleihen",
    "f": [
-    "Cache behält seine Daten auch ohne Strom",
-    "Cache speichert nur Befehle, keine Daten",
-    "Mehr Cache macht den Prozessor grundsätzlich langsamer"
+    "Niemand mit Ausweis darf jemals ausleihen",
+    "Nichts, Python wertet einfach von links nach rechts aus",
+    "Gesperrte Konten ohne Ausweis dürfen ausleihen"
    ],
    "afb": 3,
-   "u": 2,
-   "thema": "Rechneraufbau & Systeme",
-   "m": "Je schneller ein Speicher, desto teurer und kleiner ist er. Deshalb gibt es eine Hierarchie: Register, Cache, RAM, SSD."
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "Wegen „not vor and vor or“ prüft der Code (¬G ∧ A) ∨ L. Gemeint ist ¬G ∧ (A ∨ L). Die Klammer verändert das Ergebnis."
+  },
+  {
+   "q": "Warum lässt sich jede boolesche Funktion mit UND, ODER und NICHT als Schaltung bauen?",
+   "r": "Aus jeder Wahrheitstabelle lässt sich die KDNF bilden",
+   "f": [
+    "Weil jede Funktion höchstens zwei Variablen hat",
+    "Weil UND und ODER für jede Belegung dasselbe liefern",
+    "Weil ein NICHT-Gatter jede beliebige Funktion umkehrt"
+   ],
+   "afb": 3,
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "Jede Wahrheitstabelle ergibt eine KDNF: Minterme (∧ und ¬) verbunden mit ∨. Die KDNF lässt sich direkt mit UND-, ODER- und NICHT-Gattern bauen."
+  },
+  {
+   "q": "Ein KV-Diagramm liefert einen kürzeren Term als die KDNF derselben Funktion. Wie ist das zu beurteilen?",
+   "r": "Gleiche Funktion, aber die Schaltung braucht weniger Gatter",
+   "f": [
+    "Der kürzere Term liefert in manchen Zeilen andere Werte",
+    "Die KDNF ist immer die einfachste Form",
+    "Der kürzere Term gilt nur für eine einzige Zeile"
+   ],
+   "afb": 3,
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "Vereinfachen ändert die Wahrheitstabelle nicht. Ein kürzerer Term spart aber Gatter, Chipfläche und Energie."
+  },
+  {
+   "q": "Eine Schaltung mit 3 Eingängen wurde mit 3 Belegungen getestet, alle stimmten. Wie ist das zu beurteilen?",
+   "r": "Nicht genug, erst alle 8 Belegungen sichern sie ab",
+   "f": [
+    "Ausreichend, drei richtige Tests beweisen alles",
+    "Ausreichend, wenn die Belegung 111 dabei war",
+    "Nicht genug, man braucht genau 16 verschiedene Belegungen"
+   ],
+   "afb": 3,
+   "u": 1,
+   "thema": "Logik & Schaltnetze",
+   "m": "Eine Schaltung gilt erst als richtig, wenn sie in jeder Zeile der Wahrheitstabelle den erwarteten Wert liefert. Bei 3 Eingängen sind das 2^3 = 8 Zeilen."
   },
   {
    "q": "Zwei 8-Bit-Zahlen sollen addiert werden. Wie baut man das Addierwerk auf?",
    "r": "8 Volladdierer, der Übertrag läuft zur nächsten Stelle",
    "f": [
     "8 Halbaddierer ohne Verbindung untereinander",
-    "Ein Volladdierer mit 16 Eingängen",
-    "8 Multiplexer, die je ein Bit auswählen"
+    "Ein einziger Volladdierer mit 16 Eingängen",
+    "8 UND-Gatter, die je zwei Bits einer Stelle verknüpfen"
    ],
    "afb": 3,
    "u": 1,
    "thema": "Logik & Schaltnetze",
-   "m": "Im Addierwerk reicht jeder Volladdierer seinen Übertrag an die nächste Stelle weiter. Ohne diese Kette ginge jeder Übertrag verloren."
+   "m": "Für jede Stelle arbeitet ein Volladdierer. Cout einer Stelle wird zu Cin der nächsthöheren Stelle, sonst ginge der Übertrag verloren."
   },
   {
-   "q": "Regel: „Wenn es regnet, ist die Straße nass.“ Die Straße ist nass. Was folgt daraus sicher?",
-   "r": "Nichts Sicheres über den Regen",
+   "q": "Aus welchen fünf Teilen besteht ein Von-Neumann-Rechner?",
+   "r": "Rechenwerk, Steuerwerk, Speicherwerk, Ein-/Ausgabewerk, Bussystem",
    "f": [
-    "Es hat sicher geregnet",
-    "Es hat ganz sicher nicht geregnet",
-    "Die Regel ist widerlegt"
+    "Rechenwerk, Steuerwerk, Festplatte, Bildschirm, Tastatur",
+    "Prozessor, Grafikkarte, Netzteil, Lüfter, Gehäuse, Kabel",
+    "Rechenwerk, Cache, Betriebssystem, Treiber, Bussystem"
    ],
-   "afb": 3,
-   "u": 1,
-   "thema": "Logik & Schaltnetze",
-   "m": "Aus A → B und B folgt nicht A: Die Straße kann auch anders nass werden. Die Implikation ist auch wahr, wenn A falsch und B wahr ist."
+   "afb": 1,
+   "u": 2,
+   "thema": "Rechneraufbau & Systeme",
+   "m": "Ein Von-Neumann-Rechner besteht aus Rechenwerk, Steuerwerk, Speicherwerk, Ein-/Ausgabewerk und Bussystem."
   },
   {
-   "q": "Bei Von Neumann liegen Programm und Daten im selben Speicher. Welches Risiko folgt daraus?",
-   "r": "Fehlerhafte Daten können Programmcode überschreiben",
+   "q": "Aus welchen zwei Einheiten besteht der Prozessor (CPU) in der Von-Neumann-Architektur?",
+   "r": "Rechenwerk und Steuerwerk",
    "f": [
-    "Programme können keine Daten mehr lesen",
-    "Der Speicher fasst dann nur noch ein einziges Programm",
-    "Daten werden automatisch verschlüsselt"
+    "Speicherwerk und Bussystem",
+    "Rechenwerk und Arbeitsspeicher",
+    "Steuerwerk und Ein-/Ausgabewerk"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Rechneraufbau & Systeme",
+   "m": "Rechenwerk (ALU) und Steuerwerk bilden zusammen die CPU, den Prozessor."
+  },
+  {
+   "q": "Wo liegen beim Von-Neumann-Rechner das Programm und die Daten?",
+   "r": "Gemeinsam im selben Speicher",
+   "f": [
+    "In zwei getrennten Speichern",
+    "Das Programm im Steuerwerk, die Daten im RAM",
+    "Das Programm im Cache, die Daten auf der SSD"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Rechneraufbau & Systeme",
+   "m": "Ein Prinzip der Von-Neumann-Architektur: Programme und Daten liegen im selben Speicher, beide als Bitmuster."
+  },
+  {
+   "q": "Was gibt die Taktfrequenz eines Prozessors an?",
+   "r": "Wie viele Takte er pro Sekunde ausführt",
+   "f": [
+    "Wie viele Kerne auf dem Chip sitzen",
+    "Wie viel Arbeitsspeicher er nutzen kann",
+    "Wie viele Programme gleichzeitig laufen"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Rechneraufbau & Systeme",
+   "m": "3 GHz bedeutet 3 Milliarden Takte pro Sekunde. Mehr Takt bringt mehr Schritte pro Sekunde, aber auch mehr Wärme."
+  },
+  {
+   "q": "Welcher Speicher behält seine Daten auch ohne Strom?",
+   "r": "SSD oder Festplatte",
+   "f": [
+    "Arbeitsspeicher (RAM)",
+    "Cache des Prozessors",
+    "Register der CPU"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Rechneraufbau & Systeme",
+   "m": "RAM, Cache und Register verlieren ohne Strom ihren Inhalt. Festplatten und SSDs speichern dauerhaft."
+  },
+  {
+   "q": "Welche Gruppe besteht nur aus Systemsoftware?",
+   "r": "Betriebssystem, Treiber und Firmware",
+   "f": [
+    "Browser, Office und Spiele",
+    "Prozessor, Arbeitsspeicher und Grafikkarte",
+    "Betriebssystem, Browser und Office"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Rechneraufbau & Systeme",
+   "m": "Systemsoftware (Firmware, Betriebssystem, Treiber) ermöglicht den Betrieb des Computers. Anwendungen wie Browser setzen darauf auf."
+  },
+  {
+   "q": "Welche Aufgabe hat das Betriebssystem?",
+   "r": "Es verwaltet die Hardware und startet Programme",
+   "f": [
+    "Es übersetzt jeden Quelltext in Maschinensprache",
+    "Es schützt den Rechner vor allen Schadprogrammen",
+    "Es stellt Texte und Tabellen für das Büro bereit"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Rechneraufbau & Systeme",
+   "m": "Das Betriebssystem verwaltet Prozessor, Speicher, Dateien und Geräte und stellt sie den Programmen zur Verfügung."
+  },
+  {
+   "q": "In welcher Phase des Lebenszyklus entsteht bei Smartphones der größte Teil des CO₂-Fußabdrucks?",
+   "r": "Bei der Herstellung",
+   "f": [
+    "Beim täglichen Aufladen",
+    "Beim Transport in den Laden",
+    "Beim Recycling am Ende"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Rechneraufbau & Systeme",
+   "m": "Bei Smartphones und Laptops entfällt der Großteil des Fußabdrucks auf die Herstellung, nicht auf die Nutzung."
+  },
+  {
+   "q": "Warum werden Mikrochips in Reinräumen gefertigt?",
+   "r": "Schon ein Staubkorn kann die winzigen Strukturen zerstören",
+   "f": [
+    "Weil Silizium nur bei großer Kälte geformt werden kann",
+    "Damit die Chips später im Betrieb weniger Strom brauchen",
+    "Weil die Gatter sonst falsche Werte speichern"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Rechneraufbau & Systeme",
+   "m": "Chips entstehen Schicht für Schicht auf einem Silizium-Wafer. Die Strukturen sind nur wenige Nanometer groß, deshalb muss die Luft extrem rein sein."
+  },
+  {
+   "q": "Der Befehlszähler steht auf 3. Was passiert beim nächsten Fetch?",
+   "r": "Befehl aus Zelle 3 holen, Befehlszähler auf 4",
+   "f": [
+    "Befehl aus Zelle 4 holen, Befehlszähler auf 3",
+    "Befehl aus Zelle 3 ausführen, Akku auf 3",
+    "Inhalt von Zelle 3 ausgeben, Befehlszähler auf 0"
+   ],
+   "afb": 2,
+   "u": 2,
+   "thema": "Rechneraufbau & Systeme",
+   "m": "Beim Fetch holt das Steuerwerk den Befehl aus der Zelle, auf die der Befehlszähler zeigt, und erhöht den Befehlszähler um eins."
+  },
+  {
+   "q": "Ein Programm führt 6 Milliarden Befehle aus, jeder braucht im Mittel 2 Takte. Der Prozessor läuft mit 3 GHz. Wie lange dauert das?",
+   "r": "4 Sekunden",
+   "f": [
+    "1 Sekunde",
+    "9 Sekunden",
+    "36 Sekunden"
+   ],
+   "afb": 2,
+   "u": 2,
+   "thema": "Rechneraufbau & Systeme",
+   "m": "Laufzeit = Befehle · Takte pro Befehl / Taktfrequenz = 6·10^9 · 2 / (3·10^9 1/s) = 4 s."
+  },
+  {
+   "q": "Cache: 1 ns, Arbeitsspeicher: 100 ns, Trefferquote 90 %. Ein Fehlzugriff dauert 100 ns. Wie groß ist die mittlere Zugriffszeit?",
+   "r": "10,9 ns",
+   "f": [
+    "50,5 ns",
+    "90,1 ns",
+    "1,9 ns"
+   ],
+   "afb": 2,
+   "u": 2,
+   "thema": "Rechneraufbau & Systeme",
+   "m": "Gewichteter Mittelwert: 0,9 · 1 ns + 0,1 · 100 ns = 0,9 ns + 10 ns = 10,9 ns. Schon wenige Fehlzugriffe bestimmen die mittlere Zugriffszeit."
+  },
+  {
+   "q": "Eine Wanderfotografin braucht Speicher für eine Kamera, die oft herunterfällt. Was passt am besten?",
+   "r": "Elektronisch, z. B. eine Speicherkarte",
+   "f": [
+    "Magnetisch, z. B. eine Festplatte",
+    "Optisch, z. B. eine beschreibbare DVD",
+    "Magnetisch, z. B. ein Magnetband"
+   ],
+   "afb": 2,
+   "u": 2,
+   "thema": "Rechneraufbau & Systeme",
+   "m": "Elektronische Speicher (Flash) haben keine beweglichen Teile und sind klein und stoßfest. Festplatten sind stoßempfindlich."
+  },
+  {
+   "q": "Ein Prozessor wird von 3 auf 4 GHz übertaktet, Programme werden aber kaum schneller. Was ist der Hauptgrund?",
+   "r": "Er wartet meist auf den Arbeitsspeicher",
+   "f": [
+    "Mehr Takt macht Prozessoren grundsätzlich langsamer",
+    "Das Betriebssystem bremst jeden Takt über 3 GHz",
+    "Die Befehle werden bei mehr Takt länger"
    ],
    "afb": 3,
    "u": 2,
    "thema": "Rechneraufbau & Systeme",
-   "m": "Da Befehle und Daten im selben Speicher liegen, kann ein Programmfehler Code überschreiben. Darauf beruhen manche Angriffe."
+   "m": "Von-Neumann-Flaschenhals: Befehle und Daten müssen über denselben Bus. Der Speicher wird durch mehr Takt nicht schneller, also steigen nur die Wartetakte."
   },
   {
-   "q": "Zwei positive 8-Bit-Zahlen im Zweierkomplement ergeben addiert ein Muster mit führender 1. Was ist passiert?",
-   "r": "Ein Überlauf, das Ergebnis ist falsch",
+   "q": "Warum baut man nicht den gesamten Arbeitsspeicher aus schnellem Cache-Speicher?",
+   "r": "Schneller Speicher ist pro Byte viel teurer",
    "f": [
-    "Das Ergebnis ist korrekt negativ",
-    "Ein harmloser Übertrag ohne Folgen",
-    "Ein Rundungsfehler im Nachkommateil der Zahl"
+    "Cache behält seine Daten auch ohne Strom",
+    "Cache speichert nur Befehle, keine Daten",
+    "Mehr Cache macht den Prozessor langsamer"
    ],
    "afb": 3,
-   "u": 0,
-   "thema": "Zahlensysteme & Kodierung",
-   "m": "Positiv plus positiv kann nie negativ sein. Die führende 1 zeigt: Das Ergebnis passt nicht in 8 Bit, es gab einen Überlauf."
+   "u": 2,
+   "thema": "Rechneraufbau & Systeme",
+   "m": "Je schneller ein Speicher, desto teurer und kleiner ist er. Deshalb kombiniert ein Rechner eine Treppe aus Register, Cache, RAM und SSD."
   },
   {
    "q": "Ein alter Schul-PC funktioniert noch, ist aber langsam. Was ist ökologisch meist am sinnvollsten?",
@@ -568,121 +841,17 @@
    "m": "Die Herstellung verursacht den Großteil der Umweltlast. Aufrüsten verlängert die Nutzung und spart Ressourcen."
   },
   {
-   "q": "Wie lautet die Binärzahl 1010 1111 als Hexadezimalzahl?",
-   "r": "AF",
+   "q": "Eine Schule hat 120 funktionierende PCs, die Windows 11 nicht unterstützen. Welche Lösung schont Budget und Umwelt am meisten?",
+   "r": "Auf Linux umsteigen und die PCs weiter nutzen",
    "f": [
-    "BF",
-    "9F",
-    "A7"
+    "Alle PCs sofort durch neue ersetzen",
+    "Windows 10 ohne Updates weiter nutzen",
+    "Die PCs abschalten und Tablets ausleihen"
    ],
-   "afb": 2,
-   "u": 0,
-   "thema": "Zahlensysteme & Kodierung",
-   "m": "Je vier Bit ergeben eine Hexziffer: 1010 = A (10) und 1111 = F (15)."
-  },
-  {
-   "q": "Wie viele Bit hat ein Byte?",
-   "r": "8",
-   "f": [
-    "4",
-    "10",
-    "16"
-   ],
-   "afb": 1,
-   "u": 0,
-   "thema": "Zahlensysteme & Kodierung",
-   "m": "Ein Byte besteht aus 8 Bit und kann damit 256 verschiedene Werte darstellen."
-  },
-  {
-   "q": "Welche Ziffern verwendet das Dualsystem (Binärsystem)?",
-   "r": "0 und 1",
-   "f": [
-    "1 und 2",
-    "0 bis 7",
-    "0 bis 9"
-   ],
-   "afb": 1,
-   "u": 0,
-   "thema": "Zahlensysteme & Kodierung",
-   "m": "Das Dualsystem hat die Basis 2 und kennt nur die Ziffern 0 und 1. Ein Bit speichert genau eine davon."
-  },
-  {
-   "q": "Welchen Stellenwert hat die dritte Stelle von rechts in einer Binärzahl?",
-   "r": "4",
-   "f": [
-    "3",
-    "8",
-    "100"
-   ],
-   "afb": 1,
-   "u": 0,
-   "thema": "Zahlensysteme & Kodierung",
-   "m": "Die Stellenwerte im Dualsystem sind Zweierpotenzen. Von rechts gelesen: 1, 2, 4, 8, 16 …"
-  },
-  {
-   "q": "Welche Zeichen nutzt das Hexadezimalsystem zusätzlich zu den Ziffern 0 bis 9?",
-   "r": "Die Buchstaben A bis F",
-   "f": [
-    "Die Buchstaben A bis Z",
-    "Die Zeichen + und −",
-    "Die Buchstaben X und H"
-   ],
-   "afb": 1,
-   "u": 0,
-   "thema": "Zahlensysteme & Kodierung",
-   "m": "Hexadezimal: 16 Ziffern, nämlich 0 bis 9 und A bis F. A steht für 10, F für 15."
-  },
-  {
-   "q": "Wie viele Bit fasst eine Hexadezimalziffer zusammen?",
-   "r": "4",
-   "f": [
-    "2",
-    "8",
-    "16"
-   ],
-   "afb": 1,
-   "u": 0,
-   "thema": "Zahlensysteme & Kodierung",
-   "m": "Eine Hexziffer steht für genau 4 Bit (ein Halbbyte). Zwei Hexziffern ergeben ein Byte."
-  },
-  {
-   "q": "Welche Aufgabe hat der Arbeitsspeicher (RAM)?",
-   "r": "Er hält Programme und Daten, die gerade laufen",
-   "f": [
-    "Er speichert alle Dateien dauerhaft auch ohne Strom",
-    "Er rechnet und führt die Befehle aus",
-    "Er verbindet den Rechner mit dem Netzwerk"
-   ],
-   "afb": 1,
+   "afb": 3,
    "u": 2,
    "thema": "Rechneraufbau & Systeme",
-   "m": "Im Arbeitsspeicher liegen laufende Programme und ihre Daten. Er ist schnell, verliert aber ohne Strom seinen Inhalt."
-  },
-  {
-   "q": "Wofür steht die Abkürzung CPU?",
-   "r": "Central Processing Unit",
-   "f": [
-    "Computer Power Unit",
-    "Central Program Utility",
-    "Control Panel Unit"
-   ],
-   "afb": 1,
-   "u": 2,
-   "thema": "Rechneraufbau & Systeme",
-   "m": "Die CPU (Central Processing Unit) ist der Prozessor. Sie führt die Befehle der Programme aus."
-  },
-  {
-   "q": "Welche Aufgabe hat das Betriebssystem?",
-   "r": "Es verwaltet Hardware und startet Programme",
-   "f": [
-    "Es übersetzt jeden Quelltext in Maschinensprache",
-    "Es schützt den Rechner vor allen Schadprogrammen",
-    "Es stellt Texte und Tabellen für das Büro bereit"
-   ],
-   "afb": 1,
-   "u": 2,
-   "thema": "Rechneraufbau & Systeme",
-   "m": "Das Betriebssystem verwaltet Prozessor, Speicher und Geräte und stellt sie den Programmen zur Verfügung."
+   "m": "Systemsoftware entscheidet mit, wann Hardware zu Elektroschrott wird. Ein Linux-System bekommt weiter Updates, und die Geräte bleiben in Nutzung."
   }
  ]
 }

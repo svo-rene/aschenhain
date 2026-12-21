@@ -568,17 +568,17 @@
    "m": "Die Python-Liste springt direkt zum Index: O(1). Die verkettete Liste hangelt sich Knoten für Knoten vor: O(n)."
   },
   {
-   "q": "Ein Rucksack soll optimal gepackt werden. Backtracking findet die beste Lösung, wird bei vielen Gegenständen aber sehr langsam. Warum?",
-   "r": "Die Zahl der Möglichkeiten wächst exponentiell",
+   "q": "Backtracking meldet für ein Sudoku: „keine Lösung“. Was folgt daraus?",
+   "r": "Es gibt keine, denn alle Möglichkeiten wurden geprüft",
    "f": [
-    "Backtracking kann nicht zurückgehen",
-    "Das Problem hat keine Abbruchbedingung",
-    "Backtracking nutzt eine Breitensuche"
+    "Ein anderer Startplatz liefert vielleicht doch eine",
+    "Backtracking hat abgebrochen, weil es nicht zurückgehen kann",
+    "Das Sudoku hat genau eine Lösung, die übersehen wurde"
    ],
    "afb": 3,
    "u": 2,
    "thema": "Graphen & Suche",
-   "m": "Mit n Gegenständen gibt es 2ⁿ Kombinationen. Backtracking spart Äste ein, im schlechtesten Fall bleibt es exponentiell."
+   "m": "Backtracking sucht systematisch: Es nimmt Schritte in Sackgassen zurück und probiert die nächste Möglichkeit, bis eine Lösung gefunden oder ausgeschlossen ist."
   },
   {
    "q": "Nach welchem Prinzip arbeitet ein Stapel (Stack)?",
@@ -657,6 +657,71 @@
    "u": 2,
    "thema": "Graphen & Suche",
    "m": "Im gerichteten Graphen sind Kanten Pfeile: Von A nach B heißt nicht, dass es auch von B nach A geht."
+  },
+  {
+   "q": "Wie ist die Höhe eines Baums festgelegt?",
+   "r": "Kanten auf dem längsten Weg von der Wurzel zu einem Blatt",
+   "f": [
+    "Anzahl aller Knoten des Baums zusammen",
+    "Anzahl der Blätter in der untersten Ebene",
+    "Kanten auf dem kürzesten Weg von der Wurzel zu einem Blatt"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Bäume",
+   "m": "Die Höhe eines Baums ist die Anzahl der Kanten auf dem längsten Weg von der Wurzel zu einem Blatt."
+  },
+  {
+   "q": "Was unterscheidet einen Commit vom bloßen Speichern einer Datei?",
+   "r": "Er legt einen zusätzlichen Stand an, frühere bleiben abrufbar",
+   "f": [
+    "Er überschreibt die alte Fassung endgültig",
+    "Er löscht alle älteren Stände aus der Historie",
+    "Er speichert die Datei nur im Arbeitsspeicher"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Listen, Stapel & Schlangen",
+   "m": "Speichern überschreibt die alte Fassung. Ein Commit legt einen zusätzlichen Stand an, alle früheren Stände bleiben in der Historie abrufbar."
+  },
+  {
+   "q": "Welche Schritte gehören zum Backtracking?",
+   "r": "Prüfen, hingehen, weitergehen, zurückgehen",
+   "f": [
+    "Teilen, herrschen, kombinieren",
+    "push, pop, top, is_empty",
+    "Knoten, links, rechts"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Bäume",
+   "m": "Backtracking: Schritt prüfen, setzen (hingehen), von dort weitersuchen (weitergehen). In einer Sackgasse wird der Schritt zurückgenommen (zurückgehen)."
+  },
+  {
+   "q": "Ein Stapel prüft die Klammerung „(()“: Bei „(“ wird gepusht, bei „)“ gepoppt. Woran erkennt man den Fehler?",
+   "r": "Am Ende ist der Stapel nicht leer",
+   "f": [
+    "Beim ersten pop() ist der Stapel leer",
+    "Am Ende liegen zwei Klammern auf dem Stapel",
+    "Der Fehler ist mit einem Stapel nicht erkennbar"
+   ],
+   "afb": 2,
+   "u": 0,
+   "thema": "Listen, Stapel & Schlangen",
+   "m": "Jede öffnende Klammer wird gepusht, jede schließende nimmt eine vom Stapel. Korrekt ist die Klammerung nur, wenn nie aus einem leeren Stapel genommen wird und er am Ende leer ist."
+  },
+  {
+   "q": "Ein Passwort wurde versehentlich committet und im nächsten Commit gelöscht. Ist das Problem damit gelöst?",
+   "r": "Nein, es steht weiter in der Historie und muss geändert werden",
+   "f": [
+    "Ja, der neue Commit überschreibt den alten Stand",
+    "Ja, Git löscht Passwörter automatisch aus allen Ständen",
+    "Nein, aber es genügt, die Datei umzubenennen"
+   ],
+   "afb": 3,
+   "u": 0,
+   "thema": "Listen, Stapel & Schlangen",
+   "m": "Was einmal committet wurde, bleibt in der Historie. Ein versehentlich veröffentlichtes Passwort gilt als bekannt und muss sofort geändert werden."
   }
  ]
 }

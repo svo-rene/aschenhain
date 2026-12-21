@@ -139,6 +139,253 @@
    "m": "Klassifikation sagt eine Kategorie voraus, Regression eine Zahl. Die lineare Regression ist das einfachste Regressionsverfahren."
   },
   {
+   "q": "Was kennzeichnet ein Projekt?",
+   "r": "Ein einmaliges Vorhaben mit Ziel, Anfang und Ende",
+   "f": [
+    "Eine dauerhafte, regelmäßige Routineaufgabe",
+    "Eine Aufgabe mit unbegrenzten Ressourcen",
+    "Ein Vorhaben ohne festgelegtes Ziel"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Projektmanagement",
+   "m": "Ein Projekt ist einmalig, hat ein klares Ziel, festen Anfang und Ende sowie begrenzte Zeit, Geld und Personal."
+  },
+  {
+   "q": "Was erfasst eine Stakeholderanalyse?",
+   "r": "Alle Beteiligten mit ihren Interessen und ihrem Einfluss",
+   "f": [
+    "Alle Risiken mit ihrer Eintrittswahrscheinlichkeit",
+    "Alle Kosten des Projekts nach Posten",
+    "Alle Aufgaben mit Anfang und Ende"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Projektmanagement",
+   "m": "Stakeholder sind alle, die ein Interesse am Projekt haben oder betroffen sind. Die Analyse erfasst Interessen und Einfluss."
+  },
+  {
+   "q": "Was kennzeichnet wissensbasierte KI?",
+   "r": "Menschen geben Fakten und Regeln ausdrücklich vor",
+   "f": [
+    "Das System lernt Regeln selbst aus Beispielen",
+    "Ein Agent lernt allein durch Belohnungen",
+    "Das System erzeugt Texte aus Wahrscheinlichkeiten"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "KI bewerten & Sprachmodelle",
+   "m": "Wissensbasierte KI arbeitet mit vorgegebenen Regeln. Datenbasierte KI leitet die Regeln selbst aus Beispieldaten ab."
+  },
+  {
+   "q": "Welches Lernverfahren findet Gruppen in Daten ohne Labels?",
+   "r": "unüberwachtes Lernen",
+   "f": [
+    "überwachtes Lernen",
+    "bestärkendes Lernen",
+    "wissensbasiertes Lernen"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Maschinelles Lernen",
+   "m": "Unüberwachtes Lernen sucht Muster ohne vorgegebene Antworten, z. B. Kundengruppen mit k-Means."
+  },
+  {
+   "q": "Was sind die Gewichte eines Perzeptrons?",
+   "r": "Werte, die festlegen, wie stark eine Eingabe zählt",
+   "f": [
+    "Die Anzahl der Eingaben des Perzeptrons",
+    "Die Ausgaben der letzten Schicht",
+    "Die Labels der Trainingsdaten"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Maschinelles Lernen",
+   "m": "Gewichte legen fest, wie stark jede Eingabe in die Summe eingeht. Beim Training werden sie schrittweise angepasst."
+  },
+  {
+   "q": "Was ist ein Meilenstein in einem Projekt?",
+   "r": "Ein wichtiges Zwischenziel mit Termin",
+   "f": [
+    "Eine Aufgabe, die eine Person erledigt",
+    "Die Summe aller Projektkosten",
+    "Das Abschlussfest des Teams"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Projektmanagement",
+   "m": "Ein Meilenstein ist ein überprüfbares Zwischenziel zu einem Termin. An ihm sieht man, ob das Projekt im Plan liegt."
+  },
+  {
+   "q": "Wie heißt in Scrum der feste Arbeitsabschnitt von meist zwei bis vier Wochen?",
+   "r": "Sprint",
+   "f": [
+    "Backlog",
+    "Meilenstein",
+    "Review"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Projektmanagement",
+   "m": "Ein Sprint ist ein fester Zeitraum von meist zwei bis vier Wochen, an dessen Ende ein nutzbares Ergebnis steht."
+  },
+  {
+   "q": "Was ist ein Token bei einem Sprachmodell?",
+   "r": "Ein Textstück, z. B. ein Wort oder Wortteil",
+   "f": [
+    "Ein geheimes Passwort für den Zugang zum Modell",
+    "Ein Fehler in der Ausgabe",
+    "Ein Bild in den Trainingsdaten"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "KI bewerten & Sprachmodelle",
+   "m": "Sprachmodelle zerlegen Text in Token: Wörter, Wortteile oder Satzzeichen. Sie sagen immer das nächste Token vorher."
+  },
+  {
+   "q": "Was meint man, wenn man einem KI-System einen Bias vorwirft?",
+   "r": "Es liefert systematisch verzerrte Ergebnisse",
+   "f": [
+    "Es rechnet langsamer als vergleichbare Systeme",
+    "Es stürzt während des Trainings ab",
+    "Es hat zu wenige Schichten"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "KI bewerten & Sprachmodelle",
+   "m": "Bias: Das System benachteiligt systematisch bestimmte Gruppen oder Fälle – oft, weil die Trainingsdaten einseitig sind."
+  },
+  {
+   "q": "Wozu dienen Testdaten beim maschinellen Lernen?",
+   "r": "Sie prüfen das Modell an Daten, die es noch nicht kennt",
+   "f": [
+    "Sie werden vor dem Training aus dem Datensatz herausgelöscht",
+    "Sie legen die Anzahl der Schichten fest",
+    "Sie ersetzen fehlende Labels"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Maschinelles Lernen",
+   "m": "Trainingsdaten zum Lernen, Testdaten zum Prüfen: Nur an unbekannten Daten zeigt sich, ob ein Modell verallgemeinert."
+  },
+  {
+   "q": "Was ist ein Repository in der Versionsverwaltung?",
+   "r": "der Projektordner mit allen Dateien und der Historie",
+   "f": [
+    "eine einzelne gespeicherte Änderung mit einer Nachricht",
+    "die Liste aller Aufgaben, die im Projekt noch offen sind",
+    "ein Diagramm mit allen Arbeitspaketen und ihren Terminen"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Projektmanagement",
+   "m": "Ein Repository (Repo) speichert alle Dateien eines Projekts und alle früheren Stände. Jeder Commit ist ein gespeicherter Stand darin."
+  },
+  {
+   "q": "Was ist der Unterschied zwischen Git und GitHub?",
+   "r": "Git verwaltet Versionen, GitHub stellt Repositories online bereit",
+   "f": [
+    "Git ist ein Anbieter im Internet, GitHub die eigentliche Versionsverwaltung",
+    "Beides ist dasselbe Programm unter zwei verschiedenen Namen",
+    "Git speichert nur Bilder, GitHub speichert nur Quelltext"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Projektmanagement",
+   "m": "Git ist die Versionsverwaltung selbst. GitHub stellt Repositories im Internet bereit. Einen solchen Dienst kann man mit freier Software auch selbst betreiben."
+  },
+  {
+   "q": "Was macht ein Kanban-Board sichtbar?",
+   "r": "den Arbeitsfluss in Spalten wie To Do und Erledigt",
+   "f": [
+    "die Kosten des Projekts, aufgeteilt nach den einzelnen Posten",
+    "alle Beteiligten mit ihren Interessen und ihrem Einfluss",
+    "die Aufgaben als Balken auf einer festen Zeitachse"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Projektmanagement",
+   "m": "Ein Kanban-Board zeigt jede Aufgabe als Karte. Die Karte wandert von To Do über In Bearbeitung nach Erledigt."
+  },
+  {
+   "q": "Was leistet ein Projektstrukturplan?",
+   "r": "Er teilt das Projekt in Arbeitspakete auf",
+   "f": [
+    "Er zeigt die Aufgaben als Balken über der Zeit",
+    "Er bewertet alle Risiken nach ihrem Schaden",
+    "Er legt die Länge jedes Sprints fest"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Projektmanagement",
+   "m": "Der Projektstrukturplan zerlegt ein Projekt in kleinere Teilaufgaben (Arbeitspakete). Das Gantt-Diagramm zeigt danach deren zeitliche Abfolge."
+  },
+  {
+   "q": "Perzeptron: x₁ = 1, x₂ = 1, w₁ = 0,5, w₂ = 0,5, Schwellenwert Θ = 0,6. Welche Ausgabe ergibt sich?",
+   "r": "1",
+   "f": [
+    "0",
+    "0,6",
+    "2"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Maschinelles Lernen",
+   "m": "Gewichtete Summe: 1 · 0,5 + 1 · 0,5 = 1. Da 1 ≥ Θ = 0,6 ist, gibt das Perzeptron 1 aus, sonst wäre die Ausgabe 0."
+  },
+  {
+   "q": "Ein Agent lernt durch Ausprobieren, für welche Aktionen er Belohnungen bekommt. Welches Lernverfahren ist das?",
+   "r": "bestärkendes Lernen",
+   "f": [
+    "überwachtes Lernen",
+    "unüberwachtes Lernen",
+    "wissensbasiertes Schließen"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Maschinelles Lernen",
+   "m": "Bestärkendes Lernen: Ein Agent wählt Aktionen so, dass er möglichst viele Belohnungen erhält. Überwachtes Lernen braucht Labels, unüberwachtes keine."
+  },
+  {
+   "q": "k-NN mit k = 3: Die drei nächsten Nachbarn sind rot, rot und blau. Was wird vorhergesagt?",
+   "r": "rot",
+   "f": [
+    "blau",
+    "rot und blau",
+    "keine Vorhersage"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Maschinelles Lernen",
+   "m": "k-NN sagt die häufigste Klasse unter den k nächsten Nachbarn vorher. Zwei von drei sind rot, also lautet die Vorhersage rot."
+  },
+  {
+   "q": "Wozu dienen beim maschinellen Lernen die Validierungsdaten?",
+   "r": "Mit ihnen wählt man die Hyperparameter aus",
+   "f": [
+    "Mit ihnen lernt das Modell seine Gewichte im Training",
+    "Sie ersetzen am Ende die Testdaten vollständig",
+    "Sie enthalten nur Daten ohne Labels"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Maschinelles Lernen",
+   "m": "Trainingsdaten zum Lernen, Validierungsdaten zum Wählen der Hyperparameter (z. B. k oder die Tiefe), Testdaten zur abschließenden Prüfung."
+  },
+  {
+   "q": "Wonach ordnet der AI Act der EU KI-Anwendungen ein?",
+   "r": "nach dem Risiko ihrer Anwendung",
+   "f": [
+    "nach der Größe des Herstellers",
+    "nach der Zahl ihrer Nutzerinnen und Nutzer",
+    "nach der Programmiersprache"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "KI bewerten & Sprachmodelle",
+   "m": "Der AI Act unterscheidet unannehmbares, hohes, begrenztes und minimales Risiko. Je höher das Risiko, desto strengere Pflichten gelten."
+  },
+  {
    "q": "Perzeptron: x₁ = x₂ = 1, w₁ = w₂ = 0,4, Schwellenwert Θ = 0,9. Was gibt es aus?",
    "r": "0",
    "f": [
@@ -256,136 +503,6 @@
    "m": "Crossover kombiniert zwei Eltern: vordere Hälfte 11 vom ersten, hintere Hälfte 11 vom zweiten. Mutation würde einzelne Bits zufällig ändern."
   },
   {
-   "q": "Ein Spam-Filter erreicht im Test 72 % Genauigkeit, die Baseline liegt bei 70 %. Wie ist das Modell zu bewerten?",
-   "r": "kaum brauchbar, kaum besser als die Baseline",
-   "f": [
-    "gut, weil es deutlich über 70 % Genauigkeit hat",
-    "sehr gut, weil es besser als 50 % ist",
-    "unbrauchbar, weil es unter 100 % liegt"
-   ],
-   "afb": 3,
-   "u": 2,
-   "thema": "KI bewerten & Sprachmodelle",
-   "m": "Ein Modell ist nur brauchbar, wenn es im Test deutlich besser ist als die Baseline. 2 Prozentpunkte Vorsprung sind zu wenig."
-  },
-  {
-   "q": "Das Ziel eines KI-Projekts ist am Anfang noch unklar. Welches Vorgehen eignet sich besser?",
-   "r": "agil, weil die Planung laufend angepasst wird",
-   "f": [
-    "klassisch, weil alles vorab genau geplant wird",
-    "klassisch, weil Meilensteine sicher sind",
-    "agil, weil es gar keine Planung braucht"
-   ],
-   "afb": 3,
-   "u": 0,
-   "thema": "Projektmanagement",
-   "m": "Agil entsteht das Ergebnis in kurzen Iterationen, danach wird die Planung angepasst. Ist das Ziel anfangs unklar, passt das besser als ein fester Plan."
-  },
-  {
-   "q": "Eine Bewerbungs-KI lernt aus Daten, in denen fast nur Männer eingestellt wurden. Welche Folge ist zu erwarten?",
-   "r": "Bias: Frauen werden wahrscheinlich benachteiligt",
-   "f": [
-    "keine, das Modell entscheidet objektiv",
-    "Overfitting, weil der Baum zu tief ist",
-    "Halluzination, weil das Modell seine Daten erfindet"
-   ],
-   "afb": 3,
-   "u": 2,
-   "thema": "KI bewerten & Sprachmodelle",
-   "m": "Historisch verzerrte Trainingsdaten führen zu Bias. Ein Modellergebnis ist keine objektive Tatsache, und wer die KI einsetzt, trägt die Verantwortung."
-  },
-  {
-   "q": "k-NN mit den Merkmalen Alter (in Jahren) und Einkommen (in Euro) ohne Skalierung. Was ist das Problem?",
-   "r": "Das Einkommen bestimmt den Abstand fast allein",
-   "f": [
-    "Das Alter bestimmt den Abstand fast allein",
-    "k muss dann immer 1 sein",
-    "Der Abstand kann negativ werden"
-   ],
-   "afb": 3,
-   "u": 1,
-   "thema": "Maschinelles Lernen",
-   "m": "Ohne Skalierung dominiert das Merkmal mit den größten Zahlen den Abstand. Darum vorher Min-Max-Skalierung oder Standardisierung."
-  },
-  {
-   "q": "Ein Sprachmodell nennt selbstsicher eine Quelle zu einem sehr seltenen Thema. Wie gehst du am besten vor?",
-   "r": "Quelle prüfen, da Seltenes oft falsch ist",
-   "f": [
-    "übernehmen, da es überzeugend klingt",
-    "übernehmen, da Sprachmodelle Fakten sicher speichern",
-    "verwerfen, da KI nie Quellen kennt"
-   ],
-   "afb": 3,
-   "u": 2,
-   "thema": "KI bewerten & Sprachmodelle",
-   "m": "Häufiges gibt ein Sprachmodell meist richtig wieder, Seltenes oft nicht. Überzeugend heißt nicht richtig, also Quellen selbst prüfen."
-  },
-  {
-   "q": "Was kennzeichnet ein Projekt?",
-   "r": "Ein einmaliges Vorhaben mit Ziel, Anfang und Ende",
-   "f": [
-    "Eine dauerhafte, regelmäßige Routineaufgabe",
-    "Eine Aufgabe mit unbegrenzten Ressourcen",
-    "Ein Vorhaben ohne festgelegtes Ziel"
-   ],
-   "afb": 1,
-   "u": 0,
-   "thema": "Projektmanagement",
-   "m": "Ein Projekt ist einmalig, hat ein klares Ziel, festen Anfang und Ende sowie begrenzte Zeit, Geld und Personal."
-  },
-  {
-   "q": "Was erfasst eine Stakeholderanalyse?",
-   "r": "Alle Beteiligten mit ihren Interessen und ihrem Einfluss",
-   "f": [
-    "Alle Risiken mit ihrer Eintrittswahrscheinlichkeit",
-    "Alle Kosten des Projekts nach Posten",
-    "Alle Aufgaben mit Anfang und Ende"
-   ],
-   "afb": 1,
-   "u": 0,
-   "thema": "Projektmanagement",
-   "m": "Stakeholder sind alle, die ein Interesse am Projekt haben oder betroffen sind. Die Analyse erfasst Interessen und Einfluss."
-  },
-  {
-   "q": "Was kennzeichnet wissensbasierte KI?",
-   "r": "Menschen geben Fakten und Regeln ausdrücklich vor",
-   "f": [
-    "Das System lernt Regeln selbst aus Beispielen",
-    "Ein Agent lernt allein durch Belohnungen",
-    "Das System erzeugt Texte aus Wahrscheinlichkeiten"
-   ],
-   "afb": 1,
-   "u": 2,
-   "thema": "KI bewerten & Sprachmodelle",
-   "m": "Wissensbasierte KI arbeitet mit vorgegebenen Regeln. Datenbasierte KI leitet die Regeln selbst aus Beispieldaten ab."
-  },
-  {
-   "q": "Welches Lernverfahren findet Gruppen in Daten ohne Labels?",
-   "r": "unüberwachtes Lernen",
-   "f": [
-    "überwachtes Lernen",
-    "bestärkendes Lernen",
-    "wissensbasiertes Lernen"
-   ],
-   "afb": 1,
-   "u": 1,
-   "thema": "Maschinelles Lernen",
-   "m": "Unüberwachtes Lernen sucht Muster ohne vorgegebene Antworten, z. B. Kundengruppen mit k-Means."
-  },
-  {
-   "q": "Was sind die Gewichte eines Perzeptrons?",
-   "r": "Werte, die festlegen, wie stark eine Eingabe zählt",
-   "f": [
-    "Die Anzahl der Eingaben des Perzeptrons",
-    "Die Ausgaben der letzten Schicht",
-    "Die Labels der Trainingsdaten"
-   ],
-   "afb": 1,
-   "u": 1,
-   "thema": "Maschinelles Lernen",
-   "m": "Gewichte legen fest, wie stark jede Eingabe in die Summe eingeht. Beim Training werden sie schrittweise angepasst."
-  },
-  {
    "q": "Perzeptron: x₁ = 1, x₂ = 0, w₁ = 0,7, w₂ = 0,5, Schwellenwert Θ = 0,6. Was gibt es aus?",
    "r": "1",
    "f": [
@@ -451,17 +568,95 @@
    "m": "Das Zentrum ist der Mittelwert: x = (1 + 3 + 2) / 3 = 2 und y = (2 + 2 + 5) / 3 = 3."
   },
   {
-   "q": "Risiko A: Wahrscheinlichkeit 0,5, Schaden 2000 €. Risiko B: 0,1 und 8000 €. Welches hat höhere Priorität?",
-   "r": "A, denn 0,5 · 2000 € = 1000 € > 800 €",
+   "q": "Risiken werden mit Eintrittswahrscheinlichkeit × Schadenshöhe (je 1 bis 3) bewertet. A: 3 und 1, B: 2 und 3. Welches hat höhere Priorität?",
+   "r": "B, denn 2 · 3 = 6 > 3",
    "f": [
-    "B, denn sein Schaden ist größer",
-    "B, denn 0,1 · 8000 € = 8000 € > 1000 €",
-    "Keines, Risiken bewertet man nicht"
+    "A, denn seine Wahrscheinlichkeit ist am höchsten",
+    "A, denn 3 + 1 = 4 > 2",
+    "beide gleich, denn 3 + 1 < 2 + 3 gilt nicht"
    ],
    "afb": 2,
    "u": 0,
    "thema": "Projektmanagement",
-   "m": "Risiko = Eintrittswahrscheinlichkeit × Schadenshöhe. A ergibt 1000 €, B nur 800 €, also hat A Vorrang."
+   "m": "Der Risikowert ist Eintrittswahrscheinlichkeit × Schadenshöhe. A ergibt 3, B ergibt 6, also bekommt B zuerst eine Gegenmaßnahme."
+  },
+  {
+   "q": "Regeln: R1: Wenn CO2 > 1000 ppm, dann Luft = schlecht. R2: Wenn Luft = schlecht und Regen = nein, dann Fenster öffnen. Fakten: CO2 = 1600 ppm, Regen = nein. Was folgt?",
+   "r": "Fenster öffnen, über R1 und dann R2",
+   "f": [
+    "nichts, denn keine Regel passt",
+    "nur Luft = schlecht, R2 feuert nicht",
+    "Fenster öffnen, direkt über R2"
+   ],
+   "afb": 2,
+   "u": 2,
+   "thema": "KI bewerten & Sprachmodelle",
+   "m": "Ein wissensbasiertes System wendet Regeln auf Fakten an: R1 liefert den neuen Fakt Luft = schlecht, damit ist R2 erfüllt. Die Kette R1 → R2 begründet die Empfehlung."
+  },
+  {
+   "q": "Ein Spam-Filter erreicht im Test 72 % Genauigkeit, die Baseline liegt bei 70 %. Wie ist das Modell zu bewerten?",
+   "r": "kaum brauchbar, kaum besser als die Baseline",
+   "f": [
+    "gut, weil es deutlich über 70 % Genauigkeit hat",
+    "sehr gut, weil es besser als 50 % ist",
+    "unbrauchbar, weil es unter 100 % liegt"
+   ],
+   "afb": 3,
+   "u": 2,
+   "thema": "KI bewerten & Sprachmodelle",
+   "m": "Ein Modell ist nur brauchbar, wenn es im Test deutlich besser ist als die Baseline. 2 Prozentpunkte Vorsprung sind zu wenig."
+  },
+  {
+   "q": "Für ein Schulfest stehen Termin, Ablauf und Aufgaben schon genau fest. Welches Vorgehen passt am besten?",
+   "r": "klassisch, mit Projektstrukturplan und Gantt-Diagramm",
+   "f": [
+    "agil mit Sprints, weil sich das Ziel ständig ändert",
+    "agil, weil man ohne jede Planung schneller fertig ist",
+    "klassisch, weil man dann gar keine Meilensteine braucht"
+   ],
+   "afb": 3,
+   "u": 0,
+   "thema": "Projektmanagement",
+   "m": "Lässt sich ein Projekt vorab gut planen, passt klassisches Projektmanagement. Agil lohnt sich, wenn das Ziel am Anfang noch unklar ist."
+  },
+  {
+   "q": "Eine Bewerbungs-KI lernt aus Daten, in denen fast nur Männer eingestellt wurden. Welche Folge ist zu erwarten?",
+   "r": "Bias: Frauen werden wahrscheinlich benachteiligt",
+   "f": [
+    "keine, das Modell entscheidet objektiv",
+    "Overfitting, weil der Baum zu tief ist",
+    "Halluzination, weil das Modell seine Daten erfindet"
+   ],
+   "afb": 3,
+   "u": 2,
+   "thema": "KI bewerten & Sprachmodelle",
+   "m": "Historisch verzerrte Trainingsdaten führen zu Bias. Ein Modellergebnis ist keine objektive Tatsache, und wer die KI einsetzt, trägt die Verantwortung."
+  },
+  {
+   "q": "k-NN mit den Merkmalen Alter (in Jahren) und Einkommen (in Euro) ohne Skalierung. Was ist das Problem?",
+   "r": "Das Einkommen bestimmt den Abstand fast allein",
+   "f": [
+    "Das Alter bestimmt den Abstand fast allein",
+    "k muss dann immer 1 sein",
+    "Der Abstand kann negativ werden"
+   ],
+   "afb": 3,
+   "u": 1,
+   "thema": "Maschinelles Lernen",
+   "m": "Ohne Skalierung dominiert das Merkmal mit den größten Zahlen den Abstand. Darum vorher Min-Max-Skalierung oder Standardisierung."
+  },
+  {
+   "q": "Ein Sprachmodell nennt selbstsicher eine Quelle zu einem sehr seltenen Thema. Wie gehst du am besten vor?",
+   "r": "Quelle prüfen, da Seltenes oft falsch ist",
+   "f": [
+    "übernehmen, da es überzeugend klingt",
+    "übernehmen, da Sprachmodelle Fakten sicher speichern",
+    "verwerfen, da KI nie Quellen kennt"
+   ],
+   "afb": 3,
+   "u": 2,
+   "thema": "KI bewerten & Sprachmodelle",
+   "m": "Häufiges gibt ein Sprachmodell meist richtig wieder, Seltenes oft nicht. Überzeugend heißt nicht richtig, also Quellen selbst prüfen."
   },
   {
    "q": "Ein Entscheidungsbaum wächst so tief, dass jedes Blatt genau einen Trainingsdatensatz enthält. Wie ist das zu beurteilen?",
@@ -581,82 +776,17 @@
    "m": "Bei Kreativitätstechniken werden erst möglichst viele Ideen gesammelt, ohne zu bewerten. Sortiert und bewertet wird danach."
   },
   {
-   "q": "Was ist ein Meilenstein in einem Projekt?",
-   "r": "Ein wichtiges Zwischenziel mit Termin",
+   "q": "Eine Person verlangt nach der DSGVO, dass ihre Daten aus einer KI gelöscht werden, mit der ein Netz trainiert wurde. Wo liegt das Problem?",
+   "r": "Ein trainiertes Netz kann einzelne Daten nicht gezielt vergessen",
    "f": [
-    "Eine Aufgabe, die eine Person erledigt",
-    "Die Summe aller Projektkosten",
-    "Das Abschlussfest des Teams"
+    "Die DSGVO gilt für KI-Systeme grundsätzlich überhaupt nicht",
+    "Personenbezogene Daten darf eine KI nie verwenden",
+    "Das Löschen gelingt immer mit einem einzigen Befehl"
    ],
-   "afb": 1,
-   "u": 0,
-   "thema": "Projektmanagement",
-   "m": "Ein Meilenstein ist ein überprüfbares Zwischenziel zu einem Termin. An ihm sieht man, ob das Projekt im Plan liegt."
-  },
-  {
-   "q": "Wie heißt in Scrum der feste Arbeitsabschnitt von meist zwei bis vier Wochen?",
-   "r": "Sprint",
-   "f": [
-    "Backlog",
-    "Meilenstein",
-    "Review"
-   ],
-   "afb": 1,
-   "u": 0,
-   "thema": "Projektmanagement",
-   "m": "Ein Sprint ist ein fester Zeitraum von meist zwei bis vier Wochen, an dessen Ende ein nutzbares Ergebnis steht."
-  },
-  {
-   "q": "Was ist ein Token bei einem Sprachmodell?",
-   "r": "Ein Textstück, z. B. ein Wort oder Wortteil",
-   "f": [
-    "Ein geheimes Passwort für den Zugang zum Modell",
-    "Ein Fehler in der Ausgabe",
-    "Ein Bild in den Trainingsdaten"
-   ],
-   "afb": 1,
+   "afb": 3,
    "u": 2,
    "thema": "KI bewerten & Sprachmodelle",
-   "m": "Sprachmodelle zerlegen Text in Token: Wörter, Wortteile oder Satzzeichen. Sie sagen immer das nächste Token vorher."
-  },
-  {
-   "q": "Was meint man, wenn man einem KI-System einen Bias vorwirft?",
-   "r": "Es liefert systematisch verzerrte Ergebnisse",
-   "f": [
-    "Es rechnet langsamer als vergleichbare Systeme",
-    "Es stürzt während des Trainings ab",
-    "Es hat zu wenige Schichten"
-   ],
-   "afb": 1,
-   "u": 2,
-   "thema": "KI bewerten & Sprachmodelle",
-   "m": "Bias: Das System benachteiligt systematisch bestimmte Gruppen oder Fälle – oft, weil die Trainingsdaten einseitig sind."
-  },
-  {
-   "q": "Woraus lernt ein großes Sprachmodell?",
-   "r": "Aus sehr großen Mengen von Texten",
-   "f": [
-    "Aus Regeln, die Fachleute einzeln eintippen",
-    "Aus Gesprächen mit seinen Entwicklern",
-    "Aus einer Tabelle richtiger Antworten"
-   ],
-   "afb": 1,
-   "u": 2,
-   "thema": "KI bewerten & Sprachmodelle",
-   "m": "Sprachmodelle lernen aus riesigen Textmengen, welches Token wahrscheinlich folgt. Regeln gibt ihnen niemand einzeln vor."
-  },
-  {
-   "q": "Wozu dienen Testdaten beim maschinellen Lernen?",
-   "r": "Sie prüfen das Modell an Daten, die es noch nicht kennt",
-   "f": [
-    "Sie werden vor dem Training aus dem Datensatz herausgelöscht",
-    "Sie legen die Anzahl der Schichten fest",
-    "Sie ersetzen fehlende Labels"
-   ],
-   "afb": 1,
-   "u": 1,
-   "thema": "Maschinelles Lernen",
-   "m": "Trainingsdaten zum Lernen, Testdaten zum Prüfen: Nur an unbekannten Daten zeigt sich, ob ein Modell verallgemeinert."
+   "m": "Betroffene haben ein Recht auf Löschung. Ein trainiertes Netz kann einzelne Trainingsdaten aber nicht einfach gezielt vergessen, oft hilft nur neues Training."
   }
  ]
 }

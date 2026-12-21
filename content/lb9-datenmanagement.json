@@ -35,19 +35,6 @@
    "m": "Ein Primärschlüssel ist eindeutig (unique) und nie NULL. So identifiziert er jeden Datensatz. Auf andere Tabellen verweist der Fremdschlüssel."
   },
   {
-   "q": "Wofür steht der Platzhalter _ bei LIKE?",
-   "r": "für genau ein Zeichen",
-   "f": [
-    "für beliebig viele Zeichen",
-    "für mindestens ein Zeichen",
-    "für genau ein Leerzeichen"
-   ],
-   "afb": 1,
-   "u": 1,
-   "thema": "SQL",
-   "m": "Bei LIKE steht _ für genau ein Zeichen, % für beliebig viele (auch null). Die Platzhalter wirken nur mit LIKE, nicht mit =."
-  },
-  {
    "q": "Wie heißt die Anomalie, bei der durch Löschen ungewollt andere wichtige Informationen verloren gehen?",
    "r": "Löschanomalie",
    "f": [
@@ -137,6 +124,240 @@
    "u": 2,
    "thema": "Daten auswerten & verwalten",
    "m": "Korrelation heißt nur: Zwei Größen ändern sich gemeinsam. Kausalität bedeutet, dass eine die andere nachweislich verursacht."
+  },
+  {
+   "q": "Was ist ein Fremdschlüssel?",
+   "r": "Ein Attribut, das auf den Primärschlüssel einer anderen Tabelle verweist",
+   "f": [
+    "Ein zweiter Primärschlüssel in derselben Tabelle zur Sicherheit",
+    "Ein verschlüsselter Schlüssel für den Zugriff auf die Datenbank",
+    "Ein Attribut, das in keiner einzigen Zeile leer sein darf"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Datenmodellierung",
+   "m": "Ein Fremdschlüssel verweist auf den Primärschlüssel einer anderen Tabelle. So werden Tabellen miteinander verknüpft."
+  },
+  {
+   "q": "Was ist eine Entität im Entity-Relationship-Modell?",
+   "r": "Ein Objekt der realen Welt, über das Daten gespeichert werden",
+   "f": [
+    "Eine Verbindung zwischen zwei Tabellen über ihre Schlüssel",
+    "Eine einzelne Spalte einer Tabelle mit ihrem Datentyp",
+    "Ein SQL-Befehl zum Abfragen von Daten aus Tabellen"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Datenmodellierung",
+   "m": "Eine Entität ist z. B. ein Schüler oder ein Buch. Gleichartige Entitäten bilden einen Entitätstyp, im ERM ein Rechteck."
+  },
+  {
+   "q": "Was ist Redundanz in einer Datenbank?",
+   "r": "Dieselbe Information ist mehrfach gespeichert",
+   "f": [
+    "In einer Spalte fehlt ein Wert oder er ist unbekannt",
+    "Zwei Tabellen der Datenbank haben denselben Namen",
+    "Eine Spalte enthält ausschließlich Zahlenwerte"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Datenmodellierung",
+   "m": "Redundanz heißt mehrfache Speicherung derselben Information. Sie führt zu Anomalien und wird durch Normalisierung abgebaut."
+  },
+  {
+   "q": "Was bedeutet der Eintrag NULL in einer Datenbank?",
+   "r": "Der Wert fehlt oder ist unbekannt",
+   "f": [
+    "Der Wert ist die Zahl 0",
+    "Der Wert ist ein leerer Text \"\"",
+    "Der Datensatz wurde gelöscht"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "SQL",
+   "m": "NULL steht für einen fehlenden Wert. Er ist weder 0 noch leerer Text und wird mit IS NULL statt mit = geprüft."
+  },
+  {
+   "q": "Welcher SQL-Befehl fügt eine neue Zeile in eine Tabelle ein?",
+   "r": "INSERT INTO",
+   "f": [
+    "ADD ROW",
+    "UPDATE",
+    "CREATE TABLE"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "SQL",
+   "m": "INSERT INTO fügt Zeilen ein, UPDATE ändert vorhandene, DELETE löscht sie, SELECT liest sie."
+  },
+  {
+   "q": "Was zählt die Aggregatfunktion COUNT(*)?",
+   "r": "Die Anzahl der Zeilen",
+   "f": [
+    "Die Summe aller Werte",
+    "Die Anzahl der Spalten",
+    "Den größten Wert"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "SQL",
+   "m": "COUNT(*) zählt Zeilen. SUM addiert, AVG bildet den Mittelwert, MIN und MAX liefern den kleinsten und größten Wert."
+  },
+  {
+   "q": "Was bewirkt DISTINCT in SELECT DISTINCT Ort FROM Kunde?",
+   "r": "Jeder Ort erscheint nur einmal",
+   "f": [
+    "Die Orte werden alphabetisch sortiert",
+    "Nur der erste Ort wird angezeigt",
+    "Leere Orte werden gelöscht"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "SQL",
+   "m": "DISTINCT entfernt doppelte Zeilen aus dem Ergebnis. Die Tabelle selbst bleibt unverändert."
+  },
+  {
+   "q": "Welches Dateiformat speichert Tabellendaten als Text, mit einem Trennzeichen zwischen den Werten?",
+   "r": "CSV",
+   "f": [
+    "JSON",
+    "PDF",
+    "PNG"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Daten auswerten & verwalten",
+   "m": "CSV (comma-separated values): eine Zeile pro Datensatz, die Werte durch Komma oder Semikolon getrennt."
+  },
+  {
+   "q": "Was sind personenbezogene Daten?",
+   "r": "Angaben, die sich einer bestimmten Person zuordnen lassen",
+   "f": [
+    "Alle Daten, die auf einem privaten Gerät gespeichert sind",
+    "Nur Daten, die jemand selbst veröffentlicht hat",
+    "Daten, die ein Programm über sich selbst speichert"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Daten auswerten & verwalten",
+   "m": "Personenbezogen sind Daten, die sich auf eine bestimmbare Person beziehen, z. B. Name, Adresse, Noten. Die DSGVO schützt sie."
+  },
+  {
+   "q": "Tabelle Schueler: Anna (11a), Ben (11b), Cem (11a). Was liefert SELECT Name FROM Schueler WHERE Klasse = '11a'?",
+   "r": "Anna und Cem",
+   "f": [
+    "Ben",
+    "Anna, Ben und Cem",
+    "nur Anna"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "SQL",
+   "m": "WHERE lässt nur die Zeilen durch, die die Bedingung erfüllen. SELECT Name gibt von diesen Zeilen nur die Spalte Name aus."
+  },
+  {
+   "q": "Welches Attribut eignet sich am besten als Primärschlüssel der Tabelle Schueler?",
+   "r": "SchuelerNr",
+   "f": [
+    "Nachname",
+    "Klasse",
+    "Geburtsdatum"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Datenmodellierung",
+   "m": "Ein Primärschlüssel muss jeden Datensatz eindeutig machen. Namen, Klassen und Geburtstage können doppelt vorkommen, eine Schülernummer nicht."
+  },
+  {
+   "q": "Wie wird eine Beziehung im ER-Modell dargestellt?",
+   "r": "als Raute",
+   "f": [
+    "als Rechteck",
+    "als Ellipse",
+    "als unterstrichenes Wort"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Datenmodellierung",
+   "m": "Im ERM sind Entitäten Rechtecke, Attribute Ellipsen und Beziehungen Rauten. Das Schlüsselattribut wird unterstrichen."
+  },
+  {
+   "q": "Jeder Schüler hat genau einen Schülerausweis, jeder Ausweis gehört zu genau einem Schüler. Welche Kardinalität liegt vor?",
+   "r": "1:1",
+   "f": [
+    "1:n",
+    "m:n",
+    "n:1"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Datenmodellierung",
+   "m": "1:1 heißt: Jedes Exemplar hat höchstens einen Partner auf der anderen Seite. Bei 1:n hat eine Seite viele Partner, bei m:n beide."
+  },
+  {
+   "q": "Eine Unterabfrage kann mehrere Werte liefern. Womit vergleicht die äußere Abfrage dann?",
+   "r": "mit IN",
+   "f": [
+    "mit =",
+    "mit LIKE",
+    "mit AS"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "SQL",
+   "m": "Liefert ein Subselect genau einen Wert, genügt =. Kann es mehrere Zeilen liefern, braucht man IN. Mit = nimmt SQLite sonst nur den ersten Wert."
+  },
+  {
+   "q": "Welche Zeilen liefert ein INNER JOIN?",
+   "r": "nur Zeilen mit Partner in beiden Tabellen",
+   "f": [
+    "alle Zeilen der linken Tabelle, auch ohne Partner",
+    "alle Zeilen der rechten Tabelle, auch ohne Partner",
+    "jede Zeile der einen mit jeder Zeile der anderen"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "SQL",
+   "m": "INNER JOIN liefert nur Paare, die über die ON-Bedingung zusammenpassen. LEFT JOIN behält zusätzlich alle Zeilen der linken Tabelle."
+  },
+  {
+   "q": "Welchen Datentyp haben Werte, die man mit csv.reader einliest?",
+   "r": "immer Text (String)",
+   "f": [
+    "immer Ganzzahl (int)",
+    "je nach Inhalt int oder float",
+    "immer Kommazahl (float)"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Daten auswerten & verwalten",
+   "m": "Eingelesene CSV-Werte sind zunächst immer Strings, auch Zahlen. Vor dem Rechnen wandelt man sie mit int() oder float() um."
+  },
+  {
+   "q": "Welcher Diagrammtyp eignet sich, um einen Verlauf über die Zeit zu zeigen?",
+   "r": "Liniendiagramm",
+   "f": [
+    "Kreisdiagramm",
+    "Säulendiagramm",
+    "ER-Diagramm"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Daten auswerten & verwalten",
+   "m": "Liniendiagramm: Verlauf über die Zeit. Säulendiagramm: Werte verschiedener Kategorien vergleichen. Kreisdiagramm: Anteile an einem Ganzen."
+  },
+  {
+   "q": "Eine Web-API antwortet mit dem Statuscode 404. Was bedeutet das?",
+   "r": "nicht gefunden",
+   "f": [
+    "alles in Ordnung",
+    "Antwort im CSV-Format",
+    "Server überlastet"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Daten auswerten & verwalten",
+   "m": "Statuscode 200 heißt OK, 404 heißt nicht gefunden. Nur bei 200 enthält die Antwort die erwarteten Daten, meist im JSON-Format."
   },
   {
    "q": "Die Tabelle Schueler enthält 3 verschiedene Klassen. Wie viele Zeilen liefert SELECT Klasse, COUNT(*) FROM Schueler GROUP BY Klasse?",
@@ -256,6 +477,123 @@
    "m": "2NF: Jedes Nicht-Schlüssel-Attribut hängt vom gesamten Schlüssel ab. Der Kursname hängt nur vom Teil KursNr ab und gehört in eine eigene Relation."
   },
   {
+   "q": "SELECT Name FROM Schueler WHERE Alter >= 16 AND Klasse = '11a'. Wer erscheint im Ergebnis?",
+   "r": "Alle aus der 11a, die mindestens 16 sind",
+   "f": [
+    "Alle aus der 11a und zusätzlich alle ab 16",
+    "Alle aus der 11a, die jünger als 16 sind",
+    "Alle Schüler, die genau 16 Jahre alt sind"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "SQL",
+   "m": "AND verlangt, dass beide Bedingungen erfüllt sind. Mit OR würde schon eine der beiden reichen."
+  },
+  {
+   "q": "Die Spalte Note enthält 1, 2, 2, 3 und 5. Was liefert SELECT AVG(Note)?",
+   "r": "2,6",
+   "f": [
+    "2",
+    "3",
+    "13"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "SQL",
+   "m": "AVG berechnet den Mittelwert: (1 + 2 + 2 + 3 + 5) / 5 = 13 / 5 = 2,6. SUM würde 13 liefern."
+  },
+  {
+   "q": "Welcher Zusatz sortiert das Ergebnis absteigend nach Punkten?",
+   "r": "ORDER BY Punkte DESC",
+   "f": [
+    "ORDER BY Punkte ASC",
+    "GROUP BY Punkte DESC",
+    "SORT BY Punkte DOWN"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "SQL",
+   "m": "ORDER BY sortiert das Ergebnis: ASC aufsteigend (Standard), DESC absteigend. GROUP BY bildet dagegen Gruppen."
+  },
+  {
+   "q": "Tabelle A hat 4 Zeilen, Tabelle B hat 5 Zeilen. Wie viele Zeilen liefert SELECT * FROM A CROSS JOIN B?",
+   "r": "20",
+   "f": [
+    "9",
+    "5",
+    "4"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "SQL",
+   "m": "Ein CROSS JOIN bildet das kartesische Produkt: Jede Zeile von A wird mit jeder Zeile von B kombiniert, also 4 · 5 = 20."
+  },
+  {
+   "q": "Welcher Befehl erhöht den Preis aller Artikel der Kategorie Obst um 10 %?",
+   "r": "UPDATE Artikel SET Preis = Preis * 1.1 WHERE Kategorie = 'Obst'",
+   "f": [
+    "UPDATE Artikel SET Preis = 1.1 WHERE Kategorie = 'Obst'",
+    "SELECT Preis * 1.1 AS Preis FROM Artikel WHERE Kategorie = 'Obst'",
+    "UPDATE Artikel SET Preis = Preis * 1.1"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "SQL",
+   "m": "UPDATE ändert vorhandene Zeilen, SET gibt den neuen Wert an, WHERE begrenzt die Zeilen. SELECT würde nur anzeigen."
+  },
+  {
+   "q": "Schüler wählen mehrere Kurse, ein Kurs hat viele Schüler. Wie setzt man das relational um?",
+   "r": "Mit einer Verbindungstabelle aus beiden Schlüsseln",
+   "f": [
+    "Mit einem Fremdschlüssel in der Tabelle Kurs",
+    "Mit einem Fremdschlüssel direkt in der Tabelle Schüler",
+    "Mit einer Liste von Kursen in einer Zelle"
+   ],
+   "afb": 2,
+   "u": 0,
+   "thema": "Datenmodellierung",
+   "m": "Eine m:n-Beziehung wird eine eigene Relation. Ihr Schlüssel setzt sich aus den Primärschlüsseln beider Seiten zusammen."
+  },
+  {
+   "q": "Was liefert SELECT Name FROM Schueler WHERE Note = (SELECT MIN(Note) FROM Schueler)?",
+   "r": "die Namen der Schüler mit der besten Note",
+   "f": [
+    "die kleinste Note der ganzen Tabelle",
+    "die Namen aller Schüler, sortiert nach Note",
+    "einen Fehler, weil zwei SELECT vorkommen"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "SQL",
+   "m": "Die Unterabfrage in Klammern wird zuerst ausgeführt und liefert die kleinste Note. Die äußere Abfrage gibt dann alle Namen mit genau dieser Note aus."
+  },
+  {
+   "q": "Relation Belegt (SchuelerNr, KursNr): Beide Attribute sind Fremdschlüssel und bilden zusammen den Primärschlüssel. Was wird daraus im ERM?",
+   "r": "eine m:n-Beziehung zwischen Schüler und Kurs",
+   "f": [
+    "eine eigene Entität Belegt mit zwei Attributen",
+    "eine 1:1-Beziehung zwischen Schüler und Kurs",
+    "ein zusammengesetztes Attribut von Schüler"
+   ],
+   "afb": 2,
+   "u": 0,
+   "thema": "Datenmodellierung",
+   "m": "Rückweg zum ERM: Eine Relation, deren Primärschlüssel nur aus zwei Fremdschlüsseln besteht, wird zur m:n-Beziehung zwischen den beiden Entitäten."
+  },
+  {
+   "q": "Ein Verein speichert die Adressen ausgetretener Mitglieder ohne Grund noch zehn Jahre lang. Gegen welchen Grundsatz der DSGVO verstößt das?",
+   "r": "Speicherbegrenzung",
+   "f": [
+    "Zweckbindung beim Erheben",
+    "Richtigkeit",
+    "Datenminimierung beim Erheben"
+   ],
+   "afb": 2,
+   "u": 2,
+   "thema": "Daten auswerten & verwalten",
+   "m": "Speicherbegrenzung: Personenbezogene Daten werden gelöscht, sobald der Zweck erfüllt ist und keine Aufbewahrungsfrist mehr gilt."
+  },
+  {
    "q": "Tabelle Schueler (Nr, Name, PLZ, Ort) mit Primärschlüssel Nr. Wie ist sie zu beurteilen?",
    "r": "nicht in 3NF, Ort hängt transitiv über PLZ ab",
    "f": [
@@ -321,155 +659,12 @@
    "m": "Datenminimierung: nur erheben, was die Fragestellung braucht. Für eine Auswertung braucht man Namen fast nie, man anonymisiert sie."
   },
   {
-   "q": "Was ist ein Fremdschlüssel?",
-   "r": "Ein Attribut, das auf den Primärschlüssel einer anderen Tabelle verweist",
-   "f": [
-    "Ein zweiter Primärschlüssel in derselben Tabelle",
-    "Ein verschlüsselter Schlüssel für den Datenbankzugriff",
-    "Ein Attribut, das niemals leer sein darf"
-   ],
-   "afb": 1,
-   "u": 0,
-   "thema": "Datenmodellierung",
-   "m": "Ein Fremdschlüssel verweist auf den Primärschlüssel einer anderen Tabelle. So werden Tabellen miteinander verknüpft."
-  },
-  {
-   "q": "Welcher SQL-Befehl liest Daten aus einer Tabelle?",
-   "r": "SELECT",
-   "f": [
-    "INSERT",
-    "UPDATE",
-    "DELETE"
-   ],
-   "afb": 1,
-   "u": 1,
-   "thema": "SQL",
-   "m": "CRUD in SQL: INSERT legt an, SELECT liest, UPDATE ändert, DELETE löscht."
-  },
-  {
-   "q": "Was ist eine Entität im Entity-Relationship-Modell?",
-   "r": "Ein Objekt der realen Welt, über das Daten gespeichert werden",
-   "f": [
-    "Eine Verbindung zwischen zwei Tabellen",
-    "Eine einzelne Spalte einer Tabelle",
-    "Ein Befehl zum Abfragen von Daten"
-   ],
-   "afb": 1,
-   "u": 0,
-   "thema": "Datenmodellierung",
-   "m": "Eine Entität ist z. B. ein Schüler oder ein Buch. Gleichartige Entitäten bilden einen Entitätstyp, im ERM ein Rechteck."
-  },
-  {
-   "q": "Was ist Redundanz in einer Datenbank?",
-   "r": "Dieselbe Information ist mehrfach gespeichert",
-   "f": [
-    "Ein Wert fehlt in einer Spalte",
-    "Zwei Tabellen haben denselben Namen",
-    "Eine Spalte enthält nur Zahlen"
-   ],
-   "afb": 1,
-   "u": 0,
-   "thema": "Datenmodellierung",
-   "m": "Redundanz heißt mehrfache Speicherung derselben Information. Sie führt zu Anomalien und wird durch Normalisierung abgebaut."
-  },
-  {
-   "q": "Was bedeutet der Eintrag NULL in einer Datenbank?",
-   "r": "Der Wert fehlt oder ist unbekannt",
-   "f": [
-    "Der Wert ist die Zahl 0",
-    "Der Wert ist ein leerer Text",
-    "Der Datensatz wurde gelöscht"
-   ],
-   "afb": 1,
-   "u": 1,
-   "thema": "SQL",
-   "m": "NULL steht für einen fehlenden Wert. Er ist weder 0 noch leerer Text und wird mit IS NULL statt mit = geprüft."
-  },
-  {
-   "q": "SELECT Name FROM Schueler WHERE Alter >= 16 AND Klasse = '11a'. Wer erscheint im Ergebnis?",
-   "r": "Alle aus der 11a, die mindestens 16 sind",
-   "f": [
-    "Alle aus der 11a und zusätzlich alle ab 16",
-    "Alle aus der 11a, die jünger als 16 sind",
-    "Alle Schüler, die genau 16 Jahre alt sind"
-   ],
-   "afb": 2,
-   "u": 1,
-   "thema": "SQL",
-   "m": "AND verlangt, dass beide Bedingungen erfüllt sind. Mit OR würde schon eine der beiden reichen."
-  },
-  {
-   "q": "Die Spalte Note enthält 1, 2, 2, 3 und 5. Was liefert SELECT AVG(Note)?",
-   "r": "2,6",
-   "f": [
-    "2",
-    "3",
-    "13"
-   ],
-   "afb": 2,
-   "u": 1,
-   "thema": "SQL",
-   "m": "AVG berechnet den Mittelwert: (1 + 2 + 2 + 3 + 5) / 5 = 13 / 5 = 2,6. SUM würde 13 liefern."
-  },
-  {
-   "q": "Welcher Zusatz sortiert das Ergebnis absteigend nach Punkten?",
-   "r": "ORDER BY Punkte DESC",
-   "f": [
-    "ORDER BY Punkte ASC",
-    "GROUP BY Punkte DESC",
-    "SORT BY Punkte DOWN"
-   ],
-   "afb": 2,
-   "u": 1,
-   "thema": "SQL",
-   "m": "ORDER BY sortiert das Ergebnis: ASC aufsteigend (Standard), DESC absteigend. GROUP BY bildet dagegen Gruppen."
-  },
-  {
-   "q": "Tabelle A hat 4 Zeilen, Tabelle B hat 5 Zeilen. Wie viele Zeilen liefert SELECT * FROM A, B ohne WHERE?",
-   "r": "20",
-   "f": [
-    "9",
-    "5",
-    "4"
-   ],
-   "afb": 2,
-   "u": 1,
-   "thema": "SQL",
-   "m": "Ohne Bedingung entsteht das Kreuzprodukt: Jede Zeile von A wird mit jeder Zeile von B kombiniert, also 4 · 5 = 20."
-  },
-  {
-   "q": "Welcher Befehl erhöht den Preis aller Artikel der Kategorie Obst um 10 %?",
-   "r": "UPDATE Artikel SET Preis = Preis * 1.1 WHERE Kategorie = 'Obst'",
-   "f": [
-    "UPDATE Artikel SET Preis = 1.1 WHERE Kategorie = 'Obst'",
-    "SELECT Preis * 1.1 AS Preis FROM Artikel WHERE Kategorie = 'Obst'",
-    "UPDATE Artikel SET Preis = Preis * 1.1"
-   ],
-   "afb": 2,
-   "u": 1,
-   "thema": "SQL",
-   "m": "UPDATE ändert vorhandene Zeilen, SET gibt den neuen Wert an, WHERE begrenzt die Zeilen. SELECT würde nur anzeigen."
-  },
-  {
-   "q": "Schüler wählen mehrere Kurse, ein Kurs hat viele Schüler. Wie setzt man das relational um?",
-   "r": "Mit einer Verbindungstabelle aus beiden Schlüsseln",
-   "f": [
-    "Mit einem Fremdschlüssel in der Tabelle Kurs",
-    "Mit einem Fremdschlüssel direkt in der Tabelle Schüler",
-    "Mit einer Liste von Kursen in einer Zelle"
-   ],
-   "afb": 2,
-   "u": 0,
-   "thema": "Datenmodellierung",
-   "m": "Eine m:n-Beziehung wird eine eigene Relation. Ihr Schlüssel setzt sich aus den Primärschlüsseln beider Seiten zusammen."
-  },
-  {
    "q": "Eine Tabelle speichert bei jeder Bestellung Name und Adresse des Kunden erneut. Was droht, wenn ein Kunde umzieht?",
    "r": "Änderungsanomalie: Die Adresse muss überall geändert werden",
    "f": [
-    "Löschanomalie: Alle Bestellungen verschwinden",
-    "Einfügeanomalie: Neue Kunden sind unmöglich",
-    "Kein Problem, die Daten sind ja vollständig"
+    "Löschanomalie: Alle alten Bestellungen des Kunden verschwinden",
+    "Einfügeanomalie: Neue Kunden lassen sich gar nicht mehr anlegen",
+    "Kein Problem, die Daten sind ja vollständig vorhanden"
    ],
    "afb": 3,
    "u": 0,
@@ -519,9 +714,9 @@
    "q": "Eine Lehrkraft verwaltet alle Noten in einer großen Tabellenkalkulation. Was spricht für eine relationale Datenbank?",
    "r": "Schlüssel verhindern Widersprüche, mehrere können zugleich arbeiten",
    "f": [
-    "Tabellenkalkulationen können keine Zahlen speichern",
-    "Datenbanken brauchen keinerlei Struktur",
-    "Eine Datenbank berechnet Noten selbst"
+    "Tabellenkalkulationen können keine Zahlen und Noten speichern",
+    "Datenbanken brauchen keinerlei Struktur und keine Planung",
+    "Eine Datenbank berechnet die Noten selbstständig und fehlerfrei"
    ],
    "afb": 3,
    "u": 0,
@@ -581,82 +776,17 @@
    "m": "Pseudonymisierte Daten bleiben personenbezogen, solange die Zuordnung existiert. Anonym sind sie erst ohne jede Rückführung."
   },
   {
-   "q": "Welche SQL-Klausel filtert Zeilen nach einer Bedingung?",
-   "r": "WHERE",
+   "q": "Jemand sagt: „Das C in ACID und das C in CAP meinen dasselbe.“ Wie ist das zu beurteilen?",
+   "r": "Falsch, ACID meint Regeltreue, CAP gleiche Kopien",
    "f": [
-    "FROM",
-    "ORDER BY",
-    "SELECT"
+    "Richtig, beide meinen dieselbe Konsistenz",
+    "Falsch, ACID kennt gar keine Konsistenz",
+    "Richtig, beide meinen nur die Verfügbarkeit"
    ],
-   "afb": 1,
-   "u": 1,
-   "thema": "SQL",
-   "m": "WHERE filtert Zeilen: Nur Zeilen, die die Bedingung erfüllen, kommen ins Ergebnis."
-  },
-  {
-   "q": "Welcher SQL-Befehl fügt eine neue Zeile in eine Tabelle ein?",
-   "r": "INSERT INTO",
-   "f": [
-    "ADD ROW",
-    "UPDATE",
-    "CREATE TABLE"
-   ],
-   "afb": 1,
-   "u": 1,
-   "thema": "SQL",
-   "m": "INSERT INTO fügt Zeilen ein, UPDATE ändert vorhandene, DELETE löscht sie, SELECT liest sie."
-  },
-  {
-   "q": "Was zählt die Aggregatfunktion COUNT(*)?",
-   "r": "Die Anzahl der Zeilen",
-   "f": [
-    "Die Summe aller Werte",
-    "Die Anzahl der Spalten",
-    "Den größten Wert"
-   ],
-   "afb": 1,
-   "u": 1,
-   "thema": "SQL",
-   "m": "COUNT(*) zählt Zeilen. SUM addiert, AVG bildet den Mittelwert, MIN und MAX liefern den kleinsten und größten Wert."
-  },
-  {
-   "q": "Was bewirkt DISTINCT in SELECT DISTINCT Ort FROM Kunde?",
-   "r": "Jeder Ort erscheint nur einmal",
-   "f": [
-    "Die Orte werden alphabetisch sortiert",
-    "Nur der erste Ort wird angezeigt",
-    "Leere Orte werden gelöscht"
-   ],
-   "afb": 1,
-   "u": 1,
-   "thema": "SQL",
-   "m": "DISTINCT entfernt doppelte Zeilen aus dem Ergebnis. Die Tabelle selbst bleibt unverändert."
-  },
-  {
-   "q": "Welches Dateiformat speichert Tabellendaten als Text, mit einem Trennzeichen zwischen den Werten?",
-   "r": "CSV",
-   "f": [
-    "JSON",
-    "PDF",
-    "PNG"
-   ],
-   "afb": 1,
+   "afb": 3,
    "u": 2,
    "thema": "Daten auswerten & verwalten",
-   "m": "CSV (comma-separated values): eine Zeile pro Datensatz, die Werte durch Komma oder Semikolon getrennt."
-  },
-  {
-   "q": "Was sind personenbezogene Daten?",
-   "r": "Angaben, die sich einer bestimmten Person zuordnen lassen",
-   "f": [
-    "Alle Daten, die auf einem privaten Gerät gespeichert sind",
-    "Nur Daten, die jemand selbst veröffentlicht hat",
-    "Daten, die ein Programm über sich selbst speichert"
-   ],
-   "afb": 1,
-   "u": 2,
-   "thema": "Daten auswerten & verwalten",
-   "m": "Personenbezogen sind Daten, die sich auf eine bestimmbare Person beziehen, z. B. Name, Adresse, Noten. Die DSGVO schützt sie."
+   "m": "ACID-Konsistenz: Eine Transaktion hält alle Regeln der Datenbank ein. CAP-Konsistenz: Alle Kopien auf verschiedenen Knoten zeigen denselben aktuellen Wert."
   }
  ]
 }

@@ -217,19 +217,6 @@
    "m": "Polymorphie: gleiche Botschaft, unterschiedliches Verhalten je nach Klasse. Welche Methode läuft, wird erst zur Laufzeit entschieden (dynamisches Binden)."
   },
   {
-   "q": "Die Funktion def f(x: int) -> str wird mit f(2.5) aufgerufen. Was macht Python?",
-   "r": "Es führt f aus, ohne den Typ zu prüfen",
-   "f": [
-    "Es bricht mit einem Typfehler ab",
-    "Es wandelt 2.5 vorher in 2 um",
-    "Es gibt eine Warnung aus und stoppt dann"
-   ],
-   "afb": 2,
-   "u": 0,
-   "thema": "Klassen & Objekte",
-   "m": "Python prüft Typhinweise beim Ausführen nicht. Entwicklungsumgebungen und Werkzeuge wie mypy werten sie aber aus."
-  },
-  {
    "q": "Eine Methode im Model gibt ihr Ergebnis mit print aus. Wie sollte sie nach MVC arbeiten?",
    "r": "Sie gibt das Ergebnis mit return zurück",
    "f": [
@@ -451,19 +438,6 @@
    "m": "Äquivalenzklassen fassen Werte zusammen, die sich gleich verhalten: unter 1, 1 bis 6, über 6. Aus jeder testet man einen Wert."
   },
   {
-   "q": "git status zeigt eine Datei als geändert, aber nicht vorgemerkt. Welcher Befehl merkt sie für den nächsten Commit vor?",
-   "r": "git add",
-   "f": [
-    "git commit",
-    "git push",
-    "git clone"
-   ],
-   "afb": 2,
-   "u": 2,
-   "thema": "Testen, Git & Vorgehensmodelle",
-   "m": "git add merkt Änderungen vor, git commit speichert sie als neuen Stand, git push lädt sie ins entfernte Repository."
-  },
-  {
    "q": "Ein Auto hat einen Motor. Ein Entwickler lässt die Klasse Auto von Motor erben. Wie ist das zu beurteilen?",
    "r": "Ungünstig, ein Auto ist kein Motor, es hat einen",
    "f": [
@@ -542,32 +516,6 @@
    "m": "MVC trennt Logik, Anzeige und Steuerung. So lässt sich z. B. die Oberfläche tauschen, ohne die Logik anzufassen."
   },
   {
-   "q": "Ein Team schreibt erst ganz am Projektende Tests. Wie ist das zu beurteilen?",
-   "r": "Ungünstig, Fehler werden spät und teuer gefunden",
-   "f": [
-    "Gut, dann ist der Code schon fertig",
-    "Gut, späte Tests sind am genauesten",
-    "Egal, Tests ändern nichts am Code"
-   ],
-   "afb": 3,
-   "u": 0,
-   "thema": "Klassen & Objekte",
-   "m": "Je später ein Fehler entdeckt wird, desto teurer ist seine Behebung. Deshalb testet man früh und begleitend."
-  },
-  {
-   "q": "Ein Getter gibt die interne Liste eines Objekts direkt zurück. Was ist das Problem?",
-   "r": "Von außen kann die Liste unkontrolliert geändert werden",
-   "f": [
-    "Getter dürfen keine Listen zurückgeben",
-    "Die Liste wird dabei automatisch gelöscht",
-    "Python kopiert Listen dabei immer"
-   ],
-   "afb": 3,
-   "u": 0,
-   "thema": "Klassen & Objekte",
-   "m": "Der Getter liefert eine Referenz auf die Liste. Wer sie ändert, umgeht die Kapselung. Abhilfe: eine Kopie zurückgeben."
-  },
-  {
    "q": "Ein Teammitglied committet alles mit der Nachricht „Update“. Wie ist das zu beurteilen?",
    "r": "Ungünstig, die Historie wird nicht nachvollziehbar",
    "f": [
@@ -579,32 +527,6 @@
    "u": 2,
    "thema": "Testen, Git & Vorgehensmodelle",
    "m": "Gute Commit-Nachrichten sagen kurz, was und warum geändert wurde. So findet das Team später Fehlerursachen schneller."
-  },
-  {
-   "q": "Warum gehören Passwörter nie in ein Repository?",
-   "r": "Sie bleiben in der Historie, auch nach dem Löschen",
-   "f": [
-    "Git kann keine Sonderzeichen speichern",
-    "Commits dürfen nur Python-Dateien enthalten",
-    "Git verweigert Commits mit geheimen Inhalten"
-   ],
-   "afb": 1,
-   "u": 2,
-   "thema": "Testen, Git & Vorgehensmodelle",
-   "m": "Was einmal committet ist, bleibt in der Historie, auch nach dem Löschen. Passwörter gehören nie ins Repository."
-  },
-  {
-   "q": "Was ist ein Commit?",
-   "r": "Ein gespeicherter Stand des Repositorys mit Nachricht",
-   "f": [
-    "Die Darstellung der Unterschiede zweier Fassungen",
-    "Ein Projektordner unter Versionsverwaltung",
-    "Die Liste aller Stände einer Datei"
-   ],
-   "afb": 1,
-   "u": 2,
-   "thema": "Testen, Git & Vorgehensmodelle",
-   "m": "Ein Commit ist ein gespeicherter Stand mit Kennung, Autor bzw. Autorin, Zeitpunkt und Nachricht. Alle Commits bilden die Historie."
   },
   {
    "q": "Was bedeutet Vererbung?",
@@ -646,17 +568,225 @@
    "m": "MVC: Das Model hält Daten und Logik, die View zeigt an, der Controller verbindet beide und reagiert auf Eingaben."
   },
   {
-   "q": "Was prüft ein Modultest (Unit-Test)?",
-   "r": "Eine einzelne Funktion oder Klasse für sich",
+   "q": "Welche Sprachebene führt der Prozessor direkt aus?",
+   "r": "Maschinensprache (Binärcode)",
    "f": [
-    "Das Zusammenspiel aller Module im fertigen System",
-    "Die Zufriedenheit der Kundschaft bei der Abnahme",
-    "Die Rechtschreibung der Kommentare im Code"
+    "Assembler mit Befehlen wie ADD",
+    "Python-Quelltext",
+    "SQL-Abfragen"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Klassen & Objekte",
+   "m": "Maschinensprache ist Binärcode, den der Prozessor direkt ausführt. Assembler liegt eine Ebene darüber, höhere Sprachen wie Python noch weiter oben."
+  },
+  {
+   "q": "Warum sind höhere Programmiersprachen weitgehend unabhängig von der Hardware?",
+   "r": "Ein Compiler oder Interpreter übersetzt sie in Maschinensprache",
+   "f": [
+    "Der Prozessor führt sie ganz ohne Übersetzung direkt aus",
+    "Sie enthalten für jeden Prozessortyp eigene Befehle",
+    "Sie laufen nur auf einem einzigen, genormten Prozessortyp"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Klassen & Objekte",
+   "m": "Höhere Programmiersprachen werden von einem Compiler oder Interpreter in Maschinensprache übersetzt. Deshalb sieht derselbe Code auf verschiedenen Rechnern gleich aus."
+  },
+  {
+   "q": "Welches Paradigma beschreibt ein Problem durch Fakten und Regeln, aus denen das System Antworten ableitet?",
+   "r": "Logisch (z. B. Prolog)",
+   "f": [
+    "Funktional (z. B. Haskell)",
+    "Imperativ (z. B. C)",
+    "Objektorientiert (z. B. Java)"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Klassen & Objekte",
+   "m": "Im logischen Paradigma schreibt man Fakten und Regeln auf, etwa vogel(amsel). Das System zieht daraus selbst die Schlüsse."
+  },
+  {
+   "q": "summe = 0, danach for z in zahlen: summe = summe + z. Welchem Paradigma ist dieser Code zuzuordnen?",
+   "r": "Imperativ",
+   "f": [
+    "Funktional",
+    "Logisch",
+    "Deklarativ wie SQL"
+   ],
+   "afb": 2,
+   "u": 0,
+   "thema": "Klassen & Objekte",
+   "m": "Eine Folge von Anweisungen verändert Schritt für Schritt den Zustand (hier die Variable summe): Das ist imperativ. Funktional wäre sum(zahlen)."
+  },
+  {
+   "q": "Ein Auto hat eine Farbe, einen Kilometerstand und kann fahren(). Was davon ist eine Methode?",
+   "r": "fahren()",
+   "f": [
+    "Farbe",
+    "Kilometerstand",
+    "Auto"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Klassen & Objekte",
+   "m": "Attribute beschreiben Eigenschaften (Farbe, Kilometerstand), Methoden beschreiben Fähigkeiten (fahren). Auto ist die Klasse."
+  },
+  {
+   "q": "Wie ruft man die Methode bellen() am Objekt mein_hund auf?",
+   "r": "mein_hund.bellen()",
+   "f": [
+    "bellen(mein_hund.self)",
+    "Hund.bellen = mein_hund",
+    "mein_hund->bellen"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Klassen & Objekte",
+   "m": "Methoden ruft man mit der Punktnotation objekt.methode(argumente) auf. self wird dabei automatisch übergeben."
+  },
+  {
+   "q": "Wie viele Hund-Objekte gibt es nach a = Hund(\"Luna\"), b = Hund(\"Bello\") und c = a?",
+   "r": "2",
+   "f": [
+    "3",
+    "1",
+    "0"
+   ],
+   "afb": 2,
+   "u": 0,
+   "thema": "Klassen & Objekte",
+   "m": "Jeder Aufruf Hund(…) erzeugt ein neues Objekt. c = a erzeugt kein Objekt, sondern gibt dem Objekt von a nur einen zweiten Namen."
+  },
+  {
+   "q": "Der Mehrwertsteuersatz soll für alle Produkte eines Shops gleich sein und zentral änderbar bleiben. Wie legt man ihn am besten an?",
+   "r": "Als Klassenattribut, denn alle Objekte teilen den Wert",
+   "f": [
+    "Als Instanzattribut, das jedes Produkt im Konstruktor erhält",
+    "Als lokale Variable in jeder Methode, die ihn gerade braucht",
+    "Als privates Attribut, das jedes Objekt selbst ändert"
+   ],
+   "afb": 3,
+   "u": 0,
+   "thema": "Klassen & Objekte",
+   "m": "Ein Klassenattribut gehört zur Klasse und gilt für alle Objekte. Ändert man es über den Klassennamen, gilt der neue Wert sofort überall."
+  },
+  {
+   "q": "Eine Mannschaft hat Spieler, die auch ohne die Mannschaft weiter existieren. Welche Beziehung liegt vor?",
+   "r": "Aggregation",
+   "f": [
+    "Komposition",
+    "Vererbung",
+    "Polymorphie"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "Entwurf: UML, Vererbung, MVC",
+   "m": "Aggregation („hat“): Das Ganze enthält Teile, die auch ohne es existieren (leere Raute). Bei der Komposition existieren die Teile nicht ohne das Ganze."
+  },
+  {
+   "q": "Was bedeutet die Multiplizität 0..1 an einer Beziehung?",
+   "r": "Keins oder genau eins",
+   "f": [
+    "Genau eins",
+    "Mindestens eins",
+    "Beliebig viele"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Entwurf: UML, Vererbung, MVC",
+   "m": "Multiplizitäten stehen als untere..obere Grenze an der Linie: 0..1 heißt keins oder eins, 1 genau eins, * beliebig viele."
+  },
+  {
+   "q": "Tier hat laut() mit Rückgabe \"Geräusch\". Hund(Tier) überschreibt laut() mit Rückgabe \"Wuff\". Was liefert Hund().laut()?",
+   "r": "\"Wuff\"",
+   "f": [
+    "\"Geräusch\"",
+    "Erst \"Geräusch\", dann \"Wuff\"",
+    "Einen Fehler, weil laut() doppelt existiert"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "Entwurf: UML, Vererbung, MVC",
+   "m": "Überschreibt eine Unterklasse eine geerbte Methode, wird für ihre Objekte die neue Fassung ausgeführt."
+  },
+  {
+   "q": "Was ist ein Ereignis in einem objektorientierten Programm?",
+   "r": "Ein Auslöser von außen, z. B. ein Klick",
+   "f": [
+    "Eine Methode der Oberklasse",
+    "Ein privates Attribut eines Objekts",
+    "Ein Fehler beim Instanziieren"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Entwurf: UML, Vererbung, MVC",
+   "m": "Ein Ereignis ist ein Auslöser von außen (Klick, Tastendruck, Nachricht). Das Programm reagiert darauf mit einer Botschaft, also einem Methodenaufruf, an ein Objekt."
+  },
+  {
+   "q": "Wozu dient ein Pull Request?",
+   "r": "Er beantragt, einen Branch nach main zu übernehmen",
+   "f": [
+    "Er lädt das ganze Repository auf den eigenen Rechner herunter",
+    "Er löscht einen fertigen Branch samt allen seinen Commits",
+    "Er setzt main auf einen älteren Stand zurück"
    ],
    "afb": 1,
    "u": 2,
    "thema": "Testen, Git & Vorgehensmodelle",
-   "m": "Ein Modultest prüft den kleinsten Baustein allein, z. B. eine Funktion. Das Zusammenspiel prüft der Integrationstest."
+   "m": "Ein Pull Request beantragt die Übernahme der Commits eines Branches nach main. Eine andere Person prüft die Änderung im Review, erst danach wird gemergt."
+  },
+  {
+   "q": "main endet mit Commit Q. Von Q zweigt ein Branch ab, auf dem R und danach S entstehen. Dann wird der Pull Request gemergt (Merge-Commit X). Welche Eltern hat X?",
+   "r": "Q und S",
+   "f": [
+    "R und S",
+    "Q und R",
+    "Nur S"
+   ],
+   "afb": 2,
+   "u": 2,
+   "thema": "Testen, Git & Vorgehensmodelle",
+   "m": "Ein Merge-Commit hat zwei Eltern: den letzten Commit von main und den letzten Commit des Branches."
+  },
+  {
+   "q": "Worum geht es in der Retrospektive am Ende eines Sprints?",
+   "r": "Was gut lief und was das Team ändern will",
+   "f": [
+    "Welche User Stories im nächsten Jahr kommen",
+    "Welche Person die meisten Commits hatte",
+    "Welcher Code ab jetzt gelöscht wird"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Testen, Git & Vorgehensmodelle",
+   "m": "In der Retrospektive blickt das Team auf den Sprint zurück: Was lief gut, was ändern wir? So verbessert es sein Vorgehen."
+  },
+  {
+   "q": "Nach welchem Muster formuliert man Akzeptanzkriterien für eine User Story oft?",
+   "r": "Gegeben – Wenn – Dann",
+   "f": [
+    "Als … möchte ich … um …",
+    "Issue – Branch – Merge",
+    "Eingabe – Verarbeitung – Ausgabe"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Testen, Git & Vorgehensmodelle",
+   "m": "Akzeptanzkriterien sind prüfbare Bedingungen, z. B. „Gegeben …, wenn …, dann …“. Das Muster „Als … möchte ich … um …“ gehört zur User Story selbst."
+  },
+  {
+   "q": "Ein Scrum-Team will erst nach dem letzten Sprint testen. Wie ist das zu beurteilen?",
+   "r": "Ungünstig: Jedes Inkrement muss schon die Definition of Done erfüllen",
+   "f": [
+    "Gut: Am Ende ist der Code fertig, die Tests werden dadurch genauer",
+    "Gut: In Scrum gibt es keine Tests, nur Reviews",
+    "Egal: Tests ändern nichts am Code, sie zeigen nur Fehler"
+   ],
+   "afb": 3,
+   "u": 2,
+   "thema": "Testen, Git & Vorgehensmodelle",
+   "m": "In Scrum liefert jeder Sprint ein nutzbares Inkrement, das die Definition of Done erfüllt. Getestet wird also in jedem Sprint, nicht erst am Ende."
   }
  ]
 }

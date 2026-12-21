@@ -594,32 +594,6 @@
    "m": "IPv4-Adressen haben 32 Bit, geschrieben als vier Zahlen von 0 bis 255. IPv6-Adressen haben 128 Bit."
   },
   {
-   "q": "Welche zwei Teile hat eine IP-Adresse?",
-   "r": "Netzanteil und Hostanteil",
-   "f": [
-    "Portnummer und Protokoll",
-    "MAC-Adresse und Hersteller",
-    "Domainname und Endung"
-   ],
-   "afb": 1,
-   "u": 1,
-   "thema": "IP-Adressen & Subnetze",
-   "m": "Eine IP-Adresse besteht aus Netzanteil (welches Netz?) und Hostanteil (welches Gerät darin?). Die Maske trennt beide."
-  },
-  {
-   "q": "Wofür wird die Broadcast-Adresse eines Netzes genutzt?",
-   "r": "Um alle Geräte im Netz zu erreichen",
-   "f": [
-    "Um den Router des Netzes zu erreichen",
-    "Um das Netz selbst zu benennen",
-    "Um das Internet zu erreichen"
-   ],
-   "afb": 1,
-   "u": 1,
-   "thema": "IP-Adressen & Subnetze",
-   "m": "Broadcast-Adresse (alle Hostbits 1): erreicht alle Geräte im Netz. Netzadresse (alle Hostbits 0): benennt das Netz."
-  },
-  {
    "q": "Welche Aufgabe hat die Subnetzmaske?",
    "r": "Sie trennt Netzanteil und Hostanteil",
    "f": [
@@ -657,6 +631,162 @@
    "u": 2,
    "thema": "Protokolle & Dienste",
    "m": "DHCP verteilt IP-Adresse, Subnetzmaske, Gateway und DNS-Server automatisch an neue Geräte."
+  },
+  {
+   "q": "Ein Hub ist sternförmig verkabelt, gibt aber jedes Signal an alle Anschlüsse weiter. Welche logische Topologie entsteht?",
+   "r": "Bus",
+   "f": [
+    "Stern",
+    "Ring",
+    "Baum"
+   ],
+   "afb": 2,
+   "u": 0,
+   "thema": "Aufbau & Geräte",
+   "m": "Physisch ist das Netz ein Stern. Weil der Hub alles an alle weitergibt und alle mithören, arbeitet es logisch wie ein Bus. Ein Switch erzeugt dagegen Punkt-zu-Punkt-Verbindungen."
+  },
+  {
+   "q": "Ein Update hat 300 MB, der Anschluss liefert 100 Mbit/s. Wie lange dauert der Download ohne Overhead?",
+   "r": "24 s",
+   "f": [
+    "3 s",
+    "30 s",
+    "2,4 s"
+   ],
+   "afb": 2,
+   "u": 0,
+   "thema": "Aufbau & Geräte",
+   "m": "Erst in Bit umrechnen: 300 MB · 8 = 2 400 Mbit. Dann teilen: 2 400 Mbit : 100 Mbit/s = 24 s."
+  },
+  {
+   "q": "Fünf Standorte sollen vollvermascht verbunden werden. Wie viele Leitungen sind nötig?",
+   "r": "10",
+   "f": [
+    "5",
+    "20",
+    "25"
+   ],
+   "afb": 2,
+   "u": 0,
+   "thema": "Aufbau & Geräte",
+   "m": "Im vollvermaschten Netz ist jeder Knoten mit jedem verbunden: n · (n − 1) / 2 Leitungen, bei 5 Standorten also 5 · 4 / 2 = 10."
+  },
+  {
+   "q": "Welche Netzadresse hat der Rechner 192.168.1.37/24?",
+   "r": "192.168.1.0",
+   "f": [
+    "192.168.1.255",
+    "192.168.0.0",
+    "192.168.1.1"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "IP-Adressen & Subnetze",
+   "m": "Bei /24 bilden die ersten drei Byte den Netzanteil, der Hostanteil wird für die Netzadresse auf 0 gesetzt: 192.168.1.0."
+  },
+  {
+   "q": "Welche dieser IPv4-Adressen ist eine private Adresse?",
+   "r": "192.168.178.34",
+   "f": [
+    "8.8.8.8",
+    "172.32.0.1",
+    "203.0.113.5"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "IP-Adressen & Subnetze",
+   "m": "Private Bereiche sind 10.0.0.0/8, 172.16.0.0/12 (bis 172.31.255.255) und 192.168.0.0/16. Sie werden im Internet nicht weitergeleitet."
+  },
+  {
+   "q": "Wie viele nutzbare Hostadressen hat ein Netz mit der Präfixlänge /24?",
+   "r": "254",
+   "f": [
+    "256",
+    "255",
+    "24"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "IP-Adressen & Subnetze",
+   "m": "/24 lässt 8 Bit für Hosts: 2⁸ = 256 Adressen. Netzadresse und Broadcast-Adresse fallen weg, also 254 nutzbare Hosts."
+  },
+  {
+   "q": "Routingtabelle: 10.0.0.0/8 → R1, 192.168.1.0/24 → R2, 0.0.0.0/0 → R3. Wohin geht ein Paket an 8.8.8.8?",
+   "r": "An R3 über die Default-Route",
+   "f": [
+    "An R1, weil 8 im Präfix /8 steckt",
+    "An R2, weil /24 das längste Präfix ist",
+    "Nirgendwohin, das Paket wird verworfen"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "IP-Adressen & Subnetze",
+   "m": "8.8.8.8 passt weder zu 10.0.0.0/8 noch zu 192.168.1.0/24. Dann greift die Default-Route 0.0.0.0/0, die auf jede Adresse passt."
+  },
+  {
+   "q": "Welcher DNS-Eintragstyp ordnet einem Domainnamen eine IPv4-Adresse zu?",
+   "r": "A",
+   "f": [
+    "AAAA",
+    "MX",
+    "CNAME"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Protokolle & Dienste",
+   "m": "A: Name → IPv4-Adresse, AAAA: Name → IPv6-Adresse, MX: zuständiger Mailserver, CNAME: Aliasname."
+  },
+  {
+   "q": "Welche Einstellungen erhält ein Client typischerweise per DHCP?",
+   "r": "IP-Adresse, Subnetzmaske, Gateway und DNS-Server",
+   "f": [
+    "Nur eine neue MAC-Adresse für die Netzwerkkarte",
+    "Nur den Domainnamen und die Portnummer des Webservers",
+    "Die Routingtabellen aller Router im Internet"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Protokolle & Dienste",
+   "m": "Ein DHCP-Server weist für eine begrenzte Zeit (Lease) IP-Adresse, Subnetzmaske, Standard-Gateway und DNS-Server zu."
+  },
+  {
+   "q": "Welche DHCP-Nachrichten sendet der Client per Broadcast?",
+   "r": "Discover und Request",
+   "f": [
+    "Offer und Acknowledgement",
+    "Nur Discover",
+    "Alle vier Nachrichten"
+   ],
+   "afb": 2,
+   "u": 2,
+   "thema": "Protokolle & Dienste",
+   "m": "Der Client hat bei Discover und Request noch keine gültige Adresse. Außerdem sollen alle DHCP-Server erfahren, welches Angebot er gewählt hat."
+  },
+  {
+   "q": "Ein Resolver hat die Antwort für www.beispiel.de mit TTL 3600 gespeichert. 10 Minuten später fragt ein anderer Rechner denselben Namen an. Was passiert?",
+   "r": "Der Resolver antwortet direkt aus dem Cache",
+   "f": [
+    "Er fragt erneut bei den Root-Servern nach",
+    "Er fragt sofort den autoritativen Nameserver",
+    "Die Anfrage scheitert, weil der Name gesperrt ist"
+   ],
+   "afb": 2,
+   "u": 2,
+   "thema": "Protokolle & Dienste",
+   "m": "Resolver speichern Antworten für die Dauer der TTL (hier 3600 s = 1 h). Solange die TTL läuft, kommt die Antwort aus dem Cache."
+  },
+  {
+   "q": "Mit welchem Befehl prüft man in Filius, ob ein anderer Rechner erreichbar ist?",
+   "r": "ping",
+   "f": [
+    "dns",
+    "route",
+    "dhcp"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Protokolle & Dienste",
+   "m": "ping sendet ICMP-Echo-Requests und wartet auf Echo-Replies. Kommt eine Antwort, ist der Zielrechner erreichbar."
   }
  ]
 }

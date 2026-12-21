@@ -113,17 +113,17 @@
    "m": "Divide and Conquer: Problem in kleinere gleichartige Teilprobleme teilen, diese rekursiv lösen (herrschen) und die Teillösungen kombinieren."
   },
   {
-   "q": "Was bedeutet es, wenn ein Sortierverfahren stabil ist?",
-   "r": "Gleiche Elemente behalten ihre Reihenfolge",
+   "q": "Beim Sportfest wird nach Punkten sortiert. Bei Punktgleichheit soll die Meldereihenfolge erhalten bleiben. Welches Verfahren ist ungeeignet?",
+   "r": "Selectionsort, da er nicht stabil ist",
    "f": [
-    "Es braucht immer gleich viele Vergleiche",
-    "Es stürzt auch bei leeren Listen nicht ab",
-    "Es sortiert ganz ohne zusätzlichen Speicher"
+    "Bubblesort, da er nur Nachbarn vertauscht",
+    "Insertionsort, da er Elemente einfügt",
+    "Mergesort mit <= beim Zusammenführen"
    ],
-   "afb": 1,
+   "afb": 3,
    "u": 1,
    "thema": "Suchen & Sortieren",
-   "m": "Stabil heißt: Elemente mit gleichem Schlüssel stehen nach dem Sortieren in derselben Reihenfolge wie vorher. Mergesort ist stabil."
+   "m": "Ein stabiles Verfahren lässt Elemente mit gleichem Schlüssel in ihrer Reihenfolge. Bubblesort, Insertionsort und Mergesort (mit <=) sind stabil, Selectionsort nicht."
   },
   {
    "q": "liste = [4, 8, 15, 16, 23]. Was liefert liste[len(liste) - 2]?",
@@ -308,8 +308,8 @@
    "m": "Für kleine n können konstante Faktoren entscheiden. n² wächst aber schneller als n log n, daher überholt A irgendwann B."
   },
   {
-   "q": "Welche drei Grundstrukturen reichen aus, um jeden Algorithmus zu formulieren?",
-   "r": "Sequenz, Verzweigung, Wiederholung",
+   "q": "Welche drei Kontrollstrukturen unterscheidet man in Algorithmen?",
+   "r": "Sequenz, Verzweigung, Schleife",
    "f": [
     "Eingabe, Verarbeitung und Ausgabe (EVA)",
     "Teilen, Herrschen, Kombinieren",
@@ -318,7 +318,7 @@
    "afb": 1,
    "u": 0,
    "thema": "Algorithmen & Python-Grundlagen",
-   "m": "Jeder Algorithmus lässt sich aus Sequenz, Verzweigung (if) und Wiederholung (Schleife) aufbauen."
+   "m": "Kontrollstrukturen: Sequenz (Anweisungen nacheinander), Verzweigung (if / elif / else) und Schleife (Wiederholung mit while oder for)."
   },
   {
    "q": "Wofür steht das EVA-Prinzip?",
@@ -461,7 +461,7 @@
    "afb": 3,
    "u": 1,
    "thema": "Suchen & Sortieren",
-   "m": "Sortieren kostet mindestens O(n · log n), lineare Suche nur O(n). Sortieren lohnt sich erst bei vielen Suchen."
+   "m": "Sortieren kostet z. B. mit Mergesort O(n · log n), einmal linear suchen nur O(n). Sortieren lohnt sich erst, wenn man danach oft sucht."
   },
   {
    "q": "Eine rekursive Summenfunktion bricht bei n = 100 000 mit RecursionError ab. Was ist die beste Lösung?",
@@ -500,7 +500,7 @@
    "afb": 3,
    "u": 2,
    "thema": "Rekursion & Laufzeit",
-   "m": "Zwei verschachtelte Schleifen über n Elemente brauchen etwa n² Schritte. Schneller geht es, wenn man erst sortiert oder eine Menge (set) nutzt."
+   "m": "Zwei verschachtelte Schleifen über n Elemente brauchen etwa n² Schritte. Bei einer Million Einträgen sind das rund 10¹² Vergleiche."
   },
   {
    "q": "Eine Liste mit einer Million Zahlen soll sortiert werden. Welche Wahl ist sinnvoll?",
@@ -532,8 +532,8 @@
    "q": "Ein Schüler speichert nach jedem Arbeitsschritt eine Kopie wie projekt_final_v7.py. Was spricht für Git?",
    "r": "Jeder Stand ist mit Nachricht nachvollziehbar",
    "f": [
-    "Git verhindert jeden Programmfehler",
-    "Git macht Python-Programme schneller",
+    "Git verhindert jeden Programmfehler automatisch",
+    "Git macht Python-Programme beim Ausführen schneller",
     "Git ersetzt das Testen des Codes"
    ],
    "afb": 3,
@@ -657,6 +657,71 @@
    "u": 2,
    "thema": "Rekursion & Laufzeit",
    "m": "O(1) heißt konstant: Der Aufwand bleibt gleich, egal wie groß die Eingabe ist, z. B. beim Zugriff liste[i]."
+  },
+  {
+   "q": "Welchen Index hat das erste Element einer Liste in Python?",
+   "r": "0",
+   "f": [
+    "1",
+    "−1",
+    "len(liste)"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Algorithmen & Python-Grundlagen",
+   "m": "Die Zählung beginnt bei 0. Das erste Element hat den Index 0, das letzte den Index len(liste) - 1."
+  },
+  {
+   "q": "Was ist ein Commit in Git?",
+   "r": "Ein gespeicherter Stand aller Dateien mit Nachricht",
+   "f": [
+    "Die Darstellung der Unterschiede zwischen zwei Fassungen",
+    "Ein Projektordner, der unter Versionsverwaltung steht",
+    "Ein Befehl, der das Python-Programm startet"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Algorithmen & Python-Grundlagen",
+   "m": "Ein Commit ist ein Schnappschuss aller Dateien des Repositorys mit Kennung, Autor, Zeitpunkt und einer Nachricht, was geändert wurde und warum."
+  },
+  {
+   "q": "Was erhält ein Unterprogramm bei einem Werteparameter?",
+   "r": "Eine Kopie des übergebenen Werts",
+   "f": [
+    "Einen Verweis auf die Variable des Aufrufers",
+    "Den Rückgabewert der aufrufenden Funktion",
+    "Eine globale Variable mit demselben Namen"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Algorithmen & Python-Grundlagen",
+   "m": "Ein Werteparameter erhält eine Kopie. Änderungen im Unterprogramm wirken nicht beim Aufrufer. Ein Referenzparameter verweist dagegen auf die Variable des Aufrufers."
+  },
+  {
+   "q": "Was zeigt das Halteproblem?",
+   "r": "Manche Probleme kann kein Algorithmus lösen",
+   "f": [
+    "Jedes Programm hält irgendwann von selbst an",
+    "Schnellere Rechner lösen jedes Problem",
+    "Rekursion ohne Basisfall endet trotzdem"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Rekursion & Laufzeit",
+   "m": "Es gibt keinen Algorithmus, der für jedes Programm und jede Eingabe entscheidet, ob es anhält. Das Halteproblem ist unentscheidbar, auch mit mehr Rechenleistung."
+  },
+  {
+   "q": "Wie arbeitet Mergesort?",
+   "r": "Liste halbieren, Hälften rekursiv sortieren, zusammenführen",
+   "f": [
+    "Benachbarte Elemente vergleichen und bei Bedarf tauschen",
+    "Kleinstes Element suchen und an den Anfang tauschen",
+    "Ein Pivot wählen und die Liste nach kleiner und größer aufteilen"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Suchen & Sortieren",
+   "m": "Mergesort teilt die Liste in zwei Hälften, sortiert beide rekursiv und führt sie zusammen (merge). Eine Liste mit höchstens einem Element ist schon sortiert."
   }
  ]
 }

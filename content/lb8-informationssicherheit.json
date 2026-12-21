@@ -48,17 +48,17 @@
    "m": "Steganographie ist keine Verschlüsselung: Sie versteckt die Existenz einer Nachricht, z. B. in einem Bild."
   },
   {
-   "q": "Wie groß ist die Blockgröße bei AES?",
-   "r": "immer 128 Bit",
+   "q": "Was leistet das Diffie-Hellman-Verfahren?",
+   "r": "Zwei Partner vereinbaren über einen unsicheren Kanal einen geheimen Schlüssel",
    "f": [
-    "128, 192 oder 256 Bit je nach Schlüssel",
-    "immer 256 Bit",
-    "immer 64 Bit"
+    "Ein Server weist mit einem Zertifikat seine Identität gegenüber dem Browser nach",
+    "Eine Datei wird auf einen kurzen Prüfwert fester Länge abgebildet",
+    "Alle möglichen Schlüssel werden der Reihe nach automatisch durchprobiert"
    ],
    "afb": 1,
-   "u": 1,
-   "thema": "Klassische & symmetrische Verfahren",
-   "m": "AES verschlüsselt immer Blöcke von 128 Bit. Wählbar ist nur die Schlüssellänge (128, 192 oder 256 Bit), die die Rundenzahl bestimmt."
+   "u": 2,
+   "thema": "Asymmetrisch, Hash & Signatur",
+   "m": "Bei Diffie-Hellman berechnen beide Partner denselben geheimen Schlüssel, ohne ihn zu übertragen. Ein Lauscher kennt nur p, g, A und B."
   },
   {
    "q": "Alice will Bob asymmetrisch eine geheime Nachricht schicken. Womit verschlüsselt sie?",
@@ -137,6 +137,253 @@
    "u": 2,
    "thema": "Asymmetrisch, Hash & Signatur",
    "m": "Bei TLS weist sich der Server mit einem Zertifikat aus. Der Browser prüft die Kette bis zu einem vertrauenswürdigen Root-Zertifikat."
+  },
+  {
+   "q": "Welches Schutzziel stellt sicher, dass Daten nicht unbemerkt verändert wurden?",
+   "r": "Integrität",
+   "f": [
+    "Vertraulichkeit",
+    "Verfügbarkeit",
+    "Anonymität"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Schutzziele & Angriffe",
+   "m": "Integrität: Daten sind vollständig und unverändert. Hashwerte und Signaturen machen Änderungen sichtbar."
+  },
+  {
+   "q": "Was kennzeichnet ein symmetrisches Verschlüsselungsverfahren?",
+   "r": "Ver- und Entschlüsselung nutzen denselben Schlüssel",
+   "f": [
+    "Jede Person hat ein eigenes öffentliches Schlüsselpaar",
+    "Es kommt ganz ohne Schlüssel aus",
+    "Nur das Entschlüsseln braucht einen Schlüssel"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Klassische & symmetrische Verfahren",
+   "m": "Symmetrisch: ein gemeinsamer geheimer Schlüssel für beide Richtungen, z. B. AES. Asymmetrisch: ein Schlüsselpaar, z. B. RSA."
+  },
+  {
+   "q": "Was leistet eine kryptografische Hashfunktion?",
+   "r": "Sie bildet Daten beliebiger Länge auf einen Wert fester Länge ab",
+   "f": [
+    "Sie verschlüsselt Daten umkehrbar mit einem Schlüssel",
+    "Sie komprimiert Daten ohne jeden Verlust",
+    "Sie versteckt Daten unauffällig in einem Bild"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Asymmetrisch, Hash & Signatur",
+   "m": "Eine Hashfunktion liefert einen Wert fester Länge. Sie ist eine Einwegfunktion: Aus dem Hash lässt sich die Eingabe nicht berechnen."
+  },
+  {
+   "q": "Auf welchem schwierigen mathematischen Problem beruht die Sicherheit von RSA?",
+   "r": "Faktorisieren großer Zahlen",
+   "f": [
+    "Diskreter Logarithmus",
+    "Sortieren sehr großer Zahlenlisten",
+    "Addieren großer Primzahlen"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Asymmetrisch, Hash & Signatur",
+   "m": "RSA ist sicher, solange niemand n = p · q in seine Primfaktoren zerlegen kann. Für große n gelingt das praktisch nicht."
+  },
+  {
+   "q": "Wie heißt der Angriff, bei dem alle möglichen Schlüssel durchprobiert werden?",
+   "r": "Brute-Force-Angriff",
+   "f": [
+    "Häufigkeitsanalyse",
+    "Man-in-the-Middle-Angriff",
+    "Phishing-Angriff"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Klassische & symmetrische Verfahren",
+   "m": "Brute Force probiert jeden Schlüssel aus. Dagegen hilft nur ein riesiger Schlüsselraum, z. B. 2^128 Schlüssel bei AES."
+  },
+  {
+   "q": "Welches Schutzziel stellt sicher, dass ein System erreichbar ist, wenn man es braucht?",
+   "r": "Verfügbarkeit",
+   "f": [
+    "Vertraulichkeit",
+    "Integrität",
+    "Verbindlichkeit"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Schutzziele & Angriffe",
+   "m": "Verfügbarkeit: Systeme und Daten sind nutzbar, wenn man sie braucht. Angriffe wie DDoS zielen genau darauf."
+  },
+  {
+   "q": "Was ist Phishing?",
+   "r": "Gefälschte Nachrichten sollen Zugangsdaten entlocken",
+   "f": [
+    "Ein Programm verschlüsselt Dateien und fordert Lösegeld",
+    "Sehr viele Anfragen legen einen Server lahm",
+    "Alle möglichen Passwörter werden durchprobiert"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Schutzziele & Angriffe",
+   "m": "Phishing: Gefälschte Mails oder Webseiten sollen dich dazu bringen, Passwörter oder Bankdaten preiszugeben. Es ist eine Form von Social Engineering."
+  },
+  {
+   "q": "Was ist Ransomware (Erpressersoftware)?",
+   "r": "Schadsoftware, die Daten verschlüsselt und Lösegeld fordert",
+   "f": [
+    "Schadsoftware, die heimlich alle Tastatureingaben mitschneidet",
+    "Werbung, die sich im Browser einnistet",
+    "Ein Programm, das Passwörter sicher verwaltet"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Schutzziele & Angriffe",
+   "m": "Ransomware verschlüsselt Daten und verlangt Lösegeld. Dagegen hilft vor allem eine getrennt (offline) aufbewahrte Sicherung."
+  },
+  {
+   "q": "Was bestätigt ein digitales Zertifikat?",
+   "r": "Dass ein öffentlicher Schlüssel zu einem Inhaber gehört",
+   "f": [
+    "Dass eine Webseite garantiert keine Schadsoftware enthält",
+    "Dass ein Passwort lang genug ist",
+    "Dass eine Datei komprimiert wurde"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Asymmetrisch, Hash & Signatur",
+   "m": "Ein Zertifikat bindet einen öffentlichen Schlüssel an einen Inhaber. Eine Zertifizierungsstelle bürgt dafür mit ihrer Signatur."
+  },
+  {
+   "q": "Wie verschlüsselt das Caesar-Verfahren?",
+   "r": "Jeder Buchstabe wird um gleich viele Stellen verschoben",
+   "f": [
+    "Jeder Buchstabe wird durch ein zufälliges Zeichen ersetzt",
+    "Die Buchstaben werden rückwärts geschrieben",
+    "Der Text wird in Blöcke zu 128 Bit geteilt"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Klassische & symmetrische Verfahren",
+   "m": "Caesar verschiebt jeden Buchstaben um dieselbe Zahl von Stellen im Alphabet. Der Schlüssel ist diese Zahl."
+  },
+  {
+   "q": "Caesar mit dem Schlüssel 3: Was wird aus dem Buchstaben A?",
+   "r": "D",
+   "f": [
+    "C",
+    "X",
+    "B"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Klassische & symmetrische Verfahren",
+   "m": "Caesar verschiebt jeden Buchstaben um den Schlüssel nach rechts: A→D, B→E, C→F. Nach Z geht es wieder bei A weiter."
+  },
+  {
+   "q": "Aus dem Klartext ABITUR wird der Geheimtext AIUBTR. Welche Art von Verfahren ist das?",
+   "r": "Transposition, die Buchstaben werden nur umgeordnet",
+   "f": [
+    "Monoalphabetische Substitution, jeder Buchstabe wird ersetzt",
+    "Polyalphabetische Substitution mit einem Schlüsselwort",
+    "Steganographie, die Nachricht wird nur versteckt"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Klassische & symmetrische Verfahren",
+   "m": "Transposition ordnet die Zeichen um, alle Buchstaben bleiben erhalten. Substitution ersetzt Zeichen und bringt meist neue Buchstaben in den Text."
+  },
+  {
+   "q": "Mit welchem Verfahren bricht man eine monoalphabetische Verschlüsselung am einfachsten?",
+   "r": "Häufigkeitsanalyse",
+   "f": [
+    "Kasiski-Test",
+    "Diffie-Hellman-Verfahren",
+    "Lawineneffekt"
+   ],
+   "afb": 1,
+   "u": 1,
+   "thema": "Klassische & symmetrische Verfahren",
+   "m": "Monoalphabetische Verfahren erhalten die Buchstabenhäufigkeiten. Der häufigste Geheimtextbuchstabe steht im Deutschen vermutlich für E."
+  },
+  {
+   "q": "Welches Schutzziel stellt sicher, dass jemand eine Handlung später nicht abstreiten kann?",
+   "r": "Verbindlichkeit",
+   "f": [
+    "Authentizität",
+    "Vertraulichkeit",
+    "Verfügbarkeit"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Schutzziele & Angriffe",
+   "m": "Authentizität heißt: Ich weiß, dass du es warst. Verbindlichkeit heißt: Ich kann es auch anderen beweisen, z. B. mit einer digitalen Signatur."
+  },
+  {
+   "q": "Was schützt der Datenschutz?",
+   "r": "Personen vor dem Missbrauch ihrer persönlichen Daten",
+   "f": [
+    "Alle Informationen eines Unternehmens, z. B. Baupläne und Quellcode",
+    "Server und Netzwerke vor einem Ausfall durch Überlastung",
+    "Verschlüsselte Dateien vor dem Brechen durch Brute Force"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Schutzziele & Angriffe",
+   "m": "Datenschutz schützt Menschen und ihre personenbezogenen Daten (DSGVO). Informationssicherheit schützt alle Informationen und ist eine Voraussetzung für Datenschutz."
+  },
+  {
+   "q": "Bei der Anmeldung gibst du zuerst deinen Benutzernamen ein. Welcher Schritt ist das?",
+   "r": "Identifizierung",
+   "f": [
+    "Authentifizierung",
+    "Autorisierung",
+    "Verschlüsselung"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Schutzziele & Angriffe",
+   "m": "Identifizierung: Ich sage, wer ich bin. Authentifizierung: Ich weise es nach, z. B. mit dem Passwort. Autorisierung: Ich erhalte meine Rechte."
+  },
+  {
+   "q": "Ein Anrufer gibt sich als IT-Support aus und fragt nach deinem Passwort. Wie heißt diese Angriffsart?",
+   "r": "Social Engineering",
+   "f": [
+    "Brute-Force-Angriff",
+    "Häufigkeitsanalyse",
+    "Known-Plaintext-Angriff"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Schutzziele & Angriffe",
+   "m": "Social Engineering greift den Menschen an statt die Technik. Schutz: Niemals Passwörter oder Codes am Telefon oder per Mail herausgeben."
+  },
+  {
+   "q": "Welche Sicherung speichert alle Änderungen seit der letzten Vollsicherung?",
+   "r": "die differenzielle Sicherung",
+   "f": [
+    "die inkrementelle Sicherung",
+    "die Komplettsicherung",
+    "die Spiegelung per RAID 1 auf zwei Platten"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Schutzziele & Angriffe",
+   "m": "Differenziell: alle Änderungen seit der letzten Vollsicherung. Inkrementell: nur die Änderungen seit der letzten Sicherung beliebigen Typs."
+  },
+  {
+   "q": "RSA mit den Primzahlen p = 5 und q = 11: Wie groß ist n?",
+   "r": "55",
+   "f": [
+    "16",
+    "40",
+    "511"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Asymmetrisch, Hash & Signatur",
+   "m": "Bei RSA ist n = p · q, hier 5 · 11 = 55. Der öffentliche Schlüssel ist (e, n), der private (d, n)."
   },
   {
    "q": "Was ergibt INFO mit der Caesar-Verschlüsselung und dem Schlüssel 3?",
@@ -256,136 +503,6 @@
    "m": "Das One-Time-Pad ist nur perfekt sicher, wenn der Schlüssel zufällig, so lang wie die Nachricht, geheim und nur einmal benutzt ist."
   },
   {
-   "q": "Eine Firma spiegelt alle Daten per RAID 1 auf zwei Platten. Ist sie damit gegen Erpressersoftware geschützt?",
-   "r": "Nein, jede Änderung landet sofort auf beiden Platten",
-   "f": [
-    "Ja, es gibt ja zwei identische Kopien",
-    "Ja, solange beide Platten intakt bleiben",
-    "Nein, weil RAID 1 die Daten verschlüsselt"
-   ],
-   "afb": 3,
-   "u": 0,
-   "thema": "Schutzziele & Angriffe",
-   "m": "RAID ist keine Datensicherung: Verschlüsselt Schadsoftware die Daten, trifft das sofort beide Platten. Nötig ist eine Offline-Sicherung."
-  },
-  {
-   "q": "Warum verschlüsselt man große Dateien hybrid statt nur mit RSA?",
-   "r": "AES ist schnell, RSA löst nur die Schlüsselverteilung",
-   "f": [
-    "RSA kann nur Texte, aber keine Dateien lesen",
-    "AES ist sicherer als jedes bekannte asymmetrische Verfahren",
-    "Hybrid spart den öffentlichen Schlüssel ganz ein"
-   ],
-   "afb": 3,
-   "u": 2,
-   "thema": "Asymmetrisch, Hash & Signatur",
-   "m": "Hybrid: AES verschlüsselt schnell die Daten, RSA nur den kurzen Sitzungsschlüssel. So verbindet man Tempo und Schlüsselverteilung."
-  },
-  {
-   "q": "Warum sichert ein MAC keine Verbindlichkeit, eine digitale Signatur aber schon?",
-   "r": "Auch der Empfänger kennt den MAC-Schlüssel",
-   "f": [
-    "Ein MAC hängt nicht vom Inhalt der Daten ab",
-    "Ein MAC ist kürzer als eine Signatur",
-    "Ein MAC wird mit dem öffentlichen Schlüssel erzeugt"
-   ],
-   "afb": 3,
-   "u": 2,
-   "thema": "Asymmetrisch, Hash & Signatur",
-   "m": "Einen MAC kann jeder erzeugen, der den gemeinsamen Schlüssel kennt, auch der Empfänger. Signieren kann nur, wer den privaten Schlüssel hat."
-  },
-  {
-   "q": "Diffie-Hellman ohne Authentifizierung: Was kann ein Angreifer tun, der sich aktiv dazwischenschaltet?",
-   "r": "Er vereinbart mit beiden je einen eigenen Schlüssel",
-   "f": [
-    "Nichts, denn er scheitert stets am diskreten Logarithmus",
-    "Er erfährt nur p und g und sonst nichts",
-    "Er kann mitlesen, aber nichts verändern"
-   ],
-   "afb": 3,
-   "u": 2,
-   "thema": "Asymmetrisch, Hash & Signatur",
-   "m": "Diffie-Hellman schützt nur vor passiven Lauschern. Ein Man-in-the-Middle tauscht A und B gegen eigene Werte. Darum signiert in TLS der Server seinen DH-Wert."
-  },
-  {
-   "q": "Schulbuch-RSA verschlüsselt jeden Buchstaben einzeln und immer gleich. Wie ist das zu beurteilen?",
-   "r": "unsicher, weil Häufigkeitsanalyse möglich ist",
-   "f": [
-    "sicher, weil Faktorisieren schwer ist",
-    "sicher, solange n mehr als 3000 Bit lang gewählt ist",
-    "unsicher, weil e öffentlich bekannt ist"
-   ],
-   "afb": 3,
-   "u": 2,
-   "thema": "Asymmetrisch, Hash & Signatur",
-   "m": "Gleicher Buchstabe, gleicher Geheimtext: Das ist monoalphabetisch und per Häufigkeitsanalyse zu brechen. Dagegen hilft zufälliges Padding."
-  },
-  {
-   "q": "Welches Schutzziel stellt sicher, dass Daten nicht unbemerkt verändert wurden?",
-   "r": "Integrität",
-   "f": [
-    "Vertraulichkeit",
-    "Verfügbarkeit",
-    "Anonymität"
-   ],
-   "afb": 1,
-   "u": 0,
-   "thema": "Schutzziele & Angriffe",
-   "m": "Integrität: Daten sind vollständig und unverändert. Hashwerte und Signaturen machen Änderungen sichtbar."
-  },
-  {
-   "q": "Was kennzeichnet ein symmetrisches Verschlüsselungsverfahren?",
-   "r": "Ver- und Entschlüsselung nutzen denselben Schlüssel",
-   "f": [
-    "Jede Person hat ein eigenes öffentliches Schlüsselpaar",
-    "Es kommt ganz ohne Schlüssel aus",
-    "Nur das Entschlüsseln braucht einen Schlüssel"
-   ],
-   "afb": 1,
-   "u": 1,
-   "thema": "Klassische & symmetrische Verfahren",
-   "m": "Symmetrisch: ein gemeinsamer geheimer Schlüssel für beide Richtungen, z. B. AES. Asymmetrisch: ein Schlüsselpaar, z. B. RSA."
-  },
-  {
-   "q": "Was leistet eine kryptografische Hashfunktion?",
-   "r": "Sie bildet Daten beliebiger Länge auf einen Wert fester Länge ab",
-   "f": [
-    "Sie verschlüsselt Daten umkehrbar mit einem Schlüssel",
-    "Sie komprimiert Daten ohne jeden Verlust",
-    "Sie versteckt Daten unauffällig in einem Bild"
-   ],
-   "afb": 1,
-   "u": 2,
-   "thema": "Asymmetrisch, Hash & Signatur",
-   "m": "Eine Hashfunktion liefert einen Wert fester Länge. Sie ist eine Einwegfunktion: Aus dem Hash lässt sich die Eingabe nicht berechnen."
-  },
-  {
-   "q": "Auf welchem schwierigen mathematischen Problem beruht die Sicherheit von RSA?",
-   "r": "Faktorisieren großer Zahlen",
-   "f": [
-    "Diskreter Logarithmus",
-    "Sortieren sehr großer Zahlenlisten",
-    "Addieren großer Primzahlen"
-   ],
-   "afb": 1,
-   "u": 2,
-   "thema": "Asymmetrisch, Hash & Signatur",
-   "m": "RSA ist sicher, solange niemand n = p · q in seine Primfaktoren zerlegen kann. Für große n gelingt das praktisch nicht."
-  },
-  {
-   "q": "Wie heißt der Angriff, bei dem alle möglichen Schlüssel durchprobiert werden?",
-   "r": "Brute-Force-Angriff",
-   "f": [
-    "Häufigkeitsanalyse",
-    "Man-in-the-Middle-Angriff",
-    "Phishing-Angriff"
-   ],
-   "afb": 1,
-   "u": 1,
-   "thema": "Klassische & symmetrische Verfahren",
-   "m": "Brute Force probiert jeden Schlüssel aus. Dagegen hilft nur ein riesiger Schlüsselraum, z. B. 2^128 Schlüssel bei AES."
-  },
-  {
    "q": "Was ergibt KDOOR, mit Caesar und dem Schlüssel 3 entschlüsselt?",
    "r": "HALLO",
    "f": [
@@ -464,6 +581,97 @@
    "m": "Bob rechnet K = A^b mod p = 4³ mod 23 = 64 mod 23 = 18. Alice erhält mit B^a mod p denselben Wert."
   },
   {
+   "q": "200 GB Daten, täglich ändern sich 5 GB. Vollsicherung am Sonntag, dann täglich differenziell. Wie groß ist die Sicherung am Mittwoch?",
+   "r": "15 GB",
+   "f": [
+    "5 GB",
+    "215 GB",
+    "30 GB"
+   ],
+   "afb": 2,
+   "u": 0,
+   "thema": "Schutzziele & Angriffe",
+   "m": "Eine differenzielle Sicherung enthält alle Änderungen seit der Vollsicherung: Mo bis Mi je 5 GB, also 15 GB. Inkrementell wären es am Mittwoch nur 5 GB."
+  },
+  {
+   "q": "Eine Bankkarte hat eine 4-stellige PIN und sperrt nach 3 Fehlversuchen. Wie groß ist die Chance, die PIN zu erraten?",
+   "r": "0,03 %",
+   "f": [
+    "0,3 %",
+    "3 %",
+    "0,0003 %"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "Klassische & symmetrische Verfahren",
+   "m": "Es gibt 10^4 = 10 000 PINs, erlaubt sind 3 Versuche: 3 / 10 000 = 0,0003 = 0,03 %. Die Sperre macht die kurze PIN sicher."
+  },
+  {
+   "q": "Eine Firma spiegelt alle Daten per RAID 1 auf zwei Platten. Ist sie damit gegen Erpressersoftware geschützt?",
+   "r": "Nein, jede Änderung landet sofort auf beiden Platten",
+   "f": [
+    "Ja, es gibt ja zwei identische Kopien",
+    "Ja, solange beide Platten intakt bleiben",
+    "Nein, weil RAID 1 die Daten verschlüsselt"
+   ],
+   "afb": 3,
+   "u": 0,
+   "thema": "Schutzziele & Angriffe",
+   "m": "RAID ist keine Datensicherung: Verschlüsselt Schadsoftware die Daten, trifft das sofort beide Platten. Nötig ist eine Offline-Sicherung."
+  },
+  {
+   "q": "Warum verschlüsselt man große Dateien hybrid statt nur mit RSA?",
+   "r": "AES ist schnell, RSA löst nur die Schlüsselverteilung",
+   "f": [
+    "RSA kann nur Texte, aber keine Dateien lesen",
+    "AES ist sicherer als jedes bekannte asymmetrische Verfahren",
+    "Hybrid spart den öffentlichen Schlüssel ganz ein"
+   ],
+   "afb": 3,
+   "u": 2,
+   "thema": "Asymmetrisch, Hash & Signatur",
+   "m": "Hybrid: AES verschlüsselt schnell die Daten, RSA nur den kurzen Sitzungsschlüssel. So verbindet man Tempo und Schlüsselverteilung."
+  },
+  {
+   "q": "Warum sichert ein MAC keine Verbindlichkeit, eine digitale Signatur aber schon?",
+   "r": "Auch der Empfänger kennt den MAC-Schlüssel",
+   "f": [
+    "Ein MAC hängt nicht vom Inhalt der Daten ab",
+    "Ein MAC ist kürzer als eine Signatur",
+    "Ein MAC wird mit dem öffentlichen Schlüssel erzeugt"
+   ],
+   "afb": 3,
+   "u": 2,
+   "thema": "Asymmetrisch, Hash & Signatur",
+   "m": "Einen MAC kann jeder erzeugen, der den gemeinsamen Schlüssel kennt, auch der Empfänger. Signieren kann nur, wer den privaten Schlüssel hat."
+  },
+  {
+   "q": "Diffie-Hellman ohne Authentifizierung: Was kann ein Angreifer tun, der sich aktiv dazwischenschaltet?",
+   "r": "Er vereinbart mit beiden je einen eigenen Schlüssel",
+   "f": [
+    "Nichts, denn er scheitert stets am diskreten Logarithmus",
+    "Er erfährt nur p und g und sonst nichts",
+    "Er kann mitlesen, aber nichts verändern"
+   ],
+   "afb": 3,
+   "u": 2,
+   "thema": "Asymmetrisch, Hash & Signatur",
+   "m": "Diffie-Hellman schützt nur vor passiven Lauschern. Ein Man-in-the-Middle tauscht A und B gegen eigene Werte. Darum signiert in TLS der Server seinen DH-Wert."
+  },
+  {
+   "q": "Schulbuch-RSA verschlüsselt jeden Buchstaben einzeln und immer gleich. Wie ist das zu beurteilen?",
+   "r": "unsicher, weil Häufigkeitsanalyse möglich ist",
+   "f": [
+    "sicher, weil Faktorisieren schwer ist",
+    "sicher, solange n mehr als 3000 Bit lang gewählt ist",
+    "unsicher, weil e öffentlich bekannt ist"
+   ],
+   "afb": 3,
+   "u": 2,
+   "thema": "Asymmetrisch, Hash & Signatur",
+   "m": "Gleicher Buchstabe, gleicher Geheimtext: Das ist monoalphabetisch und per Häufigkeitsanalyse zu brechen. Dagegen hilft zufälliges Padding."
+  },
+  {
    "q": "Eine Website speichert Passwörter als SHA-256-Hash, aber ohne Salt. Wie ist das zu beurteilen?",
    "r": "Unsicher, gleiche Passwörter haben gleiche Hashes",
    "f": [
@@ -475,19 +683,6 @@
    "u": 2,
    "thema": "Asymmetrisch, Hash & Signatur",
    "m": "Ohne Salt verraten gleiche Hashes gleiche Passwörter, und vorberechnete Tabellen greifen. Ein Salt macht jeden Hash einzigartig."
-  },
-  {
-   "q": "Wie ist die Caesar-Verschlüsselung heute zu beurteilen?",
-   "r": "Unsicher, die 25 Schlüssel lassen sich schnell durchprobieren",
-   "f": [
-    "Sicher, solange das Verfahren geheim bleibt",
-    "Sicher, wenn der Schlüssel größer als 26 ist",
-    "Unsicher, weil sie Leerzeichen verschlüsselt"
-   ],
-   "afb": 3,
-   "u": 1,
-   "thema": "Klassische & symmetrische Verfahren",
-   "m": "Caesar hat nur 25 sinnvolle Schlüssel. Brute Force oder Häufigkeitsanalyse brechen ihn in Sekunden."
   },
   {
    "q": "Der Browser warnt, das Zertifikat einer Bank-Website sei nicht vertrauenswürdig. Was ist richtig?",
@@ -516,7 +711,7 @@
    "m": "Wer die Webseite kontrolliert, kann Datei und Hash austauschen. Schutz davor bietet erst eine digitale Signatur."
   },
   {
-   "q": "Was schützt besser gegen Brute Force: 8 Zeichen mit Sonderzeichen oder 14 Kleinbuchstaben?",
+   "q": "Was schützt besser gegen Brute Force: 8 zufällige Zeichen aus 94 Zeichen oder 14 zufällige Kleinbuchstaben?",
    "r": "14 Kleinbuchstaben, die Länge steht im Exponenten",
    "f": [
     "8 Zeichen, Sonderzeichen sind entscheidend",
@@ -526,20 +721,7 @@
    "afb": 3,
    "u": 0,
    "thema": "Schutzziele & Angriffe",
-   "m": "Möglichkeiten = Zeichenvorrat hoch Länge: 26^14 ist rund 10 000-mal größer als 95^8. Länge wirkt besonders stark."
-  },
-  {
-   "q": "Ein Messenger wirbt mit Transportverschlüsselung zum Server. Was kann der Betreiber trotzdem?",
-   "r": "Die Nachrichten auf dem Server mitlesen",
-   "f": [
-    "Nichts, die Daten sind durchgehend verschlüsselt",
-    "Nur die Länge der Nachrichten sehen",
-    "Nur Nachrichten an ihn selbst lesen"
-   ],
-   "afb": 3,
-   "u": 0,
-   "thema": "Schutzziele & Angriffe",
-   "m": "Transportverschlüsselung schützt nur den Weg zum Server. Erst Ende-zu-Ende-Verschlüsselung verbirgt Inhalte auch vor dem Betreiber."
+   "m": "Möglichkeiten = Zeichenvorrat hoch Länge: 26^14 ist rund 10 000-mal größer als 94^8. Länge schlägt Komplexität."
   },
   {
    "q": "Im öffentlichen WLAN eines Cafés surft man über ein VPN. Wovor schützt das vor allem?",
@@ -581,82 +763,30 @@
    "m": "Asymmetrische Verfahren sind langsam. Man signiert den kurzen Hash, und jede Änderung am Dokument ändert ihn."
   },
   {
-   "q": "Welches Schutzziel stellt sicher, dass ein System erreichbar ist, wenn man es braucht?",
-   "r": "Verfügbarkeit",
+   "q": "Eine Datenbank speichert Noten mit AES im ECB-Modus, ein Block pro Note. Wie ist das zu beurteilen?",
+   "r": "Unsicher, gleiche Noten ergeben gleiche Geheimtexte",
    "f": [
-    "Vertraulichkeit",
-    "Integrität",
-    "Verbindlichkeit"
+    "Sicher, AES gilt bis heute als ungebrochen",
+    "Sicher, wenn man AES-256 statt AES-128 nimmt",
+    "Unsicher, weil AES ein asymmetrisches Verfahren ist"
    ],
-   "afb": 1,
-   "u": 0,
-   "thema": "Schutzziele & Angriffe",
-   "m": "Verfügbarkeit: Systeme und Daten sind nutzbar, wenn man sie braucht. Angriffe wie DDoS zielen genau darauf."
-  },
-  {
-   "q": "Was ist Phishing?",
-   "r": "Gefälschte Nachrichten sollen Zugangsdaten entlocken",
-   "f": [
-    "Ein Programm verschlüsselt Dateien und fordert Lösegeld",
-    "Sehr viele Anfragen legen einen Server lahm",
-    "Alle möglichen Passwörter werden durchprobiert"
-   ],
-   "afb": 1,
-   "u": 0,
-   "thema": "Schutzziele & Angriffe",
-   "m": "Phishing: Gefälschte Mails oder Webseiten sollen dich dazu bringen, Passwörter oder Bankdaten preiszugeben."
-  },
-  {
-   "q": "Was ist Ransomware?",
-   "r": "Schadsoftware, die Daten verschlüsselt und Lösegeld fordert",
-   "f": [
-    "Schadsoftware, die heimlich alle Tastatureingaben mitschneidet",
-    "Werbung, die sich im Browser einnistet",
-    "Ein Programm, das Passwörter sicher verwaltet"
-   ],
-   "afb": 1,
-   "u": 0,
-   "thema": "Schutzziele & Angriffe",
-   "m": "Ransomware verschlüsselt Daten und verlangt Lösegeld. Dagegen hilft vor allem eine getrennt aufbewahrte Sicherung."
-  },
-  {
-   "q": "Wie viele Schlüssel hat jede Person bei einem asymmetrischen Verfahren?",
-   "r": "Zwei: einen öffentlichen und einen privaten",
-   "f": [
-    "Einen einzigen, den beide Seiten gemeinsam nutzen",
-    "Drei: je einen pro Schutzziel",
-    "Keinen, das Verfahren ist geheim"
-   ],
-   "afb": 1,
-   "u": 2,
-   "thema": "Asymmetrisch, Hash & Signatur",
-   "m": "Asymmetrisch: Jede Person hat ein Schlüsselpaar. Der öffentliche Schlüssel darf bekannt sein, der private bleibt geheim."
-  },
-  {
-   "q": "Was bestätigt ein digitales Zertifikat?",
-   "r": "Dass ein öffentlicher Schlüssel zu einem Inhaber gehört",
-   "f": [
-    "Dass eine Webseite garantiert keine Schadsoftware enthält",
-    "Dass ein Passwort lang genug ist",
-    "Dass eine Datei komprimiert wurde"
-   ],
-   "afb": 1,
-   "u": 2,
-   "thema": "Asymmetrisch, Hash & Signatur",
-   "m": "Ein Zertifikat bindet einen öffentlichen Schlüssel an einen Inhaber. Eine Zertifizierungsstelle bürgt dafür mit ihrer Signatur."
-  },
-  {
-   "q": "Wie verschlüsselt das Caesar-Verfahren?",
-   "r": "Jeder Buchstabe wird um gleich viele Stellen verschoben",
-   "f": [
-    "Jeder Buchstabe wird durch ein zufälliges Zeichen ersetzt",
-    "Die Buchstaben werden rückwärts geschrieben",
-    "Der Text wird in Blöcke zu 128 Bit geteilt"
-   ],
-   "afb": 1,
+   "afb": 3,
    "u": 1,
    "thema": "Klassische & symmetrische Verfahren",
-   "m": "Caesar verschiebt jeden Buchstaben um dieselbe Zahl von Stellen im Alphabet. Der Schlüssel ist diese Zahl."
+   "m": "ECB verschlüsselt gleiche Blöcke immer gleich, Muster bleiben sichtbar. Besser sind Betriebsmodi wie CBC oder GCM mit zufälligem IV bzw. Nonce."
+  },
+  {
+   "q": "Warum gilt ein Passkey als besser gegen Phishing geschützt als Passwort plus Einmalcode?",
+   "r": "Das Gerät signiert nur für die echte Domain",
+   "f": [
+    "Ein Passkey ist ein besonders langes Passwort, das niemand errät",
+    "Der Server speichert den privaten Schlüssel besonders gut geschützt",
+    "Ein Passkey funktioniert ganz ohne jede Kryptographie"
+   ],
+   "afb": 3,
+   "u": 0,
+   "thema": "Schutzziele & Angriffe",
+   "m": "Beim Passkey verlässt der private Schlüssel nie das Gerät und wird nur für die passende Domain benutzt. Auf einer Phishing-Seite gibt es nichts abzufangen."
   }
  ]
 }
