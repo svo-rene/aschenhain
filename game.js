@@ -77,6 +77,9 @@ const kn=a=>{const c=kb(a).find(Boolean);return c?keyName(c):'nicht belegt'},ks=
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>M);
 let C=null;
+/* Weihnachts-Escape: ?welt=frostbert spielt Gebiet 1, Gebiet 2 und die Boss-Arena von Akt 1.
+   Der Boss ist Eisbart, Frostberts Gehilfe, und verrät besiegt die Zahl für die Zahlenwand (LK 12 über ?lk=12). */
+const XQ=new URLSearchParams(location.search),XMAS=XQ.get('welt')==='frostbert',XMAS_ZAHL=XQ.get('lk')==='12'?12:4;
 function newChar(name,cls='ritter'){const id='c'+Date.now().toString(36)+Math.floor(R()*1e4),K=CLS[cls],gear={weapon:genItem(0,0,'weapon',K.w)};if(K.o)gear.off=genItem(0,0,'off',K.o);
   M.chars[id]=fixChar({id,name,cls,gear,auto:[{id:WPN[K.w].sk,sup:[null],wpn:1},null,null,null],act:[{id:'nova',sup:[null]},null,null,null],inv:[{s:WPN[K.w].sk==='slash'?'brut':'multi'}],orbs:{aug:1,map:1}});
   save();return id}
@@ -566,7 +569,7 @@ function learn(q,ok){if(ok){const first=!C.kodex[q.id];C.box[q.id]=(C.box[q.id]|
 const merke=q=>q.m?'\n\nMerke: '+q.m:'';
 function startArea(ai,short,node,zi){
   try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}
-  buildP();const old=run;campMsg='';run={start:ai,cid:C.id,kills:0,asked:0,correct:0,gold:0,map:C.mapLvl[ai]||0,wrong:[],seenQ:new Set(),short:!!short&&!node,seq:short&&!node?[0,CODE_ZONE,ZONES_PER_ACT]:null,atlasK:1,lootK:1};
+  buildP();const old=run;campMsg='';run={start:ai,cid:C.id,kills:0,asked:0,correct:0,gold:0,map:C.mapLvl[ai]||0,wrong:[],seenQ:new Set(),short:!!short&&!node,seq:short&&!node?(XMAS?[0,1,ZONES_PER_ACT]:[0,CODE_ZONE,ZONES_PER_ACT]):null,atlasK:1,lootK:1};
   /* Kills, Fragen und Gold zählen für den ganzen Akt und überstehen Tod und Lagerbesuch. Schon gestellte Fragen bleiben gemerkt, damit sie sich nicht häufen. */
   if(!node&&!short&&C.actS&&C.actS.a===ai)for(const k of STATK)run[k]=C.actS[k]||0;
   if(old&&old.cid===C.id&&!old.atlas&&!node){run.seenQ=old.seenQ;run.wrong=old.wrong.slice(-6)}
@@ -984,13 +987,14 @@ function bossDown(e,x,z,lk){$('bossbar').hidden=true;for(const m of enemies)if(m
     if(R()<.2*lk)drop('orb',x+rand(-2,2),z+rand(-2,2),randOrb());banner('Der Wächter weicht','Das Portal ist offen');return openPortal()}
   C.xp+=Math.ceil(nextXp(C.lvl)*.5);C.bossK[A]=(C.bossK[A]||0)+1;later.push({t:1.5,f:()=>{run.stone=gainStone(A)}});
   /* Kampagne: Die Fähigkeitswahl kommt gebündelt im Ergebnisbildschirm nach der Aufstiegsprüfung (actDone) */
-  const first=!unl('gems');C.unl=C.unl||{};C.unl.gems=1;delete C.bossD;if(keepP())run.gemFirst=first;else later.push({t:2,f:()=>offerGem(first)});
+  const first=!unl('gems');C.unl=C.unl||{};C.unl.gems=1;delete C.bossD;if(keepP())run.gemFirst=first;else if(!XMAS)later.push({t:2,f:()=>offerGem(first)});
   drop('item',x+rand(-2,2),z+rand(-2,2),genItem(2));if(R()<.25*lk)drop('item',x+rand(-1,1),z+rand(-1,1),genUnique(A));
   {const q=R(),ex=x+rand(-2,2),ez=z+rand(-2,2),ns=nextScr();if(q<.5){const r=R();drop('item',ex,ez,genItem(r<.3?0:r<.7?1:2))}else if(q<.8||!ns)drop('orb',ex,ez,randOrb());else drop('scr',ex,ez,ns)}
   for(let i=0;i<6;i++)drop('gold',x+rand(-2,2),z+rand(-2,2),Math.ceil(8*GK()));
   if(run.atlas){const nd=run.atlas,ev=ATEV[nd.ev];C.atlas.done[nd.id]=1;if(ev&&ev.uniq)drop('item',x,z,genUnique(A));
     if(nd.ev==='zitadelle'){for(let i=0;i<3;i++)drop('orb',x+rand(-2,2),z+rand(-2,2),randOrb());drop('item',x+1,z,genUnique(A))}
     save();banner(nd.name+' gemeistert','Neue Wege auf dem Atlas sind offen');later.push({t:4,f:()=>{if(state==='play')end('atlas')}})}
+  else if(run.short&&XMAS){banner('Eisbart ist besiegt!','Eure Zahl für die Zahlenwand: '+XMAS_ZAHL);later.push({t:4,f:()=>{if(state!=='dead')end('short')}})}
   else if(run.short){banner('Kurzrunde geschafft!','Gleich kommt die Auswertung');later.push({t:3,f:()=>{if(state==='play')end('short')}})}
   else{spawnShrine('asc',x,z);phase='asc';banner(e.bn+' ist besiegt','Geh zum goldenen Schrein: Dort wartet die Aufstiegsprüfung')}
 }
@@ -1591,8 +1595,9 @@ function end(won){state='dead';document.exitPointerLock?.();hideMerk();merkQ=nul
   $('easyOn').hidden=!!won||C.easy||!(atBoss&&C.bossD.n>=2||C.deaths>=4);$('easyOn').disabled=false;$('easyOn').textContent='Entspannten Modus einschalten (30 % weniger Schaden)';
   $('again').textContent=won==='atlas'||run.atlas?'Zum Atlas':'Gebiet neu starten';
   $('dt').textContent=won==='atlas'?'Atlas-Knoten gemeistert: '+run.atlas.name:won==='short'?'Kurzrunde geschafft: '+AREAS[A].n:won?'Der Aschenhain ist befreit':'Gefallen in '+AREAS[A].n;
+  if(XMAS){$('again').hidden=won==='short';$('tochar').hidden=true;$('mentor').style.display=won?'none':'';if(won==='short')$('dt').textContent='Eisbart ist besiegt!'}
   $('mentor').hidden=!!won;if(!won)$('mtext').innerHTML=mentorLines().map(l=>'<p>'+esc(l)+'</p>').join('');
-  $('final').innerHTML=[['Akt',(A+1)+' / '+AREAS.length],['Stufe',C.lvl],['Kills in diesem '+statN(),run.kills],['Fragen richtig ('+statN()+')',run.correct+' von '+run.asked],['Gold in diesem '+statN(),run.gold],['Kills gesamt',C.kills||0],['Tode gesamt',C.deaths]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
+  $('final').innerHTML=[['Akt',(A+1)+' / '+AREAS.length],['Stufe',C.lvl],['Kills in diesem '+statN(),run.kills],['Fragen richtig ('+statN()+')',run.correct+' von '+run.asked],['Gold in diesem '+statN(),run.gold],['Kills gesamt',C.kills||0],['Tode gesamt',C.deaths]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('')+(XMAS&&won==='short'?`<div class="xzahl">„Frostbert wird toben, aber hier ist seine Zahl.“<b>${XMAS_ZAHL}</b>Tragt sie in die Zahlenwand ein.</div>`:'');
   $('best2').textContent=won==='short'?'Beute, Erfahrung und Merksätze bleiben erhalten.':won?'Alle Akte geschafft. Der Atlas ist jetzt offen: Im Charakterbildschirm wartet eine große Karte mit Events und Endbossen.':'Beute, Fähigkeiten und Stufen bleiben erhalten'+(keepP()&&done?', ebenso '+(done>1?'deine '+done+' gereinigten Schreine':'dein gereinigter Schrein'):'')+'. Du startest am Anfang dieses Gebiets, nicht des ganzen Akts. Beim Tod gehen 5 % Erfahrung der aktuellen Stufe verloren.';$('dead').hidden=false}
 
 /* Nach dem Tod: Gespräch mit der Archivarin (wie in Hades) */
@@ -1860,7 +1865,7 @@ function update(dt){
   updVM(dt);
   if(buddy)updBuddy(dt);for(let k=0;k<mins.length;k++)updMin(mins[k],k,dt);
   // Kampagne
-  if(phase==='zone'&&!enc&&done>=zone.shr.length&&tA>2.5){phase='boss';const big=zone.arena||!!run.atlas,e=spawn('brute',2,big?'act':'mini',{x:zone.wx,z:zone.wz});e.g.position.set(zone.wx,ht(zone.wx,zone.wz),zone.wz);
+  if(phase==='zone'&&!enc&&done>=zone.shr.length&&tA>2.5){phase='boss';const big=zone.arena||!!run.atlas,e=spawn('brute',2,big?'act':'mini',{x:zone.wx,z:zone.wz});if(XMAS&&zone.arena)e.g.traverse(o=>{if(o.isMesh&&o.material&&o.material.color){o.material=o.material.clone();o.material.color.lerp(new T.Color(0xe8f4ff),.75)}});e.g.position.set(zone.wx,ht(zone.wx,zone.wz),zone.wz);
     banner(big?e.bn:e.bn+' erscheint',big?'Achte auf die Markierungen am Boden und weiche aus':'Der Wächter wartet am Ende des Gebiets (roter Punkt auf dem Radar)')}
   if(enc&&enc.active&&enc.mobs.every(m=>m.dead)){waveCleared();return hud()}
   if(enc)enc.ring.rotation.z+=dt*.3;
@@ -1952,7 +1957,17 @@ function common(dt,clock){
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 buildWorld(0);
-const boot=d=>{if(d&&d.chars)Object.assign(M,d);applyGfx();renderMenu()};
+const boot=d=>{if(d&&d.chars)Object.assign(M,d);applyGfx();renderMenu();if(XMAS)xmasStart()};
+function xmasStart(){AREAS[0].boss='Eisbart (Frostberts Gehilfe)';document.body.classList.add('xmas');
+  const o=document.createElement('div');o.className='ov center';o.id='xmas';
+  o.innerHTML=`<div class="panel"><h2>❄ Frostberts Eiswache</h2><p>Der Eiskobold <b>Frostbert</b> hat den Weihnachtsmann eingesperrt. Den Weg bewacht sein Schneemann-Gehilfe <b>Eisbart</b>. Wer ihn besiegt, erfährt eine Zahl für die Zahlenwand.</p>
+  <p><b>So geht’s:</b> Lauft durch zwei Gebiete. Folgt dem blauen Lichtstrahl zu den Wissensschreinen und beantwortet die Fragen. Nach jedem Gebiet kommt ein Wächter, danach ein Portal. In der Arena wartet Eisbart. Weicht den pinken Flächen am Boden aus.</p>
+  <p>Steuerung: W A S D laufen, Maus schauen, Shift ausweichen, F Heiltrank. Angegriffen wird von selbst. Wer stirbt, startet nur das aktuelle Gebiet neu.</p>
+  <p><b>Wählt eure Figur:</b></p><div class="row" id="xcls"></div></div>`;
+  document.body.appendChild(o);$('menu').hidden=true;
+  for(const k of Object.keys(CLS)){const b=document.createElement('button');b.textContent=CLS[k].n;b.onclick=()=>{
+    let id=Object.keys(M.chars).find(i=>M.chars[i].name==='Weihnachtswichtel'&&M.chars[i].cls===k);if(!id)id=newChar('Weihnachtswichtel',k);
+    o.remove();openChar(id);startArea(0,true)};$('xcls').appendChild(b)}}
 hot?.ready?hot.ready(boot):boot(hot?.data);
 let prev=performance.now(),clock=0,fpsA=60,adT=0;const SUND=sun.position.clone().normalize();
 function frame(now){let dt=Math.min(.05,(now-prev)/1000);prev=now;clock+=dt;

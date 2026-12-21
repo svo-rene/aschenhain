@@ -351,3 +351,7 @@ details.focus{margin:12px 0}details.focus>summary{font:600 16px system-ui,sans-s
 #tree #apane{flex:1;min-height:0;overflow-y:auto}
 @media(max-width:700px){#tree .tbody{grid-template-rows:minmax(260px,1fr) auto}}
 label.opt input{flex:none}
+
+/* Weihnachts-Escape (?welt=frostbert) */
+#xmas .panel{max-width:640px}#xmas p{margin:.5em 0;line-height:1.45}
+.xzahl{grid-column:1/-1;text-align:center;font-size:1.05em}.xzahl b{display:block;font-size:3.2em;color:#9fdcff;margin:.15em 0}
