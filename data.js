@@ -119,7 +119,7 @@ const TBIG=[
    g:{id:'prall',n:'Abpraller',ic:'bolt',p:'Deine Geschosse springen nach einem Treffer zu zwei weiteren Gegnern (halber Schaden).',fit:['bolt']},
    m:{id:'ladung',n:'Überladung',ic:'as',p:'Nach jeder aktiven Fähigkeit greifst du 4 Sekunden lang doppelt so schnell an.',fit:['auto']},
    v:{id:'dornen',n:'Stachelhaut',ic:'arm',p:'Wer dich schlägt, verletzt sich selbst schwer und fliegt zurück.'},
-   a:{id:'ring2',n:'Zweiter Ring',ic:'stone',p:'Du kannst zwei Ringe gleichzeitig tragen.'}},
+   a:{id:'einring',n:'Ein Ring',ic:'stone',p:'Alle Werte deines Rings zählen dreifach, und sein legendärer Effekt wirkt doppelt.',x:'Du kannst nur noch einen Ring tragen statt zwei.'}},
   {n:{id:'rausch',n:'Kampfrausch',ic:'as',p:'Jeder besiegte Gegner macht dich 5 Sekunden lang 6 % schneller im Angriff, bis zu 10-mal übereinander.'},
    g:{id:'scharf',n:'Scharfschütze',ic:'crit',p:'Jeder Schuss macht 150 % mehr Schaden und durchbohrt alles.',x:'Du schießt nur halb so schnell.',fit:['proj']},
    m:{id:'zeit',n:'Zeitstopp',ic:'cdr',p:'Jede aktive Fähigkeit hält alle Gegner in deiner Nähe 1,5 Sekunden lang an.',fit:['act']},
