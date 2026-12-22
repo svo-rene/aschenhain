@@ -91,35 +91,65 @@ const SUPS={
   luck:{n:'Glücksbringer',p:'Getötete Gegner lassen mehr Beute fallen',m:'−25 % Schaden',mod:{luck:1,dmg:.75}}
 };
 
-/* Talentbaum ohne Klassen: 6 Bereiche um den Startpunkt. Jeder Bereich hat eine Hauptlinie
-   (klein, klein, groß, klein, klein, Schlüsselstein) und einen Seitenast. fx-Schlüssel siehe applyFx in game.js. */
-const SECTORS=[
-  {n:'Feuer',col:'#ff8a2a',small:['+10 % Feuerschaden',{'inc.fire':.10}],notable:['Glutkern','+25 % Feuerschaden, +10 % Radius',{'inc.fire':.25,area:.10}],
-   spur:['+5 % Tempo der Auto-Attacken',{as:.05}],spurN:['Lodernde Hast','+12 % Tempo der Auto-Attacken, +8 % Feuerschaden',{as:.12,'inc.fire':.08}],
-   spur2:['+8 maximales Leben',{life:8}],spur2N:['Lagerfeuer','+2 Leben pro Sekunde, +20 Leben',{regen:2,life:20}],
-   key:['Übertaktung','+50 % Feuerschaden. Du erleidest 10 % mehr Schaden.',{'inc.fire':.5,taken:.1}]},
-  {n:'Blitz',col:'#bfe6ff',small:['+10 % Kettenschaden',{'inc.chain':.10}],notable:['Leitfähig','Ketten springen 1-mal öfter, +15 % Kettenschaden',{chain:1,'inc.chain':.15}],
-   spur:['+8 % Kälteschaden',{'inc.cold':.08}],spurN:['Supraleiter','+20 % Kälteschaden, +10 % Kettenschaden',{'inc.cold':.2,'inc.chain':.1}],
-   spur2:['+2 % Krit-Chance',{crit:.02}],spur2N:['Funkenblick','+6 % Krit-Chance',{crit:.06}],
-   key:['Rundruf','Ketten springen 3-mal öfter. −10 % Schaden für alles.',{chain:3,more:-.1}]},
-  {n:'Kälte & Fläche',col:'#9fe3ff',small:['+8 % Radius',{area:.08}],notable:['Eiskalt','+20 % Flächenschaden, +10 % Radius',{'inc.area':.2,area:.1}],
-   spur:['+8 Rüstung',{arm:8}],spurN:['Wärmedämmung','+35 Rüstung, +8 % Radius',{arm:35,area:.08}],
-   spur2:['+8 % Geschossschaden',{'inc.proj':.08}],spur2N:['Eissplitter','+15 % Geschossschaden, +15 % Kälteschaden',{'inc.proj':.15,'inc.cold':.15}],
-   key:['Weitwinkel','+40 % Radius. Auto-Attacken 10 % langsamer.',{area:.4,as:-.1}]},
-  {n:'Geschosse',col:'#c58bff',small:['+10 % Geschossschaden',{'inc.proj':.10}],notable:['Salve','+1 Geschoss oder Ziel',{proj:1}],
-   spur:['+8 % Nahkampfschaden',{'inc.melee':.08}],spurN:['Nahdistanz','+15 % Nahkampfschaden, +10 % Geschossschaden',{'inc.melee':.15,'inc.proj':.1}],
-   spur2:['+4 % Tempo der Auto-Attacken',{as:.04}],spur2N:['Taktfrequenz','+10 % Tempo der Auto-Attacken, +4 % Krit-Chance',{as:.1,crit:.04}],
-   key:['Präzision','+60 % Geschossschaden. 1 Geschoss weniger und Auto-Attacken 20 % langsamer.',{'inc.proj':.6,proj:-1,as:-.2}]},
-  {n:'Nahkampf',col:'#e8e8ff',small:['+12 % Nahkampfschaden',{'inc.melee':.12}],notable:['Heilende Klinge','+20 % Nahkampfschaden, Nahkampf heilt 3 % des Schadens',{'inc.melee':.2,mleech:.03}],
-   spur:['+8 maximales Leben',{life:8}],spurN:['Teamarbeit','+25 Leben, +4 % Laufgeschwindigkeit',{life:25,spd:.04}],
-   spur2:['+8 % Feuerschaden',{'inc.fire':.08}],spur2N:['Glutklinge','+15 % Feuerschaden, +12 % Nahkampfschaden',{'inc.fire':.15,'inc.melee':.12}],
-   key:['Turbomodus','+25 % Schaden für alles. Lebensregeneration und Heiltränke wirken nur halb so stark.',{more:.25,halfHeal:1}]},
-  {n:'Verteidigung',col:'#9dff8a',small:['+12 maximales Leben',{life:12}],notable:['Firewall','+30 Leben, +40 Rüstung',{life:30,arm:40}],
-   spur:['+8 % Kettenschaden',{'inc.chain':.08}],spurN:['Erdung','+15 % Kettenschaden, +25 Rüstung',{'inc.chain':.15,arm:25}],
-   spur2:['−4 % Abklingzeit',{cdr:.04}],spur2N:['Pausenbrot','+1 Heiltrank-Ladung, −6 % Abklingzeit',{flask:1,cdr:.06}],
-   key:['Sicherungskopie','+100 % maximales Leben. −30 % Schaden für alles.',{lifeMul:1,more:-.3}]}
-];
-const RINGN=['+4 % Schaden für alles',{'inc.all':.04}];
+/* Talentbaum: Jeder Talentpunkt ist eine Wahl aus fünf Talenten, danach kommt die nächste Wahl.
+   Die fünf Spalten sind in jeder Wahl dieselben Spielstile, damit immer etwas Passendes dabei ist.
+   Ein Kapitel hat vier kleine Wahlen (TROWS, zwei Fassungen im Wechsel) und eine große (TBIG), die die Spielregeln ändert.
+   fx: Werte siehe applyFx, eigene Wirkungen mit Text siehe XF in game.js. */
+const LANES=[
+  {k:'n',n:'Nahkampf',ic:'melee',col:'#ffb0a0'},{k:'g',n:'Geschosse',ic:'proj',col:'#9dff8a'},{k:'m',n:'Magie',ic:'fire',col:'#c58bff'},
+  {k:'v',n:'Verteidigung',ic:'arm',col:'#7ab8ff'},{k:'a',n:'Für alle',ic:'dmg',col:'#f2c14e'}];
+const TCHAP=['Anfang','Übung','Können','Stärke','Erfahrung','Meisterschaft','Ruhm','Legende'];
+const TROWS=[
+  {w:'Angriff',q:'Was soll zusätzlich angreifen?',n:['Kreisende Klinge',{klinge:1}],g:['Spitze Pfeile',{pierce:1}],m:['Zauberfunken',{funk:2}],v:['Trinkflasche',{flask:1}],a:['Sternschnuppe',{stern:1}]},
+  {w:'Sieg',q:'Was passiert, wenn du einen Gegner besiegst?',n:['Schwung',{kS:.1}],g:['Querschläger',{kG:.25}],m:['Knalleffekt',{kM:.2}],v:['Lebensfunke',{kV:.02}],a:['Taschendieb',{kA:.3}]},
+  {w:'Schutz',q:'Wie bleibst du am Leben?',n:['Blutige Klinge',{hheal:1}],g:['Klebepfeile',{gslow:1}],m:['Heilzauber',{aheal:8}],v:['Dickes Fell',{life:35,arm:15}],a:['Gute Besserung',{regen:2}]},
+  {w:'Ausweichen',q:'Was passiert, wenn du ausweichst?',n:['Rempler',{dN:1}],g:['Abschiedsgruß',{dG:4}],m:['Frostspur',{dM:1}],v:['Luft holen',{dV:.04}],a:['Leichtfüßig',{dA:.12}]},
+  {w:'Ausbau',q:'Was soll größer werden?',n:['Langer Arm',{rng:.7}],g:['Ein Geschoss mehr',{proj:1}],m:['Gewitter',{blitz:2}],v:['Großes Herz',{life:45}],a:['Treffsicher',{crit:.05,'inc.all':.06}]},
+  {w:'Volltreffer',q:'Was passiert bei einem kritischen Treffer?',n:['Wunde',{cN:.5,crit:.02}],g:['Doppelschuss',{cG:.25,crit:.02}],m:['Geistesblitz',{cM:.2,crit:.02}],v:['Aufatmen',{cV:.01,crit:.02}],a:['Wucht',{cA:.4,crit:.02}]},
+  {w:'Tempo',q:'Was soll schneller gehen?',n:['Schneller Hieb',{as:.12}],g:['Schnellfeuer',{as:.12}],m:['Klarer Kopf',{cdr:.1}],v:['Rückzug',{spd:.08,regen:1}],a:['Rückenwind',{as:.06,spd:.05}]},
+  {w:'Treffer',q:'Was passiert, wenn dich jemand trifft?',n:['Jetzt erst recht',{tN:.25}],g:['Rückstoß',{tG:1}],m:['Frostschock',{tM:1}],v:['Zähe Haut',{taken:-.07}],a:['Reflexe',{tA:.3}]}];
+/* p: Wirkung, x: Nachteil, fit: worauf es wirkt (Art der Fähigkeit, act = aktive, auto = Auto-Angriffe), ic: Symbol */
+const TBIG=[
+  {n:{id:'rund',n:'Wirbelklinge',ic:'area',p:'Deine Schwerthiebe treffen alles um dich herum, nicht nur vor dir.',fit:['melee']},
+   g:{id:'salve',n:'Salve',ic:'proj',p:'Du schießt immer auf zwei Ziele mehr (halber Schaden).',fx:{proj:2},fit:['proj']},
+   m:{id:'geduld',n:'Ruhige Hand',ic:'cdr',p:'Aktive Fähigkeiten sind 35 % schneller wieder bereit.',x:'Auto-Angriffe sind 25 % langsamer.',fx:{cdr:.35,as:-.25},fit:['act']},
+   v:{id:'schild',n:'Schutzblase',ic:'arm',p:'Alle 8 Sekunden fängt eine Blase einen Treffer komplett ab.'},
+   a:{id:'leicht',n:'Leichtes Gepäck',ic:'spd',p:'Du läufst 20 % schneller und kannst doppelt so oft ausweichen.',x:'Du kannst keinen Brustpanzer tragen.',fx:{spd:.2}}},
+  {n:{id:'wurf',n:'Klingenwurf',ic:'melee',p:'Jeder dritte Schwerthieb schleudert eine Klinge, die alles durchbohrt.',fit:['melee']},
+   g:{id:'prall',n:'Abpraller',ic:'bolt',p:'Deine Geschosse springen nach einem Treffer zu zwei weiteren Gegnern (halber Schaden).',fit:['bolt']},
+   m:{id:'ladung',n:'Überladung',ic:'as',p:'Nach jeder aktiven Fähigkeit greifst du 4 Sekunden lang doppelt so schnell an.',fit:['auto']},
+   v:{id:'dornen',n:'Stachelhaut',ic:'arm',p:'Wer dich schlägt, verletzt sich selbst schwer und fliegt zurück.'},
+   a:{id:'ring2',n:'Zweiter Ring',ic:'stone',p:'Du kannst zwei Ringe gleichzeitig tragen.'}},
+  {n:{id:'rausch',n:'Kampfrausch',ic:'as',p:'Jeder besiegte Gegner macht dich 5 Sekunden lang 6 % schneller im Angriff, bis zu 10-mal übereinander.'},
+   g:{id:'scharf',n:'Scharfschütze',ic:'crit',p:'Jeder Schuss macht 150 % mehr Schaden und durchbohrt alles.',x:'Du schießt nur halb so schnell.',fit:['proj']},
+   m:{id:'zeit',n:'Zeitstopp',ic:'cdr',p:'Jede aktive Fähigkeit hält alle Gegner in deiner Nähe 1,5 Sekunden lang an.',fit:['act']},
+   v:{id:'rettung',n:'Rettender Sprung',ic:'regen',p:'Ausweichen heilt 8 % deines Lebens und macht dich eine ganze Sekunde unverwundbar.'},
+   a:{id:'golem',n:'Steinfreund',ic:'arm',p:'Ein Steingolem zieht mit dir und kämpft an deiner Seite.'}},
+  {n:{id:'wut',n:'Berserker',ic:'dmg',p:'Je weniger Leben du hast, desto härter triffst du: bis zu 120 % mehr Schaden.'},
+   g:{id:'pilot',n:'Autopilot',ic:'as',p:'Deine Auto-Angriffe sind doppelt so schnell und reichen 50 % weiter.',x:'Du kannst keine aktiven Fähigkeiten benutzen.',fit:['auto']},
+   m:{id:'hand',n:'Bloße Hände',ic:'fire',p:'Ohne Waffe machen deine aktiven Fähigkeiten 300 % mehr Schaden.',x:'Du musst deine Waffe ablegen und verlierst ihren Auto-Angriff.',fit:['act']},
+   v:{id:'fels',n:'Fels',ic:'arm',p:'Du hast 50 % mehr Leben und erleidest 40 % weniger Schaden.',x:'Du kannst nicht mehr ausweichen.',fx:{lifeMul:.5,taken:-.4}},
+   a:{id:'gold',n:'Reich ist stark',ic:'dmg',p:'Je 100 Gold in deinem Beutel machst du 3 % mehr Schaden, höchstens 60 %.'}},
+  {n:{id:'beben',n:'Erdbeben',ic:'area',p:'Jeder vierte Schwerthieb lässt die Erde beben: Schaden rundherum, und alle taumeln.',fit:['melee']},
+   g:{id:'split',n:'Splitterschuss',ic:'area',p:'Von Geschossen besiegte Gegner zerspringen in vier Splitter, die weiterfliegen.',fit:['proj']},
+   m:{id:'echo',n:'Doppelzauber',ic:'fire',p:'Deine aktiven Angriffszauber wirken zweimal hintereinander.',x:'Alle aktiven Fähigkeiten laden 30 % langsamer.',fit:['act']},
+   v:{id:'panzer',n:'Angriff ist Rüstung',ic:'arm',p:'Je 10 Rüstung machst du 4 % mehr Schaden, höchstens 100 %.'},
+   a:{id:'dash2',n:'Doppelsprung',ic:'spd',p:'Du kannst zweimal direkt hintereinander ausweichen.'}},
+  {n:{id:'doppel',n:'Doppelschwung',ic:'melee',p:'Jeder Schwerthieb schlägt zweimal zu.',x:'Du kannst keinen Schild tragen.',fit:['melee']},
+   g:{id:'rundum',n:'Rundumfeuer',ic:'area',p:'Jeder fünfte Schuss feuert zehn Geschosse in alle Richtungen.',fit:['proj']},
+   m:{id:'ernte',n:'Seelenernte',ic:'cdr',p:'Jeder besiegte Gegner verkürzt alle Abklingzeiten um eine halbe Sekunde.',fit:['act']},
+   v:{id:'vampir',n:'Vampir',ic:'life',p:'4 % deines gesamten Schadens heilen dich.',x:'Heiltränke wirken nicht mehr.'},
+   a:{id:'zehn',n:'Aller guten Dinge sind zehn',ic:'crit',p:'Jeder zehnte Treffer macht fünffachen Schaden.'}},
+  {n:{id:'henker',n:'Schlussstrich',ic:'melee',p:'Gegner unter 25 % Leben fallen beim nächsten Nahkampftreffer sofort um (Bosse nicht).',fit:['melee']},
+   g:{id:'fern',n:'Abstand halten',ic:'proj',p:'70 % mehr Schaden an Gegnern, die weiter als 8 Meter weg sind.',x:'25 % weniger Schaden an nahen Gegnern.'},
+   m:{id:'blut',n:'Blutmagie',ic:'life',p:'Aktive Fähigkeiten sind doppelt so schnell wieder bereit.',x:'Jede kostet dich 6 % deines Lebens.',fit:['act']},
+   v:{id:'zaeh',n:'Unzerstörbar',ic:'arm',p:'Kein Treffer nimmt dir mehr als 15 % deines Lebens.'},
+   a:{id:'dreimal',n:'Noch mal, bitte',ic:'as',p:'Jeder dritte Auto-Angriff löst sofort ein zweites Mal aus.',fit:['auto']}},
+  {n:{id:'riese',n:'Riese',ic:'melee',p:'Deine Schwerthiebe reichen doppelt so weit und machen 50 % mehr Schaden.',x:'Du läufst 15 % langsamer.',fx:{'inc.melee':.5,spd:-.15},fit:['melee']},
+   g:{id:'bumerang',n:'Bumerang',ic:'proj',p:'Deine Geschosse kehren zu dir zurück und treffen dabei noch einmal (halber Schaden).',fit:['bolt']},
+   m:{id:'erz',n:'Erzmagie',ic:'fire',p:'Jede eingesetzte aktive Fähigkeit macht alle aktiven Fähigkeiten 30 % stärker.',fit:['act']},
+   v:{id:'phoenix',n:'Phönix',ic:'regen',p:'Einmal pro Gebiet stehst du mit vollem Leben wieder auf, und eine Explosion fegt alles weg.'},
+   a:{id:'glas',n:'Glaskanone',ic:'dmg',p:'Du machst doppelten Schaden.',x:'Du hast nur halb so viel Leben.',fx:{more:1}}}];
 
 /* Aufstieg: frei mischbar. Jede Klasse hat 3 Knoten, die nacheinander gelernt werden. 2 Punkte pro bestandener Aufstiegsprüfung. */
 const ASCT=[
