@@ -18,9 +18,11 @@
   <div id="topw">
     <div id="top"><span id="area"></span><span>Stufe <b id="lv">1</b></span><span><span id="kln">Kills (Akt)</span> <b id="kl">0</b></span><span>Gold <b id="gd">0</b></span><span id="ptsh" hidden></span></div>
     <div id="goal"></div>
+    <div id="steps"></div>
     <div id="bossbar" hidden><i></i><span id="bossname"></span></div>
   </div>
   <div id="loottip" hidden></div>
+  <div id="lootside" aria-live="polite"><div id="lootgold"></div><div id="loots"></div></div>
   <canvas id="radar" width="130" height="130"></canvas>
   <div id="toast"></div>
   <div id="merk"></div>
@@ -35,6 +37,7 @@
 </div>
 
 <div id="pausetag" hidden>⏸ Pause</div>
+<div id="wnav" hidden><span class="wp">⏸ Spiel pausiert</span><div id="wtabs"></div><button id="wback" class="mini">▶ Weiterspielen <small>Esc</small></button></div>
 <div class="ov" id="menu">
   <div class="panel mwide">
     <div class="mcols">
@@ -103,12 +106,14 @@
         </details>
       </div>
       <div>
-        <h3>Kampagne</h3>
-        <p style="font-size:15px">Jeder Akt hat fünf kleine Gebiete und eine Boss-Arena (★). Erreichte Gebiete kannst du direkt anwählen.</p>
-        <div class="areas" id="areas"></div>
+        <div id="campmap"><div id="wmap"><svg id="wsvg" viewBox="0 0 1000 600" role="group" aria-label="Weltkarte mit neun Akten"></svg><div id="mdet"></div></div></div>
       </div>
     </div>
   </div>
+</div>
+
+<div class="ov" id="mapov" hidden>
+  <div class="panel win"><div class="whead"><h2>Weltkarte</h2><button id="mclose">Schließen</button></div><div id="mapslot"></div></div>
 </div>
 
 <div class="ov center" id="gems" hidden>
@@ -140,6 +145,7 @@
       <div class="tside">
         <div id="tinfo" class="tinfo"></div>
         <p id="trec"></p>
+        <div id="tsec" class="tsec"></div>
         <div id="tmore"></div>
       </div>
     </div>
@@ -221,7 +227,7 @@
 
 <div class="ov center" id="pause" hidden>
   <div class="panel"><h2>Pausiert</h2><p style="margin-inline:auto">Die Gegner warten. Beute und Erfahrung sind schon gespeichert.</p>
-    <div class="row"><button id="resume">Weiter</button><button class="ghost" id="pinv">Inventar</button><button class="ghost" id="pgems">Fähigkeiten</button><button class="ghost" id="ptree">Talente</button><button class="ghost" id="pcraft">Werkbank</button><button class="ghost" id="plabor">Labor</button><button class="ghost" id="pkodex">Kodex</button><button class="ghost" id="pkeys">Tastenbelegung</button><button class="ghost" id="quit">Ins Lager (Händler)</button></div></div>
+    <div class="row"><button id="resume">Weiter</button><button class="ghost" id="pinv">Inventar</button><button class="ghost" id="pmap">Karte</button><button class="ghost" id="pgems">Fähigkeiten</button><button class="ghost" id="ptree">Talente</button><button class="ghost" id="pcraft">Werkbank</button><button class="ghost" id="plabor">Labor</button><button class="ghost" id="pkodex">Kodex</button><button class="ghost" id="pkeys">Tastenbelegung</button><button class="ghost" id="quit">Ins Lager (Händler)</button></div></div>
 </div>
 
 <div class="ov" id="inv" hidden>

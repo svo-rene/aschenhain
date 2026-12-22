@@ -14,18 +14,20 @@ Die Angriffe feuern von selbst, du läufst, weichst aus und setzt Fähigkeiten m
 - **Gezielt üben:** Im Lager wählst du Klassenstufe, Lernbereiche oder einzelne Unterthemen. Die Auswahl gilt in allen Akten, auch an den Code-Schreinen. Ohne Auswahl folgt jeder Akt seinem Lernbereich.
 - **Code-Schreine:** einmal pro Akt eine echte Python-Aufgabe. Der Code läuft mit [Natter](https://github.com/wi-wissen/natter) direkt im Browser und wird mit Testfällen geprüft.
 - **Vier Klassen:** Ritter, Magier, Golemancer und Pfadfinderin. Die Klasse legt nur Startwaffe und Bonus fest, alles andere steht allen offen.
+- **Weltkarte:** Alle neun Akte liegen als Länder auf einer gemalten Karte, verbunden durch einen Weg mit den Orten (fünf Gebiete und ★ Boss). Grün heißt geschafft, Gold heißt „hier geht es weiter“, grau mit Schloss heißt gesperrt. Ein Klick auf einen Ort zeigt darunter, was dort wartet, der Knopf daneben startet. Im Spiel öffnet M dieselbe Karte, auch zum Reisen.
+- **Beute-Karten:** Was du aufhebst, erscheint rechts kurz mit Werten, Vergleich und dem Hinweis, ob es angelegt wurde oder im Rucksack liegt.
 - **Gegenstände:** Waffe, Nebenhand, Helm, Brust, Stiefel, Ring mit vielen Zusatzwerten (Angriffstempo, Abklingzeit, Krit, Elementarschaden, Leben pro Kill …). Legendäre Gegenstände tragen die Namen von Informatik-Pionierinnen und -Pionieren und haben eine eigene Mechanik, zum Beispiel eine Flammenspur, zusätzliche Feuerbälle oder eine Dornen-Aura.
 - **Inventar und Charakter** in einem Fenster: Figur mit Ausrüstungsplätzen, Rucksack als Raster, Vergleich im Tooltip, Doppelklick oder Rechtsklick legt an. Beim Händler steht links das Angebot, rechts der eigene Rucksack. Beute und Händlerware passen meist zur eigenen Waffe, das Angebot lässt sich gegen Gold neu würfeln, und der Rucksack (16 Plätze) lässt sich dreimal vergrößern. Einzigartiges wird nie automatisch eingeschmolzen.
-- **Fähigkeiten und Verstärker**, ein **Talentbaum ohne Klassen** (jede Stufe ein Punkt, Empfehlung je Klasse, Suche) und **Aufstiegswege** (besonders starke Talente, die es für bestandene Aufstiegsprüfungen nach einem Akt-Boss gibt). Im Talentbaum zoomt das Mausrad, Ziehen verschiebt den Ausschnitt.
+- **Fähigkeiten und Verstärker**, ein **Talentbaum ohne Klassen** (jede Stufe ein Punkt, Empfehlung je Klasse, Suche) und **Aufstiegswege** (besonders starke Talente, die es für bestandene Aufstiegsprüfungen nach einem Akt-Boss gibt). Der Baum hat sechs farbige Bereiche, Symbole zeigen, was ein Knoten verbessert, und ein Kästchen am Knoten nennt die Wirkung. Rechts stehen die Bereiche zum Anspringen und die Summe aller gelernten Talente. Das Mausrad zoomt, Ziehen verschiebt den Ausschnitt.
 - **Python-Labor mit Schriftrollen:** Schritt für Schritt einen Beutefilter und einen Begleiter-Golem programmieren.
 - **Atlas** als Endgame, **Kurzrunde** und **entspannter Modus**.
 - **Werkbank (ab Akt 2):** Kugeln verändern Gegenstände, Fähigkeiten und Karten, wirken aber nur nach einer richtig beantworteten Frage. Einzigartige Gegenstände wachsen mit dem Akt, in dem sie gefunden wurden, und lassen sich an der Werkbank für Gold und eine Kugel auf den aktuellen Akt aufwerten.
 - **Eigene Fragen** der Lehrkraft (im Hauptmenü), Spielstand als JSON sichern und laden.
-- **Pause:** Solange ein Fenster offen ist (Inventar, Talente, Händler, Fragen …), steht das Spiel vollständig still.
+- **Pause:** Solange ein Fenster offen ist (Inventar, Talente, Händler, Fragen …), steht das Spiel vollständig still. Oben erscheint dann eine Leiste, mit der man direkt zwischen Inventar, Karte, Talenten und den anderen Fenstern wechselt.
 
 ## Steuerung
 
-Standard: WASD laufen · Maus zielen · Q/E/R/rechte Maustaste Fähigkeiten · Shift Ausweichen · F Trank · I Inventar · Tab Fähigkeiten · T Talente · K Werkbank · L Labor · J Kodex · P oder Esc Pause
+Standard: WASD laufen · Maus zielen · Q/E/R/rechte Maustaste Fähigkeiten · Shift Ausweichen · F Trank · I Inventar · M Karte · Tab Fähigkeiten · T Talente · K Werkbank · L Labor · J Kodex · P oder Esc Pause
 
 Alle Tasten sind frei belegbar (Startbildschirm oder Pause-Menü → „Tastenbelegung“), auch auf Maustasten und das Mausrad. Die Belegung wird im Browser gespeichert und wandert mit dem JSON-Export mit.
 
