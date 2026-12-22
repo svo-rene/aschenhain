@@ -33,7 +33,8 @@ Alle Tasten sind frei belegbar (Startbildschirm oder Pause-Menü → „Tastenbe
 
 ## Technik
 
-Reines HTML/JavaScript ohne Build-Schritt: `index.html`, `style.css`, `data.js` (Gebiete, Fragen, Skills, Code-Aufgaben), `game.js`.
+Reines HTML/JavaScript ohne Build-Schritt: `index.html`, `style.css`, `data.js` (Gebiete, Fragen, Skills, Code-Aufgaben), `look.js` (Baupläne für Gegner und Landschaft aus Blöcken), `game.js`.
+Alle Blöcke eines Körperteils werden zu einem Modell verschmolzen und von gleichen Gegnern geteilt. Mehr Blöcke in `look.js` kosten deshalb kaum Leistung.
 Three.js r128 und Natter werden von CDNs geladen. Spielstände liegen im `localStorage` des Browsers.
 
 ## Fragen prüfen
