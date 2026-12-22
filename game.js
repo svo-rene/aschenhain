@@ -59,9 +59,11 @@ const save=()=>{try{keepStat();localStorage.setItem('aschenhain-v2',JSON.stringi
    M.keys enthält nur geänderte Aktionen, M.klab die Beschriftung selbst belegter Tasten. Alles im Spiel fragt kb()/kn()/ks() ab. */
 const ACTS=[['fwd','Vorwärts',['KeyW']],['back','Rückwärts',['KeyS']],['left','Nach links',['KeyA']],['right','Nach rechts',['KeyD']],['jump','Springen',['Space']],['dash','Dash (Ausweichen)',['ShiftLeft','ShiftRight']],
   ['act0','Aktive Fähigkeit 1',['KeyQ']],['act1','Aktive Fähigkeit 2',['KeyE']],['act2','Aktive Fähigkeit 3',['KeyR']],['act3','Aktive Fähigkeit 4',['Mouse2','KeyC']],['flask','Heiltrank',['KeyF']],
-  ['inv','Inventar & Charakter',['KeyI']],['gems','Fähigkeiten',['Tab']],['tree','Talentbaum',['KeyT']],['craft','Werkbank',['KeyK']],['kodex','Kodex',['KeyJ']],['labor','Python-Labor',['KeyL']],['map','Weltkarte',['KeyM']],['pause','Pause / Menü',['KeyP']],
+  ['inv','Inventar & Charakter',['KeyI','Tab']],['tree','Talentbaum',['KeyT']],['craft','Werkbank',['KeyK']],['kodex','Kodex',['KeyJ']],['labor','Python-Labor',['KeyL']],['map','Weltkarte',['KeyM']],['pause','Pause / Menü',['KeyP']],
   ['lookL','Umsehen: links',['ArrowLeft']],['lookR','Umsehen: rechts',['ArrowRight']],['lookU','Umsehen: hoch',['ArrowUp']],['lookD','Umsehen: runter',['ArrowDown']]];
 const KDEF=Object.fromEntries(ACTS.map(a=>[a[0],a[2]])),ACTN=Object.fromEntries(ACTS.map(a=>[a[0],a[1]]));
+/* Das Fenster „Fähigkeiten“ gibt es nicht mehr: Seine selbst belegte Taste öffnet jetzt das Inventar. */
+if(M.keys&&M.keys.gems){const c=M.keys.gems.find(Boolean),v=M.keys.inv||KDEF.inv;if(c&&!v.includes(c))M.keys.inv=[v[0],c];delete M.keys.gems}
 const kb=a=>M.keys&&M.keys[a]||KDEF[a],/* Selbst belegte Tasten gehen vor, falls eine neue Standardtaste dazukommt */actOf=c=>{const a=ACTS.find(x=>M.keys&&M.keys[x[0]]&&M.keys[x[0]].includes(c))||ACTS.find(x=>kb(x[0]).includes(c));return a?a[0]:''};
 const KNAME={Space:'Leertaste',ShiftLeft:'Shift links',ShiftRight:'Shift rechts',ControlLeft:'Strg links',ControlRight:'Strg rechts',AltLeft:'Alt',AltRight:'Alt Gr',MetaLeft:'Win/Cmd',MetaRight:'Win/Cmd',Tab:'Tab',Enter:'Enter',Escape:'Esc',Backspace:'Rücktaste',CapsLock:'Feststelltaste',
   ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Mouse0:'Linksklick',Mouse1:'Mittelklick',Mouse2:'Rechtsklick',Mouse3:'Maus 4',Mouse4:'Maus 5',WheelUp:'Rad ↑',WheelDown:'Rad ↓',
@@ -159,7 +161,7 @@ $('impf').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f
 /* Preise im Kugelladen wachsen mit dem erreichten Akt, sonst wären sie später geschenkt */
 const shopC=s=>Math.round(s.c*(1+.5*C.maxArea)/10)*10;
 const SHOP=[{id:'reroll',c:40},{id:'aug',c:60},{id:'qual',c:90},{id:'map',c:100},{id:'sock',c:150},{id:'sup',n:'Zufälliger Verstärker',c:80},{id:'skill',n:'Zufällige Fähigkeit',d:'Bevorzugt eine, die du noch nicht hast',c:250}];
-function openChar(id){C=fixChar(M.chars[id]);for(const n of Object.values(ATLAS.N))n.extra=(C.atlas.extra||{})[n.id]||[];state='char';['menu','dead','pause','pick','gems','tree','craft','kodex','code','mapov'].forEach(i=>$(i).hidden=true);$('hud').hidden=true;$('char').hidden=false;clearLoot();
+function openChar(id){C=fixChar(M.chars[id]);for(const n of Object.values(ATLAS.N))n.extra=(C.atlas.extra||{})[n.id]||[];state='char';['menu','dead','pause','pick','tree','craft','kodex','code','mapov'].forEach(i=>$(i).hidden=true);$('hud').hidden=true;$('char').hidden=false;clearLoot();
   mapFrom='char';mapArm=false;msel={a:C.maxArea,z:C.zone};$('campmap').appendChild($('wmap'));
   if(hasT('einring')&&C.gear.ring2){/* Alte Stände: Aus „Zweiter Ring“ wurde „Ein Ring“ */gearFix();toast('Neu: Jeder hat jetzt zwei Ringplätze. Dein Talent heißt nun „Ein Ring“ und verdreifacht dafür die Werte eines Rings.','#f2c14e')}
   if(!scene.fog)buildWorld(0);renderChar()}
@@ -181,7 +183,7 @@ function renderChar(){
     $('focusSum').innerHTML='Themenbereiche: '+(fn?`<b>${esc(nm.slice(0,2).join(', '))}${nm.length>2?' und '+(nm.length-2)+' weitere':''}</b> <small>${fn} Fragen</small>`:'<b>alle</b> <small>je Akt einer · hier auswählen</small>')}
   $('goOn').innerHTML=`Weiterspielen: Akt ${C.maxArea+1} · ${esc(AREAS[C.maxArea].n)} · ${C.zone>=ZONES_PER_ACT?'Boss-Arena':'Gebiet '+(C.zone+1)}`;
   renderMap();
-  for(const [b,k] of [['gemsBtn','gems'],['treeBtn','tree'],['craftBtn','craft'],['laborBtn','labor']]){$(b).disabled=!unl(k);$(b).title='';$(b).innerHTML=esc(UNLN[k])+(unl(k)?'':' <small>🔒 '+lockTxt(k)+'</small>')}
+  for(const [b,k] of [['treeBtn','tree'],['craftBtn','craft'],['laborBtn','labor']]){$(b).disabled=!unl(k);$(b).title='';$(b).innerHTML=esc(UNLN[k])+(unl(k)?'':' <small>🔒 '+lockTxt(k)+'</small>')}
   renderTrader();
   $('shop').innerHTML=SHOP.filter(s=>s.id==='sup'||s.id==='skill'?unl('gems'):unl('craft')).map(s=>{const o=ORBS[s.id];return `<div><span><b>${esc(s.n||o.n)}</b>${o?' · '+esc(o.d)+' <span style="opacity:.7">(hast du: '+C.orbs[s.id]+')</span>':s.d?' · '+s.d:''}</span><button data-buy="${s.id}" ${C.gold<shopC(s)?'disabled title="Dir fehlen '+(shopC(s)-C.gold)+' Gold"':''}>${shopC(s)} Gold</button></div>`}).join('');
   $('shoph').hidden=!$('shop').children.length;
@@ -201,7 +203,7 @@ $('focusStufe').addEventListener('change',()=>{C.focus.st=+$('focusStufe').value
 $('easy').addEventListener('change',()=>{C.easy=$('easy').checked;save();renderChar()});
 $('kodexBtn').onclick=()=>openKodex('char');
 $('shop').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const s=SHOP.find(x=>x.id===b.dataset.buy);if(C.gold<shopC(s))return;C.gold-=shopC(s);
-  let msg;if(ORBS[s.id]){C.orbs[s.id]++;msg=ORBS[s.id].n+' gekauft. Anwenden in der Werkbank.'}else{const g=randGem(s.id==='skill'?1:0);C.inv.push(g);msg='Gekauft: '+gemName(g)+'. Im Fenster „Fähigkeiten“ einsetzen.'}
+  let msg;if(ORBS[s.id]){C.orbs[s.id]++;msg=ORBS[s.id].n+' gekauft. Anwenden in der Werkbank.'}else{const g=randGem(s.id==='skill'?1:0);newGem(g);msg='Gekauft: '+gemName(g)+'. Im Inventar einsetzen.'}
   save();renderChar();if(!$('inv').hidden){refreshP();renderInv()}$('shopm').textContent=msg});
 $('back').onclick=toMenu;
 /* Händler: feste Angebote (neu nach jedem Wächter), Rucksack anlegen oder verkaufen, Gems verkaufen */
@@ -228,14 +230,14 @@ function renderTrader(){const bk=Object.values(C.bossK||{}).reduce((s,n)=>s+n,0)
   $('trader').innerHTML=h}
 $('trader').addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt||bt.disabled)return;const k=bt.dataset.tr,i=+k.slice(2),S=C.stock;let msg='';
   if(k.startsWith('bi')){const x=S.items[i];C.gold-=buyP(x);S.items[i]=null;if(equipErr(x)||x.slot==='weapon'&&C.gear.weapon&&C.gear.weapon.wt!==x.wt){toBag(x);msg='Gekauft: '+x.name+' (liegt im Rucksack)'}else{equip(x);msg='Gekauft und angelegt: '+x.name}}
-  else if(k==='bs'){C.gold-=gemBuy({id:1});C.inv.push({id:S.skill,sup:[null]});msg='Gekauft: '+SKILLS[S.skill].n+'. Im Fenster „Fähigkeiten“ einsetzen.';S.skill=null}
-  else if(k==='bp'){C.gold-=gemBuy(S.sup);C.inv.push(S.sup);msg='Gekauft: '+gemName(S.sup);S.sup=null}
+  else if(k==='bs'){C.gold-=gemBuy({id:1});newGem({id:S.skill,sup:[null]});msg='Gekauft: '+SKILLS[S.skill].n+'. Im Inventar einsetzen.';S.skill=null}
+  else if(k==='bp'){C.gold-=gemBuy(S.sup);newGem(S.sup);msg='Gekauft: '+gemName(S.sup);S.sup=null}
   else if(k.startsWith('sc')){const s=SCR[i];C.gold-=s.c;C.scr.push(s.id);msg='Gekauft: Schriftrolle „'+s.n+'“. Im Python-Labor unter „Schriftrollen“ nachlesen.'}
   else if(k.startsWith('sg')){const g=C.inv.splice(i,1)[0];C.gold+=gemP(g);msg=gemName(g)+' verkauft: +'+gemP(g)+' Gold'}
   else if(k==='rr'){C.gold-=rrCost();const n=(S.rr||0)+1;restock();C.stock.rr=n;msg='Der Händler holt neue Ware hervor.'}
   else if(k==='bx'){C.gold-=BAGBUY[C.bagX||0];C.bagX=(C.bagX||0)+1;msg='Rucksack erweitert: jetzt '+bagMax()+' Plätze.'}
   save();renderChar();if(!$('inv').hidden){refreshP();renderInv()}$('shopm').textContent=msg});
-$('gemsBtn').onclick=()=>openGems('char');$('invBtn').onclick=()=>openInv('char');$('shopBtn').onclick=()=>openInv('char','shop');
+$('invBtn').onclick=()=>openInv('char');$('shopBtn').onclick=()=>openInv('char','shop');
 $('treeBtn').onclick=()=>openTree('char');
 $('craftBtn').onclick=()=>openCraft('char');
 
@@ -597,48 +599,56 @@ function renderBar(){
     C.act.map((g,i)=>one('skq'+i,ks('act'+i),g,0,0)).join('')+
     `<div class="sk" id="skf"><svg viewBox="0 0 30 30" width="28"><rect x="12" y="3" width="6" height="7" fill="#c9b89a"/><circle cx="15" cy="18" r="9" fill="#e0453a"/></svg><div class="cd"></div><b>${esc(ks('flask'))}</b><em></em></div>`;$('skf').title='Heiltrank · Taste '+kn('flask')}
 
-/* ---------- Gem-Fenster ---------- */
-let sel=null,gemsFrom='play';
+/* ---------- Fähigkeiten und Verstärker: Plätze im Inventar ----------
+   Ein Platz heißt w: 'auto:0' oder 'act:2' ist eine Fähigkeit, 'auto:0:1' die Fassung 1 darin. */
 function locked_(k){if(unl(k))return false;toast(UNLN[k]+' gibt es '+lockTxt(k)+'.','#c9a8ff');return true}
-function openGems(from){$('banner').style.opacity=0;if(from==='play'&&state!=='play'&&state!=='pause')return;if(locked_('gems'))return;gemsFrom=from;sel=null;$('gmsg').textContent='Klicke eine Fähigkeit oder einen Verstärker im Vorrat und dann einen Platz oder eine Fassung. Klick auf etwas Eingesetztes legt es zurück in den Vorrat. Neue Fassungen gibt es in der Werkbank mit der Fassungskugel.';
-  if(from!=='char'){state='gems';document.exitPointerLock?.()}['char','pause','tree','craft'].forEach(i=>$(i).hidden=true);$('gems').hidden=false;renderGems()}
-function closeGems(){$('gems').hidden=true;save();if(gemsFrom==='char'){renderChar();$('char').hidden=false}else{applyGems();state='play';tryLock()}}
-$('gclose').onclick=closeGems;
-function supHtml(s){const S=SUPS[s];return `<span class="plus">${esc(S.p)}</span> · <span class="minus">${esc(S.m)}</span>${S.tag?' · passt zu: '+S.tag.split('|').map(t=>TAGN[t]).join(' oder '):''}`}
-function renderGems(){
-  const slot=(type,i)=>{const g=C[type][i],w=type+':'+i,key=type==='auto'?'Auto '+(i+1):esc(kn('act'+i));
-    if(type==='auto'&&C.lvl<AUTO_UNLOCK[i])return `<div class="slot lockd"><button class="gemb" disabled><b>${key}</b>ab Stufe ${AUTO_UNLOCK[i]}</button></div>`;
-    if(!g)return `<div class="slot"><button class="gemb" data-slot="${w}"><b>${key}</b><span style="opacity:.6">leer</span></button></div>`;
-    const sk=SKILLS[g.id],wl=g.wpn&&C.gear.weapon?' <small style="opacity:.75">(Waffe: '+esc(itype(C.gear.weapon))+')</small>':'';
-    return `<div class="slot" style="border-color:${sk.col}60"><button class="gemb" data-slot="${w}"><b style="background:${sk.col}40">${key}</b>${esc(sk.n)}${wl}</button>
-      <p>${esc(sk.d)}${sk.minus?' <span class="minus">'+esc(sk.minus)+'</span>':''}</p>
-      <div class="socks">${g.sup.map((s,j)=>`<button class="sock${s?' on':''}" data-sock="${w}:${j}" title="${s?esc(SUPS[s].p+' / '+SUPS[s].m):''}">${s?esc(SUPS[s].n):'leere Fassung'}</button>`).join('')}
-</div></div>`};
-  $('gauto').innerHTML=[0,1,2,3].map(i=>slot('auto',i)).join('');
-  $('gact').innerHTML=[0,1,2,3].map(i=>slot('act',i)).join('');
-  $('ginv').innerHTML=C.inv.length?C.inv.map((g,i)=>g.s?`<button class="inv sp4${sel===i?' sel':''}" data-inv="${i}"><h4>${esc(SUPS[g.s].n)}</h4>Verstärker · ${supHtml(g.s)}</button>`
-    :`<button class="inv sk4${sel===i?' sel':''}" data-inv="${i}"><h4 style="color:${SKILLS[g.id].col}">${esc(SKILLS[g.id].n)}</h4>${SKILLS[g.id].auto?'Auto-Attacke':'Aktiver Skill'} · ${esc(SKILLS[g.id].d)}${SKILLS[g.id].minus?' <span class="minus">'+esc(SKILLS[g.id].minus)+'</span>':''} · ${g.sup.length} Fassung${g.sup.length>1?'en':''}</button>`).join('')
-    :'<p style="opacity:.7">Leer. Fähigkeiten und Verstärker gibt es aus Schreinen, von Wächtern, seltenen Gegnern und beim Händler.</p>';
-  const ws=(C.bag||[]).map((x,i)=>[x,i]).filter(([x])=>x.slot==='weapon'||x.slot==='off'),cw=C.gear.weapon,co=C.gear.off;
-  $('gweap').innerHTML='<p>Hauptwaffe: '+(cw?`<b style="color:${RC[cw.rar]}">${esc(cw.name)}</b> (${esc(itype(cw))} · ${esc(SKILLS[WPN[cw.wt].sk].n)})`:'keine')+(co?` · Nebenhand: <b style="color:${RC[co.rar]}">${esc(co.name)}</b> (${esc(itype(co))})`:'')+'</p>'+
-    (ws.length?ws.map(([x,i])=>`<button class="inv" data-weq="${i}"><h4 style="color:${RC[x.rar]}">${esc(x.name)}</h4>${esc(itype(x))}${x.slot==='weapon'?' · Auto-Attacke: '+esc(SKILLS[WPN[x.wt].sk].n):''} · ${esc(idesc(x))}</button>`).join(''):'<p style="opacity:.7">Keine weiteren Waffen im Rucksack.</p>')
-}
-$('gems').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const msg=t=>$('gmsg').textContent=t;const it=sel!==null?C.inv[sel]:null;
-  if(b.dataset.inv!==undefined){const i=+b.dataset.inv;sel=sel===i?null:i;msg(sel===null?'':C.inv[sel].s?'Jetzt eine Fassung einer passenden Fähigkeit anklicken.':'Jetzt einen '+(SKILLS[C.inv[sel].id].auto?'Auto-Platz':'aktiven Platz')+' anklicken.')}
-  else if(b.dataset.weq!==undefined)msg(bagEquip(+b.dataset.weq))
-  else if(b.dataset.slot){const [type,i]=b.dataset.slot.split(':');const cur=C[type][i];
-    if(cur&&cur.wpn&&!(it&&it.s))msg('Dieser Platz gehört deiner Waffe. Wechsle die Waffe, um die erste Auto-Attacke zu ändern. Verstärker kannst du einsetzen.');
-    else if(it&&it.s)msg('Verstärker kommen in eine Fassung, nicht auf einen Platz.');
-    else if(it){if(!!SKILLS[it.id].auto!==(type==='auto'))return msg(SKILLS[it.id].auto?'Das ist eine Auto-Attacke. Sie gehört auf einen Auto-Platz.':'Das ist ein aktiver Skill. Er gehört auf Q, E, R oder Rechtsklick.');
-      C[type][i]=it;C.inv.splice(sel,1);if(cur)C.inv.push(cur);sel=null;msg(SKILLS[it.id].n+' eingesetzt.')}
-    else if(cur){C.inv.push(cur);C[type][i]=null;msg(SKILLS[cur.id].n+' liegt wieder im Vorrat.')}}
-  else if(b.dataset.sock){const [type,i,j]=b.dataset.sock.split(':');const g=C[type][i],cur=g.sup[j];
-    if(it&&it.id)msg('Fähigkeiten kommen auf einen Platz, nicht in eine Fassung.');
-    else if(it){if(!fits(it.s,g.id))return msg(fitWhy(it.s,g.id));
-      if(g.sup.includes(it.s)&&cur!==it.s)return msg('Dieser Verstärker steckt schon in '+SKILLS[g.id].n+'.');
-      g.sup[j]=it.s;C.inv.splice(sel,1);if(cur)C.inv.push({s:cur});sel=null;msg(SUPS[it.s].n+' verstärkt jetzt '+SKILLS[g.id].n+'.')}
-    else if(cur){C.inv.push({s:cur});g.sup[j]=null;msg(SUPS[cur].n+' liegt wieder im Vorrat.')}}
-  save();renderGems()});
+const SUPI={multi:'🔱',brut:'💪',haste:'⏩',area:'⭕',pierce:'📌',fork:'🔗',burn:'🧨',chill:'🥶',leech:'🧛',echo:'🔁',konz:'🔍',salve:'🎆',eiskern:'💎',nachgl:'🕯️',wdh:'♻️',bohr:'🔩',hilfe:'💊',luck:'🍀'};
+const GSL=['auto','act'].flatMap(t=>[0,1,2,3].map(i=>t+':'+i)),gKey=w=>{const [t,i]=w.split(':');return t==='auto'?'Auto '+(+i+1):kn('act'+i)};
+const gemAt=w=>{const [t,i,j]=w.split(':'),g=C[t][i];return j===undefined?g:g&&g.sup[j]?{s:g.sup[j]}:null};
+const gemSet=(w,g)=>{const [t,i,j]=w.split(':');if(j===undefined)C[t][i]=g;else C[t][i].sup[j]=g?g.s:null};
+const gemSocks=()=>GSL.flatMap(w=>{const g=gemAt(w);return g?g.sup.map((s,j)=>w+':'+j):[]});
+/* Warum g nicht an den Platz w passt ('' = passt) */
+function gemErr(g,w){const [t,i,j]=w.split(':'),cur=C[t][i];if(!unl('gems'))return 'Fähigkeiten wechseln kannst du '+lockTxt('gems')+'.';
+  if(t==='auto'&&C.lvl<AUTO_UNLOCK[i])return 'Dieser Platz wird ab Stufe '+AUTO_UNLOCK[i]+' frei.';
+  if(j===undefined)return g.s?'Verstärker kommen in die kleinen runden Fassungen unter einer Fähigkeit.':cur&&cur.wpn?'Dieser Platz gehört deiner Waffe. Mit einer anderen Waffe ändert sich auch der Angriff.'
+    :!!SKILLS[g.id].auto===(t==='auto')?'':SKILLS[g.id].auto?SKILLS[g.id].n+' greift von selbst an und gehört auf einen Auto-Platz.':SKILLS[g.id].n+' löst du per Taste aus. Die Fähigkeit gehört auf '+[0,1,2,3].map(n=>kn('act'+n)).join(', ')+'.';
+  if(!g.s)return 'Fähigkeiten kommen auf die großen Plätze, nicht in eine Fassung.';
+  return fitWhy(g.s,cur.id)||(cur.sup[j]!==g.s&&cur.sup.includes(g.s)?SUPS[g.s].n+' steckt schon in '+SKILLS[cur.id].n+'.':'')}
+const gemSay=(g,w)=>g.s?SUPS[g.s].n+' verstärkt jetzt '+SKILLS[gemAt(w.split(':').slice(0,2).join(':')).id].n+'.':SKILLS[g.id].n+' liegt jetzt auf '+gKey(w)+'.';
+const gemOk=(w,m)=>{invSel=w?{w}:null;invFilter='';invMsg=m;if(P)refreshP();save();return true},gemNo=m=>{invMsg=m;return false};
+/* Aus dem Vorrat auf einen Platz. Was dort lag, kommt in den Vorrat. */
+function gemPut(n,w){const g=C.inv[n],er=gemErr(g,w);if(er)return gemNo(er);const old=gemAt(w);delete g.nw;C.inv.splice(n,1);gemSet(w,g);if(old)C.inv.push(old);return gemOk(w,gemSay(g,w))}
+function gemTake(w){const g=gemAt(w);if(!g)return false;if(!unl('gems'))return gemNo(gemErr(g,w));if(g.wpn)return gemNo(gemErr({id:'arcane'},w));gemSet(w,null);C.inv.push(g);return gemOk(null,(g.s?SUPS[g.s]:SKILLS[g.id]).n+' liegt wieder im Vorrat.')}
+/* Von Platz zu Platz. Passt das andere Teil auf den ersten Platz, tauschen beide. */
+function gemMove(a,b){const g=gemAt(a),o=gemAt(b);if(!g||a===b)return false;if(g.wpn)return gemNo(gemErr({id:'arcane'},a));
+  if(!g.s){const er=gemErr(g,b);if(er)return gemNo(er);gemSet(b,g);gemSet(a,o);return gemOk(b,gemSay(g,b))}
+  gemSet(a,null);const er=gemErr(g,b);if(er){gemSet(a,g);return gemNo(er)}gemSet(b,g);if(o){if(gemErr(o,a))C.inv.push(o);else gemSet(a,o)}return gemOk(b,gemSay(g,b))}
+/* Doppelklick, Rechtsklick und „Einsetzen“: nimmt den ersten freien Platz, der passt */
+function gemAuto(n){const g=C.inv[n],all=(g.s?gemSocks():GSL).filter(w=>!gemErr(g,w)),free=all.find(w=>!gemAt(w));if(free)return gemPut(n,free);invSel={gem:n};
+  return gemNo(!unl('gems')?gemErr(g,'act:0'):all.length?'Kein passender Platz ist frei. Klick auf einen leuchtenden Platz, um zu tauschen.':'Passt zu keiner Fähigkeit, die du gerade benutzt.')}
+function gemHtml(g){const vl=t=>'<div class="vl">'+t+'</div>';if(g.s){const S=SUPS[g.s],f=GSL.map(gemAt).filter(x=>x&&fits(g.s,x.id)).map(x=>SKILLS[x.id].n);
+    return `<b class="tn" style="color:#8ab0e8">${esc(S.n)}</b><i>Verstärker${S.tag?' · passt zu: '+S.tag.split('|').map(t=>TAGN[t]).join(' oder '):' · passt zu allen'}</i><div class="up">${esc(S.p)}</div><div class="down">${esc(S.m)}</div>`+vl(f.length?'Passt bei dir zu: '+esc([...new Set(f)].join(', ')):'Passt zu keiner Fähigkeit, die du gerade benutzt.')}
+  const K=SKILLS[g.id],on=g.sup.filter(Boolean),fr=g.sup.length-on.length;
+  return `<b class="tn" style="color:${K.col}">${esc(K.n)}</b><i>${K.auto?'Auto-Attacke · greift von selbst an':'Aktive Fähigkeit · löst du per Taste aus'}</i><div>${esc(K.d)}</div>${K.minus?`<div class="ux">⚠ ${esc(K.minus)}</div>`:''}`+
+    on.map(s=>`<div class="af">${SUPI[s]} ${esc(SUPS[s].n)}: ${esc(SUPS[s].p)} <span class="down">(${esc(SUPS[s].m)})</span></div>`).join('')+vl(fr?fr+(fr>1?' freie Fassungen':' freie Fassung')+' für Verstärker':'Alle Fassungen belegt. Mehr gibt es mit der Fassungskugel.')}
+const gemIco=g=>g.s?SUPI[g.s]:SKIC[g.id]||SKILLS[g.id].ab;
+/* Links die Plätze, rechts der Vorrat. Ist etwas ausgewählt, leuchten die passenden Plätze oder die passenden Teile im Vorrat. */
+function renderGems(){const on=invSel&&invSel.gem!==undefined?C.inv[invSel.gem]:null,at=invSel&&invSel.w,mark=w=>(on?gemErr(on,w)?' dim':' tgt':'')+(at===w?' sel':'');
+  const slot=w=>{const [t,i]=w.split(':'),g=C[t][i],lk=t==='auto'&&C.lvl<AUTO_UNLOCK[i],k=`<b>${t==='auto'?'Auto':esc(ks('act'+i))}</b>`;
+    if(lk)return `<div class="gs"><button class="it empty" disabled title="Wird ab Stufe ${AUTO_UNLOCK[i]} frei"><span>🔒</span><b>St. ${AUTO_UNLOCK[i]}</b></button></div>`;
+    return `<div class="gs"><button class="it${g?'':' empty'}${mark(w)}" data-w="${w}" ${g?`style="border-color:${SKILLS[g.id].col}"`:''} aria-label="${esc(gKey(w))}: ${g?esc(SKILLS[g.id].n):'leer'}"><span ${g?`style="color:${SKILLS[g.id].col}"`:''}>${g?gemIco(g):''}</span>${k}</button><div>`+
+      (g?g.sup.map((s,j)=>`<button class="so${s?' on':''}${mark(w+':'+j)}" data-w="${w}:${j}" aria-label="${esc(SKILLS[g.id].n)}, Fassung ${j+1}: ${s?esc(SUPS[s].n):'leer'}">${s?SUPI[s]:''}</button>`).join(''):'')+'</div></div>'};
+  $('igems').innerHTML=`<div><h4>Greift von selbst an</h4><div class="gr">${GSL.slice(0,4).map(slot).join('')}</div></div><div><h4>Auf Tastendruck</h4><div class="gr">${GSL.slice(4).map(slot).join('')}</div></div>`;
+  const seen={};C.inv.forEach((g,i)=>{const k=g.s||'#'+i;(seen[k]=seen[k]||{g,i:[],nw:0}).i.push(i);if(g.nw)seen[k].nw=1});const L=Object.values(seen).sort((a,b)=>!!a.g.s-!!b.g.s);
+  $('istashn').textContent=C.inv.length||'';
+  $('istash').innerHTML=L.length?L.map(({g,i,nw})=>`<button class="it ${g.s?'sup':'skl'}${on&&i.includes(invSel.gem)?' sel':''}${at&&gemErr(g,at)?' dim':''}" data-gem="${i[0]}" ${g.s?'':`style="border-color:${SKILLS[g.id].col}"`} aria-label="${esc(gemName(g))}"><span ${g.s?'':`style="color:${SKILLS[g.id].col}"`}>${gemIco(g)}</span>${nw?'<em class="nw">Neu</em>':''}${i.length>1?`<em class="st">${i.length}</em>`:''}</button>`).join('')
+    :`<p class="hintp">Noch leer. ${unl('gems')?'Neue gibt es von Schreinen, Wächtern, seltenen Gegnern und beim Händler.':'Neue Fähigkeiten gibt es '+esc(lockTxt('gems'))+'.'}</p>`}
+/* Detailfeld für die Auswahl, null wenn nichts davon ausgewählt ist */
+function gemDet(){if(!invSel)return null;const row=(b,h)=>`<div class="row" style="justify-content:flex-start">${b}</div><div class="tt">${h}</div>`;
+  if(invSel.gem!==undefined){const g=C.inv[invSel.gem];return g?row('<button class="mini" data-ia="gput">Einsetzen</button>'+(invFrom==='char'?`<button class="mini ghost" data-ia="gsell">Verkaufen: ${gemP(g)} Gold</button>`:''),gemHtml(g)):null}
+  if(!invSel.w)return null;const w=invSel.w,g=gemAt(w),so=w.split(':').length>2;
+  if(!g)return `<p class="hintp">${so?'Leere Fassung':'Freier Platz ('+esc(gKey(w))+')'}. Im Vorrat ist hervorgehoben, was hier passt.</p>`;
+  return row(g.wpn?'<span style="opacity:.7;font-size:14px">Dieser Angriff kommt von deiner Waffe.</span>':`<button class="mini ghost" data-ia="goff">${so?'Herausnehmen':'Ablegen'}</button>`,gemHtml(g))}
 
 /* ================= Gebiete & Lauf ================= */
 function clearArea(){
@@ -697,16 +707,16 @@ function startArea(ai,short,node,zi){
   if(!node&&!short&&C.actS&&C.actS.a===ai)for(const k of STATK)run[k]=C.actS[k]||0;
   if(old&&old.cid===C.id&&!old.atlas&&!node){run.seenQ=old.seenQ;run.wrong=old.wrong.slice(-6)}
   if(node){run.atlas=node;run.ev=ATEV[node.ev]||{};run.mods=node.mods.concat(node.extra||[]);run.atlasK=1+.35*node.r;run.lootK=1+.15*node.r+run.mods.reduce((a,m)=>a+AMOD[m].l,0);run.map=0}C.mapLvl[ai]=0;save();DASH.t=0;FL.t=0;
-  ['menu','char','dead','pause','pick','gems','tree','craft','mapov'].forEach(i=>$(i).hidden=true);$('hud').hidden=false;clearLoot();
+  ['menu','char','dead','pause','pick','tree','craft','mapov'].forEach(i=>$(i).hidden=true);$('hud').hidden=false;clearLoot();
   enterArea(ai,node?0:zi!==undefined?zi:short?0:ai===C.maxArea?C.zone:0);state='play';tryLock()}
 const INTRO={
   start:['Willkommen im Aschenhain','{fwd}{left}{back}{right}: laufen. Maus: schauen. Du greifst von selbst an.\n\nFolge dem blauen Lichtstrahl zum Wissensschrein und beantworte die Frage. Sind alle Schreine eines Gebiets gereinigt, erscheint am Ende der Wächter. Hinter ihm öffnet sich das Portal ins nächste Gebiet.\n\nJeder Akt hat fünf kleine Gebiete und am Schluss einen Boss. Die Tasten für Spezialangriff ({act0}), Ausweichen ({dash}) und Heiltrank ({flask}) siehst du unten. Alle Tasten kannst du im Pause-Menü unter „Tastenbelegung“ ändern.'],
-  gems:['Neu: Fähigkeiten (Taste {gems})','Auto-Fähigkeiten feuern von selbst, aktive Fähigkeiten löst du mit {act0}, {act1}, {act2} oder {act3} aus.\n\nEin Verstärker ist ein Zusatz, der eine Fähigkeit verändert (zum Beispiel mehr Geschosse). Jede Fähigkeit hat dafür freie Steckplätze, die „Fassungen“.\n\nAlles, was du gefunden hast, liegt im Vorrat bereit. Jeder Akt-Boss lässt dich eine neue Fähigkeit oder einen Verstärker wählen.'],
+  gems:['Neu: Fähigkeiten (Taste {inv})','Auto-Fähigkeiten feuern von selbst, aktive Fähigkeiten löst du mit {act0}, {act1}, {act2} oder {act3} aus.\n\nEin Verstärker ist ein Zusatz, der eine Fähigkeit verändert (zum Beispiel mehr Geschosse). Jede Fähigkeit hat dafür freie Steckplätze, die „Fassungen“.\n\nBeides liegt im Inventar: links deine Plätze, rechts dein Vorrat. Zieh ein Symbol auf einen leuchtenden Platz oder klick doppelt darauf. Jeder Akt-Boss lässt dich eine neue Fähigkeit oder einen Verstärker wählen.'],
   tree:['Neu: Talentbaum (Taste {tree})','Jede Stufe bringt einen Talentpunkt. Dafür wählst du eins von fünf Talenten: Nahkampf, Geschosse, Magie, Verteidigung oder eins, das allen hilft. 💡 zeigt dir, was gut zu deinen Fähigkeiten passt.\n\nDas gewählte Talent rastet ein. Später kannst du es gegen Gold wechseln.'],
   labor:['Neu: Python-Labor (Taste {labor})','Deine erste Schriftrolle! Im Python-Labor programmierst du dein Spiel selbst, zum Beispiel einen Beutefilter oder einen Begleiter-Golem. Jede Schriftrolle schaltet ein neues Python-Werkzeug frei und erklärt es. Was noch gesperrt ist, kann dein Code noch nicht benutzen.'],
   craft:['Neu: Werkbank (Taste {craft})','Kugeln verändern Ausrüstung, Fähigkeiten und Karten. Bevor eine Kugel wirkt, beantwortest du eine Frage. Ist die Antwort falsch, ist die Kugel verbraucht.']};
 const ktxt=s=>s.replace(/\{(\w+)\}/g,(m,a)=>KDEF[a]?kn(a):m);
-function intro(k){if(C.seen[k]||XMAS&&k!=='start')return;C.seen[k]=1;save();const [t,d]=INTRO[k].map(ktxt),open={gems:()=>openGems('play'),tree:()=>openTree('play'),craft:()=>openCraft('play'),labor:()=>openLabor('play')}[k];
+function intro(k){if(C.seen[k]||XMAS&&k!=='start')return;C.seen[k]=1;save();const [t,d]=INTRO[k].map(ktxt),open={gems:()=>openInv('play'),tree:()=>openTree('play'),craft:()=>openCraft('play'),labor:()=>openLabor('play')}[k];
   openPick(t,d,open?[{n:'Jetzt ansehen',r:2,f:()=>{closePick();open()}},{n:'Später',f:closePick}]:[{n:'Los geht’s',r:2,f:closePick}])}
 function enterArea(ai,zi=0){if(buddy){rmMate(buddy);buddy=null}mins.forEach(rmMate);mins=[];
   if(run.start!==ai)run.map=0;clearArea();A=ai;Z=zi;if(keepP()){if(run.statA!==undefined&&run.statA!==ai)for(const k of STATK)run[k]=0;run.statA=ai}bossHint=null;const ar=isArena(),dm=run.atlas?[28,50]:ar?[26,26]:ZDIM[Z%ZDIM.length];
@@ -1017,8 +1027,8 @@ function itemHtml(it,cmp){const q=1+.1*(it.q||0),ln=(k,v)=>esc(affTxt(k,rnd(k,v*
 let invFrom='play',invSel=null,invFilter='',invTab='char',invMsg='';
 function openInv(from,tab){if(from==='play'&&state!=='play'&&state!=='pause')return;invFrom=from;invTab=tab||'char';invSel=null;invFilter='';invMsg='';C.bag=C.bag||[];
   if(from==='char'){buildP();if(invTab==='shop')renderTrader()}else{state='inv';document.exitPointerLock?.()}
-  ['char','pause','gems','tree','craft'].forEach(i=>$(i).hidden=true);$('inv').hidden=false;renderInv()}
-function closeInv(){for(const x of C.bag||[])delete x.nw;$('inv').hidden=true;$('itip').hidden=true;save();if(invFrom==='char'){renderChar();$('char').hidden=false}else{refreshP();state='play';tryLock()}}
+  ['char','pause','tree','craft'].forEach(i=>$(i).hidden=true);$('inv').hidden=false;renderInv()}
+function closeInv(){for(const x of [...(C.bag||[]),...C.inv])delete x.nw;$('inv').hidden=true;$('itip').hidden=true;save();if(invFrom==='char'){renderChar();$('char').hidden=false}else{refreshP();state='play';tryLock()}}
 function statRows(){const G=P.G,pc=v=>(v<0?'−':'+')+Math.abs(Math.round(v*100))+' %',rt=RT.auto[0],n1=v=>String(Math.round(v*10)/10).replace('.',','),typ={fire:'Feuerschaden',cold:'Kälteschaden',chain:'Blitz- und Kettenschaden',melee:'Nahkampfschaden',proj:'Geschossschaden',area:'Flächenschaden',dot:'Schaden über Zeit'};
   const at=[['Schaden für alles',pc(DM()*(1+P.inc.all)-1)],...Object.entries(typ).map(([t,n])=>[n,(P.inc[t]||0)+(G['d'+t]||0)/100]).filter(x=>x[1]).map(([n,v])=>[n,pc(v)]),
     ['Angriffstempo',pc(AS()-1)],...(rt?[[rt.sk.n,n1(rt.m.rate*AS()/rt.sk.cd)+' pro Sekunde']]:[]),['Krit-Chance',Math.round((P.crit+G.crit/100)*100)+' %'],['Krit-Schaden','×'+n1(2+G.critd/100)],['Abklingzeit',pc(CDR()-1)],['Wirkungsbereich',pc(AR()-1)]];
@@ -1028,26 +1038,30 @@ function statRows(){const G=P.G,pc=v=>(v<0?'−':'+')+Math.abs(Math.round(v*100)
   const so=[['Lauftempo',pc(P.spd*(1+G.spd/100)/6.5-1)],['Gold',C.gold],['Kills gesamt',C.kills||0],['Tode',C.deaths],['Fortschritt','Akt '+(C.maxArea+1)+' · '+(C.zone>=ZONES_PER_ACT?'Boss-Arena':'Gebiet '+(C.zone+1))]];
   return {Angriff:at,Verteidigung:df,Sonstiges:so}}
 function renderInv(){const lager=invFrom==='char',bag=C.bag,need=nextXp(C.lvl),tp=treePts()+ascPts();
-  $('itabs').innerHTML=[['char','Charakter'],...(lager?[['shop','Händler']]:[])].map(([k,n])=>`<button class="mini tab${invTab===k?' on':''}" data-itab="${k}">${n}</button>`).join('')+(unl('craft')?'<button class="mini ghost" data-itab="craft">Werkbank</button>':'');
+  $('itabs').innerHTML=[['char','Ausrüstung und Fähigkeiten'],...(lager?[['shop','Händler']]:[])].map(([k,n])=>`<button class="mini tab${invTab===k?' on':''}" data-itab="${k}">${n}</button>`).join('')+(unl('craft')?'<button class="mini ghost" data-itab="craft">Werkbank</button>':'');
   $('igold').innerHTML=`<b>${C.gold}</b> Gold`;$('ichar').hidden=invTab!=='char';$('ishop').hidden=invTab!=='shop';
-  if(invTab==='char'){$('ihead').innerHTML=`<b>${esc(C.name)}</b> · ${esc(CLS[C.cls]?CLS[C.cls].n:'')} · Stufe ${C.lvl}<div class="xpb" title="Erfahrung: ${Math.floor(C.xp)} von ${need}"><i style="width:${clamp(C.xp/need*100,0,100)}%"></i><span>EP ${Math.floor(C.xp)} / ${need}</span></div>`+(tp?`<div class="warn">${tp} freie Punkte im Talentbaum (${esc(kn('tree'))})</div>`:'');
-    $('idoll').innerHTML='<div class="fig" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>'+SLOTORD.filter(s=>s!=='ring2'||!hasT('einring')).map(s=>{const it=C.gear[s],on=invSel&&invSel.gear===s;
-      return `<button class="it ds-${s} ${it?'r'+it.rar:'empty'}${on?' sel':''}${invFilter===s?' flt':''}" data-gear="${s}" aria-label="${slotN(s)}: ${it?esc(it.name):'leer'}">${ico(it?icoKey(it):s==='weapon'?'schwert':s==='off'?'schild':s,it?RC[it.rar]:'#5a5068',it?'#b9aecb':'#4a4058')}<small>${s==='ring2'?'2. Ring':s==='ring'&&hasT('einring')?'Ring ×3':SLOTS[s][0]}</small></button>`}).join('');
+  if(invTab==='char'){$('ihead').innerHTML=`<b>${esc(C.name)}</b> · ${esc(CLS[C.cls]?CLS[C.cls].n:'')} · Stufe ${C.lvl}${lager?'':' · <b class="gt">'+C.gold+' Gold</b>'}<div class="xpb" title="Erfahrung: ${Math.floor(C.xp)} von ${need}"><i style="width:${clamp(C.xp/need*100,0,100)}%"></i><span>EP ${Math.floor(C.xp)} / ${need}</span></div>`+(tp?`<div class="warn">${tp} freie Punkte im Talentbaum (${esc(kn('tree'))})</div>`:'');
+    $('idoll').innerHTML='<div class="fig" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>'+SLOTORD.filter(s=>s!=='ring2'||!hasT('einring')).map(s=>{const it=C.gear[s],on=invSel&&invSel.gear===s,bs=invSel&&invSel.bag!==undefined&&bag[invSel.bag];
+      return `<button class="it ds-${s} ${it?'r'+it.rar:'empty'}${on?' sel':''}${invFilter===s?' flt':''}${bs&&bs.slot===s.replace('ring2','ring')&&!equipErr(bs)?' tgt':''}" data-gear="${s}" aria-label="${slotN(s)}: ${it?esc(it.name):'leer'}">${ico(it?icoKey(it):s==='weapon'?'schwert':s==='off'?'schild':s,it?RC[it.rar]:'#5a5068',it?'#b9aecb':'#4a4058')}<small>${s==='ring2'?'2. Ring':s==='ring'&&hasT('einring')?'Ring ×3':SLOTS[s][0]}</small></button>`}).join('');
     $('istats').innerHTML=Object.entries(statRows()).map(([g,rows])=>`<div class="sg"><h4>${g}</h4>${rows.map(([n,v])=>`<div><span>${esc(n)}</span><b>${esc(String(v))}</b></div>`).join('')}</div>`).join('')}
+  renderGems();
   $('ibagn').textContent=bag.length+' / '+bagMax()+(invFilter?' · Filter: '+slotN(invFilter):'');
   $('ibag').innerHTML=[...Array(Math.max(bagMax(),bag.length)).keys()].map(i=>{const it=bag[i];if(!it)return '<div class="it empty"></div>';
     return `<button class="it r${it.rar}${invSel&&invSel.bag===i?' sel':''}${invFilter&&it.slot!==invFilter.replace('ring2','ring')?' dim':''}" data-bag="${i}" aria-label="${esc(it.name)}">${ico(icoKey(it),RC[it.rar])}${it.nw?'<em class="nw">Neu</em>':''}${it.mk?'<em class="mk">★</em>':''}${fitsGear(it)&&score(it)>score(curOf(it))?'<em class="upg">▲</em>':''}</button>`}).join('');
   $('icur').innerHTML=Object.entries(ORBS).map(([k,o])=>`<button class="it cur" data-orb="${k}" aria-label="${esc(o.n)}: ${C.orbs[k]}"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4" fill="${o.col}"/><circle cx="4.6" cy="4.6" r="1.3" fill="#fff" opacity=".6"/></svg><em class="st">${C.orbs[k]}</em></button>`).join('')+
     `<button class="it cur" data-orb="stones" aria-label="Wissenssteine: ${C.stones.length}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1 10 6 6 11 2 6Z" fill="#3fe0b0"/></svg><em class="st">${C.stones.length}</em></button>`;
   const sel=invSel&&(invSel.bag!==undefined?bag[invSel.bag]:C.gear[invSel.gear]);
-  if(sel){const inBag=invSel.bag!==undefined,er=inBag?equipErr(sel):'';
+  const gd=gemDet();if(gd)$('idet').innerHTML=gd;
+  else if(sel){const inBag=invSel.bag!==undefined,er=inBag?equipErr(sel):'';
     $('idet').innerHTML='<div class="row" style="justify-content:flex-start">'+(inBag?`<button class="mini" data-ia="eq" ${er?'disabled title="'+esc(er)+'"':''}>Anlegen</button>`+(lager?`<button class="mini" data-ia="sell">Verkaufen: ${sellP(sel)} Gold</button>`:'')+`<button class="mini ghost" data-ia="scrap" title="Geht überall, bringt aber nur die Hälfte des Verkaufswerts">Zerlegen: ${Math.round(sellP(sel)/2)} Gold</button><button class="mini ghost" data-ia="mark">${sel.mk?'Markierung entfernen':'★ Markieren'}</button>`
       :sel.slot!=='weapon'||hasT('hand')?'<button class="mini ghost" data-ia="off">Ablegen</button>':'<span style="opacity:.7;font-size:14px">Eine Waffe brauchst du immer. Tausche sie gegen eine andere aus dem Rucksack.</span>')+'</div><div class="tt">'+itemHtml(sel,inBag)+'</div>'}
-  else $('idet').innerHTML=invSel&&invSel.gear?`<p class="hintp">${slotN(invSel.gear)}: leer. Im Rucksack sind passende Gegenstände hervorgehoben.</p>`:'<p class="hintp">Klick oder Tipp: auswählen und vergleichen. Doppelklick oder Rechtsklick: anlegen. Ein Klick auf einen Platz der Figur filtert den Rucksack. ★ markierte Gegenstände werden nie automatisch eingeschmolzen.</p>';
+  else $('idet').innerHTML=invSel&&invSel.gear?`<p class="hintp">${slotN(invSel.gear)}: leer. Im Rucksack sind passende Gegenstände hervorgehoben.</p>`:'<p class="hintp">Zieh Ausrüstung, Fähigkeiten und Verstärker auf ihren Platz. Oder: Doppelklick legt an, ein einfacher Klick zeigt Details und passende Plätze. Mit ★ markierte Gegenstände werden nie automatisch eingeschmolzen.</p>';
   {const xs=bag.filter(x=>!x.mk&&!x.uid),sb=$('isellall');sb.hidden=!lager||!xs.length;if(sb.hidden)sellArm=false;sb.classList.toggle('arm',sellArm);
     sb.textContent=sellArm?'Wirklich '+xs.length+(xs.length===1?' Teil':' Teile')+' für '+xs.reduce((s,x)=>s+sellP(x),0)+' Gold verkaufen?':'Alles ohne ★ verkaufen';sb.title='★ markierte und einzigartige Gegenstände bleiben im Rucksack.'}
   $('iauto').checked=!!C.autoScrap;$('imsg').textContent=invMsg}
-function invAct(a){const i=invSel&&invSel.bag,x=i!==undefined?C.bag[i]:null;invMsg='';
+function invAct(a){if(a==='gput'){gemAuto(invSel.gem);return renderInv()}if(a==='goff'){gemTake(invSel.w);return renderInv()}
+  if(a==='gsell'){if(invFrom==='char'){const g=C.inv.splice(invSel.gem,1)[0],p=gemP(g);C.gold+=p;invSel=null;invMsg=gemName(g)+' verkauft: +'+p+' Gold';save()}return renderInv()}
+  const i=invSel&&invSel.bag,x=i!==undefined?C.bag[i]:null;invMsg='';
   if(a==='eq'&&x){const m=bagEquip(i);invMsg=m;if(m.startsWith('Angelegt'))invSel={gear:Object.keys(C.gear).find(s=>C.gear[s]===x)||x.slot}}
   else if((a==='sell'&&invFrom==='char'||a==='scrap')&&x){const g=a==='sell'?sellP(x):Math.round(sellP(x)/2);C.bag.splice(i,1);C.gold+=g;if(run&&state!=='char')run.gold+=g;invSel=null;invMsg=x.name+(a==='sell'?' verkauft':' zerlegt')+': +'+g+' Gold'}
   else if(a==='mark'&&x)x.mk=x.mk?0:1;
@@ -1056,21 +1070,45 @@ function invAct(a){const i=invSel&&invSel.bag,x=i!==undefined?C.bag[i]:null;invM
 $('inv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;if(b.id!=='isellall')sellArm=false;
   if(d.itab){if(d.itab==='craft'){const f=invFrom;closeInv();return openCraft(f)}invTab=d.itab;if(invTab==='shop')renderTrader();return renderInv()}
   if(d.bag!==undefined){const i=+d.bag,now=performance.now();/* Doppelklick/Doppeltipp: der Rucksack wird beim ersten Klick neu gezeichnet, deshalb hier selbst erkennen */if(invLast.i===i&&now-invLast.t<450){invLast.i=-1;invSel={bag:i};return invAct('eq')}invLast={i,t:now};invSel=invSel&&invSel.bag===i?null:{bag:i};delete C.bag[i].nw;invMsg='';return renderInv()}
+  if(d.gem!==undefined){const i=+d.gem,now=performance.now(),k='g'+i;delete C.inv[i].nw;if(invLast.i===k&&now-invLast.t<450){invLast.i=-1;gemAuto(i);return renderInv()}invLast={i:k,t:now};invSel=invSel&&invSel.gem===i?null:{gem:i};invFilter=invMsg='';return renderInv()}
+  if(d.w){if(invSel&&invSel.gem!==undefined)gemPut(invSel.gem,d.w);else{invSel=invSel&&invSel.w===d.w?null:{w:d.w};invFilter=invMsg=''}return renderInv()}
   if(d.gear){invSel={gear:d.gear};invFilter=invFilter===d.gear?'':d.gear;invMsg='';return renderInv()}
   if(d.ia)return invAct(d.ia);
   if(b.id==='isort'){const sel=invSel&&invSel.bag!==undefined?C.bag[invSel.bag]:null;C.bag.sort((a,b)=>SLOTORD.indexOf(a.slot)-SLOTORD.indexOf(b.slot)||b.rar-a.rar||score(b)-score(a));if(sel)invSel={bag:C.bag.indexOf(sel)};return renderInv()}
   if(b.id==='isellall'&&invFrom==='char'){/* erst nachfragen; Unikate und Markiertes bleiben */if(!sellArm){sellArm=true;invMsg='';return renderInv()}sellArm=false;let g=0,n=0;C.bag=C.bag.filter(x=>{if(x.mk||x.uid)return true;g+=sellP(x);n++;return false});C.gold+=g;invSel=null;invMsg=n+(n===1?' Gegenstand':' Gegenstände')+' verkauft: +'+g+' Gold';save();return renderInv()}
   if(b.id==='iclose')closeInv()});
 /* Rechtsklick legt an */
-let invLast={i:-1,t:0},sellArm=false;$('iauto').addEventListener('change',()=>{C.autoScrap=$('iauto').checked;save()});const invQuick=e=>{const b=e.target.closest('[data-bag]');if(!b)return;e.preventDefault();invSel={bag:+b.dataset.bag};invAct('eq')};
-$('ibag').addEventListener('contextmenu',invQuick);
+let invLast={i:-1,t:0},sellArm=false;$('iauto').addEventListener('change',()=>{C.autoScrap=$('iauto').checked;save()});
+$('inv').addEventListener('contextmenu',e=>{const b=e.target.closest('[data-bag],[data-gem],[data-w]');if(!b)return;e.preventDefault();const d=b.dataset;if(d.bag!==undefined){invSel={bag:+d.bag};return invAct('eq')}if(d.w)gemTake(d.w);else gemAuto(+d.gem);renderInv()});
+/* Ziehen mit der Maus: Ausrüstung auf die Figur, Fähigkeiten und Verstärker auf ihre Plätze und alles auch wieder zurück */
+let pull=null,pulled=false;
+$('inv').addEventListener('pointerdown',e=>{pull=null;if(e.button||e.pointerType==='touch')return;const b=e.target.closest('[data-bag],[data-gear],[data-gem],[data-w]');if(!b)return;const d={...b.dataset};
+  if(d.gear&&!C.gear[d.gear]||d.w&&!gemAt(d.w))return;pull={b,d,x:e.clientX,y:e.clientY,g:null}});
+addEventListener('pointermove',e=>{if(!pull)return;if($('inv').hidden||!(e.buttons&1))return pullEnd();
+  if(!pull.g){if(Math.hypot(e.clientX-pull.x,e.clientY-pull.y)<7)return;const d=pull.d,g=pull.g=pull.b.cloneNode(true);g.className+=' ghost_';g.removeAttribute('data-w');document.body.append(g);
+    invSel=d.bag!==undefined?{bag:+d.bag}:d.gem!==undefined?{gem:+d.gem}:d.w?{w:d.w}:{gear:d.gear};invFilter=invMsg='';sellArm=false;renderInv();
+    if(d.w){const x=gemAt(d.w);for(const b of $('igems').querySelectorAll('[data-w]'))if(b.dataset.w!==d.w&&!x.wpn&&!gemErr(x,b.dataset.w))b.classList.add('tgt')}}
+  $('itip').hidden=true;pull.g.style.left=e.clientX-26+'px';pull.g.style.top=e.clientY-26+'px'});
+function pullEnd(){if(pull&&pull.g)pull.g.remove();pull=null}
+addEventListener('pointercancel',pullEnd);
+addEventListener('pointerup',e=>{const p=pull;pullEnd();if(!p||!p.g||$('inv').hidden)return;/* der Klick nach dem Loslassen zählt nicht */pulled=true;setTimeout(()=>pulled=false,0);
+  const el=document.elementFromPoint(e.clientX,e.clientY),t=el&&el.closest('#inv [data-w],#inv [data-gear],#ibag,#istash'),d=p.d;if(!t)return;const w=t.dataset.w,gs=t.dataset.gear;
+  if(d.bag!==undefined){if(gs){const x=C.bag[+d.bag];if(x.slot===gs.replace('ring2','ring'))return invAct('eq');invMsg=x.name+' gehört auf den Platz „'+slotN(x.slot)+'“.'}}
+  else if(d.gear){if(t.id==='ibag')return invAct('off')}
+  else if(d.gem!==undefined){if(w)gemPut(+d.gem,w)}
+  else if(w)gemMove(d.w,w);else if(t.id==='istash')gemTake(d.w);
+  renderInv()});
+addEventListener('click',e=>{if(pulled){pulled=false;e.preventDefault();e.stopImmediatePropagation()}},true);
 /* Tooltip beim Überfahren (Maus) oder Fokussieren */
-function invTip(e){const b=e.target.closest&&e.target.closest('#inv .it'),tip=$('itip');if(!b||b.classList.contains('empty')&&!b.dataset.gear){tip.hidden=true;return}const d=b.dataset;let h='';
+function invTip(e){const b=e.target.closest&&e.target.closest('#inv .it,#inv .so'),tip=$('itip');if(!b||pull&&pull.g||b.classList.contains('empty')&&!b.dataset.gear&&!b.dataset.w){tip.hidden=true;return}const d=b.dataset;let h='';
   if(d.bag!==undefined&&C.bag[+d.bag])h=itemHtml(C.bag[+d.bag],true);else if(d.gear)h=C.gear[d.gear]?itemHtml(C.gear[d.gear])+'<div class="vl">Angelegt</div>':`<b class="tn">${slotN(d.gear)}</b><i>Leerer Platz</i>`;
+  else if(d.gem!==undefined)h=gemHtml(C.inv[+d.gem]);
+  else if(d.w){const g=gemAt(d.w);h=g?gemHtml(g):`<b class="tn">${d.w.split(':').length>2?'Fassung':esc(gKey(d.w))}</b><i>${d.w.split(':').length>2?'Hier passt ein Verstärker hinein.':d.w[1]==='u'?'Freier Platz für eine Auto-Attacke':'Freier Platz für eine aktive Fähigkeit'}</i>`}
   else if(d.orb==='stones')h='<b class="tn" style="color:#3fe0b0">Wissenssteine</b><i>'+C.stones.length+' im Vorrat</i><div>Sie kommen in die Sockel des Talentbaums (einer je fertigem Kapitel) und geben dort feste Boni. Es gibt sie von Akt-Bossen und Code-Schreinen.</div>'+C.stones.slice(0,4).map(s=>'<div class="af">'+esc(s.t)+'</div>').join('');
   else if(d.orb){const o=ORBS[d.orb];h=`<b class="tn" style="color:${o.col}">${esc(o.n)}</b><i>Kugel · ${C.orbs[d.orb]} im Vorrat</i><div>${esc(o.d)}</div><div class="vl">Anwenden in der Werkbank${unl('craft')?' ('+esc(kn('craft'))+')':' · '+esc(lockTxt('craft'))}. Vorher kommt eine Frage: Bei einer falschen Antwort ist die Kugel verbraucht.</div>`}
   if(!h){tip.hidden=true;return}tip.innerHTML=h;tip.hidden=false;const r=b.getBoundingClientRect(),w=tip.offsetWidth,hh=tip.offsetHeight;
-  tip.style.left=Math.max(6,r.left-w-8>6?r.left-w-8:Math.min(innerWidth-w-6,r.right+8))+'px';tip.style.top=clamp(r.top,6,Math.max(6,innerHeight-hh-6))+'px'}
+  tip.style.left=Math.max(6,r.left-w-8>6?r.left-w-8:Math.min(innerWidth-w-6,r.right+8))+'px';tip.style.top=clamp(r.top,6,Math.max(6,innerHeight-hh-6))+'px';
+  /* über den Fähigkeiten-Plätzen, damit die Nachbarplätze sichtbar bleiben */if(d.w){tip.style.left=clamp(r.left,6,Math.max(6,innerWidth-w-6))+'px';tip.style.top=Math.max(6,r.top-hh-8)+'px'}}
 $('inv').addEventListener('mouseover',invTip);$('inv').addEventListener('focusin',invTip);$('inv').addEventListener('mouseleave',()=>$('itip').hidden=true);
 function randOrb(){let r=R()*Object.values(ORBS).reduce((a,o)=>a+o.w,0);for(const [k,o] of Object.entries(ORBS)){if((r-=o.w)<=0)return k}return 'aug'}
 function gainOrb(k){C.orbs[k]++;sfx('item');
@@ -1079,7 +1117,8 @@ function gainOrb(k){C.orbs[k]++;sfx('item');
   lootCard({ic:`<svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="4" fill="${ORBS[k].col}"/></svg>`,n:ORBS[k].n,col:ORBS[k].col,sub:'Kugel · jetzt '+C.orbs[k],html:`<p>${esc(ORBS[k].d)}</p>`,tag:unl('craft')?'Für die Werkbank ('+kn('craft')+')':'Nutzbar '+lockTxt('craft')})}
 function gainScr(id){sfx('item');if(hasS(id)){C.gold+=100;toast('Schriftrolle schon bekannt: +100 Gold','#f0e0b0');return}const first=!unl('labor');C.scr.push(id);save();
   lootCard({ic:'📜',n:SCRI[id].n,col:'#f0e0b0',sub:'Schriftrolle',tag:'Im Python-Labor ('+kn('labor')+') nachlesen',t:7});if(first)soon('labor')}
-function gainGem(g){C.inv.push(g);sfx('item');lootCard({ic:g.s?'⬡':SKIC[g.id]||'✦',n:g.s?SUPS[g.s].n:SKILLS[g.id].n,col:g.s?'#8ab0e8':'#3fe0b0',sub:g.s?'Neuer Verstärker':'Neue Fähigkeit',html:`<p>${esc(g.s?SUPS[g.s].p+' · Nachteil: '+SUPS[g.s].m:SKILLS[g.id].d)}</p>`,tag:unl('gems')?kn('gems')+' zum Einsetzen':'Einsetzbar '+lockTxt('gems'),t:7});save()}
+const newGem=g=>{g.nw=1;C.inv.push(g)};
+function gainGem(g){newGem(g);sfx('item');lootCard({ic:g.s?'⬡':SKIC[g.id]||'✦',n:g.s?SUPS[g.s].n:SKILLS[g.id].n,col:g.s?'#8ab0e8':'#3fe0b0',sub:g.s?'Neuer Verstärker':'Neue Fähigkeit',html:`<p>${esc(g.s?SUPS[g.s].p+' · Nachteil: '+SUPS[g.s].m:SKILLS[g.id].d)}</p>`,tag:unl('gems')?kn('inv')+' zum Einsetzen':'Einsetzbar '+lockTxt('gems'),t:7});save()}
 const ORBG=new T.OctahedronGeometry(.22);
 function drop(kind,x,z,v){let m;
   if(kind==='xp')m=new T.Mesh(ORBG,mat(v>=3?0xb07bff:0x5ff2e6,1));
@@ -1351,13 +1390,13 @@ function choose(i){if(state==='pick'&&offer[i])offer[i].f()}
 $('cards').addEventListener('click',e=>{const b=e.target.closest('.card');if(b)choose(+b.dataset.i)});
 function levelUp(){C.xp-=nextXp(C.lvl);C.lvl++;sfx('lvl');{const q=new V3(P.x,P.gy+.2,P.z);spark(q,0xf2c14e,40,1.2,{up:7,grav:2,life:1,size:.14});flash(q,0xf2c14e,3,.5)}save();
   if(C.lvl===10)syncMins();
-  if(AUTO_UNLOCK.includes(C.lvl)){applyGems();toast('Stufe '+C.lvl+'! Neuer Auto-Platz frei ('+kn('gems')+') und +1 Talentpunkt ('+kn('tree')+')','#3fe0b0')}
+  if(AUTO_UNLOCK.includes(C.lvl)){applyGems();toast('Stufe '+C.lvl+'! Neuer Auto-Platz frei ('+kn('inv')+') und +1 Talentpunkt ('+kn('tree')+')','#3fe0b0')}
   else toast('Stufe '+C.lvl+'! Neue Talent-Wahl: '+tWahl(C.tal.length)[0]+' · Taste '+kn('tree'),'#f2c14e');if(!C.seen.tree)soon('tree')}
 function offerGem(first){if(state!=='play'||enc){later.push({t:1,f:()=>offerGem(first)});return}const own=owned(),ids=shuffle(GEMSK().filter(k=>!own.includes(k))).slice(0,first?3:2),sup=first?[]:[pick(Object.keys(SUPS))];
   if(!ids.length&&!sup.length)return;
-  openPick(first?'Wähle eine neue Fähigkeit':'Beute des Akt-Bosses: wähle eins','Du darfst eins behalten und setzt es gleich mit '+kn('gems')+' ein. Die anderen findest du später oder kaufst sie beim Händler.',
-    ids.map(id=>({n:SKILLS[id].n+(SKILLS[id].auto?' · Auto':' · aktiv'),d:SKILLS[id].d+(SKILLS[id].minus?' Nachteil: '+SKILLS[id].minus:''),f:()=>{C.inv.push({id,sup:[null]});save();closePick();toast('Neue Fähigkeit: '+SKILLS[id].n,'#3fe0b0');soon('gems',.8)}}))
-    .concat(sup.map(s=>({n:SUPS[s].n+' · Verstärker',d:SUPS[s].p+'. Nachteil: '+SUPS[s].m+'.',f:()=>{C.inv.push({s});save();closePick();toast('Neuer Verstärker: '+SUPS[s].n,'#8aa0c8')}}))))}
+  openPick(first?'Wähle eine neue Fähigkeit':'Beute des Akt-Bosses: wähle eins','Du darfst eins behalten und setzt es gleich mit '+kn('inv')+' ein. Die anderen findest du später oder kaufst sie beim Händler.',
+    ids.map(id=>({n:SKILLS[id].n+(SKILLS[id].auto?' · Auto':' · aktiv'),d:SKILLS[id].d+(SKILLS[id].minus?' Nachteil: '+SKILLS[id].minus:''),f:()=>{newGem({id,sup:[null]});save();closePick();toast('Neue Fähigkeit: '+SKILLS[id].n,'#3fe0b0');soon('gems',.8)}}))
+    .concat(sup.map(s=>({n:SUPS[s].n+' · Verstärker',d:SUPS[s].p+'. Nachteil: '+SUPS[s].m+'.',f:()=>{newGem({s});save();closePick();toast('Neuer Verstärker: '+SUPS[s].n,'#8aa0c8')}}))))}
 function soon(k,t=1.2){later.push({t,f:()=>{if(state==='play'&&!enc)intro(k);else if(!C.seen[k])soon(k,1)}})}
 function openQuiz(kind){const S=enc&&zone.shr[enc.si],afb=kind==='asc'?2:S&&S.fails>=2&&!enc.stage?1:stAfb(enc?enc.stage:0),q=drawQ(afb),right=q.r;run.asked++;
   const st=kind==='asc'?'Aufstiegsprüfung':'Wissensschrein'+(zone.shr.length>1?' '+Math.min(done+1,zone.shr.length)+' von '+zone.shr.length:'')+(enc.stage?' · Wagnis '+enc.stage:'');
@@ -1381,11 +1420,11 @@ function actDone(ok,q){const all=ASCT.reduce((n,c)=>n+c.nodes.length,0),L=[],fir
   if(q.m)L.push('Merke: '+q.m);
   L.push('Beute: '+(run.stone?'Wissensstein ('+run.stone.t.split('.')[0]+') für den Talentbaum, ':'')+'Ausrüstung, Gold und viel Erfahrung.');
   const own=owned(),ids=shuffle(GEMSK().filter(k=>!own.includes(k))).slice(0,first?3:2),sup=first?[]:[pick(Object.keys(SUPS))],fin=()=>{closePick();openPortal();save()};
-  if(ids.length)L.push(first?'Wähle jetzt deine erste neue Fähigkeit. Du setzt sie mit '+kn('gems')+' im Fenster „Fähigkeiten“ ein: „Auto“ feuert von selbst, „aktiv“ löst du mit '+kn('act0')+', '+kn('act1')+' oder '+kn('act2')+' aus.'
-    :'Wähle eins davon. Ein Verstärker ist ein Zusatz, der eine Fähigkeit verändert (zum Beispiel mehr Geschosse). Du steckst ihn mit '+kn('gems')+' in einen freien Steckplatz der Fähigkeit, eine „Fassung“.');
+  if(ids.length)L.push(first?'Wähle jetzt deine erste neue Fähigkeit. Du setzt sie mit '+kn('inv')+' im Inventar ein: „Auto“ feuert von selbst, „aktiv“ löst du mit '+kn('act0')+', '+kn('act1')+' oder '+kn('act2')+' aus.'
+    :'Wähle eins davon. Ein Verstärker ist ein Zusatz, der eine Fähigkeit verändert (zum Beispiel mehr Geschosse). Du steckst ihn mit '+kn('inv')+' in einen freien Steckplatz der Fähigkeit, eine „Fassung“.');
   L.push('Danach öffnet sich das Portal. Es führt ins Lager zu Händler und Talentbaum.');C.seen.gems=1;run.gemFirst=0;save();
-  const opts=ids.map(id=>({n:SKILLS[id].n+(SKILLS[id].auto?' · Auto':' · aktiv'),d:SKILLS[id].d+(SKILLS[id].minus?' Nachteil: '+SKILLS[id].minus:''),r:1,f:()=>{C.inv.push({id,sup:[null]});fin();toast('Neue Fähigkeit: '+SKILLS[id].n+' · '+kn('gems')+' zum Einsetzen','#3fe0b0')}}))
-    .concat(ids.length?sup.map(s=>({n:SUPS[s].n+' · Verstärker',d:SUPS[s].p+'. Nachteil: '+SUPS[s].m+'.',f:()=>{C.inv.push({s});fin();toast('Neuer Verstärker: '+SUPS[s].n+' · '+kn('gems')+' zum Einsetzen','#8aa0c8')}})):[]);
+  const opts=ids.map(id=>({n:SKILLS[id].n+(SKILLS[id].auto?' · Auto':' · aktiv'),d:SKILLS[id].d+(SKILLS[id].minus?' Nachteil: '+SKILLS[id].minus:''),r:1,f:()=>{newGem({id,sup:[null]});fin();toast('Neue Fähigkeit: '+SKILLS[id].n+' · '+kn('inv')+' zum Einsetzen','#3fe0b0')}}))
+    .concat(ids.length?sup.map(s=>({n:SUPS[s].n+' · Verstärker',d:SUPS[s].p+'. Nachteil: '+SUPS[s].m+'.',f:()=>{newGem({s});fin();toast('Neuer Verstärker: '+SUPS[s].n+' · '+kn('inv')+' zum Einsetzen','#8aa0c8')}})):[]);
   openPick('Akt '+(A+1)+' geschafft!',L.join('\n\n'),opts.length?opts:[{n:'Weiter zum Portal',r:2,f:fin}])}
 
 /* ---------- Schrein-Prüfung: Frage richtig → Welle → sichern oder höher pokern ---------- */
@@ -1409,8 +1448,8 @@ function waveCleared(){const s=enc.stage;enc.active=false;sfx('item');if(enc.mer
   const loot=enc.gold+' Gold, '+enc.items.length+(enc.items.length>1?' Gegenstände':' Gegenstand')+' ('+enc.items.map(i=>i.uid?'einzigartig: '+i.name:['normal (weiß)','magisch (blau)','selten (gelb)'][i.rar]).join(', ')+')'+
     (enc.gems.length?', '+enc.gems.map(gemName).join(', '):'')+(enc.orbs.length?', '+enc.orbs.map(k=>ORBS[k].n).join(', '):'');
   const opts=[{n:'Schatz sichern',d:loot+'. Der Schrein gilt als gereinigt.',r:1,f:()=>{
-    C.gold+=enc.gold;run.gold+=enc.gold;sfx('gold');enc.items.forEach(gainItem);enc.gems.forEach(g=>C.inv.push(g));enc.orbs.forEach(k=>C.orbs[k]++);
-    shrineDone(enc.si);if(enc.gems.length)toast('Neu im Vorrat: '+enc.gems.map(gemName).join(', ')+(unl('gems')?' · '+kn('gems')+' zum Einsetzen':''),'#3fe0b0');
+    C.gold+=enc.gold;run.gold+=enc.gold;sfx('gold');enc.items.forEach(gainItem);enc.gems.forEach(newGem);enc.orbs.forEach(k=>C.orbs[k]++);
+    shrineDone(enc.si);if(enc.gems.length)toast('Neu im Vorrat: '+enc.gems.map(gemName).join(', ')+(unl('gems')?' · '+kn('inv')+' zum Einsetzen':''),'#3fe0b0');
     endEnc();closePick()}}];
   const rl=Math.round((A?LEXP[A-1]:1)+Z*.6+1.5*(s-1)),risk=C.lvl<rl?' ⚠ Für deine Stufe '+C.lvl+' gefährlich (empfohlen ab Stufe '+rl+').':'';
   if(s<MAXST)opts.push({n:'Noch eine Frage wagen',d:'Wagnis '+s+' ('+AFBN[stAfb(s)]+'): mehr und stärkere Wächter, bessere Beute'+[', jetzt mit blauen und gelben Gegenständen',', jetzt auch mit Fähigkeiten',', jetzt mit mehr Seltenem und Kugeln',', jetzt mit 25 % Chance auf einen legendären Gegenstand'][s-1]+'. Bei falscher Antwort ist der Schatz verloren, der Schrein bleibt gereinigt.'+risk,r:2,f:()=>openQuiz('quiz')});
@@ -1476,7 +1515,7 @@ async function runCode(check){if(!kc||kc.busy)return;let N;try{N=await loadNatte
 function closeCode(){if(kc&&kc.runner)kc.runner.stop();$('code').hidden=true;const k=kc;kc=null;return k}
 function codeWon(){const k=closeCode();if(!k)return;C.codeDone=C.codeDone||[];if(!C.codeDone.includes(k.t.f))C.codeDone.push(k.t.f);run.correct++;run.asked++;
   const hk=1-.25*k.hints,g=Math.round(60*GK()*hk),its=[genItem(2),genItem(R()<.5?2:1)].slice(0,k.hints>=2?1:2),gm=randGem(.6),ob=[randOrb(),randOrb(),'sock'].slice(0,3-k.hints);
-  C.xp+=Math.ceil(nextXp(C.lvl)*.25);C.gold+=g;run.gold+=g;sfx('gold');its.forEach(gainItem);C.inv.push(gm);ob.forEach(o=>C.orbs[o]++);gainStone(A);shrineDone(k.si);
+  C.xp+=Math.ceil(nextXp(C.lvl)*.25);C.gold+=g;run.gold+=g;sfx('gold');its.forEach(gainItem);newGem(gm);ob.forEach(o=>C.orbs[o]++);gainStone(A);shrineDone(k.si);
   burst(new V3(k.x,ht(k.x,k.z)+1,k.z),0x3fe0b0,40,6);
   openPick('Code-Schrein gemeistert!','Alle Tests bestanden'+(k.hints?' (mit '+k.hints+' Tipp'+(k.hints>1?'s':'')+')':'')+'. Belohnung: '+g+' Gold, '+its.length+(its.length>1?' Gegenstände, ':' Gegenstand, ')+gemName(gm)+', '+ob.map(o=>ORBS[o].n).join(', ')+', einen Wissensstein und viel Erfahrung. Der Schrein gilt als gereinigt.',[{n:'Weiter',r:2,f:closePick}])}
 function giveCode(){const k=closeCode();if(!k)return;sfx('wrong');const S=zone.shr[k.si],back=()=>{if(S)S.kind='quiz';later.push({t:4,f:()=>spawnShrine('quiz',k.x,k.z,k.si)})};
@@ -1614,7 +1653,7 @@ let tsel=null,treeFrom='play',ttab='tree',tjust=-1;
 /* Aufstieg gibt es erst nach dem ersten Akt-Boss. Vorher bleibt er im Fenster verborgen. */
 const ascOpen=()=>!!(C&&(C.ascE>0||Object.keys(C.asc).length||Object.values(C.bossK||{}).some(Boolean)));
 function openTree(from,tab){if(from==='play'&&state!=='play'&&state!=='pick'&&state!=='pause')return;if(locked_('tree'))return;treeFrom=from;if(from!=='char'){state='tree';document.exitPointerLock?.()}
-  ttab=tab==='asc'&&ascOpen()?'asc':'tree';tsel=null;['char','pause','pick','gems','craft','inv'].forEach(i=>$(i).hidden=true);$('tree').hidden=false;renderTree();tGo(C.tal.length)}
+  ttab=tab==='asc'&&ascOpen()?'asc':'tree';tsel=null;['char','pause','pick','craft','inv'].forEach(i=>$(i).hidden=true);$('tree').hidden=false;renderTree();tGo(C.tal.length)}
 function closeTree(){$('tree').hidden=true;save();if(treeFrom==='char'){renderChar();$('char').hidden=false}else{refreshP();syncMins();state='play';tryLock()}}
 $('tclose').onclick=closeTree;
 function refreshP(){const keep={x:P.x,z:P.z,y:P.y,gy:P.gy||0,yaw:P.yaw,pitch:P.pitch,hp:P.hp/MX(),flask:P.flask,blT:P.blT||0,mkN:P.mkN||0,dmgQ:P.dmgQ||null,hoN:P.hoN||0};buildP();Object.assign(P,keep);P.hp=keep.hp*MX();P.flask=Math.min(keep.flask,P.flaskMax)}
@@ -1695,7 +1734,7 @@ $('bshow').onclick=()=>{$('bview').innerHTML=viewBuild($('bcode').value)};
 /* ================= Werkbank: Kugeln mit Fragen ================= */
 let csel=null,cquiz=null,craftFrom='play';
 function openCraft(from){if(from==='play'&&state!=='play'&&state!=='pause')return;if(locked_('craft'))return;craftFrom=from;cquiz=null;$('cmsg').textContent='';if(from!=='char'){state='craft';document.exitPointerLock?.()}
-  ['char','pause','pick','gems','tree'].forEach(i=>$(i).hidden=true);$('craft').hidden=false;renderCraft()}
+  ['char','pause','pick','tree'].forEach(i=>$(i).hidden=true);$('craft').hidden=false;renderCraft()}
 function closeCraft(){if(cquiz){const k=orbKey(cquiz.orb);C.orbs[k]=Math.max(0,C.orbs[k]-1);cquiz=null;toast('Frage abgebrochen: Die Kugel ist verbraucht.','#ff8a7a')}$('craft').hidden=true;save();if(craftFrom==='char'){renderChar();$('char').hidden=false}else{calcG();state='play';tryLock()}}
 $('cclose').onclick=closeCraft;
 function craftQ(){return drawQ(R()<.5?1:2,Math.floor(R()*(Math.min(C.maxArea,AREAS.length-1)+1)))}
@@ -1722,7 +1761,7 @@ function applyOrb(k,tid){const [t,a,b]=tid.split(':');
     if(k==='aug'){it.aff.push(rollAff(sc));setRar(it);return 'Neuer Zusatzwert: '+idesc(it)}
     if(k==='reroll'){it.aff=it.aff.map(()=>rollAff(sc));return 'Neu gewürfelt: '+idesc(it)}
     if(k==='qual'){it.q=(it.q||0)+1;return 'Geläutert: '+idesc(it)}}
-  if(t==='g'){const g=C[a][b];g.sup.push(null);if(state!=='char')applyGems();return SKILLS[g.id].n+' hat jetzt '+g.sup.length+' Fassungen. Verstärker setzt du im Fähigkeiten-Fenster ein.'}
+  if(t==='g'){const g=C[a][b];g.sup.push(null);if(state!=='char')applyGems();return SKILLS[g.id].n+' hat jetzt '+g.sup.length+' Fassungen. Verstärker setzt du im Inventar ein.'}
   if(t==='m'){C.mapLvl[a]=(C.mapLvl[a]||0)+1;return AREAS[a].n+' ist jetzt Kartenstufe '+C.mapLvl[a]+'. Wirkt beim nächsten Start dieses Gebiets.'}}
 $('craft').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
   if(b.dataset.orb){if(cquiz)return;csel=csel===b.dataset.orb?null:b.dataset.orb;$('cmsg').textContent=''}
@@ -1737,9 +1776,9 @@ addEventListener('keydown',e=>{if(state!=='craft'&&!(craftFrom==='char'&&!$('cra
 const keys={};let locked=false,lockOk=false,drag=false;const sens=.0022;
 const held=a=>kb(a).some(c=>c&&keys[c]);
 /* Fenster mit eigener Taste: dieselbe Taste oder Esc schließt sie wieder */
-const WIN={inv:[()=>openInv('play'),()=>closeInv()],gems:[()=>openGems('play'),()=>closeGems()],tree:[()=>openTree('play'),()=>closeTree()],craft:[()=>openCraft('play'),()=>closeCraft()],kodex:[()=>openKodex('play'),()=>closeKodex()],labor:[()=>openLabor('play'),()=>closeLabor()],map:[()=>openMap(),()=>closeMap()]};
+const WIN={inv:[()=>openInv('play'),()=>closeInv()],tree:[()=>openTree('play'),()=>closeTree()],craft:[()=>openCraft('play'),()=>closeCraft()],kodex:[()=>openKodex('play'),()=>closeKodex()],labor:[()=>openLabor('play'),()=>closeLabor()],map:[()=>openMap(),()=>closeMap()]};
 /* Leiste über jedem Fenster im laufenden Spiel: zeigt „Pausiert“ und wechselt direkt zwischen den Fenstern */
-const NAVW=[['inv','Inventar'],['map','Karte'],['tree','Talente'],['gems','Fähigkeiten'],['craft','Werkbank'],['labor','Python-Labor'],['kodex','Kodex']],navOk=k=>k==='map'?!XMAS:UNL[k]===undefined||unl(k);
+const NAVW=[['inv','Inventar'],['map','Karte'],['tree','Talente'],['craft','Werkbank'],['labor','Python-Labor'],['kodex','Kodex']],navOk=k=>k==='map'?!XMAS:UNL[k]===undefined||unl(k);
 let noLock=false;
 function switchWin(k){if(!WIN[state]||!WIN[k]||k===state||!navOk(k)||state==='craft'&&cquiz)return false;noLock=true;try{WIN[state][1]();WIN[k][0]()}finally{noLock=false}return true}
 function renderNav(){const on=!!WIN[state];$('wnav').hidden=!on;document.body.classList.toggle('nav',on);if(!on)return;
@@ -1798,15 +1837,14 @@ addEventListener('wheel',e=>{if(!rebind)return;e.preventDefault();e.stopImmediat
 /* Tastenhilfe auf dem Startbildschirm, immer mit der aktuellen Belegung */
 function renderKeyHelp(){const k=a=>'<kbd>'+esc(kn(a))+'</kbd>';const row=(n,...a)=>`<div${a.length>1?' class="w"':''}><span>${n}</span><span>${a.join(' ')}</span></div>`;
   $('keyhelp').innerHTML=row('Laufen',k('fwd'),k('left'),k('back'),k('right'))+row('Fähigkeiten einsetzen',k('act0'),k('act1'),k('act2'),k('act3'))+row('Umsehen','<kbd>Maus</kbd>')+row('Springen',k('jump'))+row('Ausweichen',k('dash'))+row('Heiltrank',k('flask'))+
-    row('Inventar',k('inv'))+row('Weltkarte',k('map'))+row('Talentbaum',k('tree'))+row('Fähigkeiten',k('gems'))+row('Werkbank',k('craft'))+row('Kodex',k('kodex'))+row('Python-Labor',k('labor'))+row('Pause','<kbd>Esc</kbd>',k('pause'))}
+    row('Inventar und Fähigkeiten',k('inv'))+row('Weltkarte',k('map'))+row('Talentbaum',k('tree'))+row('Werkbank',k('craft'))+row('Kodex',k('kodex'))+row('Python-Labor',k('labor'))+row('Pause','<kbd>Esc</kbd>',k('pause'))}
 function tryLock(){if(noLock)return;try{const p=canvas.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
-function pause(){state='pause';document.exitPointerLock?.();$('pmap').hidden=XMAS;for(const [b,k,n] of [['pgems','gems','Fähigkeiten'],['ptree','tree','Talente'],['pcraft','craft','Werkbank'],['plabor','labor','Labor']]){const ok=unl(k);$(b).disabled=!ok;$(b).textContent=(ok?'':'🔒 ')+n;$(b).title=ok?'':UNLN[k]+' gibt es '+lockTxt(k)+'.'}$('pause').hidden=false}
+function pause(){state='pause';document.exitPointerLock?.();$('pmap').hidden=XMAS;for(const [b,k,n] of [['ptree','tree','Talente'],['pcraft','craft','Werkbank'],['plabor','labor','Labor']]){const ok=unl(k);$(b).disabled=!ok;$(b).textContent=(ok?'':'🔒 ')+n;$(b).title=ok?'':UNLN[k]+' gibt es '+lockTxt(k)+'.'}$('pause').hidden=false}
 $('pmap').onclick=()=>openMap();$('pinv').onclick=()=>{$('pause').hidden=true;state='play';openInv('play')};$('pkeys').onclick=()=>openKeys('play');$('mkeys').onclick=()=>openKeys('menu');
-function toMenu(){state='menu';clearArea();['dead','pause','pick','char','gems','tree','craft','code','kodex','atlas','labor','mapov'].forEach(i=>$(i).hidden=true);$('hud').hidden=true;C=null;renderMenu();$('menu').hidden=false;document.exitPointerLock?.()}
+function toMenu(){state='menu';clearArea();['dead','pause','pick','char','tree','craft','code','kodex','atlas','labor','mapov'].forEach(i=>$(i).hidden=true);$('hud').hidden=true;C=null;renderMenu();$('menu').hidden=false;document.exitPointerLock?.()}
 $('again').onclick=()=>{if(run&&run.atlas){$('dead').hidden=true;clearArea();openAtlas()}else startArea(A,run&&run.short,undefined,Z)};
 $('tochar').onclick=()=>{clearArea();openChar(C.id)};
 $('resume').onclick=()=>{$('pause').hidden=true;state='play';tryLock()};
-$('pgems').onclick=()=>{$('pause').hidden=true;state='play';openGems('play')};
 $('ptree').onclick=()=>{$('pause').hidden=true;state='play';openTree('play')};
 $('pcraft').onclick=()=>{$('pause').hidden=true;state='play';openCraft('play')};
 $('plabor').onclick=()=>{$('pause').hidden=true;state='play';openLabor('play')};
@@ -2034,7 +2072,7 @@ function hud(){
   RT.auto.forEach((rt,i)=>{if(rt)setCd('ska'+i,rt.t/(rt.sk.cd/(rt.m.rate*AS())*(P.T.scharf&&rt.sk.tags.includes('proj')?2:1)))});
   RT.act.forEach((rt,i)=>{if(!rt)return;setCd('skq'+i,rt.t/rt.cdMax);$('skq'+i).classList.toggle('on',rt.id==='aura'&&P.auraOn||rt.id==='whirl'&&P.whirlT>0)});
   /* Fenster-Tasten links unten, mit Zähler für Neues. Nur neu schreiben, wenn sich etwas ändert. */
-  {const nw=(C.bag||[]).filter(x=>x.nw).length,pt=treePts()+ascPts(),h=NAVW.filter(([k])=>navOk(k)).map(([k,n])=>{const c=k==='inv'&&nw?nw+' neu':k==='tree'&&pt>0?pt+' frei':'';return `<div${c?' class="hot"':''}><kbd>${esc(ks(k))}</kbd> ${n}${c?` <em>${c}</em>`:''}</div>`}).join('');if(h!==hud.k)$('tabh').innerHTML=hud.k=h}
+  {const nw=[...(C.bag||[]),...C.inv].filter(x=>x.nw).length,pt=treePts()+ascPts(),h=NAVW.filter(([k])=>navOk(k)).map(([k,n])=>{const c=k==='inv'&&nw?nw+' neu':k==='tree'&&pt>0?pt+' frei':'';return `<div${c?' class="hot"':''}><kbd>${esc(ks(k))}</kbd> ${n}${c?` <em>${c}</em>`:''}</div>`}).join('');if(h!==hud.k)$('tabh').innerHTML=hud.k=h}
   setCd('skd',DASH.t/(DASH.m||3));setCd('skf',P.flask?FL.t:1);$('skf').querySelector('em').textContent=P.flask}
 
 /* ================= Spiel-Update ================= */
@@ -2226,10 +2264,10 @@ function frame(now){let dt=Math.min(.05,(now-prev)/1000);prev=now;clock+=dt;
   sky.position.copy(cam.position);stars.position.copy(cam.position);sunDisc.position.copy(cam.position).addScaledVector(SUND,200);
   renderer.render(scene,cam);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-window.__aschenhain={gl:renderer,sc:scene,cam,cm:common,get P(){return P},get C(){return C},get enc(){return enc},get shrines(){return shrines},get state(){return state},get enemies(){return enemies},QS,SKF,RT,startArea,openGems,openCode,loadNatter,runCode,CODE,qH,openQuiz,startEnc,get kc(){return kc},spawnShrine,spawn,poolType,get done(){return done},ATLAS,openAtlas,openLabor,labTest,get buddy(){return buddy},flushFilter,get drops(){return drops},get run(){return run},UNIQ,genUnique,gainItem,openKodex,buildCode,viewBuild,end,get fps(){return fpsA},choose,startEnc,deErr,kill,renderChar,newChar,equip,get mins(){return mins},get offer(){return offer},get phase(){return phase},get tA(){return tA},get portal(){return portal},castAct,get towers(){return towers},get later(){return later},get A(){return A},get Z(){return Z},get zone(){return zone},get hz(){return hz},unl,keys,BATK,BOSSKIT,bossAct,ZONES_PER_ACT,fixChar,usePortal,nextStop,grab,
+window.__aschenhain={gl:renderer,sc:scene,cam,cm:common,get P(){return P},get C(){return C},get enc(){return enc},get shrines(){return shrines},get state(){return state},get enemies(){return enemies},QS,SKF,RT,startArea,openCode,loadNatter,runCode,CODE,qH,openQuiz,startEnc,get kc(){return kc},spawnShrine,spawn,poolType,get done(){return done},ATLAS,openAtlas,openLabor,labTest,get buddy(){return buddy},flushFilter,get drops(){return drops},get run(){return run},UNIQ,genUnique,gainItem,openKodex,buildCode,viewBuild,end,get fps(){return fpsA},choose,startEnc,deErr,kill,renderChar,newChar,equip,get mins(){return mins},get offer(){return offer},get phase(){return phase},get tA(){return tA},get portal(){return portal},castAct,get towers(){return towers},get later(){return later},get A(){return A},get Z(){return Z},get zone(){return zone},get hz(){return hz},unl,keys,BATK,BOSSKIT,bossAct,ZONES_PER_ACT,fixChar,usePortal,nextStop,grab,
   openMap,closeMap,renderMap,switchWin,get loots(){return loots},get msel(){return msel},startZone:(a,z,short)=>startArea(a,short,undefined,z),openInv,closeInv,renderInv,openKeys,closeKeys,press,kb,kn,ks,TMR,toast,openPick,closePick,pause,openCraft,openTree,paused,bagEquip,SLOTORD,slotOf,uBuf,castFree:()=>{for(const r of RT.act)if(r)r.t=0},toBag,get M(){return M},get locked(){return locked},set locked(v){locked=v},
   /* Für Tests: das offene Fenster schließen */
-  closeAll:()=>{({inv:closeInv,tree:closeTree,gems:closeGems,craft:closeCraft,kodex:closeKodex,labor:closeLabor,map:closeMap,pick:closePick,pause:()=>$('resume').click(),keys:()=>{closeKeys();$('resume').click()},code:()=>{closeCode();state='play'}}[state]||(()=>0))()},
+  closeAll:()=>{({inv:closeInv,tree:closeTree,craft:closeCraft,kodex:closeKodex,labor:closeLabor,map:closeMap,pick:closePick,pause:()=>$('resume').click(),keys:()=>{closeKeys();$('resume').click()},code:()=>{closeCode();state='play'}}[state]||(()=>0))()},
 get bolts(){return bolts},get trails(){return trails},AS,CDR,AR,dmgOf,genItem,istats,talOf,tRec,fitOf,talTxt,isBig,hasT,gearFix,hurt,dash,flask,hit,DM,MX,get mates(){return mins},treePts,LANES,idesc,score,AFF,refreshP,
   /* Unikat erzeugen und anlegen (bei Nebenhand notfalls mit passender Waffe) */
   giveUnique:id=>{const U=UNIQ[id];if(U.slot==='off'&&!offOk(U.wt,C.gear.weapon))equip(genItem(1,undefined,'weapon',U.wt==='schild'?'schwert':'bogen'));const it=genUnique(A,id);equip(it);if(P)refreshP();return it},step:(n,dt=.05)=>{for(let i=0;i<n&&state==='play';i++)update(dt)},get PR(){return PR},SPK,DEB,ht};

@@ -96,7 +96,7 @@
           <div id="focusLb" class="focuslb"></div>
           <p style="font-size:15px;margin-top:6px"><span id="focusInfo"></span> <button class="mini ghost" id="focusClr" hidden>Auswahl leeren</button></p>
         </details>
-        <div class="cbtns"><button id="invBtn">Inventar</button><button id="shopBtn">Händler</button><button id="treeBtn">Talentbaum</button><button id="gemsBtn">Fähigkeiten</button><button id="craftBtn">Werkbank</button><button id="laborBtn">Python-Labor</button><button id="kodexBtn">Kodex</button><button id="atlasBtn" hidden>Atlas</button><button class="ghost" id="back">Hauptmenü</button></div>
+        <div class="cbtns"><button id="invBtn">Inventar und Fähigkeiten</button><button id="shopBtn">Händler</button><button id="treeBtn">Talentbaum</button><button id="craftBtn">Werkbank</button><button id="laborBtn">Python-Labor</button><button id="kodexBtn">Kodex</button><button id="atlasBtn" hidden>Atlas</button><button class="ghost" id="back">Hauptmenü</button></div>
         <label class="opt"><input type="checkbox" id="easy"> Entspannter Modus: 30 % weniger Schaden, mit jedem Tod 2 % weniger (bis 60 %)</label>
         <label class="opt"><input type="checkbox" id="short"> Kurzrunde (ca. 15 Min.): Gebiet 1, Gebiet 3 mit Code-Schrein und der Boss eines Akts, danach Auswertung. Jeder Akt wählbar.</label>
         <details class="build"><summary>Build-Code teilen und ansehen</summary>
@@ -115,18 +115,6 @@
 
 <div class="ov" id="mapov" hidden>
   <div class="panel win"><div class="whead"><h2>Weltkarte</h2><button id="mclose">Schließen</button></div><div id="mapslot"></div></div>
-</div>
-
-<div class="ov center" id="gems" hidden>
-  <div class="wide">
-    <h2>Fähigkeiten</h2>
-    <p id="gmsg" style="margin-inline:auto"></p>
-    <div class="gemwrap">
-      <div><h3>Auto-Attacken</h3><div id="gauto"></div><h3>Aktive Fähigkeiten</h3><div id="gact"></div></div>
-      <div><h3>Vorrat</h3><div class="invl" id="ginv"></div><h3>Waffe wechseln</h3><div class="invl" id="gweap"></div></div>
-    </div>
-    <div class="row" style="margin-top:14px"><button id="gclose">Fertig</button></div>
-  </div>
 </div>
 
 <div class="ov" id="tree" hidden>
@@ -224,7 +212,7 @@
 
 <div class="ov center" id="pause" hidden>
   <div class="panel"><h2>Pausiert</h2><p style="margin-inline:auto">Die Gegner warten. Beute und Erfahrung sind schon gespeichert.</p>
-    <div class="row"><button id="resume">Weiter</button><button class="ghost" id="pinv">Inventar</button><button class="ghost" id="pmap">Karte</button><button class="ghost" id="pgems">Fähigkeiten</button><button class="ghost" id="ptree">Talente</button><button class="ghost" id="pcraft">Werkbank</button><button class="ghost" id="plabor">Labor</button><button class="ghost" id="pkodex">Kodex</button><button class="ghost" id="pkeys">Tastenbelegung</button><button class="ghost" id="quit">Ins Lager (Händler)</button></div></div>
+    <div class="row"><button id="resume">Weiter</button><button class="ghost" id="pinv">Inventar</button><button class="ghost" id="pmap">Karte</button><button class="ghost" id="ptree">Talente</button><button class="ghost" id="pcraft">Werkbank</button><button class="ghost" id="plabor">Labor</button><button class="ghost" id="pkodex">Kodex</button><button class="ghost" id="pkeys">Tastenbelegung</button><button class="ghost" id="quit">Ins Lager (Händler)</button></div></div>
 </div>
 
 <div class="ov" id="inv" hidden>
@@ -235,6 +223,7 @@
         <div id="ichar">
           <div id="ihead"></div>
           <div class="dollrow"><div id="idoll"></div><div id="istats"></div></div>
+          <div id="igems"></div>
         </div>
         <div id="ishop" hidden>
           <div class="shop" id="trader"></div>
@@ -246,6 +235,8 @@
       <div id="iright">
         <div class="ibar"><h3>Rucksack <span id="ibagn" class="num"></span></h3><span><button class="mini ghost" id="isellall" hidden>Alles ohne ★ verkaufen</button> <button class="mini ghost" id="isort">Sortieren</button></span></div>
         <div id="ibag"></div>
+        <h3 class="sth">Fähigkeiten und Verstärker <span id="istashn" class="num"></span></h3>
+        <div id="istash"></div>
         <div id="icur"></div>
         <label class="opt" id="iautol" title="Betrifft Waffen anderer Art und Nebenhände, die du mit deiner Waffe nicht führen kannst. Einzigartiges bleibt immer."><input type="checkbox" id="iauto"> Unpassende Waffen und Nebenhände gleich zu Gold machen</label>
         <div id="idet"></div>
