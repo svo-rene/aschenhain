@@ -722,6 +722,45 @@
    "u": 0,
    "thema": "Listen, Stapel & Schlangen",
    "m": "Was einmal committet wurde, bleibt in der Historie. Ein versehentlich veröffentlichtes Passwort gilt als bekannt und muss sofort geändert werden."
+  },
+  {
+   "q": "Was gibt dieses Programm aus?\ns = []\ns.append(1)\ns.append(2)\ns.pop()\ns.append(3)\nprint(s)",
+   "r": "[1, 3]",
+   "f": [
+    "[2, 3]",
+    "[1, 2]",
+    "[1, 2, 3]"
+   ],
+   "afb": 2,
+   "u": 0,
+   "thema": "Listen, Stapel & Schlangen",
+   "m": "append legt auf den Stapel, pop() nimmt das oberste Element herunter, hier die 2."
+  },
+  {
+   "q": "Was gibt dieses Programm aus?\nschlange = [\"A\", \"B\", \"C\"]\nschlange.pop(0)\nschlange.append(\"D\")\nprint(schlange[0])",
+   "r": "B",
+   "f": [
+    "A",
+    "C",
+    "D"
+   ],
+   "afb": 2,
+   "u": 0,
+   "thema": "Listen, Stapel & Schlangen",
+   "m": "pop(0) entfernt A am Anfang der Schlange, D stellt sich hinten an. Vorn steht jetzt B."
+  },
+  {
+   "q": "Der Graph ist als Adjazenzliste gespeichert. Welche Knoten sind Nachbarn von Knoten 1?\ngraph = [[1, 2], [0, 3], [0], [1]]",
+   "r": "0 und 3",
+   "f": [
+    "1 und 2",
+    "Nur 0",
+    "Nur 3"
+   ],
+   "afb": 2,
+   "u": 2,
+   "thema": "Graphen & Suche",
+   "m": "graph[1] ist die zweite Unterliste, denn die Zählung beginnt bei 0. Sie enthält 0 und 3."
   }
  ]
 }

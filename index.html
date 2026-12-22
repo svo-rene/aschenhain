@@ -18,9 +18,11 @@
   <div id="topw">
     <div id="top"><span id="area"></span><span>Stufe <b id="lv">1</b></span><span><span id="kln">Kills (Akt)</span> <b id="kl">0</b></span><span>Gold <b id="gd">0</b></span><span id="ptsh" hidden></span></div>
     <div id="goal"></div>
+    <div id="steps"></div>
     <div id="bossbar" hidden><i></i><span id="bossname"></span></div>
   </div>
   <div id="loottip" hidden></div>
+  <div id="lootside" aria-live="polite"><div id="lootgold"></div><div id="loots"></div></div>
   <canvas id="radar" width="130" height="130"></canvas>
   <div id="toast"></div>
   <div id="merk"></div>
@@ -35,6 +37,7 @@
 </div>
 
 <div id="pausetag" hidden>⏸ Pause</div>
+<div id="wnav" hidden><span class="wp">⏸ Spiel pausiert</span><div id="wtabs"></div><button id="wback" class="mini">▶ Weiterspielen <small>Esc</small></button></div>
 <div class="ov" id="menu">
   <div class="panel mwide">
     <div class="mcols">
@@ -85,14 +88,14 @@
         <p id="cinfo"></p>
         <p id="cnote" class="cnote" hidden></p>
         <button id="goOn" class="goon"></button>
-        <div class="cbtns"><button id="invBtn">Inventar</button><button id="shopBtn">Händler</button><button id="treeBtn">Talentbaum</button><button id="gemsBtn">Fähigkeiten</button><button id="craftBtn">Werkbank</button><button id="laborBtn">Python-Labor</button><button id="kodexBtn">Kodex</button><button id="atlasBtn" hidden>Atlas</button><button class="ghost" id="back">Hauptmenü</button></div>
         <details class="focus" id="focusBox">
-          <summary id="focusSum">Gezielt üben</summary>
+          <summary id="focusSum">Themenbereiche</summary>
           <p style="font-size:15px;margin-top:8px"><span id="focusStufeT"></span><select id="focusStufe" aria-label="Klassenstufe"></select></p>
-          <p style="font-size:15px">Hake Lernbereiche oder einzelne Unterthemen an. Dann kommen die Fragen in <b>jedem</b> Akt aus deiner Auswahl – du kannst die ganze Kampagne mit einem einzigen Thema spielen.</p>
+          <p style="font-size:15px"><b>Ohne Auswahl</b> spielst du alle Themenbereiche: In jedem Akt ist ein anderer dran. <b>Mit Auswahl</b> kommen Fragen und Code-Aufgaben in jedem Akt nur aus deinen Themen. Du kannst das jederzeit ändern.</p>
           <div id="focusLb" class="focuslb"></div>
           <p style="font-size:15px;margin-top:6px"><span id="focusInfo"></span> <button class="mini ghost" id="focusClr" hidden>Auswahl leeren</button></p>
         </details>
+        <div class="cbtns"><button id="invBtn">Inventar</button><button id="shopBtn">Händler</button><button id="treeBtn">Talentbaum</button><button id="gemsBtn">Fähigkeiten</button><button id="craftBtn">Werkbank</button><button id="laborBtn">Python-Labor</button><button id="kodexBtn">Kodex</button><button id="atlasBtn" hidden>Atlas</button><button class="ghost" id="back">Hauptmenü</button></div>
         <label class="opt"><input type="checkbox" id="easy"> Entspannter Modus: 30 % weniger Schaden, mit jedem Tod 2 % weniger (bis 60 %)</label>
         <label class="opt"><input type="checkbox" id="short"> Kurzrunde (ca. 15 Min.): Gebiet 1, Gebiet 3 mit Code-Schrein und der Boss eines Akts, danach Auswertung. Jeder Akt wählbar.</label>
         <details class="build"><summary>Build-Code teilen und ansehen</summary>
@@ -103,12 +106,14 @@
         </details>
       </div>
       <div>
-        <h3>Kampagne</h3>
-        <p style="font-size:15px">Jeder Akt hat fünf kleine Gebiete und eine Boss-Arena (★). Erreichte Gebiete kannst du direkt anwählen.</p>
-        <div class="areas" id="areas"></div>
+        <div id="campmap"><div id="wmap"><svg id="wsvg" viewBox="0 0 1000 600" role="group" aria-label="Weltkarte mit neun Akten"></svg><div id="mdet"></div></div></div>
       </div>
     </div>
   </div>
+</div>
+
+<div class="ov" id="mapov" hidden>
+  <div class="panel win"><div class="whead"><h2>Weltkarte</h2><button id="mclose">Schließen</button></div><div id="mapslot"></div></div>
 </div>
 
 <div class="ov center" id="gems" hidden>
@@ -128,18 +133,14 @@
     <div class="thead">
       <div class="tabs" id="ttabs"></div>
       <span id="tpts" class="num"></span>
-      <button class="mini" id="trecb" hidden>💡 Empfehlung lernen</button>
-      <input id="tsearch" type="search" placeholder="Suchen, z. B. Leben" aria-label="Talente durchsuchen">
-      <label class="opt" id="thelpl" title="Empfehlung für deine Klasse und Wegvorschau beim Überfahren"><input type="checkbox" id="thelp"> Hilfe</label>
       <span id="tres"></span>
       <button id="tclose">Fertig</button>
     </div>
     <div class="tbody" id="tpane">
-      <div class="treebox"><svg id="tsvg" viewBox="-540 -540 1080 1080" role="img" aria-label="Talentbaum"></svg>
-        <div class="tzoom"><button class="mini ghost" id="tzin" title="Vergrößern (Mausrad)" aria-label="Vergrößern">+</button><button class="mini ghost" id="tzout" title="Verkleinern (Mausrad)" aria-label="Verkleinern">−</button><button class="mini ghost" id="tzall" title="Ganzen Baum zeigen" aria-label="Ganzen Baum zeigen">⤢</button><small>Mausrad: Zoom · Ziehen: verschieben</small></div></div>
+      <div class="tmain"><div id="tlanes"></div><div id="tscroll" tabindex="-1"></div></div>
       <div class="tside">
         <div id="tinfo" class="tinfo"></div>
-        <p id="trec"></p>
+        <div id="tsec" class="tsec"></div>
         <div id="tmore"></div>
       </div>
     </div>
@@ -167,6 +168,7 @@
   <div class="codebox">
     <h2 id="kt">Code-Schrein</h2>
     <p id="ka"></p>
+    <div id="kex"></div>
     <div id="khints"></div>
     <textarea id="ked" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Python-Code"></textarea>
     <div class="row" style="justify-content:flex-start;margin:8px 0">
@@ -221,7 +223,7 @@
 
 <div class="ov center" id="pause" hidden>
   <div class="panel"><h2>Pausiert</h2><p style="margin-inline:auto">Die Gegner warten. Beute und Erfahrung sind schon gespeichert.</p>
-    <div class="row"><button id="resume">Weiter</button><button class="ghost" id="pinv">Inventar</button><button class="ghost" id="pgems">Fähigkeiten</button><button class="ghost" id="ptree">Talente</button><button class="ghost" id="pcraft">Werkbank</button><button class="ghost" id="plabor">Labor</button><button class="ghost" id="pkodex">Kodex</button><button class="ghost" id="pkeys">Tastenbelegung</button><button class="ghost" id="quit">Ins Lager (Händler)</button></div></div>
+    <div class="row"><button id="resume">Weiter</button><button class="ghost" id="pinv">Inventar</button><button class="ghost" id="pmap">Karte</button><button class="ghost" id="pgems">Fähigkeiten</button><button class="ghost" id="ptree">Talente</button><button class="ghost" id="pcraft">Werkbank</button><button class="ghost" id="plabor">Labor</button><button class="ghost" id="pkodex">Kodex</button><button class="ghost" id="pkeys">Tastenbelegung</button><button class="ghost" id="quit">Ins Lager (Händler)</button></div></div>
 </div>
 
 <div class="ov" id="inv" hidden>

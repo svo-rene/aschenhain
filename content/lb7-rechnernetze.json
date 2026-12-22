@@ -787,6 +787,45 @@
    "u": 2,
    "thema": "Protokolle & Dienste",
    "m": "ping sendet ICMP-Echo-Requests und wartet auf Echo-Replies. Kommt eine Antwort, ist der Zielrechner erreichbar."
+  },
+  {
+   "q": "In Filius hängen 192.168.0.10 und 192.168.1.20 am selben Switch, beide mit der Maske 255.255.255.0. Klappt ein ping?",
+   "r": "Nein, sie liegen in verschiedenen Netzen",
+   "f": [
+    "Ja, denn sie hängen am selben Switch",
+    "Ja, denn die Subnetzmaske ist dieselbe",
+    "Nein, ein Switch lässt kein ping durch"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "IP-Adressen & Subnetze",
+   "m": "Die Netzadressen sind 192.168.0.0 und 192.168.1.0. Zwischen zwei Netzen braucht man einen Router."
+  },
+  {
+   "q": "Womit verbindet man in Filius zwei verschiedene Netze?",
+   "r": "Mit einem Vermittlungsrechner (Router)",
+   "f": [
+    "Mit einem zusätzlichen Switch",
+    "Mit einem längeren Netzwerkkabel",
+    "Mit einem gemeinsamen DNS-Server"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Aufbau & Geräte",
+   "m": "Der Vermittlungsrechner hat in jedem Netz eine Schnittstelle mit eigener IP-Adresse."
+  },
+  {
+   "q": "Notebook 192.168.0.10/24 hat versehentlich das Gateway 192.168.1.1 eingetragen. Was ist die Folge?",
+   "r": "Es erreicht nur noch Geräte im eigenen Netz",
+   "f": [
+    "Es erreicht nur noch Geräte im fremden Netz",
+    "Es bekommt automatisch eine neue IP-Adresse",
+    "Es erreicht überhaupt kein Gerät mehr"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "IP-Adressen & Subnetze",
+   "m": "Das Gateway muss im eigenen Netz liegen, hier zum Beispiel 192.168.0.1. Geräte im eigenen Netz erreicht das Notebook weiterhin direkt."
   }
  ]
 }

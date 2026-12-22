@@ -722,6 +722,240 @@
    "u": 1,
    "thema": "Suchen & Sortieren",
    "m": "Mergesort teilt die Liste in zwei Hälften, sortiert beide rekursiv und führt sie zusammen (merge). Eine Liste mit höchstens einem Element ist schon sortiert."
+  },
+  {
+   "q": "Was gibt dieses Programm aus?\nsumme = 0\nfor i in range(1, 5):\n    summe = summe + i\nprint(summe)",
+   "r": "10",
+   "f": [
+    "15",
+    "4",
+    "5"
+   ],
+   "afb": 2,
+   "u": 0,
+   "thema": "Algorithmen & Python-Grundlagen",
+   "m": "range(1, 5) liefert 1, 2, 3 und 4, die 5 gehört nicht dazu. 1 + 2 + 3 + 4 = 10."
+  },
+  {
+   "q": "Was gibt dieses Programm aus?\nzahlen = [4, 9, 2]\ng = zahlen[0]\nfor z in zahlen:\n    if z > g:\n        g = z\nprint(g)",
+   "r": "9",
+   "f": [
+    "4",
+    "2",
+    "15"
+   ],
+   "afb": 2,
+   "u": 0,
+   "thema": "Algorithmen & Python-Grundlagen",
+   "m": "So sucht man das Maximum: ersten Wert merken und ersetzen, sobald ein größerer kommt."
+  },
+  {
+   "q": "Was gibt dieses Programm aus?\nn = 0\nfor z in [3, 4, 6, 7, 8]:\n    if z % 2 == 0:\n        n = n + 1\nprint(n)",
+   "r": "3",
+   "f": [
+    "18",
+    "2",
+    "5"
+   ],
+   "afb": 2,
+   "u": 0,
+   "thema": "Algorithmen & Python-Grundlagen",
+   "m": "z % 2 == 0 trifft auf gerade Zahlen zu: 4, 6 und 8. Der Zähler n steigt dreimal um 1."
+  },
+  {
+   "q": "Was gibt dieses Programm aus?\ndef doppelt(x):\n    return 2 * x\nprint(doppelt(doppelt(3)))",
+   "r": "12",
+   "f": [
+    "6",
+    "9",
+    "36"
+   ],
+   "afb": 2,
+   "u": 0,
+   "thema": "Algorithmen & Python-Grundlagen",
+   "m": "Der innere Aufruf doppelt(3) liefert 6, der äußere doppelt(6) liefert 12."
+  },
+  {
+   "q": "Welchen Wert hat x am Ende?\ndef gruesse(name):\n    print(\"Hallo\", name)\nx = gruesse(\"Tom\")",
+   "r": "None",
+   "f": [
+    "\"Hallo Tom\"",
+    "\"Tom\"",
+    "0"
+   ],
+   "afb": 2,
+   "u": 0,
+   "thema": "Algorithmen & Python-Grundlagen",
+   "m": "gruesse ist eine Prozedur: Sie gibt etwas aus, hat aber kein return. Dann liefert Python den Wert None."
+  },
+  {
+   "q": "Was gibt dieses Programm aus?\nx = 7\nif x > 5:\n    print(\"A\")\nelif x > 3:\n    print(\"B\")\nelse:\n    print(\"C\")",
+   "r": "Nur A",
+   "f": [
+    "Nur B",
+    "A und B",
+    "A, B und C"
+   ],
+   "afb": 2,
+   "u": 0,
+   "thema": "Algorithmen & Python-Grundlagen",
+   "m": "Bei if, elif und else läuft nur der erste passende Zweig. Dass auch x > 3 gilt, wird nicht mehr geprüft."
+  },
+  {
+   "q": "Was gibt dieses Programm aus?\nx = 10\nwhile x > 3:\n    x = x - 3\nprint(x)",
+   "r": "1",
+   "f": [
+    "4",
+    "3",
+    "0"
+   ],
+   "afb": 2,
+   "u": 0,
+   "thema": "Algorithmen & Python-Grundlagen",
+   "m": "x wird 7, 4 und 1. Bei 4 ist die Bedingung x > 3 noch erfüllt, bei 1 endet die Schleife."
+  },
+  {
+   "q": "Jemand gibt erst 2 und dann 3 ein. Was wird ausgegeben?\na = input()\nb = input()\nprint(a + b)",
+   "r": "23",
+   "f": [
+    "5",
+    "2 + 3",
+    "Eine Fehlermeldung"
+   ],
+   "afb": 2,
+   "u": 0,
+   "thema": "Algorithmen & Python-Grundlagen",
+   "m": "input() liefert immer Text. Bei Texten hängt + die Zeichen aneinander. Zum Rechnen braucht man int(input())."
+  },
+  {
+   "q": "Was gibt dieses Programm aus?\nr = \"\"\nfor z in \"abc\":\n    r = z + r\nprint(r)",
+   "r": "cba",
+   "f": [
+    "abc",
+    "c",
+    "aabbcc"
+   ],
+   "afb": 2,
+   "u": 0,
+   "thema": "Algorithmen & Python-Grundlagen",
+   "m": "Jedes Zeichen kommt vor den bisherigen Text: a, ba, cba. So dreht man einen Text um."
+  },
+  {
+   "q": "Was gibt dieses Programm aus?\nwerte = [5, 3]\nwerte.append(8)\nwerte.pop(0)\nprint(werte)",
+   "r": "[3, 8]",
+   "f": [
+    "[5, 3]",
+    "[5, 8]",
+    "[5, 3, 8]"
+   ],
+   "afb": 2,
+   "u": 0,
+   "thema": "Algorithmen & Python-Grundlagen",
+   "m": "append hängt hinten an, pop(0) entfernt das Element mit dem Index 0, also die 5."
+  },
+  {
+   "q": "Wie viele Sterne gibt dieses Programm aus?\nfor i in range(2):\n    for j in range(3):\n        print(\"*\")",
+   "r": "6",
+   "f": [
+    "5",
+    "3",
+    "9"
+   ],
+   "afb": 2,
+   "u": 0,
+   "thema": "Algorithmen & Python-Grundlagen",
+   "m": "Die innere Schleife läuft für jeden der 2 äußeren Durchläufe 3-mal: 2 · 3 = 6."
+  },
+  {
+   "q": "Was macht liste.append(5)?",
+   "r": "Es hängt die 5 hinten an",
+   "f": [
+    "Es fügt die 5 ganz vorn ein",
+    "Es entfernt das Element mit Index 5",
+    "Es sucht die 5 in der Liste"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Algorithmen & Python-Grundlagen",
+   "m": "append fügt ein Element am Ende der Liste an. Mit insert(0, 5) käme die 5 nach vorn."
+  },
+  {
+   "q": "Mit welcher Bedingung prüft man in Python, ob eine Zahl gerade ist?",
+   "r": "zahl % 2 == 0",
+   "f": [
+    "zahl / 2 == 0",
+    "zahl // 2 == 0",
+    "zahl % 2 == 1"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Algorithmen & Python-Grundlagen",
+   "m": "% liefert den Rest der Division. Bei geraden Zahlen bleibt beim Teilen durch 2 kein Rest."
+  },
+  {
+   "q": "Was bedeutet das Prinzip DRY beim Programmieren?",
+   "r": "Code nicht wiederholen, sondern in Unterprogramme auslagern",
+   "f": [
+    "Code möglichst ohne Kommentare und Leerzeilen schreiben",
+    "Jede Variable nur ein einziges Mal im Programm verwenden",
+    "Programme erst testen, wenn sie vollständig fertig sind"
+   ],
+   "afb": 1,
+   "u": 0,
+   "thema": "Algorithmen & Python-Grundlagen",
+   "m": "DRY heißt Don’t Repeat Yourself. Steht Code nur einmal da, muss man ihn auch nur an einer Stelle ändern."
+  },
+  {
+   "q": "Das Programm soll den Durchschnitt berechnen. Was ist falsch?\nsumme = 0\nfor n in noten:\n    summe = n\nprint(summe / len(noten))",
+   "r": "summe wird überschrieben statt erhöht",
+   "f": [
+    "summe müsste mit dem Wert 1 beginnen",
+    "len(noten) zählt eine Note zu wenig",
+    "Die Schleife lässt die letzte Note aus"
+   ],
+   "afb": 3,
+   "u": 0,
+   "thema": "Algorithmen & Python-Grundlagen",
+   "m": "Richtig ist summe = summe + n. So wie es dasteht, enthält summe am Ende nur die letzte Note."
+  },
+  {
+   "q": "Das Programm sucht den größten Wert. Für welche Liste ist das Ergebnis falsch?\ng = 0\nfor z in liste:\n    if z > g:\n        g = z\nprint(g)",
+   "r": "[-5, -2, -9]",
+   "f": [
+    "[3, 1, 2]",
+    "[0, 4, -1]",
+    "[7, 7, 7]"
+   ],
+   "afb": 3,
+   "u": 0,
+   "thema": "Algorithmen & Python-Grundlagen",
+   "m": "Sind alle Werte negativ, bleibt g bei 0, obwohl 0 gar nicht in der Liste steht. Besser: g = liste[0]."
+  },
+  {
+   "q": "Was passiert bei diesem Programm?\nx = 5\nwhile x != 0:\n    x = x - 2",
+   "r": "Es endet nie, x springt von 1 auf −1",
+   "f": [
+    "Es endet mit x = 0 nach drei Durchläufen",
+    "Es endet mit x = 1 nach zwei Durchläufen",
+    "Python meldet sofort einen Syntaxfehler"
+   ],
+   "afb": 3,
+   "u": 0,
+   "thema": "Algorithmen & Python-Grundlagen",
+   "m": "x wird 3, 1, −1, −3 … und trifft die 0 nie. Mit while x > 0 würde die Schleife enden."
+  },
+  {
+   "q": "Die Funktion soll prüfen, ob x in der Liste steht. Was ist falsch?\ndef enthaelt(liste, x):\n    for z in liste:\n        if z == x:\n            return True\n        else:\n            return False",
+   "r": "Sie prüft nur das erste Element",
+   "f": [
+    "Sie prüft nur das letzte Element",
+    "Sie gibt immer True zurück",
+    "Sie endet bei keiner Liste"
+   ],
+   "afb": 3,
+   "u": 0,
+   "thema": "Algorithmen & Python-Grundlagen",
+   "m": "return beendet die Funktion sofort. Das return False gehört hinter die Schleife."
   }
  ]
 }

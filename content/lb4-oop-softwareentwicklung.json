@@ -787,6 +787,45 @@
    "u": 2,
    "thema": "Testen, Git & Vorgehensmodelle",
    "m": "In Scrum liefert jeder Sprint ein nutzbares Inkrement, das die Definition of Done erfüllt. Getestet wird also in jedem Sprint, nicht erst am Ende."
+  },
+  {
+   "q": "Was gibt dieses Programm aus?\nclass Akku:\n    def __init__(self, ladung):\n        self.ladung = ladung\n    def laden(self, p):\n        self.ladung = min(100, self.ladung + p)\na = Akku(90)\na.laden(50)\nprint(a.ladung)",
+   "r": "100",
+   "f": [
+    "140",
+    "90",
+    "50"
+   ],
+   "afb": 2,
+   "u": 0,
+   "thema": "Klassen & Objekte",
+   "m": "90 + 50 = 140, aber min(100, 140) liefert 100. Die Methode verändert den Zustand des Objekts."
+  },
+  {
+   "q": "Was gibt dieses Programm aus?\np1 = Spieler(\"Lina\", 10)\np2 = p1\np2.punkte = 25\nprint(p1.punkte)",
+   "r": "25",
+   "f": [
+    "10",
+    "35",
+    "0"
+   ],
+   "afb": 2,
+   "u": 0,
+   "thema": "Klassen & Objekte",
+   "m": "p2 = p1 erzeugt kein neues Objekt. Beide Variablen verweisen auf denselben Spieler."
+  },
+  {
+   "q": "Was gibt dieses Programm aus?\nclass Tier:\n    def laut(self):\n        print(\"...\")\nclass Hund(Tier):\n    def laut(self):\n        print(\"Wuff\")\nclass Fisch(Tier):\n    pass\nfor t in [Hund(), Fisch()]:\n    t.laut()",
+   "r": "Wuff und dann ...",
+   "f": [
+    "Zweimal Wuff",
+    "Zweimal ...",
+    "... und dann Wuff"
+   ],
+   "afb": 2,
+   "u": 1,
+   "thema": "Entwurf: UML, Vererbung, MVC",
+   "m": "Hund überschreibt laut(), Fisch erbt die Methode von Tier. Jedes Objekt reagiert auf seine Weise: Polymorphie."
   }
  ]
 }

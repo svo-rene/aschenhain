@@ -787,6 +787,84 @@
    "u": 2,
    "thema": "Daten auswerten & verwalten",
    "m": "ACID-Konsistenz: Eine Transaktion hält alle Regeln der Datenbank ein. CAP-Konsistenz: Alle Kopien auf verschiedenen Knoten zeigen denselben aktuellen Wert."
+  },
+  {
+   "q": "In der Spalte Projekte steht bei einem Mitarbeiter „Webshop, CRM-System“. Welche Normalform ist verletzt?",
+   "r": "Die erste, der Wert ist nicht atomar",
+   "f": [
+    "Die zweite, der Schlüssel ist zu lang",
+    "Die dritte, es gibt eine Transitivität",
+    "Keine, Kommas sind in Texten erlaubt"
+   ],
+   "afb": 2,
+   "u": 0,
+   "thema": "Datenmodellierung",
+   "m": "In der ersten Normalform steht in jeder Zelle nur ein atomarer Wert. Hier braucht jedes Projekt eine eigene Zeile."
+  },
+  {
+   "q": "Der Schlüssel ist (BestellNr, ProduktID). ProduktName hängt nur von ProduktID ab. Welche Normalform ist verletzt?",
+   "r": "Die zweite Normalform",
+   "f": [
+    "Die erste Normalform",
+    "Die dritte Normalform",
+    "Keine der Normalformen"
+   ],
+   "afb": 2,
+   "u": 0,
+   "thema": "Datenmodellierung",
+   "m": "In der zweiten Normalform hängt jedes Nicht-Schlüssel-Attribut vom gesamten Schlüssel ab. ProduktName gehört in eine eigene Relation Produkt."
+  },
+  {
+   "q": "Was gibt dieses Programm aus?\numsaetze = [[10, 20], [5, 7, 3], [12]]\nprint(umsaetze[1][2])",
+   "r": "3",
+   "f": [
+    "20",
+    "7",
+    "12"
+   ],
+   "afb": 2,
+   "u": 2,
+   "thema": "Daten auswerten & verwalten",
+   "m": "umsaetze[1] ist die zweite Teilliste [5, 7, 3], [2] davon ist das dritte Element."
+  },
+  {
+   "q": "Was gibt dieses Programm aus?\nzaehler = {}\nfor k in [\"10a\", \"10b\", \"10a\"]:\n    if k in zaehler:\n        zaehler[k] = zaehler[k] + 1\n    else:\n        zaehler[k] = 1\nprint(zaehler[\"10a\"])",
+   "r": "2",
+   "f": [
+    "1",
+    "3",
+    "10a"
+   ],
+   "afb": 2,
+   "u": 2,
+   "thema": "Daten auswerten & verwalten",
+   "m": "Das Dictionary zählt je Schlüssel mit, wie GROUP BY mit COUNT. „10a“ kommt zweimal vor."
+  },
+  {
+   "q": "Laufzeiten wurden aus einer CSV-Datei eingelesen. Was ist nötig, bevor man sie vergleicht?",
+   "r": "Mit float() in Zahlen umwandeln",
+   "f": [
+    "Mit str() in Texte umwandeln",
+    "Mit split() in Listen zerlegen",
+    "Nichts, CSV speichert Zahlen"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Daten auswerten & verwalten",
+   "m": "Aus CSV-Dateien kommt immer Text. Als Text wäre „9“ größer als „42“, weil Zeichen für Zeichen verglichen wird."
+  },
+  {
+   "q": "Was prüft name.startswith(\"A\")?",
+   "r": "Ob der Text mit A beginnt",
+   "f": [
+    "Ob der Text ein A enthält",
+    "Wie oft A im Text steht",
+    "An welcher Stelle A steht"
+   ],
+   "afb": 1,
+   "u": 2,
+   "thema": "Daten auswerten & verwalten",
+   "m": "startswith prüft den Anfang eines Textes, endswith das Ende. Beide liefern True oder False."
   }
  ]
 }

@@ -776,17 +776,17 @@
    "m": "Laufzeit = Befehle · Takte pro Befehl / Taktfrequenz = 6·10^9 · 2 / (3·10^9 1/s) = 4 s."
   },
   {
-   "q": "Cache: 1 ns, Arbeitsspeicher: 100 ns, Trefferquote 90 %. Ein Fehlzugriff dauert 100 ns. Wie groß ist die mittlere Zugriffszeit?",
-   "r": "10,9 ns",
+   "q": "Ein Cache-Zugriff dauert 1 ns, ein Zugriff auf den Arbeitsspeicher 100 ns. Warum ist eine hohe Trefferquote so wichtig?",
+   "r": "Jeder Fehlzugriff kostet so viel wie 100 Treffer",
    "f": [
-    "50,5 ns",
-    "90,1 ns",
-    "1,9 ns"
+    "Der Cache wird bei Fehlzugriffen komplett gelöscht",
+    "Bei Fehlzugriffen sinkt der Takt des Prozessors",
+    "Jeder Treffer spart Platz im Arbeitsspeicher"
    ],
    "afb": 2,
    "u": 2,
    "thema": "Rechneraufbau & Systeme",
-   "m": "Gewichteter Mittelwert: 0,9 · 1 ns + 0,1 · 100 ns = 0,9 ns + 10 ns = 10,9 ns. Schon wenige Fehlzugriffe bestimmen die mittlere Zugriffszeit."
+   "m": "Schon wenige Fehlzugriffe bestimmen die mittlere Zugriffszeit, weil sie 100-mal so lange dauern wie ein Treffer."
   },
   {
    "q": "Eine Wanderfotografin braucht Speicher für eine Kamera, die oft herunterfällt. Was passt am besten?",
