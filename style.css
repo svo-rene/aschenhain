@@ -410,3 +410,5 @@ body.ovl #lootside{visibility:hidden}
 @media(max-width:700px){#tree .tbody{grid-template-rows:minmax(300px,1fr) auto}}
 @media (prefers-reduced-motion:reduce){.to.just .tm{animation:none}}
 .tdet .bad{display:block;color:#ff8a7a}
+.qc{display:block;width:fit-content;max-width:100%;margin:10px auto 0;padding:10px 16px;background:#0d0a14;border:1px solid #4a3f63;border-radius:8px;color:#d9f5e6;font:15px/1.45 ui-monospace,Consolas,Menlo,monospace;text-align:left;white-space:pre;overflow:auto;max-height:42vh}
+.quiz .qc,.kx .qc{margin-left:0;font-size:13px}

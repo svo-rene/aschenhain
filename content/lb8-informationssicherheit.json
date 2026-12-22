@@ -438,17 +438,17 @@
    "m": "n = p · q = 33, aber φ(n) = (p − 1) · (q − 1) = 2 · 10 = 20. Mit φ(n) bestimmt man e und d."
   },
   {
-   "q": "Diffie-Hellman mit p = 23, g = 5 und dem geheimen a = 4. Welchen Wert A sendet Alice?",
-   "r": "4",
+   "q": "Diffie-Hellman mit p = 23, g = 5 und dem geheimen a = 2. Welchen Wert A sendet Alice?",
+   "r": "2",
    "f": [
-    "20",
-    "9",
-    "2"
+    "10",
+    "25",
+    "5"
    ],
    "afb": 2,
    "u": 2,
    "thema": "Asymmetrisch, Hash & Signatur",
-   "m": "A = g^a mod p = 5^4 mod 23 = 625 mod 23 = 4. Nicht g · a rechnen, sondern potenzieren und dann den Rest bei Division durch p nehmen."
+   "m": "A = g^a mod p = 5² mod 23 = 25 mod 23 = 2. Nicht g · a rechnen, sondern potenzieren und dann den Rest bei Division durch p nehmen."
   },
   {
    "q": "Ein Angreifer legt den Webserver der Schule mit massenhaften Anfragen lahm. Welches Schutzziel ist vorrangig verletzt?",
