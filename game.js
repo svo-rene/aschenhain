@@ -348,12 +348,19 @@ const SHADT=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=6
   gr.addColorStop(0,'rgba(0,0,0,.55)');gr.addColorStop(.6,'rgba(0,0,0,.3)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return new T.CanvasTexture(cv)})();
 function glow(col,size,op=1){const s=new T.Sprite(new T.SpriteMaterial({map:GLOWT,color:col,blending:T.AdditiveBlending,transparent:true,depthWrite:false,toneMapped:false,opacity:op}));s.scale.setScalar(size);return s}
 const ADD=(col,op=1)=>new T.MeshBasicMaterial({color:col,blending:T.AdditiveBlending,transparent:true,depthWrite:false,toneMapped:false,opacity:op,side:T.DoubleSide});
-/* Gegner bekommen ein Randlicht in der Kristallfarbe des Gebiets */
-const RIM={value:new T.Color(0x5ff2e6)};
-/* EMAT normal, EHIT kurz nach einem Treffer: hell, aber Gesicht und Kleidung bleiben erkennbar */
+/* Damit Gegner nicht mit der Umgebung verschwimmen: dunkler Umriss (in jedes Modell eingebaut, siehe mergeBoxes), helles Randlicht,
+   fast weißes Licht statt der Farbe des Gebiets, halb so viel Nebel. Die Umgebung wird dafür blasser gezeichnet (calm). */
+const RIM={value:new T.Color(0x5ff2e6)},MOBK={value:1};
+/* EMAT normal, EHIT kurz nach einem Treffer: hell, aber Gesicht und Kleidung bleiben erkennbar. glo: 0–1 Leuchten, −1 Umriss (normal zeigt dann zur Ecke) */
 const EMAT=new T.MeshLambertMaterial({vertexColors:true,map:PIXT}),EHIT=new T.MeshLambertMaterial({vertexColors:true,map:PIXT,emissive:0x6a6a72});
-EMAT.onBeforeCompile=EHIT.onBeforeCompile=s=>{s.uniforms.uRim=RIM;s.vertexShader='uniform vec3 uRim;attribute float glo;\n'+s.vertexShader.replace('#include <lights_lambert_vertex>',
-    '#include <lights_lambert_vertex>\n float rimK=1.0-abs(dot(normalize(transformedNormal),normalize(-mvPosition.xyz)));vLightFront=mix(vLightFront*1.12+uRim*pow(rimK,2.6),vec3(2.7),glo);')};
+EMAT.onBeforeCompile=EHIT.onBeforeCompile=s=>{s.uniforms.uRim=RIM;s.uniforms.uMob=MOBK;s.vertexShader='uniform vec3 uRim;uniform float uMob;attribute float glo;\n'+s.vertexShader
+  .replace('#include <begin_vertex>','#include <begin_vertex>\n if(glo<-.5)transformed+=normal*clamp(-(modelViewMatrix*vec4(position,1.)).z*.0034,.014,.11);')
+  /* Umriss auf dem Sehstrahl etwas nach hinten schieben: Er bleibt am selben Bildpunkt, zeichnet aber keine Striche auf den eigenen Körper */
+  .replace('#include <project_vertex>','#include <project_vertex>\n if(glo<-.5)gl_Position=projectionMatrix*vec4(mvPosition.xyz*(1.+.2*length(modelMatrix[0].xyz)/length(mvPosition.xyz)),1.);')
+  .replace('#include <fog_vertex>','#include <fog_vertex>\n#ifdef USE_FOG\n fogDepth*=.55;\n#endif')
+  .replace('#include <lights_lambert_vertex>','#include <lights_lambert_vertex>\n if(glo<-.5)vLightFront=vec3(1.);else{float rimK=1.0-abs(dot(normalize(transformedNormal),normalize(-mvPosition.xyz)));vLightFront=mix(vec3(dot(vLightFront,vec3(.3,.59,.11))),vLightFront,.3);vLightFront=mix(vLightFront*uMob+uRim*pow(rimK,2.2),vec3(2.7),glo);}')};
+/* Umgebung: weniger Farbe und je Gebiet passende Helligkeit */
+const CALM={value:new T.Vector2(.6,1)},calm=m=>{const o=m.onBeforeCompile;m.onBeforeCompile=s=>{o&&o(s);s.uniforms.uCalm=CALM;s.fragmentShader='uniform vec2 uCalm;\n'+s.fragmentShader.replace('#include <tonemapping_fragment>','gl_FragColor.rgb=mix(vec3(dot(gl_FragColor.rgb,vec3(.3,.59,.11))),gl_FragColor.rgb,uCalm.x)*uCalm.y;\n#include <tonemapping_fragment>')};m.customProgramCacheKey=()=>o?'calm'+m.id:'calm';return m};
 
 /* ---------- Gelände ---------- */
 /* AX/AZ: halbe Breite und Länge des Gebiets. FLAT: ebene Boss-Arena */
@@ -362,7 +369,7 @@ function ht(x,z){const k=FLAT?0:Math.min(1,Math.max(0,(Math.hypot(x,z)-11)/15));
   return k*(Math.sin(x*.105+HSEED)*Math.cos(z*.088+HSEED*.7)*1.35+Math.sin((x+z)*.047+HSEED*1.3)*.95+Math.sin(x*.21-z*.17+HSEED)*.22)}
 const H=(x,z)=>ht(x,z);
 const GEO=new T.PlaneGeometry(240,240,120,120);GEO.rotateX(-Math.PI/2);GEO.setAttribute('color',new T.BufferAttribute(new Float32Array(GEO.attributes.position.count*3),3));
-const ground=new T.Mesh(GEO,new T.MeshLambertMaterial({vertexColors:true}));ground.receiveShadow=true;scene.add(ground);
+const ground=new T.Mesh(GEO,calm(new T.MeshLambertMaterial({vertexColors:true})));ground.receiveShadow=true;scene.add(ground);
 /* Himmel: Farbverlauf, Sterne und eine ferne Sonne */
 const SKYU={top:{value:new T.Color()},hor:{value:new T.Color()},bot:{value:new T.Color()}};
 const sky=new T.Mesh(new T.SphereGeometry(240,24,16),new T.ShaderMaterial({uniforms:SKYU,side:T.BackSide,depthWrite:false,fog:false,
@@ -375,23 +382,30 @@ scene.add(stars);
 const sunDisc=glow(0xffd9a0,70,.9);sunDisc.material.fog=false;sunDisc.renderOrder=-8;scene.add(sunDisc);
 /* Blockwelt: alle festen Blöcke eines Gebiets in einem Modell */
 let WB=[],WG=[],mobA=-1;const MOBG={};
+/* Würfel aus 8 Ecken (Bit 0 = x, 1 = y, 2 = z), Flächen nach innen gedreht */
+const HULL=[0,1,3,0,3,2, 4,6,7,4,7,5, 0,2,6,0,6,4, 1,5,7,1,7,3, 0,4,5,0,5,1, 2,3,7,2,7,6];
 function wbox(w,h,d,c,x,y,z,glowy,rot){(glowy?WG:WB).push([w,h,d,c,x,y,z,rot])}
 const BP=BOX.attributes.position.array,BN=BOX.attributes.normal.array,BI=BOX.index.array,TC=new T.Color();
 const ROT=new T.Matrix4(),EUL=new T.Euler(),RV=new T.Vector3();
-function mergeBoxes(list,lit,mob){const nv=list.length*24,pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),uv=new Float32Array(nv*2),col=new Float32Array(nv*3),glo=mob?new Float32Array(nv):null,idx=new Uint32Array(list.length*36),us=mob?1.4:.5;
+/* out: Umrissfarbe. Jeder größere Block bekommt eine umgestülpte, leicht größere Hülle: Man sieht nur ihre Rückseite, also einen Rand. */
+function mergeBoxes(list,lit,mob,out){const HL=out===undefined?[]:list.filter(q=>Math.max(q[0],q[1],q[2])>.24),n0=list.length*24,nv=n0+HL.length*8,pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),uv=new Float32Array(nv*2),col=new Float32Array(nv*3),glo=mob?new Float32Array(nv):null,idx=new Uint32Array(list.length*36+HL.length*36),us=mob?1.4:.5;
   list.forEach(([w,h,d,c,x,y,z,q],b)=>{TC.setHex(c);const j=mob?.95+R()*.1:lit?.92+R()*.16:1,rot=q&&(q.rx||q.ry||q.rz),gl=q&&q.g||0;if(rot)ROT.makeRotationFromEuler(EUL.set(q.rx||0,q.ry||0,q.rz||0));
     for(let v=0;v<24;v++){const o=(b*24+v)*3,px=BP[v*3]*w,py=BP[v*3+1]*h,pz=BP[v*3+2]*d,nx=BN[v*3],ny=BN[v*3+1],nz=BN[v*3+2];
       RV.set(px,py,pz);if(rot)RV.applyMatrix4(ROT);pos[o]=RV.x+x;pos[o+1]=RV.y+y;pos[o+2]=RV.z+z;RV.set(nx,ny,nz);if(rot)RV.applyMatrix4(ROT);nor[o]=RV.x;nor[o+1]=RV.y;nor[o+2]=RV.z;
       const u=(b*24+v)*2,ax=px+x,ay=py+y,az=pz+z;if(Math.abs(ny)>.5){uv[u]=ax*us;uv[u+1]=az*us}else if(Math.abs(nx)>.5){uv[u]=az*us;uv[u+1]=ay*us}else{uv[u]=ax*us;uv[u+1]=ay*us}
       const k=mob?gl?1:(py<0?.74:1.06)*(ny>.5?1.14:1)*j:lit?(py<0?.55:1)*(ny>.5?1.1:1)*j:1;col[o]=TC.r*k;col[o+1]=TC.g*k;col[o+2]=TC.b*k;if(mob)glo[b*24+v]=gl}
     for(let i=0;i<36;i++)idx[b*36+i]=BI[i]+b*24});
+  if(HL.length){TC.setHex(out);HL.forEach(([w,h,d,c,x,y,z,q],b)=>{const rot=q&&(q.rx||q.ry||q.rz);if(rot)ROT.makeRotationFromEuler(EUL.set(q.rx||0,q.ry||0,q.rz||0));
+    for(let v=0;v<8;v++){const i=n0+b*8+v,o=i*3,sx=v&1?1:-1,sy=v&2?1:-1,sz=v&4?1:-1;RV.set(sx*w/2,sy*h/2,sz*d/2);if(rot)RV.applyMatrix4(ROT);pos[o]=RV.x+x;pos[o+1]=RV.y+y;pos[o+2]=RV.z+z;
+      RV.set(sx,sy,sz);if(rot)RV.applyMatrix4(ROT);nor[o]=RV.x;nor[o+1]=RV.y;nor[o+2]=RV.z;col[o]=TC.r;col[o+1]=TC.g;col[o+2]=TC.b;glo[i]=-1}
+    const o=list.length*36+b*36;for(let i=0;i<36;i++)idx[o+i]=HULL[i]+n0+b*8})}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('normal',new T.BufferAttribute(nor,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));
   g.setAttribute('color',new T.BufferAttribute(col,3));if(mob)g.setAttribute('glo',new T.BufferAttribute(glo,1));g.setIndex(new T.BufferAttribute(idx,1));g.computeBoundingSphere();return g}
-const WMAT=new T.MeshLambertMaterial({vertexColors:true,map:PIXT}),WGMAT=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}),FARMAT=new T.MeshBasicMaterial({vertexColors:true,fog:false});
+const WMAT=calm(new T.MeshLambertMaterial({vertexColors:true,map:PIXT})),WGMAT=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}),FARMAT=new T.MeshBasicMaterial({vertexColors:true,fog:false});
 /* Gras als Instanzen */
 const WIND={value:0},GRASSG=(()=>{const g=new T.BufferGeometry(),p=[],n=[];for(let i=0;i<3;i++){const a=i/3*TAU,b=(i+1)/3*TAU,m=(a+b)/2;p.push(Math.sin(a)*.6,-.5,Math.cos(a)*.6,Math.sin(b)*.6,-.5,Math.cos(b)*.6,0,.5,0);for(let k=0;k<3;k++)n.push(Math.sin(m)*.5,.85,Math.cos(m)*.5)}
   g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));return g})(),GRASSM=new T.MeshLambertMaterial();
-GRASSM.onBeforeCompile=s=>{s.uniforms.uW=WIND;s.vertexShader='uniform float uW;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\n float wd=sin(uW*1.7+instanceMatrix[3].x*.45+instanceMatrix[3].z*.3)*.8+sin(uW*3.1+instanceMatrix[3].x*1.3)*.3;transformed.x+=wd*max(0.,position.y+.5)*1.6;\n#endif')};
+GRASSM.onBeforeCompile=s=>{s.uniforms.uW=WIND;s.vertexShader='uniform float uW;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\n float wd=sin(uW*1.7+instanceMatrix[3].x*.45+instanceMatrix[3].z*.3)*.8+sin(uW*3.1+instanceMatrix[3].x*1.3)*.3;transformed.x+=wd*max(0.,position.y+.5)*1.6;\n#endif')};calm(GRASSM);
 const GRASSN=6600,grass=new T.InstancedMesh(GRASSG,GRASSM,GRASSN);grass.frustumCulled=false;scene.add(grass);
 for(let i=0;i<GRASSN;i++)grass.setColorAt(i,TC.setHex(0xffffff));
 /* Weiche Schatten unter Gegnern */
@@ -406,7 +420,7 @@ function buildWorld(ai,L){L=L||{};AX=L.ax||56;AZ=L.az||56;FLAT=L.flat?1:0;const 
   // Farben: Horizont = Nebel, Himmel oben dunkler, Licht passend zum Gebiet
   const fogC=mix(A_.fog,0xffffff,.12),hor=mix(fogC,A_.cry,.12),top=mix(A_.fog,0x0a0a24,.62),dark=top.getHSL({}).l<.12;
   SKYU.hor.value.copy(hor);SKYU.top.value.copy(top);SKYU.bot.value.copy(mix(A_.fog,0x000000,.35));scene.fog.color.copy(hor);
-  hemi.color.copy(mix(hor,0xffffff,.45));hemi.groundColor.copy(mix(A_.g[0],0x000000,.3));RIM.value.copy(mix(A_.cry,0x000000,.55));
+  hemi.color.copy(mix(hor,0xffffff,.45));hemi.groundColor.copy(mix(A_.g[0],0x000000,.3));RIM.value.copy(mix(mix(A_.cry,0xffffff,.65),0x000000,.55));{const [sat,hell,mob]=LOOK.CALM[ai]||LOOK.CALM[0];CALM.value.set(sat,hell);MOBK.value=mob}
   stars.material.opacity=dark?.9:.35;sun.color.copy(mix(0xffc48a,A_.cry,.15));
   // Boden formen
   const pa=GEO.attributes.position,ca=GEO.attributes.color,gc=A_.g.map(s=>new T.Color(s));
@@ -743,7 +757,7 @@ const TYPES={
   brute:{hp:150,spd:1.8,dmg:20,xp:6,s:1.75,skin:0x7a5a7e,body:0x4a3a2e,leg:0x3a2e26,eye:0xff8a2a,arms:-.3}
 };
 /* Modelle je Art, Akt, Variante und Augenfarbe. Alle gleichen Gegner teilen sich eines, jeder besteht nur aus fünf Teilen (Körper, Arme, Beine). */
-function mobGeo(type,v,ec,elite,boss){const xm=XMAS&&boss==='act',k=[type,v,ec,elite,boss||'',xm].join();if(MOBG[k])return MOBG[k];const D=TYPES[type],m=LOOK.mob(type,A,v,{D,eye:ec,elite,boss,xmas:xm}),cs=Math.cos(D.arms),sn=Math.sin(D.arms),mg=l=>mergeBoxes(l,true,true);
+function mobGeo(type,v,ec,elite,boss){const xm=XMAS&&boss==='act',k=[type,v,ec,elite,boss||'',xm].join();if(MOBG[k])return MOBG[k];const D=TYPES[type],m=LOOK.mob(type,A,v,{D,eye:ec,elite,boss,xmas:xm}),cs=Math.cos(D.arms),sn=Math.sin(D.arms),mg=l=>mergeBoxes(l,true,true,elite===2?0xc87a10:elite===1?0x2a5ae0:0x08060c);
   /* Fernansicht: dasselbe Aussehen in einem Stück, ohne die kleinsten Teile */
   const big=q=>q[7]&&q[7].g||Math.max(q[0],q[1],q[2])>.28&&q[0]*q[1]*q[2]>.006,at=(l,x,y,rot)=>l.filter(big).map(q=>[q[0],q[1],q[2],q[3],q[4]+x,y+(rot?q[5]*cs-q[6]*sn:q[5]),rot?q[5]*sn+q[6]*cs:q[6],rot?{...q[7],rx:(q[7]&&q[7].rx||0)+D.arms}:q[7]]);
   const o={B:mg(m.B),L:m.L.map(mg),A:m.A.map(mg),s:m.s,lo:mg([...m.B.filter(big),...at(m.L[0],-.2,.8),...at(m.L[1],.2,.8),...at(m.A[0],-m.s,1.6,1),...at(m.A[1],m.s,1.6,1)])};o.all=[o.B,...o.L,...o.A,o.lo];return MOBG[k]=o}

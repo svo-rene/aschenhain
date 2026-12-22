@@ -5,21 +5,21 @@
 const LOOK=(()=>{
 const ch=(c,i)=>c>>i&255,mk=(r,g,b)=>(Math.max(0,Math.min(255,r))|0)<<16|(Math.max(0,Math.min(255,g))|0)<<8|(Math.max(0,Math.min(255,b))|0);
 const dk=(c,k)=>mk(ch(c,16)*k,ch(c,8)*k,ch(c,0)*k),mx=(a,b,k)=>mk(ch(a,16)+(ch(b,16)-ch(a,16))*k,ch(a,8)+(ch(b,8)-ch(a,8))*k,ch(a,0)+(ch(b,0)-ch(a,0))*k);
-/* Je Akt: Farbstich der Haut und Kleidung, Stoffe (cl), Schmuck- und Leuchtfarbe */
+/* Je Akt: Farbstich der Haut und Kleidung (bewusst andere Farben als der Boden, damit sich Gegner abheben; imp, br, zo: eigene Hautfarbe), Stoffe (cl), Schmuck- und Leuchtfarbe */
 const TH=[
- {t:0x5a7a3a,k:.12,cl:[0x4a5f8a,0x6a5236,0x3f6a4a,0x7a4a4a],a:0x4f8a35,m:0x8a8278,g:0x5ff2e6},
- {t:0xc86a2a,k:.16,cl:[0x7a3f22,0x8a6a2a,0x5a3a2a,0x6a4a5a],a:0xd8782a,m:0x9a7a4a,g:0xffb35a},
- {t:0x2f7a5a,k:.24,cl:[0x3a5a44,0x4a4a2a,0x2a4a4a,0x5a4a34],a:0x5a3e26,m:0x5a6a5a,g:0x7dff7a},
- {t:0x8a94b0,k:.12,cl:[0x7a2f3a,0x2f4a8a,0x6a6e80,0x5a4a8a],a:0xc9ced8,m:0xb8bdca,g:0xffd86a},
- {t:0x2a6a9a,k:.28,cl:[0x234a66,0x2a3a6a,0x1f5a62,0x3a3a5a],a:0x5ad8ff,m:0x4a6a82,g:0x5ad8ff},
- {t:0xbcd0ea,k:.26,cl:[0x3a5a8a,0x8a3a3a,0x4a6a6a,0x5a5a72],a:0xf2f6fc,m:0x9aa6ba,g:0x7aa2ff},
- {t:0x5a1030,k:.26,cl:[0x3a1a2a,0x5a1a2a,0x2a2238,0x4a2a3a],a:0xff3b6a,m:0x5a4a5a,g:0xff3b6a},
- {t:0xd0a050,k:.2,cl:[0xd8c49a,0x2a5a8a,0xb8863a,0x8a5a3a],a:0xe8c04a,m:0xd8a83a,g:0xf2c14e},
- {t:0x9a4ae0,k:.28,cl:[0x4a2a7a,0x7a2a6a,0x2a3a7a,0x5a4a8a],a:0xff7ae0,m:0x7a6a9a,g:0xff7ae0}];
+ {t:0x5a7a3a,k:.05,cl:[0x3f5fae,0x8a4a26,0x6a3f8a,0xa03a3a],a:0x4f8a35,m:0x8a8278,g:0x5ff2e6},
+ {t:0x4a7a8a,k:.12,cl:[0x2a5a9a,0x2f7a6a,0x5a4aa0,0x9a9aa8],a:0xd8782a,m:0x9aa0a8,g:0xffb35a,imp:0x7a3ac0},
+ {t:0x9a8a4a,k:.1,cl:[0x8a3a2a,0x5a3a7a,0xa8742a,0x3a4a8a],a:0x5a3e26,m:0x8a8a80,g:0x7dff7a,zo:0xa8a050},
+ {t:0x8a94b0,k:.05,cl:[0x9a2430,0x1f4a9a,0x2f7a4a,0x6a3a9a],a:0xc9ced8,m:0xb8bdca,g:0xffd86a},
+ {t:0xb08a5a,k:.1,cl:[0xb05a2a,0x8a2f3a,0xb8903a,0xb0a890],a:0x5ad8ff,m:0x8a8a92,g:0x5ad8ff},
+ {t:0x5a6a8a,k:.12,cl:[0x2a4a9a,0xa02a2a,0x1f6a5a,0x5a2f7a],a:0xf2f6fc,m:0x6a7488,g:0x7aa2ff},
+ {t:0x4a9a8a,k:.12,cl:[0x2a7a7a,0x5a7a3a,0x3a5a9a,0xb8a878],a:0xff3b6a,m:0x8a8a9a,g:0xff3b6a,imp:0xd8922a,br:0x5a8a80},
+ {t:0x4a5a7a,k:.12,cl:[0x7a2a3a,0x1f4a8a,0x2a6a5a,0x5a3a7a],a:0xe8c04a,m:0x6a6e80,g:0xf2c14e,imp:0xb8222a},
+ {t:0x7ab04a,k:.1,cl:[0xc8962a,0x2a8a7a,0xb84a2a,0x7a9a3a],a:0xff7ae0,m:0xa8a090,g:0xff7ae0,imp:0xe07a1a,br:0x6a9a5a}];
 /* Drehung um die Hand: Teile, die ein Gegner hält, hängen am rechten Arm (y = -0,75 ist die Hand) */
 function mob(type,area,v,o={}){
   const T=TH[area]||TH[0],D=o.D,B=[],L=[[],[]],A=[[],[]],eye=o.eye,brute=type==='brute',thin=type==='skel',bw=brute?1.1:.75,lw=thin?.2:brute?.4:.3,aw=thin?.17:brute?.36:.27;
-  const skin=mx(D.skin,T.t,T.k),cloth=mx(D.body,T.cl[v%4],type==='zombie'?.8:.45),leg=mx(D.leg,dk(T.cl[(v+1)%4],.6),.4),sd=dk(skin,.72),b=(...a)=>B.push(a);
+  const skin=mx({imp:T.imp,brute:T.br,zombie:T.zo}[type]||D.skin,T.t,T.k),cloth=mx(D.body,T.cl[v%4],type==='zombie'?.9:.6),leg=mx(D.leg,dk(T.cl[(v+1)%4],.6),.4),sd=dk(skin,.72),b=(...a)=>B.push(a);
   const eyes=(y,z,w=.13,h=.1,dx=.13)=>{for(const s of [-1,1]){b(w+.05,h+.05,.03,dk(skin,.35),s*dx,y,z);b(w,h,.05,eye,s*dx,y,z+.01,{g:1})}};
   // Beine und Arme: Gelenk oben, y nach unten
   L.forEach((l,i)=>{if(thin){l.push([lw*.8,.4,lw*.8,skin,0,-.2,0],[lw*1.1,.12,lw*1.1,sd,0,-.42,0],[lw*.7,.36,lw*.7,skin,0,-.6,0],[lw*1.2,.08,.32,sd,0,-.76,.07])}
@@ -150,4 +150,6 @@ function deco(a,p,x,y,z,A_,R){const k=R(),q=R()*6.28,pk=l=>l[R()*l.length|0];
   for(let i=0;i<3;i++){const h=.3+R()*.5,xx=x+(R()-.5),zz=z+(R()-.5);p(.05,h,.05,0x6a4a9a,xx,y+h/2,zz,0,{rz:(R()-.5)*.4});p(.16,.16,.16,pk([A_.cry,0x7ad8ff,0xb07bff]),xx,y+h+.05,zz,1,{ry:.7})}}
 /* Gras je Akt: Höhe, Anteil Blüten, Blütenfarben */
 const GR=[[1.25,.06,[0xffd23b,0xff7ab8,0xffffff]],[1.1,.1,[0xd8782a,0xe8a83a,0xa83a1a]],[1.35,.05,[0x7dff7a,0xd0f0c0]],[.9,.05,[0xffffff,0xffd86a,0x7a9aff]],[1.1,.08,[0x5ad8ff,0x9ab8ff]],[.6,.02,[0xffffff,0xbfe0ff]],[.95,.05,[0xff3b6a,0x8a2a4a]],[.8,.02,[0xe8d088,0xff9a5a]],[1.3,.09,[0xff7ae0,0x7ad8ff,0xb07bff]]];
-return {mob,tree,rock,deco,GR,mx,dk}})();
+/* Je Akt: Farbkraft und Helligkeit der Umgebung, Helligkeit der Gegner */
+const CALM=[[.72,.9,1.3],[.68,.85,1.3],[.68,.85,1.35],[.8,.88,1.2],[.72,.86,1.4],[.8,.92,1.05],[.64,.82,1.45],[.7,.9,1.1],[.64,.82,1.45]];
+return {mob,tree,rock,deco,GR,CALM,mx,dk}})();
