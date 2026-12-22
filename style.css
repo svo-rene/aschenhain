@@ -132,10 +132,10 @@ label.mini:focus-within{outline:3px solid #fff;outline-offset:3px}
 .codebox{text-align:left;width:min(900px,100%);background:#120d1af2;border:2px solid #3fe0b0;border-radius:12px;padding:14px 16px}
 .codebox h2{margin:0 0 4px;color:#3fe0b0}
 #ka{margin:0 0 8px;font-size:16px;white-space:pre-wrap}
-#ked{width:100%;box-sizing:border-box;min-height:200px;height:34vh;resize:vertical;font:15px/1.45 ui-monospace,Consolas,monospace;tab-size:4;background:#0b0812;color:#e9fbe9;border:2px solid #ffffff25;border-radius:8px;padding:10px}
+#ked{width:100%;box-sizing:border-box;min-height:170px;height:30vh;resize:vertical;font:15px/1.45 ui-monospace,Consolas,monospace;tab-size:4;background:#0b0812;color:#e9fbe9;border:2px solid #ffffff25;border-radius:8px;padding:10px}
 .kout{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (max-width:700px){.kout{grid-template-columns:1fr}}
-#kout{margin:0;min-height:80px;max-height:22vh;overflow:auto;background:#0b0812;border-radius:8px;padding:8px 10px;font:14px/1.4 ui-monospace,Consolas,monospace;white-space:pre-wrap}
+#kout{margin:0;min-height:44px;max-height:22vh;overflow:auto;background:#0b0812;border-radius:8px;padding:8px 10px;font:14px/1.4 ui-monospace,Consolas,monospace;white-space:pre-wrap}
 #kout .err{color:#ff8a7a}
 #ktests{margin:0;padding:0;list-style:none;max-height:22vh;overflow:auto;font:14px/1.4 ui-monospace,Consolas,monospace}
 #ktests li{padding:4px 8px;border-radius:6px;margin-bottom:4px;background:#1d1629}
@@ -412,3 +412,6 @@ body.ovl #lootside{visibility:hidden}
 .tdet .bad{display:block;color:#ff8a7a}
 .qc{display:block;width:fit-content;max-width:100%;margin:10px auto 0;padding:10px 16px;background:#0d0a14;border:1px solid #4a3f63;border-radius:8px;color:#d9f5e6;font:15px/1.45 ui-monospace,Consolas,Menlo,monospace;text-align:left;white-space:pre;overflow:auto;max-height:42vh}
 .quiz .qc,.kx .qc{margin-left:0;font-size:13px}
+#kex{margin:0 0 8px;padding:6px 12px;background:#1d1629;border-left:4px solid #3fe0b0;border-radius:6px;overflow-x:auto;font:14px/1.5 ui-monospace,Consolas,monospace}#kex b{display:block;font-family:inherit;font-size:13px;color:#3fe0b0}#kex span{display:block;white-space:pre}#kex i{font-style:normal;color:#f2c14e}
+.codebox h2{font-size:28px}
+#code{padding-top:6px;padding-bottom:6px}.codebox{box-sizing:border-box;max-height:calc(100vh - 12px);overflow:auto}#ka{max-width:none}

@@ -88,14 +88,14 @@
         <p id="cinfo"></p>
         <p id="cnote" class="cnote" hidden></p>
         <button id="goOn" class="goon"></button>
-        <div class="cbtns"><button id="invBtn">Inventar</button><button id="shopBtn">Händler</button><button id="treeBtn">Talentbaum</button><button id="gemsBtn">Fähigkeiten</button><button id="craftBtn">Werkbank</button><button id="laborBtn">Python-Labor</button><button id="kodexBtn">Kodex</button><button id="atlasBtn" hidden>Atlas</button><button class="ghost" id="back">Hauptmenü</button></div>
         <details class="focus" id="focusBox">
-          <summary id="focusSum">Gezielt üben</summary>
+          <summary id="focusSum">Themenbereiche</summary>
           <p style="font-size:15px;margin-top:8px"><span id="focusStufeT"></span><select id="focusStufe" aria-label="Klassenstufe"></select></p>
-          <p style="font-size:15px">Hake Lernbereiche oder einzelne Unterthemen an. Dann kommen die Fragen in <b>jedem</b> Akt aus deiner Auswahl – du kannst die ganze Kampagne mit einem einzigen Thema spielen.</p>
+          <p style="font-size:15px"><b>Ohne Auswahl</b> spielst du alle Themenbereiche: In jedem Akt ist ein anderer dran. <b>Mit Auswahl</b> kommen Fragen und Code-Aufgaben in jedem Akt nur aus deinen Themen. Du kannst das jederzeit ändern.</p>
           <div id="focusLb" class="focuslb"></div>
           <p style="font-size:15px;margin-top:6px"><span id="focusInfo"></span> <button class="mini ghost" id="focusClr" hidden>Auswahl leeren</button></p>
         </details>
+        <div class="cbtns"><button id="invBtn">Inventar</button><button id="shopBtn">Händler</button><button id="treeBtn">Talentbaum</button><button id="gemsBtn">Fähigkeiten</button><button id="craftBtn">Werkbank</button><button id="laborBtn">Python-Labor</button><button id="kodexBtn">Kodex</button><button id="atlasBtn" hidden>Atlas</button><button class="ghost" id="back">Hauptmenü</button></div>
         <label class="opt"><input type="checkbox" id="easy"> Entspannter Modus: 30 % weniger Schaden, mit jedem Tod 2 % weniger (bis 60 %)</label>
         <label class="opt"><input type="checkbox" id="short"> Kurzrunde (ca. 15 Min.): Gebiet 1, Gebiet 3 mit Code-Schrein und der Boss eines Akts, danach Auswertung. Jeder Akt wählbar.</label>
         <details class="build"><summary>Build-Code teilen und ansehen</summary>
@@ -168,6 +168,7 @@
   <div class="codebox">
     <h2 id="kt">Code-Schrein</h2>
     <p id="ka"></p>
+    <div id="kex"></div>
     <div id="khints"></div>
     <textarea id="ked" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Python-Code"></textarea>
     <div class="row" style="justify-content:flex-start;margin:8px 0">

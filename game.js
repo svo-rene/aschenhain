@@ -177,7 +177,7 @@ function renderChar(){
   const fn=focusOn()?focusQs().length:0;$('focusInfo').innerHTML=!fn?'Keine Auswahl: Die Fragen kommen aus dem <b>Thema des jeweiligen Akts</b>.':`<b>${fn} Fragen gewählt.</b> Sie kommen in jedem Akt, auch an den Code-Schreinen zählt deine Auswahl.`+(fn<60?` <span class="warn">Nur ${fn} Fragen gewählt – Wiederholungen möglich.</span>`:'');
   $('focusClr').hidden=!fn;const sh=!!M.short;
   {const nm=[...F.lb.map(i=>AREAS[i].topic),...F.sub.filter(k=>!F.lb.includes(+k.split('.')[0])).map(k=>SUBS[k.split('.')[0]][k.split('.')[1]])];
-    $('focusSum').innerHTML='Gezielt üben: '+(fn?`<b>${esc(nm.slice(0,2).join(', '))}${nm.length>2?' und '+(nm.length-2)+' weitere':''}</b> <small>${fn} Fragen</small>`:'<small>aus – Fragen kommen aus dem Thema des Akts</small>')}
+    $('focusSum').innerHTML='Themenbereiche: '+(fn?`<b>${esc(nm.slice(0,2).join(', '))}${nm.length>2?' und '+(nm.length-2)+' weitere':''}</b> <small>${fn} Fragen</small>`:'<b>alle</b> <small>je Akt einer · hier auswählen</small>')}
   $('goOn').innerHTML=`Weiterspielen: Akt ${C.maxArea+1} · ${esc(AREAS[C.maxArea].n)} · ${C.zone>=ZONES_PER_ACT?'Boss-Arena':'Gebiet '+(C.zone+1)}`;
   renderMap();
   for(const [b,k] of [['gemsBtn','gems'],['treeBtn','tree'],['craftBtn','craft'],['laborBtn','labor']]){$(b).disabled=!unl(k);$(b).title='';$(b).innerHTML=esc(UNLN[k])+(unl(k)?'':' <small>🔒 '+lockTxt(k)+'</small>')}
@@ -187,7 +187,7 @@ function renderChar(){
 }
 $('goOn').onclick=()=>startArea(C.maxArea,false);
 $('short').addEventListener('change',()=>{M.short=$('short').checked;msel=M.short?{a:msel.a,z:0}:{a:C.maxArea,z:C.zone};save();renderChar()});
-/* Gezielt üben: ganzer Lernbereich (focus.lb) oder einzelne Unterthemen (focus.sub, Schlüssel „LB.Unterthema“) */
+/* Themenbereiche: ganzer Lernbereich (focus.lb) oder einzelne Unterthemen (focus.sub, Schlüssel „LB.Unterthema“) */
 const focOpen=new Set();
 $('focusLb').addEventListener('change',e=>{const d=e.target.dataset,F=C.focus,lb=new Set(F.lb);let sub=new Set(F.sub);
   if(d.flb!==undefined){const i=+d.flb;e.target.checked?lb.add(i):lb.delete(i);sub=new Set([...sub].filter(k=>+k.split('.')[0]!==i))}
@@ -298,7 +298,7 @@ function renderMapDet(here){const {a,z}=msel,ar=AREAS[a],sh=mapShort(),live=mapF
     !can?(a===C.maxArea?'Noch gesperrt. Schaffe zuerst '+(z===C.zone+1?'':'die Gebiete davor, als Nächstes ')+zShort(C.zone)+'.':'Noch gesperrt. Besiege zuerst den Boss von Akt '+a+': '+AREAS[a-1].boss+'.'):
     b?'Akt-Boss: '+ar.boss+', ein Kampf in drei Phasen. Danach wartet die Aufstiegsprüfung.':n+(n>1?' Wissensschreine':' Wissensschrein')+(code?' und 1 Code-Schrein (Python)':'')+' · Wächter am Ende: '+MINIB[z%MINIB.length];
   const go=sh?'Kurzrunde starten':isH?live?'Du bist hier':'Weiterspielen':mapArm?'Wirklich reisen?':mapDone(a,z)?'Noch einmal spielen':live?'Hierhin reisen':'Betreten';
-  $('mdet').innerHTML=`<div class="mdi"><h4 style="color:${hexc(ar.cry)}">Akt ${a+1} · ${esc(ar.n)}${sh?'':' <span>'+esc(zShort(z))+'</span>'}</h4><p>${esc(info)}</p><p class="mdt">Fragen: ${esc(focusOn()?'deine Auswahl aus „Gezielt üben“':ar.topic)}${C.mapLvl[a]?` · <b class="warn">Karte +${C.mapLvl[a]}: mehr Gegner, bessere Beute</b>`:''}${mapArm?' · <b class="warn">Dein jetziges Gebiet beginnt dann später wieder von vorn.</b>':bl?' · <b class="warn">'+bl+'</b>':''}</p></div>`+
+  $('mdet').innerHTML=`<div class="mdi"><h4 style="color:${hexc(ar.cry)}">Akt ${a+1} · ${esc(ar.n)}${sh?'':' <span>'+esc(zShort(z))+'</span>'}</h4><p>${esc(info)}</p><p class="mdt">Fragen: ${esc(focusOn()?'deine Auswahl aus „Themenbereiche“':ar.topic)}${C.mapLvl[a]?` · <b class="warn">Karte +${C.mapLvl[a]}: mehr Gegner, bessere Beute</b>`:''}${mapArm?' · <b class="warn">Dein jetziges Gebiet beginnt dann später wieder von vorn.</b>':bl?' · <b class="warn">'+bl+'</b>':''}</p></div>`+
     `<button id="mgo" ${!can||live&&isH||bl?'disabled':''}>${can?go:'🔒 Gesperrt'}</button>`+(sh?'':`<div class="mzs">${chips}</div>`)}
 function mapPick(a,z){mapArm=false;
   if(z===undefined)z=mapShort()?0:a===msel.a?msel.z:a===C.maxArea?C.zone:0;msel={a,z};renderMap()}
@@ -1336,7 +1336,8 @@ function openCode(x,z,si){C.codeDone=C.codeDone||[];
   state='code';document.exitPointerLock?.();$('hint').hidden=true;
   $('khint').disabled=false;$('kt').textContent='Code-Schrein · '+AREAS[tlb<0?A:tlb].topic;$('ka').textContent=t.a;$('khint').hidden=!(t.h&&t.h.length);$('khint').textContent='Tipp 1 (−25 % Beute)';$('khints').innerHTML='';
   if(A===0&&!run.atlas&&t.h&&t.h.length){kc.shown=1;$('khints').innerHTML='<p>💡 '+esc(t.h[0])+' <small style="display:inline">(im ersten Akt gratis)</small></p>';$('khint').textContent=t.h.length>1?'Tipp 2 (−25 % Beute)':'Keine weiteren Tipps';$('khint').disabled=t.h.length<2}
-  const key='aschenhain-code-'+t.f;$('ked').value=localStorage.getItem(key)||t.s;
+  const key='aschenhain-code-'+t.f;{const old=localStorage.getItem(key);$('ked').value=old&&old.trim()!==t.s.trim()?old:t.s+(t.b?'\n# Beispiel zum Ausprobieren\n'+t.b:'')}
+  $('kex').innerHTML='<b>Beispiele</b>'+t.t.slice(0,3).map(([c,e])=>`<span>${esc(c)} <i>→ ${esc(e)}</i></span>`).join('');
   $('kout').textContent='';$('ktests').innerHTML='';$('kstat').textContent=NAT?'':'Python wird geladen …';
   $('code').hidden=false;setTimeout(()=>$('ked').focus(),50);
   loadNatter().then(()=>{if(kc&&!kc.busy)$('kstat').textContent=''},()=>{if(!kc)return;
@@ -1377,7 +1378,7 @@ async function runCode(check){if(!kc||kc.busy)return;let N;try{N=await loadNatte
   const bad=(t.v||[]).filter(([re])=>new RegExp(re).test(src.replace(/#.*$/gm,''))).map(v=>v[1]);
   let ok=0,lastE='';const e1=Object.values(got).find(x=>x[0]==='E');if(e1)kOut(deErr(e1[1])+'\n','err');
   $('ktests').innerHTML=t.t.map(([c,e],i)=>{const g=got[i];if(g&&g[0]==='1')ok++;const same=g&&g[0]==='E'&&g[1]===lastE;if(g&&g[0]==='E')lastE=g[1];
-    return `<li class="${g&&g[0]==='1'?'ok':'no'}">${g&&g[0]==='1'?'✔':'✘'} ${esc(c)}<br>${g?(g[0]==='E'?(same?'derselbe Fehler wie oben':'Fehler: '+esc(deErr(g[1]))):(g[0]==='1'?'= '+esc(e):'erwartet '+esc(e)+', bekommen '+esc(g[1]))):'nicht erreicht'}</li>`}).join('');
+    return `<li class="${g&&g[0]==='1'?'ok':'no'}">${g&&g[0]==='1'?'✔':'✘'} ${esc(c)}<br>${g?(g[0]==='E'?(same?'derselbe Fehler wie oben':'Fehler: '+esc(deErr(g[1]))):(g[0]==='1'?'= '+esc(e):'erwartet '+esc(e)+', bekommen '+esc(g[1]))):'nicht erreicht, das Programm bricht vorher ab (siehe Meldung)'}</li>`}).join('');
   $('kstat').textContent=ok+' von '+t.t.length+' Tests bestanden';
   if(bad.length){$('ktests').insertAdjacentHTML('beforeend','<li class="no">✘ Die Aufgabe verlangt einen eigenen Lösungsweg. Nicht erlaubt: '+esc(bad.join(', '))+'</li>');$('kstat').textContent+=', aber mit verbotenem Hilfsmittel';sfx('wrong');return}
   if(ok===t.t.length&&res==='done'){sfx('lvl');setTimeout(()=>codeWon(),700)}else sfx('wrong')}
