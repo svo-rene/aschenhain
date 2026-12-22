@@ -415,3 +415,9 @@ body.ovl #lootside{visibility:hidden}
 #kex{margin:0 0 8px;padding:6px 12px;background:#1d1629;border-left:4px solid #3fe0b0;border-radius:6px;overflow-x:auto;font:14px/1.5 ui-monospace,Consolas,monospace}#kex b{display:block;font-family:inherit;font-size:13px;color:#3fe0b0}#kex span{display:block;white-space:pre}#kex i{font-style:normal;color:#f2c14e}
 .codebox h2{font-size:28px}
 #code{padding-top:6px;padding-bottom:6px}.codebox{box-sizing:border-box;max-height:calc(100vh - 12px);overflow:auto}#ka{max-width:none}
+/* Ausrüstung mit zehn Plätzen: links Hände, Mitte Körper, rechts Schmuck */
+.ds-helm{left:92px;top:6px}.ds-chest{left:92px;top:80px}.ds-legs{left:92px;top:154px}.ds-boots{left:92px;top:228px}
+.ds-gloves{left:10px;top:6px}.ds-weapon{left:10px;top:80px}.ds-ring{left:10px;top:154px}
+.ds-amulet{left:174px;top:6px}.ds-off{left:174px;top:80px}#idoll .ds-ring2{left:174px;top:154px}
+.ux{color:#ff8a7a}.tt .ux,#itip .ux{margin-top:2px}
+#ubuf{text-align:center;font-size:14px;color:#ffd9a0;text-shadow:0 1px 3px #000,0 0 2px #000;white-space:pre-wrap}
