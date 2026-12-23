@@ -1482,10 +1482,11 @@ function answer(mine,q,kind,ans){const ok=mine===q.r,rep=q.rep,chg=learn(q,ok),n
   sfx('wrong');const later_='Die Frage kommt später noch einmal. Bis dahin steht sie im Kodex unter „Noch üben“.';
   const S=zone.shr[enc.si];if(!enc.stage)S.fails++;
   if(enc.stage===0&&!enc.retry){enc.retry=1;return res(nt('Der Schrein gibt dir eine zweite Chance mit einer anderen Frage'+(S.fails>=2?' (★ Grundwissen)':'')+'.',later_,chg),'Zweite Frage',()=>openQuiz('quiz'))}
-  if(enc.stage===0){const {x,z,si}=enc;endEnc();return res(nt('Der Schrein erlischt kurz und leuchtet gleich wieder auf, dann mit Fragen zum Grundwissen (★). Ein paar Gegner kriechen heraus.',later_),'Kämpfen',
-    ()=>{closePick();for(let i=0;i<2+Math.min(A,2);i++){const m=spawn(poolType(),0,false,{x:P.x+rand(-10,10),z:P.z+rand(-10,10)});m.add=1}later.push({t:5,f:()=>spawnShrine('quiz',x,z,si)})})}
+  if(enc.stage===0)return res(nt('Der Schrein erlischt kurz und leuchtet gleich wieder auf, dann mit Fragen zum Grundwissen (★). Ein paar Gegner kriechen heraus.',later_),'Kämpfen',shrFail());
   const lost=enc.gold,li=enc.gems.length+enc.orbs.length;shrineDone(enc.si);endEnc();
   res(nt('Der Schatz ist verloren (drei Karten, '+lost+' Gold'+(li?' und '+li+(li===1?' weiterer Schatz':' weitere Schätze'):'')+'). Der Schrein bleibt gereinigt.',later_,chg),'Weiter',closePick)}
+/* Schrein verpasst: Er erlischt, ein paar Gegner kommen, nach 5 Sekunden steht er wieder da */
+function shrFail(){const {x,z,si}=enc;endEnc();return ()=>{closePick();for(let i=0;i<2+Math.min(A,2);i++){const m=spawn(poolType(),0,false,{x:P.x+rand(-10,10),z:P.z+rand(-10,10)});m.add=1}later.push({t:5,f:()=>spawnShrine('quiz',x,z,si)})}}
 /* Ergebnis nach dem Akt-Boss in einem einzigen Fenster: Aufstiegsprüfung, Beute und die Wahl einer Fähigkeit. Danach öffnet sich das Portal ins Lager. */
 function actDone(ok){const all=ASCT.reduce((n,c)=>n+c.nodes.length,0),L=[],first=!!run.gemFirst;
   if(ok&&C.ascE>=all){C.gold+=150;L.push('✔ Aufstiegsprüfung bestanden: +150 Gold, denn alle Aufstiegs-Talente hast du schon verdient.')}
@@ -1498,6 +1499,135 @@ function actDone(ok){const all=ASCT.reduce((n,c)=>n+c.nodes.length,0),L=[],first
   const opts=ids.map(id=>({n:SKILLS[id].n+(SKILLS[id].auto?' · Auto':' · aktiv'),d:SKILLS[id].d+(SKILLS[id].minus?' Nachteil: '+SKILLS[id].minus:''),r:1,f:()=>{newGem({id,sup:[null]});fin();toast('Neue Fähigkeit: '+SKILLS[id].n+' · '+kn('inv')+' zum Einsetzen','#3fe0b0')}}))
     .concat(ids.length?sup.map(s=>({n:SUPS[s].n+' · Verstärker',d:SUPS[s].p+'. Nachteil: '+SUPS[s].m+'.',f:()=>{newGem({s});fin();toast('Neuer Verstärker: '+SUPS[s].n+' · '+kn('inv')+' zum Einsetzen','#8aa0c8')}})):[]);
   openPick('Akt '+(A+1)+' geschafft!',L.join('\n\n'),opts.length?opts:[{n:'Weiter zum Portal',r:2,f:fin}])}
+
+/* ---------- Schreine zum Anfassen: Zeilen ordnen, Fehler suchen, einen Weg ablaufen ----------
+   Sie ersetzen etwa jede zweite erste Frage. Wagnisse bleiben Fragen. Inhalte: TASKS in data.js, die Wege werden hier jedes Mal neu ausgewürfelt.
+   Wie bei den Fragen gibt es einen zweiten Versuch. Wer auch den verpasst, bekommt danach eine Frage zum Grundwissen. */
+const TKN={ord:'Reihenfolge',err:'Fehlersuche',weg:'Weg ablaufen'},TKSEQ=['ord','','weg','err','','weg'];
+let tk=null,tkForce=null;/* tkForce: nur für Tests, '' = immer Fragen */
+const tkIn=(i,u)=>focusOn()?(C.focus.lb||[]).includes(i)||(C.focus.sub||[]).includes(i+'.'+u):i===A,
+  tkAll=k=>k==='weg'?WEGE.filter(w=>tkIn(w.lb,w.u)):TASKS.flatMap((L,i)=>L.filter(t=>t.k===k&&tkIn(i,t.u)));
+/* Welche Art ist dran? Der allererste Schrein stellt immer eine Frage. Gibt es zum Thema keinen Weg, kommt etwas zum Ordnen oder Suchen. */
+function tkKind(S){if(XMAS||S.fails>=2)return '';if(tkForce!==null)return tkForce;if(S.tk!==undefined)return S.tk;if(!C.qN)return '';C.tkN=C.tkN||0;let k=TKSEQ[C.tkN++%TKSEQ.length];
+  if(k&&!tkAll(k).length)k=['err','ord'].find(j=>j!==k&&tkAll(j).length&&(k!=='weg'||j===(C.tkN%4===3?'err':'ord')))||['ord','err'].find(j=>tkAll(j).length)||'';return S.tk=k}
+/* C.tk[id]=[gewusst, zuletzt]: erst Verpatztes, dann Neues der passenden Stufe, dann das, was am längsten nicht dran war */
+function tkDraw(k,afb,not){const all=tkAll(k),M=C.tk=C.tk||{},le=all.filter(t=>t.afb<=afb&&t.id!==not),L=le.length?le:all.filter(t=>t.id!==not).length?all.filter(t=>t.id!==not):all,
+  sc=t=>M[t.id]?(M[t.id][0]?100+M[t.id][1]:0):20-t.afb*3+R();const t=[...L].sort((a,b)=>sc(a)-sc(b))[0];M[t.id]=[M[t.id]?M[t.id][0]:0,C.tkC=(C.tkC||0)+1];return t}
+function openShrine(){const S=zone.shr[enc.si],k=tkKind(S);if(!k)return openQuiz('quiz');openTask(tkDraw(k,stAfb(0)))}
+const tkTitle=t=>'Wissensschrein'+(zone.shr.length>1?' '+Math.min(done+1,zone.shr.length)+' von '+zone.shr.length:'')+' · '+TKN[t.k||'weg']+' · '+AFBN[t.afb].split(' ')[0];
+function openTask(t){run.asked++;if(!t.k)return wegIntro(t);const id=t.z.map((_,i)=>i);let pool=id;if(t.k==='ord')do pool=shuffle([...id]);while(pool.every((x,i)=>x===i));
+  tk={t,n:0,pool,sol:[],lock:0,step:1,out:[],msg:''};openPick(tkTitle(t),t.q,[]);tkShow()}
+/* Beide Fenster neu zeichnen. Alles ist ein Knopf mit data-i, damit Maus, Finger und Zifferntasten gleich funktionieren. */
+function tkShow(){const {t}=tk,c=t.c?' code':'',O=[],btn=(x,cls,f,kb)=>{O.push({f});return `<button class="card tkl${cls}" data-i="${O.length-1}">${kb?`<kbd>${O.length}</kbd>`:''}<span>${esc(x)}</span></button>`};let h='';
+  if(t.k==='ord'){const full=!tk.pool.length;
+    const P_=tk.pool.map(i=>btn(t.z[i],c,()=>{tk.pool.splice(tk.pool.indexOf(i),1);tk.sol.push(i);tk.msg='';sfx('pick');tkShow()},1)).join('');
+    const S_=t.z.map((_,j)=>{const i=tk.sol[j];return i===undefined?`<div class="tkl leer">${j+1}</div>`:j<tk.lock?`<div class="tkl ok${c}"><b>✓</b><span>${esc(t.z[i])}</span></div>`:btn(t.z[i],c+' set',()=>{tk.sol.splice(j,1);tk.pool.push(i);sfx('pick');tkShow()})}).join('');
+    h=`<div class="tkw"><div><h4>${full?'Alles einsortiert':'Klick an, was als Nächstes kommt'}</h4>${P_||'<p class="tkh">Zum Ändern rechts eine Zeile anklicken, dann kommt sie zurück.</p>'}${full?btn('Prüfen',' go rare',tkCheck):''}</div><div><h4>Deine Reihenfolge</h4>${S_}</div></div>`;if(full)O.enter=O.length-1}
+  else if(tk.step===1)h=`<div class="tke">${t.z.map((z,i)=>tk.out.includes(i)?`<div class="tkl ok${c}"><b>✓</b><span>${esc(z)}</span></div>`:btn(z,c,()=>i===t.x?(sfx('item'),t.f?(tk.step=2,tk.opt=shuffle([t.r,...t.f]),tk.out=[],tk.msg='✓ Gefunden! Wie muss die Zeile richtig heißen?',tkShow()):tkEnd(true)):tkMiss(i),1)).join('')}</div>`;
+  else h=`<div class="tke">${t.z.map((z,i)=>`<div class="tkl${c}${i===t.x?' no':''}"><span>${esc(z)}</span></div>`).join('')}</div><div class="tke fix">${tk.opt.map((z,i)=>tk.out.includes(i)?`<div class="tkl no${c}"><b>✗</b><span>${esc(z)}</span></div>`:btn(z,c,()=>z===t.r?tkEnd(true):tkMiss(i),1)).join('')}</div>`;
+  offer=O;$('cards').className='cards task'+(t.k==='err'&&tk.step===2?' zwei':'');$('cards').innerHTML=(tk.msg?`<p class="tkm${tk.msg[0]==='✓'?' ok':''}">${esc(tk.msg)}</p>`:'')+h}
+/* falsche Zeile angeklickt: beim ersten Mal ausschließen und weiter, beim zweiten Mal Lösung zeigen */
+function tkMiss(i){sfx('wrong');if(tk.n++)return tkEnd(false);tk.out.push(i);tk.msg=tk.step===1?'Diese Zeile stimmt. Du hast noch einen Versuch.':'So wird es nicht richtig. Du hast noch einen Versuch.';tkShow()}
+function tkCheck(){const {t,sol}=tk,ways=[t.z.map((_,i)=>i),...(t.alt||[])],pre=Math.max(...ways.map(w=>{let n=0;while(n<w.length&&w[n]===sol[n])n++;return n}));if(pre===t.z.length)return tkEnd(true);
+  sfx('wrong');if(tk.n++)return tkEnd(false);tk.lock=pre;tk.pool=shuffle(sol.slice(pre));tk.sol=sol.slice(0,pre);
+  tk.msg=pre?(pre===1?'Die erste Zeile stimmt':'Die ersten '+pre+' Zeilen stimmen')+' schon. Du hast noch einen Versuch.':'Schon die erste Zeile passt noch nicht. Du hast noch einen Versuch.';tkShow()}
+function tkEnd(ok){const {t}=tk,c=t.c?' code':'';let h;
+  if(t.k==='ord')h=t.z.map((z,i)=>`<div class="tkl ok${c}"><b>${i+1}</b><span>${esc(z)}</span></div>`).join('');
+  else h=t.z.map((z,i)=>i===t.x?`<div class="tkl no${c}"><b>✗</b><span>${esc(z)}</span></div><div class="tkl ok${c}"><b>✓</b><span>${esc(t.r)}</span></div>`:`<div class="tkl${c}"><b> </b><span>${esc(z)}</span></div>`).join('');
+  tk=null;tkDone(t,ok,'<div class="tke">'+h+'</div>',t.k==='err'?{q:t.q,r:t.r.trim(),m:t.m}:null)}
+/* gemeinsamer Abschluss: Ergebnis mit Lösung und Merksatz, danach Wächter oder erloschener Schrein */
+function tkDone(t,ok,h,wrong){const a=adj(),S=zone.shr[enc.si];C.hist=(C.hist||[]).concat(ok?1:0).slice(-8);{const M=C.tk=C.tk||{};M[t.id]=[ok?1:0,M[t.id]?M[t.id][1]:C.tkC||0]}const b=adj(),chg=b===a?'':b>a?'Es läuft gut: Die nächsten Aufgaben werden etwas schwerer.':'Die nächsten Aufgaben werden etwas leichter.';
+  let go,note,btn;if(ok){run.correct++;sfx('lvl');C.xp+=Math.ceil(nextXp(C.lvl)*.05);note=chg;btn='Weiter: Wächter besiegen';go=()=>{closePick();startWave()}}
+  else{sfx('wrong');if(wrong)run.wrong.push(wrong);S.fails=Math.max(2,S.fails+1);go=shrFail();btn='Kämpfen';note='Der Schrein erlischt kurz und leuchtet gleich wieder auf, dann mit einer Frage zum Grundwissen (★). Ein paar Gegner kriechen heraus.'}
+  save();state='pick';const t0=performance.now();offer=[{f:()=>{if(performance.now()-t0<350)return;$('pt').className='';go()}}];$('pick').hidden=false;document.exitPointerLock?.();
+  $('pt').textContent=ok?'✓ Geschafft!':'✗ Leider nicht geschafft';$('pt').className=ok?'rok':'rno';$('pq').innerHTML='<span class="rq">'+(ok?'So ist es richtig:':'So wäre es richtig gewesen:')+'</span>';
+  $('cards').className='cards res task';$('cards').innerHTML=h+`<div class="merke"><b>Merke</b> ${esc(t.m)}</div>`+(note?`<p class="rnote">${esc(note)}</p>`:'')+`<button class="card rare go" data-i="0"><kbd>1</kbd><h3>${btn}</h3></button>`}
+
+/* ---- Wege: Knoten sind Bodenplatten, eine halbe Sekunde darauf stehen zählt als Schritt ----
+   N Knoten {u,v (Meter nach rechts und nach vorn), l Beschriftung, h verdeckt}, E Kanten {a,b,l,d gerichtet},
+   seq = verlangte Folge von Knoten, free = Weg frei wählbar, die Summe der Kanten muss am kleinsten sein. */
+const WTREE=[[0,0],[-4.6,5],[4.6,5],[-7,10],[-2.4,10],[2.4,10],[7,10]],WGR=[[0,0],[-5.2,4.6],[5.2,4.6],[0,7.4],[-5.2,10.8],[5.2,10.8],[0,15]],WGE=[[0,1],[0,2],[1,3],[2,3],[1,4],[2,5],[3,4],[3,5],[4,6],[5,6]],
+  wTree=(l,el)=>({N:WTREE.map(([u,v],i)=>({u,v,l:l[i]})),E:[1,2,3,4,5,6].map(b=>({a:(b-1)>>1,b,l:el[(b-1)%2]}))}),wLeaf=i=>[0,(i-1)>>1,i];
+/* alle Wege von 0 zum letzten Knoten, der billigste zuerst */
+function wPaths(n,E){const out=[],go=(p,c)=>{const k=p[p.length-1];if(k===n-1)return out.push({p,c});for(const e of E){const j=e.a===k?e.b:e.b===k?e.a:-1;if(j>=0&&!p.includes(j))go([...p,j],c+e.w)}};go([0],0);return out.sort((a,b)=>a.c-b.c)}
+function wGraph(names,unit){for(;;){const E=WGE.map(([a,b])=>{const w=rint(1,9);return {a,b,w,l:w+unit}}),L=wPaths(7,E),[x,y]=L;if(x.c===y.c||y.c-x.c>3)continue;
+    /* Der gierige Weg (immer die billigste Leitung) darf nicht schon die Lösung sein */
+    const g=[0];while(g[g.length-1]!==6){const k=g[g.length-1],c=E.map(e=>({j:e.a===k?e.b:e.b===k?e.a:-1,w:e.w})).filter(o=>o.j>=0&&!g.includes(o.j)).sort((p,q)=>p.w-q.w)[0];if(!c)break;g.push(c.j)}
+    if(g.join()===x.p.join())continue;return {free:1,N:WGR.map(([u,v],i)=>({u,v,l:names[i]})),E,seq:x.p,best:x.c,unit}}}
+const WEGE=[
+  {id:'w00',lb:0,u:0,afb:1,m:'Ein Codebaum wird von der Wurzel bis zum Blatt gelesen. Kein Code ist der Anfang eines anderen, deshalb braucht man keine Trennzeichen.',
+   g(){const L=shuffle([...'ADEINRST']).slice(0,4),a=rint(3,6);let b=rint(3,6);while(b===a)b=rint(3,6);const bit=i=>(i>4?'1':'0')+(i%2?'0':'1');
+    return {...wTree(['•','','',...L],['0','1']),q:`Ein Codebaum: links steht 0, rechts steht 1. Lauf die Bits ${bit(a)}${bit(b)} ab und lies so zwei Buchstaben.`,hint:`Bits ${bit(a)} ${bit(b)} · nach jedem Buchstaben zurück zur Wurzel`,seq:[...wLeaf(a),...wLeaf(b)],back:1,sol:`${bit(a)} = ${L[a-3]}, ${bit(b)} = ${L[b-3]}`,why:(c,n)=>c<3?`Hier war nicht die ${n%2?0:1} an der Reihe.`:'Nach einem Buchstaben geht es an der Wurzel weiter.'}}},
+  {id:'w11',lb:1,u:1,afb:2,m:'Die binäre Suche prüft immer die Mitte des Bereichs, in dem der Wert noch liegen kann: m = (l + r) // 2.',
+   g(){const S=new Set();while(S.size<7)S.add(rint(3,95));const V=[...S].sort((a,b)=>a-b),i=pick([0,2,4,6]),seq=[];let l=0,r=6;for(;;){const m=l+r>>1;seq.push(m);if(m===i)break;m<i?l=m+1:r=m-1}
+    return {any:1,N:V.map((v,k)=>{const w=(k-3)*.47;return {u:Math.sin(w)*10,v:Math.cos(w)*10-1,l:k+': '+v}}),E:[],seq,start:-1,q:`Binäre Suche nach ${V[i]}. Auf den Platten stehen Stelle und Wert, zum Beispiel „3: ${V[3]}“. Lauf die Platten ab, die die binäre Suche der Reihe nach prüft, bis sie ${V[i]} findet.`,hint:`Gesucht: ${V[i]} · m = (l + r) // 2`,sol:'Geprüfte Stellen: '+seq.map(k=>k+' ('+V[k]+')').join(' → '),
+      why:(c,n,st)=>st?`Der Suchbereich geht noch über mehrere Stellen. Die Mitte davon ist dran, nicht Stelle ${n}.`:'Die binäre Suche beginnt in der Mitte der ganzen Liste.'}}},
+  {id:'w21',lb:2,u:1,afb:1,m:'Im binären Suchbaum geht es für kleinere Werte nach links und für größere nach rechts. So braucht man höchstens so viele Schritte, wie der Baum Ebenen hat.',
+   g(){const S=new Set();while(S.size<7)S.add(rint(3,95));const V=[...S].sort((a,b)=>a-b),W=[3,1,5,0,2,4,6].map(k=>V[k]),i=rint(3,6),o=wTree(W.map(String),['','']);o.N.forEach((n,k)=>n.h=k>0);
+    return {...o,seq:wLeaf(i),q:`Finde die ${W[i]} in diesem binären Suchbaum. Die Werte sind verdeckt: Eine Platte zeigt ihren Wert erst, wenn du auf ihr stehst.`,hint:'Gesucht: '+W[i],sol:wLeaf(i).map(k=>W[k]).join(' → '),why:c=>`${W[i]} ist ${W[i]<W[c]?'kleiner':'größer'} als ${W[c]}, also geht es ${W[i]<W[c]?'links':'rechts'} weiter.`}}},
+  {id:'w22',lb:2,u:2,afb:2,m:'Der kürzeste Weg hat die kleinste Summe der Kantengewichte. Immer nur die nächste kurze Kante zu nehmen, reicht nicht aus.',
+   g(){return {...wGraph(['S','A','B','C','D','E','Z'],''),q:'Finde den kürzesten Weg von S nach Z. Die Zahlen an den Kanten sind ihre Längen. Entscheidend ist die Summe, nicht die Zahl der Kanten.',hint:'Von S nach Z, kleinste Summe'}}},
+  {id:'w41',lb:4,u:1,afb:2,m:'Ein DEA liest ein Zeichen nach dem anderen. Zu jedem Zustand und Zeichen gibt es genau einen Übergang.',
+   g(){const N=[0,1,2,3,4].map(i=>({u:-Math.sin(i/5*TAU)*6.8,v:6.8-Math.cos(i/5*TAU)*6.8,l:'q'+i})),sw=N.map(()=>R()<.5),to=(i,c)=>(i+((c==='a')!==sw[i]?1:2))%5,E=N.flatMap((_,i)=>['a','b'].map(c=>({a:i,b:to(i,c),l:c,d:1})));let w,seq;
+    do{w=[...Array(5)].map(()=>pick(['a','b'])).join('');seq=[0];for(const c of w)seq.push(to(seq[seq.length-1],c))}while(!/a/.test(w)||!/b/.test(w));const F=shuffle([0,1,2,3,4]).slice(0,2);F.forEach(i=>N[i].f=1);const e=seq[5];
+    return {N,E,seq,q:`Ein endlicher Automat startet in q0. Lies das Wort ${w}: Folge für jedes Zeichen dem passenden Pfeil.`,hint:s=>`Wort: ${[...w].map((c,i)=>i===s?`<u>${c}</u>`:c).join(' ')}`,sol:seq.map(i=>'q'+i).join(' → ')+`. q${e} ist ${F.includes(e)?'ein':'kein'} Endzustand (doppelter Rand), das Wort wird ${F.includes(e)?'':'nicht '}akzeptiert`,why:(c,n,s)=>`In q${c} führt das Zeichen ${w[s-1]} nicht nach q${n}.`}}},
+  {id:'w50',lb:5,u:0,afb:2,m:'Router wählen den Weg mit den geringsten Gesamtkosten. Das ist nicht immer der mit den wenigsten Stationen.',
+   g(){return {...wGraph(['PC','R1','R2','R3','R4','R5','Server'],' ms'),q:'Bring das Paket vom PC zum Server. An jeder Leitung steht ihre Laufzeit in Millisekunden. Nimm den Weg mit der kürzesten Gesamtzeit.',hint:'Vom PC zum Server, kleinste Gesamtzeit'}}},
+  {id:'w81',lb:8,u:1,afb:1,m:'Ein Entscheidungsbaum prüft an jedem Knoten ein Merkmal. Das Blatt am Ende ist die Vorhersage.',
+   g(){const [k,rows]=pick([
+      [['Link?','Bekannt?','!-Zeichen > 3?','okay','Spam','Spam','okay'],()=>{const l=R()<.5,b=R()<.5,n=rint(0,7);return [`Link ${l?'ja':'nein'}, Absender ${b?'bekannt':'unbekannt'}, ${n} Ausrufezeichen`,l,l?b:n>3]}],
+      [['Regen?','Wind > 30?','Weg > 5 km?','Bus','Schirm','Rad','zu Fuß'],()=>{const r=R()<.5,w=pick([10,20,30,45,60]),k=pick([1,3,5,8,12]);return [`Regen ${r?'ja':'nein'}, Wind ${w} km/h, Weg ${k} km`,r,r?w>30:k>5]}],
+      [['> 100 g?','Rund?','Rot?','Apfel','Birne','Kirsche','Traube'],()=>{const g=pick([5,8,100,140,180]),r=R()<.5,t=R()<.5;return [`${g} g, ${r?'rund':'länglich'}, ${t?'rot':'grün'}`,g>100,g>100?r:t]}]]),leaf=x=>3+(x[1]?0:2)+(x[2]?0:1);let a=rows(),b=rows();while(leaf(b)===leaf(a))b=rows();const la=leaf(a),lb_=leaf(b);
+    return {...wTree(k,['ja','nein']),seq:[...wLeaf(la),...wLeaf(lb_)],back:1,q:`Ein Entscheidungsbaum: links geht es bei ja weiter, rechts bei nein. Ordne nacheinander zwei Datensätze ein:\n1. ${a[0]}\n2. ${b[0]}`,hint:s=>s<4?'1. '+a[0]:'2. '+b[0]+(s===3?' (zurück zur Wurzel)':''),sol:`1. ${k[la]}, 2. ${k[lb_]}`,why:(c,n)=>c<3?`„${k[c]}“ ist hier mit ${n%2?'nein':'ja'} zu beantworten.`:'Der nächste Datensatz beginnt wieder an der Wurzel.'}}}];
+function wegIntro(t){const w=t.g();openPick(tkTitle(t),w.q+'\n\nDas geht im Gelände: Stell dich kurz auf eine Platte, dann zählt sie als Schritt. Oben links siehst du eine kleine Karte.',
+  [{n:'Loslaufen',r:2,f:()=>{closePick();wegStart(t,w)}},{n:'Lieber eine Frage',r:0,d:'Dieser Schrein stellt dir stattdessen eine Wissensfrage.',f:()=>{run.asked--;openQuiz('quiz')}}])}
+const wegOn=()=>!!(enc&&enc.walk);
+/* Platz suchen: Der Weg beginnt bei dir und zeigt in die Richtung, in der am wenigsten im Weg steht */
+function wegStart(t,w,n=0){let best=null;const f0=Math.atan2(-Math.sin(P.yaw),-Math.cos(P.yaw)),V=Math.max(...w.N.map(q=>q.v));
+  for(let i=0;i<24;i++)for(const back of [0,V*.35,V*.7]){const a=f0+i*TAU/24,s=Math.sin(a),c=Math.cos(a),pos=w.N.map(q=>({x:P.x+(q.v-back)*s-q.u*c,z:P.z+(q.v-back)*c+q.u*s}));let k=Math.min(i,24-i)*.12+back*.08;
+    for(const p of pos){k+=9*Math.max(0,Math.abs(p.x)-(AX-2.5))+9*Math.max(0,Math.abs(p.z)-(AZ-2.5))+3*evObs(p.x,p.z,1.2);for(const o of zone.shr)if(!o.done&&o!==zone.shr[enc.si]&&Math.hypot(o.x-p.x,o.z-p.z)<4)k+=6;if(evt&&Math.hypot(evt.x-p.x,evt.z-p.z)<7)k+=2}
+    for(const e of w.E)for(const f of [.35,.65])k+=.7*evObs(pos[e.a].x+(pos[e.b].x-pos[e.a].x)*f,pos[e.a].z+(pos[e.b].z-pos[e.a].z)*f,.7);
+    if(!best||k<best.k)best={k,pos}}
+  const g=new T.Group();scene.add(g);const W=enc.walk={t,w,n,g,path:w.start===-1?[]:[0],cost:0,hold:-1,holdT:0,msg:'',msgT:0,cx:best.pos.reduce((s,p)=>s+p.x,0)/best.pos.length,cz:best.pos.reduce((s,p)=>s+p.z,0)/best.pos.length};
+  const y=(x,z,h=.12)=>ht(x,z)+h;
+  for(const e of w.E){const p=best.pos[e.a],q=best.pos[e.b],dx=q.x-p.x,dz=q.z-p.z,L=Math.hypot(dx,dz),r=Math.atan2(dx,dz);e.ms=[];
+    for(let i=0;i<6;i++){const f=(1.3+(L-2.6)*(i+.5)/6)/L,x=p.x+dx*f,z=p.z+dz*f,m=new T.Mesh(BOX,TMAT(0x9fe3ff,.75));m.scale.set(.2,.04,(L-2.6)/6+.02);m.position.set(x,y(x,z,.1),z);m.rotation.y=r;m.renderOrder=2;g.add(m);e.ms.push(m)}
+    if(e.d){const f=(L-1.75)/L,x=p.x+dx*f,z=p.z+dz*f,m=new T.Mesh(new T.CircleGeometry(.62,3),TMAT(0x9fe3ff,.95));m.rotation.order='YXZ';m.rotation.set(-Math.PI/2,r-Math.PI/2,0);m.position.set(x,y(x,z,.13),z);m.renderOrder=2;g.add(m)}
+    if(e.l){const f=e.d?.36:.5,x=p.x+dx*f,z=p.z+dz*f;wegLab(g,e.l,x,y(x,z,.7),z,.85,'#ffe58a','#0b1622d0')}}
+  w.N.forEach((q,i)=>{const {x,z}=best.pos[i];q.x=x;q.z=z;evClean(x,z,.7);const h=y(x,z);q.r=evFlat(g,new T.RingGeometry(1.2,1.4,36),q.f?0xf2c14e:0xffffff,.95,h+.03,x,z);if(q.f)evFlat(g,new T.RingGeometry(1.55,1.7,36),0xf2c14e,.95,h+.03,x,z);q.p=evFlat(g,new T.CircleGeometry(1.2,36),0x16324a,.8,h,x,z);q.fl=evFlat(g,new T.CircleGeometry(1.15,36),0xffffff,.55,h+.02,x,z);q.fl.scale.setScalar(.001);wegSign(q,h)});
+  wegPaint()}
+function wegLab(g,t,x,y,z,k,c,bg){const l=label(t,c,Math.max(56,t.length*19+30),bg);l.scale.multiplyScalar(k);l.position.set(x,y,z);l.renderOrder=6;g.add(l);return l}
+function wegSign(q,h){if(q.s){q.s.parent.remove(q.s);q.s.material.map.dispose();q.s.material.dispose()}q.sy=h===undefined?q.sy:h+1.5;q.s=q.h||q.l?wegLab(enc.walk.g,q.h?'?':q.l,q.x,q.sy,q.z,1.2,'#ffffff','#1b4a70e6'):null}
+function wegClear(){if(enc&&enc.walk){evFree(enc.walk.g);enc.walk=null}}
+const wegEdge=(w,a,b)=>w.E.find(e=>e.a===a&&e.b===b||!e.d&&e.b===a&&e.a===b);
+function wegPaint(){const W=enc.walk,{w,path}=W,c=path[path.length-1];w.N.forEach((q,i)=>{q.p.material.color.setHex(i===c?0x3fe0b0:path.includes(i)?0x7a5cff:0x16324a);q.p.material.opacity=i===c||path.includes(i)?.95:.8});
+  for(const e of w.E){const on=path.some((n,i)=>i&&(path[i-1]===e.a&&n===e.b||!e.d&&path[i-1]===e.b&&n===e.a));e.on=on;for(const m of e.ms){m.material.color.setHex(on?0xb79bff:0x9fe3ff);m.scale.x=on?.42:.2}}}
+function wegSay(t){enc.walk.msg=t;enc.walk.msgT=tA+5}
+function wegStep(n){const W=enc.walk,{w,path}=W,c=path.length?path[path.length-1]:-1,q=w.N[n];if(n===c)return;
+  if(w.free){if(n===path[path.length-2]){path.pop();W.cost-=wegEdge(w,c,n).w;sfx('pick');return wegPaint()}if(n===0){W.path=[0];W.cost=0;sfx('pick');return wegPaint()}
+    const e=wegEdge(w,c,n);if(!e)return wegSay(`Von ${w.N[c].l} nach ${q.l} gibt es keine Verbindung.`);path.push(n);W.cost+=e.w;sfx('zap');wegPaint();ring(q.x,q.z,2.4,0x9fe3ff,.35,true);if(n===w.N.length-1)wegEnd(W.cost===w.best);return}
+  if(!w.any&&!(w.back&&c>=3&&n===0)&&!wegEdge(w,c,n))return wegSay(q.h||w.N[c]&&w.N[c].h?'Dorthin führt von hier keine Kante.':`Von ${w.back&&c===0?'der Wurzel':w.N[c].l} führt hier kein ${w.E.some(e=>e.d)?'Pfeil':'Weg'} hin.`);
+  if(n!==w.seq[path.length])return wegEnd(false,w.why(c,n,path.length));
+  path.push(n);sfx('zap');ring(q.x,q.z,2.4,0x9fe3ff,.35,true);if(q.h){q.h=0;wegSign(q)}wegPaint();if(path.length===w.seq.length)wegEnd(true)}
+/* Ende eines Versuchs. Beim zweiten Versuch wird neu gewürfelt, sonst müsste man nur die andere Platte nehmen. */
+function wegEnd(ok,why){const W=enc.walk,{t,w}=W,nm=p=>p.map(i=>w.N[i].l).join(' → '),S=w.free?`Kürzester Weg: ${nm(w.seq)} mit ${w.best}${w.unit}.`:w.sol+'.',mine=w.free?` Dein Weg: ${nm(W.path)} mit ${W.cost}${w.unit}.`:why?' '+why:'';w.N.forEach(q=>q.h=0);const map=wegMap(w,w.seq,1);
+  if(!ok&&!W.n){sfx('wrong');wegClear();openPick('Noch nicht ganz',(why||`Dein Weg kostet ${W.cost}${w.unit}, es geht noch kürzer.`)+'\n\nDu hast noch einen Versuch. Der Schrein stellt dafür eine neue Aufgabe der gleichen Art.',[{n:'Neue Aufgabe',r:2,f:()=>{const v=t.g();openPick(tkTitle(t)+' · zweiter Versuch',v.q,[{n:'Loslaufen',r:2,f:()=>{closePick();wegStart(t,v,1)}}])}}]);offer.t0=performance.now();return}
+  wegClear();if(ok){const c=new V3(P.x,P.gy+1,P.z);spark(c,0x9fe3ff,36,5,{life:.6})}
+  tkDone(t,ok,`<div class="tkwg">${map}<p>${esc(S)}${ok?'':esc(mine)}</p></div>`,ok?null:{q:w.q.split('\n')[0],r:S.replace(/\.$/,''),m:t.m})}
+/* kleine Karte als SVG, vorn ist oben */
+function wegMap(w,path,sol){const us=w.N.map(q=>q.u),vs=w.N.map(q=>q.v),K=15,x0=Math.min(...us),y1=Math.max(...vs),px=u=>((u-x0)*K+34).toFixed(1),py=v=>((y1-v)*K+20).toFixed(1),WW=(Math.max(...us)-x0)*K+68,HH=(y1-Math.min(...vs))*K+42,c=sol?-1:path[path.length-1];let h=`<svg class="wmap" viewBox="0 0 ${WW.toFixed(0)} ${HH.toFixed(0)}" style="aspect-ratio:${(WW/HH).toFixed(3)}">`;
+  const on=e=>path.some((n,i)=>i&&(path[i-1]===e.a&&n===e.b||!e.d&&path[i-1]===e.b&&n===e.a));
+  for(const e of w.E){const a=w.N[e.a],b=w.N[e.b],dx=b.u-a.u,dy=-(b.v-a.v),L=Math.hypot(dx,dy),ox=dx/L,oy=dy/L,x1=+px(a.u),y1_=+py(a.v),x2=+px(b.u)-ox*(e.d?17:0),y2=+py(b.v)-oy*(e.d?17:0);h+=`<line x1="${x1}" y1="${y1_}" x2="${x2}" y2="${y2}" class="${on(e)?'on':''}"/>`;if(e.d)h+=`<path class="${on(e)?'on':''}" d="M${x2+ox*3} ${y2+oy*3}L${x2-ox*8-oy*5} ${y2-oy*8+ox*5}L${x2-ox*8+oy*5} ${y2-oy*8-ox*5}Z"/>`}
+  for(const e of w.E)if(e.l){const a=w.N[e.a],b=w.N[e.b],f=e.d?.36:.5,x=+px(a.u+(b.u-a.u)*f),y=+py(a.v+(b.v-a.v)*f),W_=e.l.length*7+7;h+=`<rect x="${x-W_/2}" y="${y-8}" width="${W_}" height="16" rx="3"/><text x="${x}" y="${y+4.5}" class="e">${esc(e.l)}</text>`}
+  w.N.forEach((q,i)=>{const t=q.h?'?':q.l,l=Math.max(28,t.length*7.4+12);h+=`<rect class="n${i===c?' cur':path.includes(i)?' on':''}${q.f?' f':''}" x="${px(q.u)-l/2}" y="${py(q.v)-13}" width="${l}" height="26" rx="13"/>${q.f?`<rect class="f2" x="${px(q.u)-l/2+3}" y="${py(q.v)-10}" width="${l-6}" height="20" rx="10"/>`:''}<text x="${px(q.u)}" y="${+py(q.v)+4.5}">${esc(t)}</text>`});
+  if(!sol&&w.N[0].x!==undefined){/* Spielfigur: Weltpunkt zurück in Kartenmeter, aus drei Platten gerechnet */const [a,b,d]=[w.N[0],w.N[1],w.N[2]],m=[b.u-a.u,b.v-a.v],q=[b.x-a.x,b.z-a.z],l=m[0]**2+m[1]**2;/* Drehung mit Spiegelung: x = v·s − u·c, z = v·c + u·s */const s=(m[1]*q[0]+m[0]*q[1])/l,co=(m[1]*q[1]-m[0]*q[0])/l,dx=P.x-a.x,dz=P.z-a.z,u=a.u-dx*co+dz*s,v=a.v+dx*s+dz*co,yw=Math.atan2(-Math.sin(P.yaw)*-co+-Math.cos(P.yaw)*s,-Math.sin(P.yaw)*s+-Math.cos(P.yaw)*co)*180/Math.PI;
+    if(u>x0-3&&u<x0+WW/K&&v<y1+2&&v>y1-HH/K-1)h+=`<path class="me" transform="translate(${px(u)} ${py(v)}) rotate(${yw.toFixed(0)})" d="M0 -9L6 7L0 3L-6 7Z"/>`}
+  return h+'</svg>'}
+function wegPan(){if(!wegOn())return '';const W=enc.walk,{w,path}=W,s=path.length;return `<b>${TKN.weg}${w.free?` · bisher ${W.cost}${w.unit}`:` · Schritt ${Math.max(0,s-(w.start===-1?0:1))} von ${w.seq.length-(w.start===-1?0:1)}`}</b><p class="tx">${typeof w.hint==='function'?w.hint(s-1):esc(w.hint)}</p>${wegMap(w,path)}${W.msgT>tA?`<p class="no">${esc(W.msg)}</p>`:''}`}
+function wegTick(dt){const W=enc.walk;if(Math.hypot(P.x-W.cx,P.z-W.cz)>30){const {x,z,si}=enc;wegClear();endEnc();spawnShrine('quiz',x,z,si);return toast('Du bist weggelaufen. Der Schrein wartet an seinem Platz auf dich.','#9fe3ff')}
+  let on=-1;W.w.N.forEach((q,i)=>{if(Math.hypot(P.x-q.x,P.z-q.z)<1.35&&P.y<.4&&!(P.dashT>0))on=i});
+  if(on!==W.hold){if(W.hold>=0)W.w.N[W.hold].fl.scale.setScalar(.001);W.hold=on;W.holdT=0;W.did=0}
+  if(on>=0&&!W.did&&on!==W.path[W.path.length-1]){W.holdT+=dt;W.w.N[on].fl.scale.setScalar(clamp(W.holdT/.45,.001,1));if(W.holdT>=.45){W.did=1;W.w.N[on].fl.scale.setScalar(.001);wegStep(on)}}}
 
 /* ---------- Beute-Wahl: Schreine, Wächter und Bosse zeigen drei passende Gegenstände, einen nimmt man und trägt ihn sofort ----------
    Die drei Karten haben verschiedene Rollen: eine für Schaden, eine zum Überleben, eine zum Ausprobieren. */
@@ -1626,8 +1756,8 @@ const HEAT2=3,hRar=r=>R()<.12*zone.heat?Math.min(2,r+1):r;
 /* ---------- Schrein-Prüfung: Frage richtig → Welle → sichern oder höher pokern ---------- */
 const MAXST=5;
 function startEnc(x,z,si){if(si===undefined){si=zone.shr.length;zone.shr.push({kind:'quiz',x,z,done:0,fails:0})}const r=new T.Mesh(new T.RingGeometry(9.6,10,64),ADD(0x5fd0ff,.6));r.material.depthTest=false;r.renderOrder=2;
-  r.rotation.x=-Math.PI/2;r.position.set(x,ht(x,z)+.1,z);scene.add(r);enc={x,z,si,h0:zone.heat,stage:0,gold:0,L:[],gems:[],orbs:[],mobs:[],ring:r,active:false};openQuiz('quiz')}
-function endEnc(){if(enc)scene.remove(enc.ring);enc=null}
+  r.rotation.x=-Math.PI/2;r.position.set(x,ht(x,z)+.1,z);scene.add(r);enc={x,z,si,h0:zone.heat,stage:0,gold:0,L:[],gems:[],orbs:[],mobs:[],ring:r,active:false};openShrine()}
+function endEnc(){if(enc){wegClear();scene.remove(enc.ring)}enc=null}
 function startWave(){const s=++enc.stage,n=(A||run.atlas?4:3)+2*s+Math.floor(TIER()/2);enc.mobs=[];enc.active=true;
   enc.ring.material.color.setHex([0x5fd0ff,0x7aa2ff,0xc58bff,0xff8a2a,0xff3b2f][s-1]);
   for(let i=0;i<n;i++){const a=i/n*TAU,d=rand(6,10);enc.mobs.push(spawn(poolType(s),R()<.08+.1*s?(R()<.04*s?2:1):0,false,{x:enc.x+Math.cos(a)*d,z:enc.z+Math.sin(a)*d},s))}
@@ -2006,7 +2136,7 @@ function press(c){const a=actOf(c);
   return false}
 addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('textarea,input,select')&&e.code!=='Escape')return;const c=e.code;
   if(c==='Space'||c==='Tab'||state==='play'&&actOf(c)&&!e.ctrlKey&&!e.metaKey)e.preventDefault();keys[c]=true;
-  if(!press(c)&&state==='pick'&&/^(Digit|Numpad)[1-6]$/.test(c))choose(+c.slice(-1)-1);else if(state==='pick'&&offer.length===1&&/^(Numpad)?Enter$/.test(c)&&!e.repeat){e.preventDefault();choose(0)}});
+  if(!press(c)&&state==='pick'&&/^(Digit|Numpad)[1-8]$/.test(c))choose(+c.slice(-1)-1);else if(state==='pick'&&offer.enter>=0&&/^(Numpad)?Enter$/.test(c)&&!e.repeat){e.preventDefault();choose(offer.enter)}else if(state==='pick'&&offer.length===1&&/^(Numpad)?Enter$/.test(c)&&!e.repeat){e.preventDefault();choose(0)}});
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===canvas;/* Die Maus darf nur im laufenden Spiel gefangen sein: Kommt die Erlaubnis verspätet (z. B. erst im Tod-Bildschirm), sofort wieder freigeben */if(locked&&state!=='play'){document.exitPointerLock();return}if(locked)lockOk=true;else if(state==='play'&&lockOk)pause();$('hint').hidden=locked||state!=='play'});
@@ -2358,8 +2488,8 @@ function hud(){
   $('area').innerHTML=(run.atlas?`Atlas · <b>${esc(run.atlas.name)}</b>`:`Akt <b>${A+1}</b> ${esc(AREAS[A].n)} · ${isArena()?'Boss-Arena':'Gebiet <b>'+(Z+1)+'</b>/'+ZONES_PER_ACT}`)+(run.mods&&run.mods.length?` <b style="color:#ff6a5e">${run.mods.map(m=>AMOD[m].n).join(', ')}</b>`:'')+(run.map?` <b style="color:#ff6a5e">Karte +${run.map}</b>`:'')+(zone.heat?` <b class="hh">🔥 Gefahr ${zone.heat} · Beute +${pct(hLk(zone.heat))}</b>`:'')+(zone.seg?` <b class="sg">✦ ${SEG[zone.seg][1]}</b>`:'');$('lv').textContent=C.lvl;{const n=unl('tree')?treePts()+ascPts():0,h=$('ptsh');h.hidden=!n;if(n)h.textContent='✦ '+n+(n===1?' Punkt':' Punkte')+' frei · '+kn('tree')}$('kl').textContent=run.kills;$('kln').textContent='Kills ('+statN()+')';$('gd').textContent=C.gold;
   if(fewLeft())for(const m of enc.mobs)if(!m.dead&&!m.mark){m.mark=glow(0x5fd0ff,1.4,.95);m.mark.position.y=m.h+1.3;m.g.add(m.mark)}
   $('goal').textContent=enc&&enc.active?`Schrein ${done+1}${enc.stage>1?' · Wagnis '+(enc.stage-1):''}: ${enc.mobs.filter(m=>!m.dead).length} Wächter übrig · Schatz ${enc.gold} Gold`
-    :phase==='zone'?(zone.arena?'Der Boss erwacht …':'Folge dem '+(shrines[0]&&shrines[0].kind==='code'?'grünen Lichtstrahl zum Code-Schrein':'blauen Lichtstrahl zum Wissensschrein')+` · Gegner ${zone.dead}/${zone.total}`):phase==='boss'&&bossHint&&tA<bossHint.t?'⚠ '+BATKN[bossHint.k]+': '+BHINT[bossHint.k]:phase==='boss'?(zone.arena?shd?'🛡 Stell dich auf die blaue Platte mit der richtigen Antwort':'Boss: '+AREAS[A].boss+' · weiche den Markierungen am Boden aus':`Besiege den Wächter am Ende des Gebiets (roter Punkt) · Gegner ${zone.dead}/${zone.total}`):phase==='asc'?'Lege am goldenen Schrein die Aufstiegsprüfung ab':'Betritt das Portal';
-  {const h=shd?`<b>🛡 Phase ${shd.e.ph+1} · Schild: ${shd.n} von ${PZN} Aufgaben gelöst</b>${shd.why&&shd.wait>0?`<p class="${shd.why[0]==='✓'?'ok':'no'}">${esc(shd.why)}</p>`:`<p>${esc(shd.t.q)}</p>`}`:evPan();if(h!==hud.p){$('ptask').innerHTML=hud.p=h;$('ptask').hidden=!h;$('ptask').classList.toggle('evp',!shd);document.body.classList.toggle('shd',!!h)}}
+    :wegOn()?'Lauf über die Platten · '+TKN.weg:phase==='zone'?(zone.arena?'Der Boss erwacht …':'Folge dem '+(shrines[0]&&shrines[0].kind==='code'?'grünen Lichtstrahl zum Code-Schrein':'blauen Lichtstrahl zum Wissensschrein')+` · Gegner ${zone.dead}/${zone.total}`):phase==='boss'&&bossHint&&tA<bossHint.t?'⚠ '+BATKN[bossHint.k]+': '+BHINT[bossHint.k]:phase==='boss'?(zone.arena?shd?'🛡 Stell dich auf die blaue Platte mit der richtigen Antwort':'Boss: '+AREAS[A].boss+' · weiche den Markierungen am Boden aus':`Besiege den Wächter am Ende des Gebiets (roter Punkt) · Gegner ${zone.dead}/${zone.total}`):phase==='asc'?'Lege am goldenen Schrein die Aufstiegsprüfung ab':'Betritt das Portal';
+  {const h=shd?`<b>🛡 Phase ${shd.e.ph+1} · Schild: ${shd.n} von ${PZN} Aufgaben gelöst</b>${shd.why&&shd.wait>0?`<p class="${shd.why[0]==='✓'?'ok':'no'}">${esc(shd.why)}</p>`:`<p>${esc(shd.t.q)}</p>`}`:wegPan()||evPan();if(h!==hud.p){$('ptask').innerHTML=hud.p=h;$('ptask').hidden=!h;$('ptask').classList.toggle('evp',!shd&&!wegOn());document.body.classList.toggle('weg',wegOn());document.body.classList.toggle('shd',!!h&&!wegOn())}}
   $('goal').classList.toggle('warn',phase==='boss'&&!!bossHint&&tA<bossHint.t);
   /* Die drei Schritte eines Gebiets, damit immer klar ist, was als Nächstes kommt */
   {const st=zone.arena||enc&&enc.active?-1:phase==='zone'?0:phase==='boss'?1:phase==='portal'?2:-1,h=st<0?'':[`Schreine ${done}/${zone.shr.length}`,'Wächter','Portal'].map((t,i)=>`<span class="${i<st?'dn':i===st?'on':''}">${i<st?'✓':i+1} ${t}</span>`).join('')+(st>=0&&evt?`<span class="ev${evt.on?' on':''}">◆ ${EVN[evt.k]}</span>`:'');if(h!==hud.s)$('steps').innerHTML=hud.s=h}
@@ -2439,7 +2569,7 @@ function update(dt){
   if(phase==='zone'&&!enc&&done>=zone.shr.length&&tA>2.5){phase='boss';const big=zone.arena||!!run.atlas,e=spawn('brute',2,big?'act':'mini',{x:zone.wx,z:zone.wz});e.g.position.set(zone.wx,ht(zone.wx,zone.wz),zone.wz);
     banner(big?e.bn:e.bn+' erscheint',big?'Achte auf die Markierungen am Boden und weiche aus':'Der Wächter wartet am Ende des Gebiets (roter Punkt auf dem Radar)')}
   if(enc&&enc.active&&enc.mobs.every(m=>m.dead)){waveCleared();return hud()}
-  if(enc)enc.ring.rotation.z+=dt*.3;
+  if(enc)enc.ring.rotation.z+=dt*.3;if(wegOn()){wegTick(dt);if(state!=='play')return hud()}
   if(shd){pzTick(dt);if(state!=='play')return hud()}
   if(evt){evTick(dt);if(state!=='play')return hud()}
   // Gegner
@@ -2511,7 +2641,7 @@ function update(dt){
     const lt=$('loottip');if(best){const it=best.v;lt.hidden=false;lt.innerHTML=`<b style="color:${RC[it.rar]}">${esc(it.name)}</b> · ${esc(SLOTS[it.slot][0])}<br>`+cmpHtml(cmpTxt(it))+(it.lore?'<br><i>'+esc(it.lore)+'</i>':'')}else lt.hidden=true}
   let touch=null;for(const s of shrines){s.top.rotation.y+=dt*2;s.top.position.y=1.7+Math.sin(tA*3)*.15;if(Math.hypot(P.x-s.x,P.z-s.z)<1.7)touch=s}
   if(portal){portal.ring.rotation.z+=dt*2;if(R()<.6){const a=R()*TAU;spark(new V3(portal.x+Math.cos(a)*1.5,portal.g.position.y+1.9+Math.sin(a)*1.5,portal.z),0xffffff,1,.6,{grav:0,life:.5,size:.1})}portal.age=(portal.age||0)+dt;if(Math.hypot(P.x-portal.x,P.z-portal.z)<1.8&&portal.age>2.5&&!later.length)return usePortal()}
-  if(touch){scene.remove(touch.g);shrines.splice(shrines.indexOf(touch),1);hud();return touch.kind==='asc'?openQuiz('asc'):touch.kind==='code'?openCode(touch.x,touch.z,touch.si):startEnc(touch.x,touch.z,touch.si)}
+  if(touch&&!enc){scene.remove(touch.g);shrines.splice(shrines.indexOf(touch),1);hud();return touch.kind==='asc'?openQuiz('asc'):touch.kind==='code'?openCode(touch.x,touch.z,touch.si):startEnc(touch.x,touch.z,touch.si)}
   if(C.xp>=nextXp(C.lvl))levelUp();
   if((hudT-=dt)<=0){hudT=.08;hud();radar()}
 }
@@ -2561,7 +2691,7 @@ function frame(now){let dt=Math.min(.05,(now-prev)/1000);prev=now;clock+=dt;
   sky.position.copy(cam.position);stars.position.copy(cam.position);sunDisc.position.copy(cam.position).addScaledVector(SUND,200);
   renderer.render(scene,cam);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-window.__aschenhain={gl:renderer,sc:scene,cam,cm:common,get P(){return P},get C(){return C},get enc(){return enc},get shrines(){return shrines},get state(){return state},get enemies(){return enemies},QS,SKF,RT,startArea,openCode,loadNatter,runCode,CODE,qH,openQuiz,startEnc,get kc(){return kc},get shd(){return shd},get zone(){return zone},BTASK,heatUp,drawQ,learn,adj,weakQs,score,affW,deErr,noneTip,spawnShrine,spawn,poolType,get done(){return done},ATLAS,openAtlas,openLabor,labTest,get buddy(){return buddy},PETS,petSpawn,petSet,petFeed,petCur,petOffer,petDue,petPic,critP,petRec,foodOf,drop,grab_:grab,flushFilter,get drops(){return drops},get run(){return run},UNIQ,genUnique,gainItem,openKodex,buildCode,viewBuild,end,get fps(){return fpsA},choose,startEnc,deErr,kill,renderChar,newChar,equip,get mins(){return mins},get offer(){return offer},wave:startWave,cleared:waveCleared,lootTrio,offerLoot,gainOf,lootOpt,evSpawn,evBits,EVS,get evt(){return evt},get later(){return later},get lootQ(){return lootQ},get phase(){return phase},get tA(){return tA},get portal(){return portal},castAct,get towers(){return towers},get later(){return later},get A(){return A},get Z(){return Z},get zone(){return zone},get hz(){return hz},unl,keys,BATK,BOSSKIT,bossAct,ZONES_PER_ACT,fixChar,usePortal,nextStop,grab,
+window.__aschenhain={gl:renderer,sc:scene,cam,cm:common,get P(){return P},get C(){return C},get enc(){return enc},get shrines(){return shrines},get state(){return state},get enemies(){return enemies},QS,TASKS,WEGE,TKN,openTask,wegStep,wegOn,obs,tkKind,tkAll,get tk(){return tk},set tkForce(v){tkForce=v},SKF,RT,startArea,openCode,loadNatter,runCode,CODE,qH,openQuiz,startEnc,get kc(){return kc},get shd(){return shd},get zone(){return zone},BTASK,heatUp,drawQ,learn,adj,weakQs,score,affW,deErr,noneTip,spawnShrine,spawn,poolType,get done(){return done},ATLAS,openAtlas,openLabor,labTest,get buddy(){return buddy},PETS,petSpawn,petSet,petFeed,petCur,petOffer,petDue,petPic,critP,petRec,foodOf,drop,grab_:grab,flushFilter,get drops(){return drops},get run(){return run},UNIQ,genUnique,gainItem,openKodex,buildCode,viewBuild,end,get fps(){return fpsA},choose,startEnc,deErr,kill,renderChar,newChar,equip,get mins(){return mins},get offer(){return offer},wave:startWave,cleared:waveCleared,lootTrio,offerLoot,gainOf,lootOpt,evSpawn,evBits,EVS,get evt(){return evt},get later(){return later},get lootQ(){return lootQ},get phase(){return phase},get tA(){return tA},get portal(){return portal},castAct,get towers(){return towers},get later(){return later},get A(){return A},get Z(){return Z},get zone(){return zone},get hz(){return hz},unl,keys,BATK,BOSSKIT,bossAct,ZONES_PER_ACT,fixChar,usePortal,nextStop,grab,
   openMap,closeMap,renderMap,switchWin,get loots(){return loots},get msel(){return msel},startZone:(a,z,short)=>startArea(a,short,undefined,z),openInv,closeInv,renderInv,openKeys,closeKeys,press,kb,kn,ks,TMR,toast,openPick,closePick,pause,openCraft,openTree,paused,bagEquip,SLOTORD,slotOf,uBuf,castFree:()=>{for(const r of RT.act)if(r)r.t=0},toBag,get M(){return M},get locked(){return locked},set locked(v){locked=v},
   /* Für Tests: das offene Fenster schließen */
   closeAll:()=>{({inv:closeInv,tree:closeTree,craft:closeCraft,kodex:closeKodex,labor:closeLabor,map:closeMap,pick:closePick,pause:()=>$('resume').click(),keys:()=>{closeKeys();$('resume').click()},code:()=>{closeCode();state='play'}}[state]||(()=>0))()},
