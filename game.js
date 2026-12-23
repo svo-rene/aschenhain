@@ -295,7 +295,7 @@ function renderMapDet(here){const {a,z}=msel,ar=AREAS[a],sh=mapShort(),live=mapF
   const chips=[...Array(ZONES_PER_ACT+1).keys()].map(k=>`<button class="mzb${k===z?' on':''}${mapDone(a,k)&&!sh?' done':''}" data-mz="${k}" data-ma="${a}" ${mapCan(a,k)?'':'disabled'}>${k<ZONES_PER_ACT?`<b>${k+1}</b> ${ZNAME[k]}`:'<b>★</b> Boss'}${mapCan(a,k)?mapDone(a,k)&&!sh?' ✓':'':' 🔒'}</button>`).join('');
   const info=sh?'Kurzrunde: Gebiet 1, Gebiet 3 mit Code-Schrein, dann der Boss „'+ar.boss+'“. Danach kommt die Auswertung.':
     !can?(a===C.maxArea?'Noch gesperrt. Schaffe zuerst '+(z===C.zone+1?'':'die Gebiete davor, als Nächstes ')+zShort(C.zone)+'.':'Noch gesperrt. Besiege zuerst den Boss von Akt '+a+': '+AREAS[a-1].boss+'.'):
-    b?'Akt-Boss: '+ar.boss+', ein Kampf in drei Phasen. Danach wartet die Aufstiegsprüfung.':n+(n>1?' Wissensschreine':' Wissensschrein')+(code?' und 1 Code-Schrein (Python)':'')+' · Wächter am Ende: '+MINIB[z%MINIB.length];
+    b?'Akt-Boss: '+ar.boss+', ein Kampf in drei Phasen. Danach wartet die Aufstiegsprüfung.':n+(n>1?' Wissensschreine':' Wissensschrein')+(code?' und 1 Code-Schrein (Python)':'')+(a||z?' · Ereignis: '+EVN[EVS[(z+a*2)%EVS.length]]:'')+' · Wächter am Ende: '+MINIB[z%MINIB.length];
   const go=sh?'Kurzrunde starten':isH?live?'Du bist hier':'Weiterspielen':mapArm?'Wirklich reisen?':mapDone(a,z)?'Noch einmal spielen':live?'Hierhin reisen':'Betreten';
   $('mdet').innerHTML=`<div class="mdi"><h4 style="color:${hexc(ar.cry)}">Akt ${a+1} · ${esc(ar.n)}${sh?'':' <span>'+esc(zShort(z))+'</span>'}</h4><p>${esc(info)}</p><p class="mdt">Fragen: ${esc(focusOn()?'deine Auswahl aus „Themenbereiche“':ar.topic)}${C.mapLvl[a]?` · <b class="warn">Karte +${C.mapLvl[a]}: mehr Gegner, bessere Beute</b>`:''}${mapArm?' · <b class="warn">Dein jetziges Gebiet beginnt dann später wieder von vorn.</b>':bl?' · <b class="warn">'+bl+'</b>':''}</p></div>`+
     `<button id="mgo" ${!can||live&&isH||bl?'disabled':''}>${can?go:'🔒 Gesperrt'}</button>`+(sh?'':`<div class="mzs">${chips}</div>`)}
@@ -559,7 +559,7 @@ const XPK=t=>{const i=Math.min(8,Math.floor(t)),f=Math.min(1,t-i);return XPT[i]+
 const xpPen=()=>run.atlas?1:clamp(1-.25*(C.lvl-LEXP[A]-1),.15,1);
 let towers=[],enemies=[],bolts=[],eproj=[],drops=[],shrines=[],parts=[],fx=[],blades=[],later=[],orbs=[],rains=[];
 let RT={auto:[],act:[]};const DASH={t:0},FL={t:0};
-const DM=()=>P.dmg*(1+P.G.dmg/100)*(P.reapK||1)*(P.T.wut?1+1.2*(1-clamp(P.hp/MX(),0,1)):1)*(P.T.gold?1+Math.min(.6,.03*Math.floor(C.gold/100)):1)*(P.T.panzer?1+Math.min(1,ARM()*.004):1)*(P.wutT>0?1+P.X.tN:1)*(P.mkN?1+.03*P.mkN:1)*(P.U.gray?P.hp>MX()*.8?1+.5*P.U.gray:.85:1),MX=()=>Math.round((P.max+P.G.life)*P.lifeMul),LV=()=>1+.1*(C.lvl-1),ARM=()=>P.G.arm+P.arm,
+const DM=()=>(segOn('wut')?1.25:1)*P.dmg*(1+P.G.dmg/100)*(P.reapK||1)*(P.T.wut?1+1.2*(1-clamp(P.hp/MX(),0,1)):1)*(P.T.gold?1+Math.min(.6,.03*Math.floor(C.gold/100)):1)*(P.T.panzer?1+Math.min(1,ARM()*.004):1)*(P.wutT>0?1+P.X.tN:1)*(P.mkN?1+.03*P.mkN:1)*(P.U.gray?P.hp>MX()*.8?1+.5*P.U.gray:.85:1),MX=()=>Math.round((P.max+P.G.life)*P.lifeMul),LV=()=>1+.1*(C.lvl-1),ARM=()=>P.G.arm+P.arm,
   /* Rüstung wirkt gegen die Gegner des Akts, in dem man gerade steht. Im Lager zählt der Akt, in dem es weitergeht. Inventar, Händler und Feld rechnen alle hiermit. */
   inCamp=()=>state==='char'||state==='menu'||!run,armT=()=>inCamp()?C.maxArea+Math.min(C.zone||0,ZONES_PER_ACT)/(ZONES_PER_ACT+1):TIER(),armWhere=()=>inCamp()?'Akt '+(C.maxArea+1):run.atlas?'Atlas':'Akt '+(A+1),
   ARMK=()=>110*(1+armT()*.55),armRed=()=>Math.min(.62,ARM()/(ARM()+ARMK())),
@@ -650,7 +650,7 @@ function gemDet(){if(!invSel)return null;const row=(b,h)=>`<div class="row" styl
 function clearArea(){
   for(const e of enemies)scene.remove(e.g);for(const b of [...bolts,...eproj,...drops,...orbs])scene.remove(b.m);for(const s of shrines)scene.remove(s.g);
   for(const h of hz)scene.remove(h.m);hz=[];$('bossbar').hidden=true;$('loottip').hidden=true;
-  for(const t of towers)scene.remove(t.g);towers=[];for(const t of trails)scene.remove(t.m);trails=[];if(portal)scene.remove(portal.g);GRID.clear();SPK.a.length=0;DEB.a.length=0;blobs.count=0;shake=0;enemies=[];bolts=[];eproj=[];drops=[];shrines=[];orbs=[];rains=[];portal=null;later=[];lootQ=null;endEnc();pzClear();shd=null;
+  for(const t of towers)scene.remove(t.g);towers=[];for(const t of trails)scene.remove(t.m);trails=[];if(portal)scene.remove(portal.g);GRID.clear();SPK.a.length=0;DEB.a.length=0;blobs.count=0;shake=0;enemies=[];bolts=[];eproj=[];drops=[];shrines=[];orbs=[];rains=[];portal=null;later=[];lootQ=null;endEnc();pzClear();shd=null;evClear();
 }
 function buildP(){
   for(const b of blades)scene.remove(b);blades=[];
@@ -745,8 +745,11 @@ function populate(){const at=run.atlas,ev=run.ev||{},ar=isArena(),mods=run.mods|
   for(let i=0;i<np;i++){let x=rand(-(AX-5),AX-5);const z=AZ-20-(i+.5+rand(-.25,.25))*(2*AZ-36)/np;
     for(const s of zone.shr)if(Math.hypot(s.x-x,s.z-z)<8)x=clamp(x+(x>s.x?8:-8),-(AX-4),AX-4);
     const k=ord.indexOf(i),el=k>=0&&k<nR?2:k>=0&&k<nR+nE?1:0,n=Math.max(2,Math.round(tot/np+rand(-1,1))-(el?1:0)),ty=poolType();
-    for(let j=0;j<n;j++){const e=spawn(R()<.7?ty:poolType(),j?0:el,false,{x,z});e.sleep=1;e.pk=i;e.zn=1;zone.total++}}}
-function shrineDone(si){const S=zone.shr[si];if(S&&!S.done){S.done=1;done++}if(keepP())C.prog={a:A,z:Z,sh:zone.shr.map(s=>s.done?1:0)};save()}
+    for(let j=0;j<n;j++){const e=spawn(R()<.7?ty:poolType(),j?0:el,false,{x,z});e.sleep=1;e.pk=i;e.zn=1;zone.total++}}
+  /* Ereignis: im allerersten Gebiet noch keins, damit man in Ruhe ankommt */
+  zone.evd=keepP()&&C.prog&&C.prog.a===A&&C.prog.z===Z&&C.prog.ev?1:0;if(!XMAS&&!zone.evd&&(A||Z||at))evSpawn(at?pick(EVS):EVS[(Z+A*2)%EVS.length])}
+function saveProg(si=-1){if(keepP())C.prog={a:A,z:Z,sh:zone.shr.map((s,i)=>s.done||i===si?1:0),ev:zone.evd?1:0}}
+function shrineDone(si){const S=zone.shr[si];if(S&&!S.done){S.done=1;done++}saveProg();save()}
 /* Anforderungsbereich der ersten Frage: Akt 1 bleibt bei ★, später steigt er von Gebiet zu Gebiet */
 const shrAfb=()=>run.atlas?2:A===0?1:Math.min(3,1+Math.floor(Z*3/ZONES_PER_ACT));
 function nextStop(){if(run.short){const i=run.seq.indexOf(Z);return i>=0&&i<run.seq.length-1?{a:A,z:run.seq[i+1]}:null}
@@ -826,7 +829,7 @@ function tele(shape,x,z,a,b,delay,dmg,rot){const grp=new T.Group(),E=.3,geo=shap
 function inTele(h){const dx=P.x-h.x,dz=P.z-h.z,d=Math.hypot(dx,dz);if(h.shape==='c')return d<h.a+.3;if(h.shape==='o')return d<h.a+.3&&d>h.b+.2;
   if(h.shape==='k')return d<h.a+.3&&(d<.6||(dx*Math.sin(h.rot)+dz*Math.cos(h.rot))/d>Math.cos(h.b+.05));
   const c=Math.cos(h.rot),s=Math.sin(h.rot),lx=dx*c-dz*s,lz=dx*s+dz*c;return Math.abs(lx)<h.a/2+.3&&Math.abs(lz)<h.b/2+.3}
-function hurtDot(d){if(state!=='play')return;d*=(1-armRed())*P.taken*easyK();P.hp-=d;if(P.hp<=0){if(P.T.phoenix||P.K.iron3){P.hp=0;P.inv=0;P.blT=1;return hurt(0)}end(false)}}
+function hurtDot(d){if(state!=='play')return;d*=(segOn('schutz')?.75:1)*(1-armRed())*P.taken*easyK();P.hp-=d;if(P.hp<=0){if(P.T.phoenix||P.K.iron3){P.hp=0;P.inv=0;P.blT=1;return hurt(0)}end(false)}}
 const easyK=()=>C.easy?Math.max(.4,.7-.02*C.deaths):1;
 /* Leben der Wächter als Vielfaches eines Brockens */
 const MINIHP=()=>A===0&&!run.atlas?3:4.5+.6*A,BOSSHP=()=>run.atlas?34+5*A:A===0?24:A===1?30:34+5*A;
@@ -914,7 +917,7 @@ function pzTick(dt){const e=shd.e;if(e.dead){pzClear();shd=null;return}
     if(shd.n>=PZN){const w=shd.why;shd=null;e.immT=0;e.castT=5;e.stunT=5;for(const h of hz)if(h.tele){h.dmg=0;h.t=Math.min(h.t,.05)}banner('Schild zerbrochen!','5 Sekunden lang nimmt der Boss 50 % mehr Schaden');toast(w,'#9ff6ff');flash(chest(e),0x5fd0ff,4,.6);sfx('nova')}
     else shd.wait=ok?1.2:3;return}}
 /* Akt-Bosse zeigen jede Phase: Ein Treffer kann ihr Leben nicht unter die nächste Schwelle (66 %, 33 %) drücken. */
-const gate=(e,a)=>e.boss&&e.boss!=='mini'&&e.ph<2?Math.min(a,Math.max(0,Math.ceil(e.hp-e.max*[.66,.33][e.ph]))):a;
+const gate=(e,a)=>e.thief?a&&clamp(a,Math.ceil(e.max*.04),Math.ceil(e.max*.08)):e.boss&&e.boss!=='mini'&&e.ph<2?Math.min(a,Math.max(0,Math.ceil(e.hp-e.max*[.66,.33][e.ph]))):a;
 function poolType(s=0){const d=TIER()*40+(run.atlas?40:Z*8)+s*6,p=['zombie','zombie','skel'];if(d>25)p.push('skel','imp');if(d>50)p.push('imp','imp');if(d>80)p.push('hexer');if(d>110)p.push('brute');return pick(p)}
 
 /* ---------- Beute ---------- */
@@ -1256,12 +1259,12 @@ function kill(e){
   if(P.U.hollerith&&(P.hoN=(P.hoN||0)+1)>=12){P.hoN=0;later.push({t:.12,f:()=>explodeAt(new V3(P.x,P.gy+.8,P.z),8,dmgOf(TB.all,90),null,true)})}if(P.onKill||P.G.lpk)P.hp=Math.min(MX(),P.hp+P.onKill+P.G.lpk);
   if(P.U.erlang&&RT.auto[0]&&!(P.erT>0)&&R()<.35){P.erT=.3;const rt=RT.auto[0];later.push({t:.08,f:()=>{SKF[rt.id](rt);spark(muzzle(),0x9dff8a,8,2,{life:.3,size:.1})}})}
   if(P.K.reaper&&run.kills%10===0){P.hp=Math.min(MX(),P.hp+MX()*.1);P.reapK=Math.min(1.4,(P.reapK||1)+.02)}
-  onKill(e);
+  onKill(e);if(e.thief&&evt&&evt.e===e)evWin();
   if(++P.flaskKills>=12||e.elite||e.boss){P.flaskKills=0;if(P.flask<P.flaskMax)P.flask++}
   if(P.K.pyro3&&e.dots.length)explodeAt(chest(e),2.5,dmgOf({m:DEFG.m,sk:{tags:['fire','area']}},30),null,true,true);
   if(e.add)return; // herbeigerufene Helfer geben weder Erfahrung noch Beute
   const xv=e.xp*xpPen(),n=Math.min(Math.ceil(xv),8);for(let i=0;i<n;i++)drop('xp',x+rand(-.7,.7),z+rand(-.7,.7),xv/n);
-  const lk=(e.luck?2:1)*(1+.6*run.map)*(P.U.codd?1.4:1)*(run.lootK||1)*hLk(zone.heat);C.bossK=C.bossK||{};
+  const lk=(segOn('glueck')?1.5:1)*(e.luck?2:1)*(1+.6*run.map)*(P.U.codd?1.4:1)*(run.lootK||1)*hLk(zone.heat);C.bossK=C.bossK||{};
   if(R()<.22*lk*(1+P.X.kA)||e.elite)drop('gold',x+rand(-.5,.5),z+rand(-.5,.5),Math.ceil(rand(1,3)*(1+P.X.kA)*GK()*(e.elite===2?5:e.elite?2.5:1)*lk));
   if(e.elite===2&&R()<.3*lk||e.elite===1&&R()<.08*lk||e.st&&R()<.02*e.st||R()<.003*lk)drop('orb',x+rand(-.6,.6),z+rand(-.6,.6),randOrb());
   if(e.boss)bossDown(e,x,z,lk);
@@ -1290,7 +1293,7 @@ function bossDown(e,x,z,lk){$('bossbar').hidden=true;for(const m of enemies)if(m
 }
 function hurt(d,by){if(P.inv>0||state!=='play')return;vmBlock=.35;
   if(P.T.schild&&!(P.blT>0)){P.blT=8;P.inv=.5;sfx('pick');spark(new V3(P.x,P.gy+1.2,P.z),0x7ab8ff,24,4,{life:.4,size:.14});ring(P.x,P.z,2,0x7ab8ff,.4,true);return}
-  d*=(1-armRed())*P.taken*easyK()*(P.pauseT>0?.5:1);if(P.K.iron&&P.hp<MX()*.35)d*=.6;if(P.U.hamilton&&P.hp<MX()*.35)d*=.5;
+  d*=(segOn('schutz')?.75:1)*(1-armRed())*P.taken*easyK()*(P.pauseT>0?.5:1);if(P.K.iron&&P.hp<MX()*.35)d*=.6;if(P.U.hamilton&&P.hp<MX()*.35)d*=.5;
   if(P.U.chen)d*=1-Math.min(.2,.04*nearList(P.x,P.z,6).length);
   if(P.T.zaeh)d=Math.min(d,MX()*.15);if(P.U.cerf)(P.dmgQ=P.dmgQ||[]).push({d,t:5});else P.hp-=d;P.inv=.4;onHurt(by);if(P.mkN>=5)toast('Kette gerissen bei '+P.mkN+' Kills','#ff8a7a');P.mkN=0;
   if(P.U.metcalfe&&!(P.metT>0)){P.metT=1;const t=closest(12);if(t)chainFrom(t,4+P.chain,new V3(P.x,P.gy+1.2,P.z),UG.chain,35)}
@@ -1526,6 +1529,84 @@ function offerLoot(q){const src={};let n=q.n||1,t0=performance.now();const rar=q
   draw();filterCards(q.L,rar,draw)}
 /* ---------- Gefahr: Jede bestandene Zusatzfrage macht das ganze Gebiet schwerer und seine Beute besser ----------
    Je Stufe: alle Gegner und der Wächter bekommen mehr Leben und Schaden, eine Elite-Gruppe kommt dazu, die Beute wächst. Gilt nur für dieses Gebiet und endet beim Tod. */
+
+/* ---------- Ereignisse: eins je Gebiet, freiwillig, violetter Lichtstrahl ----------
+   dieb fangen · kern verteidigen · bit Zahl mit Bodenplatten einstellen · sort Steine der Reihe nach berühren · paket über drei Router zustellen.
+   In jedem Akt kommt jede Art einmal vor. Zur Belohnung wählt man zwischen einem Segen (gilt bis zum Ende des Gebiets), Kugeln und Gold. */
+const EVS=['sort','dieb','kern','bit','paket'],EVC=0xc58bff,KERN_R=6,KERN_T=20,DIEB_T=30,
+  EVN={dieb:'Datendieb',kern:'Datensicherung',bit:'Bit-Schloss',sort:'Sortiersteine',paket:'Eilpaket'},
+  SEG={wut:['Segen der Wut','+25 % Schaden'],schutz:['Segen des Schutzes','25 % weniger Schaden durch Gegner'],eile:['Segen der Eile','+20 % Tempo'],glueck:['Segen des Glücks','50 % mehr Gold und Funde von Gegnern']};
+let evt=null;
+const segOn=k=>!!(zone&&zone.seg===k);
+const evFar=(x,z)=>Math.min(...zone.shr.map(s=>Math.hypot(s.x-x,s.z-z)),Math.hypot(zone.wx-x,zone.wz-z)+4,Math.hypot(P.x-x,P.z-z));
+function evBeam(g,c=EVC){const bm=new T.Mesh(BOX,ADD(c,.32));bm.material.fog=false;bm.scale.set(.35,30,.35);bm.position.y=15;g.add(bm);evt.bm.push({m:bm,g,o:bm.material.opacity});return bm}
+/* Felsen und Bäume rund um den Platz: je weniger, desto besser. Was trotzdem auf Platten oder Steinen steht, hält dort niemanden auf, sonst wäre das Rätsel unlösbar. */
+const EVR={dieb:1,kern:7,bit:10,sort:8.5,paket:3},evObs=(x,z,r)=>obs.reduce((n,b)=>n+(Math.hypot(b.x-x,b.z-z)<r+b.r?1:0),0);
+function evClean(x,z,r){for(let i=obs.length-1;i>=0;i--)if(Math.hypot(obs[i].x-x,obs[i].z-z)<obs[i].r+r)obs.splice(i,1)}
+function evFlat(g,geo,col,op,y,x=0,z=0){const m=new T.Mesh(geo,TMAT(col,op));m.rotation.x=-Math.PI/2;m.position.set(x,y,z);m.renderOrder=2;g.add(m);return m}
+function evSign(g,t,x,y,z,k=1){const l=label(t,'#ffffff',Math.max(80,t.length*20+36),'#2a1840e6');l.scale.multiplyScalar(k);l.position.set(x,y,z);l.renderOrder=6;g.add(l);return l}
+function evFree(g){scene.remove(g);g.traverse(o=>{if(o.geometry&&o.geometry!==BOX&&!o.isSprite)o.geometry.dispose();const m=o.material;if(m&&m.transparent){if(m.map&&m.map!==GLOWT)m.map.dispose();m.dispose()}})}
+function evClear(){if(evt){for(const g of evt.gs)evFree(g);evt=null}}
+const evGrp=(x,z)=>{const g=new T.Group();g.position.set(x,ht(x,z),z);scene.add(g);evt.gs.push(g);return g};
+function evSpawn(k){let b=null,bs=-1;for(let i=0;i<200;i++){const o={x:rand(-(AX-10),AX-10),z:rand(-AZ+15,AZ-18)};pushOut(o,2);const f=evFar(o.x,o.z),s=Math.min(17,f)-(f<11?20:0)-3*evObs(o.x,o.z,EVR[k]);if(s>bs){bs=s;b=o}}
+  evClear();evt={k,x:b.x,z:b.z,gs:[],bm:[],on:0,t:0};const g=evt.g=evGrp(b.x,b.z);
+  if(k==='dieb'){const e=evt.e=spawn('imp',0,false,{x:b.x,z:b.z});e.g.position.set(b.x,ht(b.x,b.z),b.z);e.thief=e.sleep=e.add=1;e.pk=-7;e.dir=0;e.hp=e.max=e.max*12;e.goldAt=.88;
+    const sk=box(.75,.8,.6,0xb08a4a,0,1.25,-.5,e.g);sk.rotation.x=.25;box(.3,.2,.3,0x7a5a2a,0,1.72,-.6,e.g);const l=glow(0xf2c14e,2.4,.6);l.position.y=1.3;e.g.add(l);evBeam(e.g);return}
+  evBeam(g);{const l=glow(EVC,4,.7);l.position.y=1.7;g.add(l)}
+  if(k==='kern'){box(1.7,.4,1.7,0x3a3550,0,.1,0,g);box(1,1.9,1,0x575070,0,1.1,0,g);evt.top=box(.75,.75,.75,EVC,0,2.6,0,g,1);for(const y of [.7,1.1,1.5])box(1.06,.08,1.06,0x9fe3ff,0,y,0,g,1);
+    evFlat(g,new T.RingGeometry(KERN_R-.25,KERN_R,64),0xffffff,.8,.1);evt.fill=evFlat(g,new T.CircleGeometry(KERN_R-.3,48),EVC,.22,.08);evt.fill.scale.setScalar(.001)}
+  if(k==='bit'){const n=evt.n=A<3?4:5;do evt.r=rint(2**(n-1)-(n===4?5:0),2**n-2);while(!(evt.r&evt.r-1));evt.txt=A>=5?'0x'+evt.r.toString(16).toUpperCase():''+evt.r;
+    box(1.9,1,1.2,0x5a4030,0,.4,-1.5,g);evt.lid=box(2,.4,1.3,0x7a5a3a,0,1.05,-1.5,g);box(.4,.45,.1,EVC,0,.85,-.86,g,1);
+    evt.pl=[...Array(n).keys()].map(i=>{const v=2**(n-1-i),x=(i-(n-1)/2)*3.5,r=1.25,y=ht(evt.x+x,evt.z+2.6)-g.position.y;evClean(evt.x+x,evt.z+2.6,.6);evFlat(g,new T.RingGeometry(r-.15,r,32),0xffffff,.9,y+.13,x,2.6);const f=evFlat(g,new T.CircleGeometry(r-.15,32),0x3a2f5a,.7,y+.11,x,2.6);const s=evSign(g,''+v,x,y+1.7,2.6,1.35);return {v,x:evt.x+x,z:evt.z+2.6,f,s,on:0,in:1}})}
+  if(k==='sort'){evt.up=A<3||R()<.5;const hex=A>=5,S=new Set();while(S.size<5)S.add(hex?rint(10,250):rint(10,99));const L=[...S],o0=R()*TAU;box(1.2,.5,1.2,0x575070,0,.1,0,g);evt.top=box(.6,.6,.6,EVC,0,1.7,0,g,1);
+    evt.st=L.map((v,i)=>{const a=o0+i/5*TAU,x=Math.sin(a)*6.5,z=Math.cos(a)*6.5,y=ht(evt.x+x,evt.z+z)-g.position.y,m=(evClean(evt.x+x,evt.z+z,1.3),box(1,1.5,.7,0x6b6480,x,y+.65,z,g)),t=hex?v.toString(16).toUpperCase().padStart(2,'0'):''+v;evSign(g,t,x,y+2.3,z,1.5);return {v,t,y,x:evt.x+x,z:evt.z+z,m,dx:x,dz:z,in:1}});evt.todo=[...L].sort((a,b)=>evt.up?a-b:b-a)}
+  if(k==='paket'){evt.top=box(.8,.55,.6,0xb08a4a,0,1.3,0,g);box(.82,.1,.62,EVC,0,0,0,evt.top,1);box(1.4,.5,1.4,0x575070,0,.1,0,g);
+    let p={x:evt.x,z:evt.z},len=0;evt.ro=[];for(let i=0;i<3;i++){let q=null,qs=-1;for(let j=0;j<40;j++){const o={x:rand(-AX+4,AX-4),z:rand(-AZ+5,AZ-5)};pushOut(o,2);const d=Math.hypot(o.x-p.x,o.z-p.z),s=Math.min(16,d)-Math.max(0,d-24)-(evt.ro.some(r=>Math.hypot(r.x-o.x,r.z-o.z)<10)?12:0);if(s>qs||!q){qs=s;q=o}}len+=Math.hypot(q.x-p.x,q.z-p.z);evt.ro.push(q);p=q}
+    evt.ttl=Math.round(len/6.5*1.5+8)}}
+const evBits=()=>evt.pl.reduce((s,p)=>s+p.on*p.v,0);
+function evMob(n,r){if(enemies.length>140)return;for(let i=0;i<n;i++){const a=R()*TAU,e=spawn(poolType(),0,false,{x:evt.x+Math.cos(a)*r,z:evt.z+Math.sin(a)*r});e.add=e.evm=1;burst(chest(e),EVC,8,3)}}
+/* Text oben am Bildschirm, solange man am Ereignis dran ist */
+function evPan(){if(!evt||evt.fin)return '';const k=evt.k,d=Math.hypot(P.x-evt.x,P.z-evt.z);if(!evt.on&&d>14||k!=='dieb'&&k!=='paket'&&d>(k==='kern'?28:16))return '';
+  const w=evt.why&&evt.whyT>tA?`<p class="no">${esc(evt.why)}</p>`:'',h=t=>`<b>◆ ${EVN[k]}${t?' · '+t:''}</b>`;
+  if(k==='dieb')return h(evt.on?'noch '+Math.ceil(DIEB_T-evt.t)+' s':'')+'<p class="tx">Fang ihn, bevor er entkommt! Bei Treffern verliert er Gold.</p>';
+  if(k==='kern'){const q=Math.floor(evt.t/KERN_T*100);return h(q+' %')+`<i class="bar"><i style="width:${q}%"></i></i><p class="tx">${d<KERN_R?'Bleib im Kreis und halte die Angreifer auf.':evt.on?'Angehalten! Geh zurück in den Kreis.':'Stell dich in den Kreis, um die Sicherung zu starten.'}</p>`}
+  if(k==='bit')return h()+`<p>Stelle ${evt.txt} ein: ${evt.pl.map(p=>p.on).join(' ')}${A<2?' = '+evBits():''}</p><p class="tx">Lauf über eine Platte, um ihr Bit umzuschalten. Springen löst nichts aus.</p>`;
+  if(k==='sort')return h(5-evt.todo.length+' von 5')+`<p class="tx">Berühre die Steine ${evt.up?'vom kleinsten zum größten':'vom größten zum kleinsten'} Wert${A>=5?' (Hexadezimalzahlen)':''}.</p>${w}`;
+  return h(evt.on?`TTL ${Math.ceil(evt.ttl-evt.t)} · Router ${evt.i+1} von 3`:'')+`<p class="tx">${evt.on?'Lauf zum violetten Lichtstrahl, bevor die Lebenszeit des Pakets abläuft.':'Nimm das Paket und bring es über drei Router ans Ziel.'}</p>${w}`}
+function evSay(t){evt.why=t;evt.whyT=tA+4}
+function evWin(){const n=EVN[evt.k],q={x:evt.x,z:evt.z};if(evt.k==='dieb')q.x=evt.e.g.position.x,q.z=evt.e.g.position.z;for(const e of enemies)if(e.evm&&!e.dead)kill(e);evClear();zone.evd=1;saveProg();save();
+  const c=new V3(q.x,ht(q.x,q.z)+1,q.z);sfx('lvl');ring(q.x,q.z,7,EVC,.6,true);spark(c,EVC,40,5,{life:.7});flash(c,EVC,4,.5);banner('Ereignis geschafft!',n);
+  const go=()=>{if(state!=='play'||enc&&enc.active||lootQ){later.push({t:.5,f:go});return}evReward(n)};later.push({t:1.3,f:go})}
+function evLose(t){evClear();zone.evd=1;saveProg();toast(t,'#d9b3ff')}
+/* Drei Karten: ein Segen, zwei Kugeln (vor der Werkbank stattdessen ein zweiter Segen) und Gold */
+function evReward(n){const S=shuffle(Object.keys(SEG)),G=Math.round(45*GK()*hLk(zone.heat)),seg=s=>({n:SEG[s][0],r:2,d:SEG[s][1]+', bis du dieses Gebiet verlässt. Gilt auch gegen den Wächter.',f:()=>{zone.seg=s;closePick();sfx('heal');toast(SEG[s][0]+': '+SEG[s][1],'#d9b3ff')}}),L=[seg(S[0])];
+  if(unl('craft')){const k=randOrb();L.push({n:'2× '+ORBS[k].n,r:1,d:ORBS[k].d,f:()=>{C.orbs[k]++;closePick();gainOrb(k)}})}else L.push(seg(S[1]));
+  L.push({n:G+' Gold',r:0,d:'Für den Händler im Lager und die Talente.',f:()=>{C.gold+=G;run.gold+=G;sfx('gold');lootGold(G);closePick()}});openPick(n+' geschafft','Such dir eine Belohnung aus.',L);offer.t0=performance.now()}
+/* Gegen den Dieb zählen Treffer mehr als Schaden (jeder nimmt 4 bis 8 %, siehe gate), und er ist immer etwas langsamer als du: So ist er für jede Klasse in jedem Akt fangbar.
+   Er läuft zu dem Punkt, der am weitesten von dir weg liegt, und muss ab und zu verschnaufen: Dann holst du ihn ein. */
+function evThief(e,dt,d,es){const p=e.g.position;if(!evt||evt.e!==e)return;evt.x=p.x;evt.z=p.z;if(!evt.on){evt.on=1;toast('Ein Datendieb! Fang ihn!','#f2c14e')}
+  evt.t+=dt;if((e.runT=(e.runT||2.6)-dt)<-1.3)e.runT=rand(2,3);
+  if(!e.goal||Math.hypot(e.goal.x-p.x,e.goal.z-p.z)<1.5||d<5&&(e.reT=(e.reT||0)-dt)<=0){e.reT=.8;let b=-1e9;const ux=(p.x-P.x)/d,uz=(p.z-P.z)/d;for(let i=0;i<14;i++){const x=rand(-AX+3,AX-3),z=rand(-AZ+3,AZ-3),gx=x-p.x,gz=z-p.z,l=Math.hypot(gx,gz)||1,s=(gx*ux+gz*uz)/l*20+Math.min(l,18);if(s>b){b=s;e.goal={x,z}}}}
+  const dx=e.goal.x-p.x,dz=e.goal.z-p.z,l=Math.hypot(dx,dz)||1,v=P.spd*.74*es/e.spd*(e.runT<0?.1:1)*dt;p.x+=dx/l*v;p.z+=dz/l*v;e.dir=Math.atan2(dx,dz);
+  if(R()<.25)spark(chest(e),0xf2c14e,1,1,{life:.5,size:.1});
+  while(e.hp>0&&e.hp/e.max<e.goldAt){e.goldAt-=.12;drop('gold',p.x+rand(-.6,.6),p.z+rand(-.6,.6),Math.ceil(2*GK()))}
+  if(evt.t>=DIEB_T){puff(chest(e),EVC,5,.5);e.dead=true;scene.remove(e.g);evLose('Der Datendieb ist entkommen.')}}
+function evTick(dt){const E=evt,k=E.k,d=Math.hypot(P.x-E.x,P.z-E.z);if(E.top)E.top.rotation.y+=dt*1.6;
+  for(const b of E.bm){const h=k==='dieb'?Math.hypot(P.x-E.x,P.z-E.z):Math.hypot(P.x-b.g.position.x,P.z-b.g.position.z);b.m.visible=!(k==='paket'&&E.on&&b.g===E.g);b.m.material.opacity=b.o*clamp((h-1.5)/9,.12,1)}
+  if(d<15&&!C.seen.evt&&!enc&&phase!=='boss'){C.seen.evt=1;return openPick('Ein Ereignis am Weg!','Violette Lichtstrahlen zeigen Ereignisse. In fast jedem Gebiet gibt es eins, und jedes läuft anders ab. Was zu tun ist, steht oben am Bildschirm.\n\nDu musst nicht mitmachen. Wer es schafft, sucht sich eine Belohnung aus, zum Beispiel einen Segen für das ganze Gebiet.',[{n:'Verstanden',r:2,f:closePick}])}
+  if(k==='kern'){const inn=d<KERN_R&&P.hp>0;if(inn&&!(enc&&enc.active)){if(!E.on){E.on=1;E.w=.4;sfx('nova')}E.t+=dt;if((E.w-=dt)<=0&&E.t<KERN_T-2){E.w=4.5;evMob(3+Math.floor(A/3),12)}if(R()<.3)spark(new V3(E.x,E.g.position.y+2.6,E.z),0x9fe3ff,1,1.5,{life:.5,grav:-1})}
+    E.fill.scale.setScalar(Math.max(.001,Math.min(1,E.t/KERN_T)));if(E.t>=KERN_T)evWin()}
+  else if(k==='bit'){for(const p of E.pl){const inn=Math.hypot(P.x-p.x,P.z-p.z)<1.25&&P.y<.4&&!(P.dashT>0);if(inn&&!p.in){p.on^=1;p.f.material.color.setHex(p.on?EVC:0x3a2f5a);p.f.material.opacity=p.on?.95:.7;sfx('pick')}p.in=inn}
+    if(evBits()===E.r){if((E.t+=dt)>.5)evWin()}else E.t=0}
+  else if(k==='sort'){for(const s of E.st){if(s.ok)continue;const inn=Math.hypot(P.x-s.x,P.z-s.z)<1.7;if(inn&&!s.in){if(s.v===E.todo[0]){E.todo.shift();E.why='';s.ok=1;s.m.visible=false;box(1.04,1.54,.74,EVC,s.dx,s.y+.65,s.dz,E.g,1);spark(new V3(s.x,E.g.position.y+1.2,s.z),EVC,16,3,{life:.5});sfx('item')}else{evSay(`${s.t} ist noch nicht dran, es gibt noch ${E.up?'kleinere':'größere'} Werte.`);sfx('wrong');evMob(2,9)}}s.in=inn}
+    if(!E.todo.length)evWin()}
+  else if(k==='paket'){if(!E.on){if(d<1.9){E.on=1;E.t=0;E.i=0;E.top.scale.setScalar(.55);sfx('item');evHop()}}
+    else{E.t+=dt;const f=fwd2(),r=E.ro[E.i];E.top.position.set(P.x+f.x*1.3+f.z*.8-E.x,P.gy+P.y+1-E.g.position.y,P.z+f.z*1.3-f.x*.8-E.z);
+      if(Math.hypot(P.x-r.x,P.z-r.z)<2.3){sfx('zap');ring(r.x,r.z,4,EVC,.5,true);evFree(E.rg);E.gs.splice(E.gs.indexOf(E.rg),1);if(++E.i>=3){E.x=r.x;E.z=r.z;return evWin()}evHop();toast(E.i===2?'Weitergeleitet. Der nächste Router ist das Ziel!':'Weitergeleitet!','#d9b3ff')}
+      else if(E.t>=E.ttl){evFree(E.rg);E.gs.splice(E.gs.indexOf(E.rg),1);E.on=0;E.top.position.set(0,1.3,0);E.top.scale.set(.8,.55,.6);sfx('wrong');toast('TTL abgelaufen: Der Router verwirft das Paket. Am Startpunkt wartet eine neue Kopie.','#ff8a7a')}}}}
+/* der nächste Router leuchtet auf */
+function evHop(){const r=evt.ro[evt.i],g=evt.rg=evGrp(r.x,r.z);box(1.6,.5,1.6,0x3a3550,0,.1,0,g);box(1.1,.7,1.1,0x575070,0,.7,0,g);for(const x of [-.35,0,.35])box(.14,.14,.05,0x7dff7a,x,.75,.58,g,1);box(.08,1,.08,0x8a8278,-.4,1.5,0,g);box(.08,1,.08,0x8a8278,.4,1.5,0,g);evBeam(g,EVC);const l=glow(EVC,5,.8);l.position.y=1.6;g.add(l);evFlat(g,new T.RingGeometry(2,2.3,40),0xffffff,.85,.1)}
+
 const HEATM=8,hHp=h=>1+.15*h,hDm=h=>1+.08*h,hLk=h=>1+.25*h,pct=x=>Math.round(x*100-100)+' %';
 const heatTxt=h=>'Gegner und Wächter +'+pct(hHp(h))+' Leben, +'+pct(hDm(h))+' Schaden · Beute +'+pct(hLk(h));
 function heatUp(){const h=zone.heat;if(h>=HEATM)return '';zone.heat=h+1;const a=hHp(h+1)/hHp(h),b=hDm(h+1)/hDm(h);
@@ -1548,7 +1629,7 @@ function startWave(){const s=++enc.stage,n=(A||run.atlas?4:3)+2*s+Math.floor(TIE
   for(let i=0;i<n;i++){const a=i/n*TAU,d=rand(6,10);enc.mobs.push(spawn(poolType(s),R()<.08+.1*s?(R()<.04*s?2:1):0,false,{x:enc.x+Math.cos(a)*d,z:enc.z+Math.sin(a)*d},s))}
   if(s>=4)enc.mobs.push(spawn('brute',s===5?2:1,false,{x:enc.x,z:enc.z},s));
   banner(s>1?'Wagnis '+(s-1):'Schrein-Prüfung',n+' Wächter erheben sich')}
-function waveCleared(){const s=enc.stage;enc.active=false;sfx('item');if(s===1&&keepP()){C.prog={a:A,z:Z,sh:zone.shr.map((q,i)=>q.done||i===enc.si?1:0)};save()}/* gereinigt bleibt gereinigt, auch wenn das Wagnis danach tödlich endet */
+function waveCleared(){const s=enc.stage;enc.active=false;sfx('item');if(s===1&&keepP()){saveProg(enc.si);save()}/* gereinigt bleibt gereinigt, auch wenn das Wagnis danach tödlich endet */
   enc.gold+=Math.round((8+4*s*s)*GK());
   /* Beute-Treppe: Jede Stufe legt drei neue, bessere Gegenstände zur Wahl hin. Fähigkeiten und Kugeln sammeln sich im Schatz. */
   const rar=()=>hRar([R()<.3?1:0,R()<.6?1:2,R()<.35?1:2,2,2][s-1]);enc.L=lootTrio(rar,s===5&&R()<.5?1:0);
@@ -2182,6 +2263,7 @@ function radar(){rc.clearRect(0,0,130,130);const c=65,k=65/32,cs=Math.cos(P.yaw)
   const dot=(x0,z0,col,s)=>{const dx=x0-P.x,dz=z0-P.z;let x=(dx*cs-dz*sn)*k,y=(dx*sn+dz*cs)*k;const l=Math.hypot(x,y);if(l>58){x*=58/l;y*=58/l}rc.fillStyle=col;rc.fillRect(c+x-s/2,c+y-s/2,s,s)};
   const few=fewLeft();for(const e of enemies)if(!e.dead)dot(e.g.position.x,e.g.position.z,few&&e.st?'#5fd0ff':e.boss?'#ff3b2f':e.elite===2?'#ffd23b':e.elite?'#7aa2ff':e.D.ranged?'#7dff7a':'#ff8a7a',e.boss?8:few&&e.st?8:e.elite?5:3);
   for(const d of drops)if(d.kind==='item'||d.kind==='gem'||d.kind==='orb'||d.kind==='scr')dot(d.m.position.x,d.m.position.z,d.kind==='scr'?'#f0e0b0':d.kind==='gem'?'#3fe0b0':d.kind==='orb'?ORBS[d.v].col:RC[d.v.rar],4);
+  if(evt){const q=evt.k==='paket'&&evt.on?evt.ro[evt.i]:evt;dot(q.x,q.z,'#c58bff',9)}
   for(const s of shrines)dot(s.x,s.z,s.kind==='asc'?'#f2c14e':s.kind==='code'?'#3fe0b0':'#5fd0ff',10);
   if(shd)for(const p of shd.plates)dot(p.x,p.z,'#5fd0ff',9);
   if(portal)dot(portal.x,portal.z,'#c58bff',10);
@@ -2190,14 +2272,14 @@ function setCd(id,k){const el=$(id);if(el)el.children[1].style.height=Math.max(0
 function hud(){
   $('hp').firstElementChild.style.transform=`scaleX(${Math.max(0,P.hp/MX())})`;$('hp').lastElementChild.textContent=Math.ceil(Math.max(0,P.hp))+' / '+MX();{const u=uBuf(),b=$('ubuf');if(b.textContent!==u){b.textContent=u;b.hidden=!u}}
   $('xp').firstElementChild.style.transform=`scaleX(${Math.min(1,C.xp/nextXp(C.lvl))})`;
-  $('area').innerHTML=(run.atlas?`Atlas · <b>${esc(run.atlas.name)}</b>`:`Akt <b>${A+1}</b> ${esc(AREAS[A].n)} · ${isArena()?'Boss-Arena':'Gebiet <b>'+(Z+1)+'</b>/'+ZONES_PER_ACT}`)+(run.mods&&run.mods.length?` <b style="color:#ff6a5e">${run.mods.map(m=>AMOD[m].n).join(', ')}</b>`:'')+(run.map?` <b style="color:#ff6a5e">Karte +${run.map}</b>`:'')+(zone.heat?` <b class="hh">🔥 Gefahr ${zone.heat} · Beute +${pct(hLk(zone.heat))}</b>`:'');$('lv').textContent=C.lvl;{const n=unl('tree')?treePts()+ascPts():0,h=$('ptsh');h.hidden=!n;if(n)h.textContent='✦ '+n+(n===1?' Punkt':' Punkte')+' frei · '+kn('tree')}$('kl').textContent=run.kills;$('kln').textContent='Kills ('+statN()+')';$('gd').textContent=C.gold;
+  $('area').innerHTML=(run.atlas?`Atlas · <b>${esc(run.atlas.name)}</b>`:`Akt <b>${A+1}</b> ${esc(AREAS[A].n)} · ${isArena()?'Boss-Arena':'Gebiet <b>'+(Z+1)+'</b>/'+ZONES_PER_ACT}`)+(run.mods&&run.mods.length?` <b style="color:#ff6a5e">${run.mods.map(m=>AMOD[m].n).join(', ')}</b>`:'')+(run.map?` <b style="color:#ff6a5e">Karte +${run.map}</b>`:'')+(zone.heat?` <b class="hh">🔥 Gefahr ${zone.heat} · Beute +${pct(hLk(zone.heat))}</b>`:'')+(zone.seg?` <b class="sg">✦ ${SEG[zone.seg][1]}</b>`:'');$('lv').textContent=C.lvl;{const n=unl('tree')?treePts()+ascPts():0,h=$('ptsh');h.hidden=!n;if(n)h.textContent='✦ '+n+(n===1?' Punkt':' Punkte')+' frei · '+kn('tree')}$('kl').textContent=run.kills;$('kln').textContent='Kills ('+statN()+')';$('gd').textContent=C.gold;
   if(fewLeft())for(const m of enc.mobs)if(!m.dead&&!m.mark){m.mark=glow(0x5fd0ff,1.4,.95);m.mark.position.y=m.h+1.3;m.g.add(m.mark)}
   $('goal').textContent=enc&&enc.active?`Schrein ${done+1}${enc.stage>1?' · Wagnis '+(enc.stage-1):''}: ${enc.mobs.filter(m=>!m.dead).length} Wächter übrig · Schatz ${enc.gold} Gold`
     :phase==='zone'?(zone.arena?'Der Boss erwacht …':'Folge dem '+(shrines[0]&&shrines[0].kind==='code'?'grünen Lichtstrahl zum Code-Schrein':'blauen Lichtstrahl zum Wissensschrein')+` · Gegner ${zone.dead}/${zone.total}`):phase==='boss'&&bossHint&&tA<bossHint.t?'⚠ '+BATKN[bossHint.k]+': '+BHINT[bossHint.k]:phase==='boss'?(zone.arena?shd?'🛡 Stell dich auf die blaue Platte mit der richtigen Antwort':'Boss: '+AREAS[A].boss+' · weiche den Markierungen am Boden aus':`Besiege den Wächter am Ende des Gebiets (roter Punkt) · Gegner ${zone.dead}/${zone.total}`):phase==='asc'?'Lege am goldenen Schrein die Aufstiegsprüfung ab':'Betritt das Portal';
-  {const h=shd?`<b>🛡 Phase ${shd.e.ph+1} · Schild: ${shd.n} von ${PZN} Aufgaben gelöst</b>${shd.why&&shd.wait>0?`<p class="${shd.why[0]==='✓'?'ok':'no'}">${esc(shd.why)}</p>`:`<p>${esc(shd.t.q)}</p>`}`:'';if(h!==hud.p){$('ptask').innerHTML=hud.p=h;$('ptask').hidden=!h;document.body.classList.toggle('shd',!!h)}}
+  {const h=shd?`<b>🛡 Phase ${shd.e.ph+1} · Schild: ${shd.n} von ${PZN} Aufgaben gelöst</b>${shd.why&&shd.wait>0?`<p class="${shd.why[0]==='✓'?'ok':'no'}">${esc(shd.why)}</p>`:`<p>${esc(shd.t.q)}</p>`}`:evPan();if(h!==hud.p){$('ptask').innerHTML=hud.p=h;$('ptask').hidden=!h;$('ptask').classList.toggle('evp',!shd);document.body.classList.toggle('shd',!!h)}}
   $('goal').classList.toggle('warn',phase==='boss'&&!!bossHint&&tA<bossHint.t);
   /* Die drei Schritte eines Gebiets, damit immer klar ist, was als Nächstes kommt */
-  {const st=zone.arena||enc&&enc.active?-1:phase==='zone'?0:phase==='boss'?1:phase==='portal'?2:-1,h=st<0?'':[`Schreine ${done}/${zone.shr.length}`,'Wächter','Portal'].map((t,i)=>`<span class="${i<st?'dn':i===st?'on':''}">${i<st?'✓':i+1} ${t}</span>`).join('');if(h!==hud.s)$('steps').innerHTML=hud.s=h}
+  {const st=zone.arena||enc&&enc.active?-1:phase==='zone'?0:phase==='boss'?1:phase==='portal'?2:-1,h=st<0?'':[`Schreine ${done}/${zone.shr.length}`,'Wächter','Portal'].map((t,i)=>`<span class="${i<st?'dn':i===st?'on':''}">${i<st?'✓':i+1} ${t}</span>`).join('')+(st>=0&&evt?`<span class="ev${evt.on?' on':''}">◆ ${EVN[evt.k]}</span>`:'');if(h!==hud.s)$('steps').innerHTML=hud.s=h}
   RT.auto.forEach((rt,i)=>{if(rt)setCd('ska'+i,rt.t/(rt.sk.cd/(rt.m.rate*AS())*(P.T.scharf&&rt.sk.tags.includes('proj')?2:1)))});
   RT.act.forEach((rt,i)=>{if(!rt)return;setCd('skq'+i,rt.t/rt.cdMax);$('skq'+i).classList.toggle('on',rt.id==='aura'&&P.auraOn||rt.id==='whirl'&&P.whirlT>0)});
   /* Fenster-Tasten links unten, mit Zähler für Neues. Nur neu schreiben, wenn sich etwas ändert. */
@@ -2234,7 +2316,7 @@ function update(dt){
   tA+=dt;if((saveT+=dt)>10){saveT=0;save()}
   if(held('lookL'))P.yaw+=2.4*dt;if(held('lookR'))P.yaw-=2.4*dt;if(held('lookU'))P.pitch=Math.min(1.45,P.pitch+1.5*dt);if(held('lookD'))P.pitch=Math.max(-1.45,P.pitch-1.5*dt);
   const f=(held('fwd')?1:0)-(held('back')?1:0),r=(held('right')?1:0)-(held('left')?1:0);
-  const mx=-Math.sin(P.yaw)*f+Math.cos(P.yaw)*r,mz=-Math.cos(P.yaw)*f-Math.sin(P.yaw)*r,ml=Math.hypot(mx,mz),sp=P.spd*(1+P.G.spd/100)*(P.swT>0?1+P.X.kS:1)*(P.whirlT>0?.7:1)*(P.chill>0?.6:1);P.chill-=dt;
+  const mx=-Math.sin(P.yaw)*f+Math.cos(P.yaw)*r,mz=-Math.cos(P.yaw)*f-Math.sin(P.yaw)*r,ml=Math.hypot(mx,mz),sp=P.spd*(segOn('eile')?1.2:1)*(1+P.G.spd/100)*(P.swT>0?1+P.X.kS:1)*(P.whirlT>0?.7:1)*(P.chill>0?.6:1);P.chill-=dt;
   if(P.dashT>0){P.dashT-=dt;P.x+=P.dx*dt;P.z+=P.dz*dt}else if(ml>0){P.x+=mx/ml*sp*dt;P.z+=mz/ml*sp*dt;P.bob+=dt*11}
   if(held('jump')&&P.y<=0)P.vy=7.5;P.vy-=22*dt;P.y=Math.max(0,P.y+P.vy*dt);
   pushOut(P,.45);P.gy=ht(P.x,P.z);const sk=shake*shake;shake=Math.max(0,shake-dt*2.2);
@@ -2276,6 +2358,7 @@ function update(dt){
   if(enc&&enc.active&&enc.mobs.every(m=>m.dead)){waveCleared();return hud()}
   if(enc)enc.ring.rotation.z+=dt*.3;
   if(shd){pzTick(dt);if(state!=='play')return hud()}
+  if(evt){evTick(dt);if(state!=='play')return hud()}
   // Gegner
   for(const e of enemies){if(e.dead)continue;const p=e.g.position,dx=P.x-p.x,dz=P.z-p.z,d=Math.hypot(dx,dz)||1,es=e.spd*(e.slowT>0?.4:1);let move=true;
     if(e.sleep){if(d<13||e.hp<e.max){for(const m of enemies)if(m.pk===e.pk)m.sleep=0}else{e.slowT-=dt;continue}}
@@ -2288,18 +2371,19 @@ function update(dt){
       if(ph>e.ph){e.ph=ph;e.castT=1.3;e.bt=.3;e.immT=1.3;e.forceK=pick(BOSSKIT[A][ph]);if(XMAS)banner(e.bn+' · Phase '+(ph+1),ph===1?'Neue Angriffe kommen dazu':'Letzte Phase: schneller und mit allen Angriffen');ring(p.x,p.z,10,0xff6a5e,.6,true);flash(chest(e),0xff6a5e,3,.5);addShake(.25);sfx('nova');if(!XMAS)pzStart(e)}if(e.stunT>0)e.stunT-=dt;
       if(e.rush){const k=Math.min(1,dt/Math.max(dt,e.rush.t));p.x+=(e.rush.x-p.x)*k;p.z+=(e.rush.z-p.z)*k;if((e.rush.t-=dt)<=0)e.rush=null;move=false}
       if(e.castT>0){e.castT-=dt;move=false}else if((e.bt-=dt*(shd?.45:1))<=0){bossAct(e,e.forceK);e.forceK=null}}
+    if(e.thief){evThief(e,dt,d,es);if(e.dead)continue;move=false;e.atk=1}
     if(e.D.ranged&&d<13){move=d>9;if((e.atk-=dt)<=0){e.atk=2.4;const m=new T.Mesh(BOLTG.foe,BVM);m.add(gsp(GE,1.9));m.position.copy(chest(e));m.lookAt(P.x,P.gy+1.2,P.z);scene.add(m);e.atkA=.35;
       eproj.push({m,v:new V3(P.x,P.gy+1.2,P.z).sub(m.position).normalize().multiplyScalar(10),life:3,dmg:e.dmg})}}
     if(move&&d>e.kd){p.x+=dx/d*es*dt;p.z+=dz/d*es*dt}
     /* Akt-Bosse schlagen im Nahkampf seltener und schwächer zu: gefährlich sind ihre angekündigten Angriffe */
     if(!e.D.ranged&&(e.atk-=dt)<=0&&d<e.kd+.35&&P.y<1.2&&!(e.boss&&e.boss!=='mini'&&e.castT>0)){const ab=e.boss&&e.boss!=='mini';e.atk=ab?1.6:1;hurt(e.dmg*(ab?.6:1),e)}
-    e.g.rotation.y=Math.atan2(dx,dz);
+    e.g.rotation.y=e.thief?e.dir:Math.atan2(dx,dz);
     const far=!e.boss&&d>(e.lodOn?26:30);if(far!==!!e.lodOn){e.lodOn=far;for(const c of e.g.children)if(c!==e.lbl)c.visible=c===e.lo?far:!far}
     if(!far&&(d<6||inView(p,e.h))){e.anim+=dt*es*2.8;const sw=Math.sin(e.anim)*.7,hi=e.atkA>0?-(e.atkA-=dt)*2.6:e.castT>0?Math.min(1,e.castT*3)*(-2.5-e.D.arms):!e.D.ranged&&d<e.kd+.6&&e.atk>.55?-Math.sin((1-Math.min(1,e.atk))/.45*Math.PI)*1.5:0;e.legs[0].rotation.x=sw;e.legs[1].rotation.x=-sw;e.arms[0].rotation.x=e.D.arms+sw*.4+hi;e.arms[1].rotation.x=e.D.arms-sw*.4+hi;
       e.body.position.y=Math.abs(sw)*.07*e.sv;e.body.rotation.z=sw*.07;e.body.rotation.x=hi<0?-hi*.06:0}
     if(e.hitT>0||e.fl){e.hitT-=dt;e.g.scale.setScalar(1+Math.max(0,e.hitT)*1.3);const on=e.hitT>0;if(on!==e.fl){e.fl=on;e.pm.forEach(m=>{if(on){m.material=EHIT}else m.material=EMAT})}}
     if(e.dots.length){let s=0,h=0;for(const o of e.dots){const x=Math.min(dt,o.t);o.t-=dt;s+=o.dps*x;if(o.heal)h+=o.dps*x*o.heal}e.dots=e.dots.filter(o=>o.t>0);
-      s=e.immT>0?0:gate(e,s);e.hp-=s;e.dotN+=s;P.hp=Math.min(MX(),P.hp+h);if((e.dotT-=dt)<=0){e.dotT=.5;if(e.dotN>=1)dmgNum(chest(e).setY(e.g.position.y+e.h),Math.round(e.dotN),'#ff9a5a',14);e.dotN=0;if(R()<.5)burst(chest(e),0xff8a2a,1,1)}
+      s=e.immT>0?0:e.thief?Math.min(s,e.max*.06*dt):gate(e,s);e.hp-=s;e.dotN+=s;P.hp=Math.min(MX(),P.hp+h);if((e.dotT-=dt)<=0){e.dotT=.5;if(e.dotN>=1)dmgNum(chest(e).setY(e.g.position.y+e.h),Math.round(e.dotN),'#ff9a5a',14);e.dotN=0;if(R()<.5)burst(chest(e),0xff8a2a,1,1)}
       if(e.hp<=0)kill(e)}
     e.slowT-=dt;e.bladeT-=dt}
   gridBuild();
@@ -2394,7 +2478,7 @@ function frame(now){let dt=Math.min(.05,(now-prev)/1000);prev=now;clock+=dt;
   sky.position.copy(cam.position);stars.position.copy(cam.position);sunDisc.position.copy(cam.position).addScaledVector(SUND,200);
   renderer.render(scene,cam);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-window.__aschenhain={gl:renderer,sc:scene,cam,cm:common,get P(){return P},get C(){return C},get enc(){return enc},get shrines(){return shrines},get state(){return state},get enemies(){return enemies},QS,SKF,RT,startArea,openCode,loadNatter,runCode,CODE,qH,openQuiz,startEnc,get kc(){return kc},get shd(){return shd},get zone(){return zone},BTASK,heatUp,drawQ,learn,adj,weakQs,score,affW,deErr,noneTip,spawnShrine,spawn,poolType,get done(){return done},ATLAS,openAtlas,openLabor,labTest,get buddy(){return buddy},flushFilter,get drops(){return drops},get run(){return run},UNIQ,genUnique,gainItem,openKodex,buildCode,viewBuild,end,get fps(){return fpsA},choose,startEnc,deErr,kill,renderChar,newChar,equip,get mins(){return mins},get offer(){return offer},wave:startWave,cleared:waveCleared,lootTrio,offerLoot,gainOf,lootOpt,get lootQ(){return lootQ},get phase(){return phase},get tA(){return tA},get portal(){return portal},castAct,get towers(){return towers},get later(){return later},get A(){return A},get Z(){return Z},get zone(){return zone},get hz(){return hz},unl,keys,BATK,BOSSKIT,bossAct,ZONES_PER_ACT,fixChar,usePortal,nextStop,grab,
+window.__aschenhain={gl:renderer,sc:scene,cam,cm:common,get P(){return P},get C(){return C},get enc(){return enc},get shrines(){return shrines},get state(){return state},get enemies(){return enemies},QS,SKF,RT,startArea,openCode,loadNatter,runCode,CODE,qH,openQuiz,startEnc,get kc(){return kc},get shd(){return shd},get zone(){return zone},BTASK,heatUp,drawQ,learn,adj,weakQs,score,affW,deErr,noneTip,spawnShrine,spawn,poolType,get done(){return done},ATLAS,openAtlas,openLabor,labTest,get buddy(){return buddy},flushFilter,get drops(){return drops},get run(){return run},UNIQ,genUnique,gainItem,openKodex,buildCode,viewBuild,end,get fps(){return fpsA},choose,startEnc,deErr,kill,renderChar,newChar,equip,get mins(){return mins},get offer(){return offer},wave:startWave,cleared:waveCleared,lootTrio,offerLoot,gainOf,lootOpt,evSpawn,evBits,EVS,get evt(){return evt},get later(){return later},get lootQ(){return lootQ},get phase(){return phase},get tA(){return tA},get portal(){return portal},castAct,get towers(){return towers},get later(){return later},get A(){return A},get Z(){return Z},get zone(){return zone},get hz(){return hz},unl,keys,BATK,BOSSKIT,bossAct,ZONES_PER_ACT,fixChar,usePortal,nextStop,grab,
   openMap,closeMap,renderMap,switchWin,get loots(){return loots},get msel(){return msel},startZone:(a,z,short)=>startArea(a,short,undefined,z),openInv,closeInv,renderInv,openKeys,closeKeys,press,kb,kn,ks,TMR,toast,openPick,closePick,pause,openCraft,openTree,paused,bagEquip,SLOTORD,slotOf,uBuf,castFree:()=>{for(const r of RT.act)if(r)r.t=0},toBag,get M(){return M},get locked(){return locked},set locked(v){locked=v},
   /* Für Tests: das offene Fenster schließen */
   closeAll:()=>{({inv:closeInv,tree:closeTree,craft:closeCraft,kodex:closeKodex,labor:closeLabor,map:closeMap,pick:closePick,pause:()=>$('resume').click(),keys:()=>{closeKeys();$('resume').click()},code:()=>{closeCode();state='play'}}[state]||(()=>0))()},
