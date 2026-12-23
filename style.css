@@ -421,7 +421,7 @@ body.ovl #lootside{visibility:hidden}
 #istash .sup{border-radius:50%;border-color:#8aa0c8;background:#1d2740}.sth{margin:8px 0 0;font-size:17px}
 .so.sel{outline:3px solid #fff;outline-offset:1px}.so.dim{opacity:.3}.tgt{box-shadow:0 0 0 3px #3fe0b0,0 0 12px #3fe0b0}
 #inv{user-select:none}#inv .it:not([disabled]):not(.cur),#inv .so{cursor:pointer}.ghost_{position:fixed!important;z-index:60;pointer-events:none;opacity:.9;margin:0;box-shadow:0 6px 18px #000}
-@media(max-height:760px){#istash{max-height:54px}}
+@media(max-height:600px){#istash{max-height:80px}}
 /* Im laufenden Spiel wechselt und schließt schon die Leiste ganz oben, die eigene Kopfzeile braucht nur das Lager */
 body.nav #inv .whead{display:none}body.nav #inv .invcols{margin-top:2px}.whead{flex-wrap:wrap}
 @media(max-width:760px){#inv .invcols{flex:none;grid-template-rows:auto}#ileft{overflow:visible;padding:0}#igems{justify-content:center}}
@@ -508,3 +508,5 @@ body.weg #ptask{width:300px;padding:8px 12px}body.weg #ptask u{color:#ffe58a;fon
 @media(max-width:700px){.tkw,.cards.zwei{grid-template-columns:1fr;gap:10px}.tkwg{flex-direction:column}}
 @media(max-height:560px){.tkl{padding:4px 9px;margin-bottom:4px;font-size:14px}.tkl.code span{font-size:13px}.tkl.leer{min-height:30px}.tkw h4{margin-bottom:4px;font-size:13px}.tkwg .wmap{width:200px}.wmap{max-height:150px}body.weg #ptask{width:230px;padding:4px 8px}}
 @media(max-height:560px){body.weg #tabh{visibility:hidden}#pick:has(.cards.task) h2{font-size:22px;margin:0 0 2px}#pick:has(.cards.task) #pq{font-size:14px;margin:0 0 6px}.tkm{margin-bottom:6px;font-size:14px}.wmap{max-height:128px}.cards.res .tkl{padding:1px 9px;margin-bottom:2px}}
+/* Fachbegriff hinter dem Namen einer Fähigkeit */
+.wis{color:#9fc8ff;margin-top:4px;font-size:.93em}
