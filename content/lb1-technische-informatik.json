@@ -637,7 +637,7 @@
    "r": "Rechenwerk, Steuerwerk, Speicherwerk, Ein-/Ausgabewerk, Bussystem",
    "f": [
     "Rechenwerk, Steuerwerk, Festplatte, Bildschirm, Tastatur",
-    "Prozessor, Grafikkarte, Netzteil, Lüfter, Gehäuse, Kabel",
+    "Prozessor, Grafikkarte, Netzteil, Lüfter, Gehäuse",
     "Rechenwerk, Cache, Betriebssystem, Treiber, Bussystem"
    ],
    "afb": 1,

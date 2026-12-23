@@ -20,12 +20,12 @@
     <div id="goal"></div>
     <div id="steps"></div>
     <div id="bossbar" hidden><i></i><span id="bossname"></span></div>
+    <div id="ptask" hidden></div>
   </div>
   <div id="loottip" hidden></div>
   <div id="lootside" aria-live="polite"><div id="lootgold"></div><div id="loots"></div></div>
   <canvas id="radar" width="130" height="130"></canvas>
   <div id="toast"></div>
-  <div id="merk"></div>
   <div id="banner"><h2 id="bt"></h2><div id="bs"></div></div>
   <div id="hint" hidden>Ins Bild klicken, um die Maus zu fangen<br>(oder mit gedrückter Maustaste umsehen)</div>
   <div id="bottom">
@@ -57,17 +57,10 @@
       </div>
     </div>
     <details>
-      <summary>Eigene Fragen</summary>
-      <p style="font-size:15px;margin-top:8px">Eine Frage pro Zeile: Frage ; richtige Antwort ; falsche ; falsche ; falsche. Eigene Fragen kommen in allen Akten vor.</p>
-      <textarea id="cq" spellcheck="false" placeholder="Was ist 2 hoch 4? ; 16 ; 8 ; 32 ; 6"></textarea>
-      <label><input type="checkbox" id="only"> Nur eigene Fragen verwenden</label>
-      <small id="cqn"></small>
-      <label><input type="checkbox" id="codeOn"> Code-Schreine mit echtem Python (einmal pro Akt)</label>
-    </details>
-    <details>
-      <summary>Grafik</summary>
+      <summary>Grafik und Code-Schreine</summary>
       <label><input type="checkbox" id="gfxLow"> Schnelle Grafik für ältere Rechner (ohne Schatten und Gras, weniger Funken)</label>
       <label><input type="checkbox" id="shakeOff"> Bildschirm-Wackeln aus</label>
+      <label><input type="checkbox" id="codeOn"> Code-Schreine mit echtem Python (einmal pro Akt)</label>
     </details>
     <details>
       <summary>Spielstand sichern und laden</summary>
@@ -239,6 +232,7 @@
         <div id="istash"></div>
         <div id="icur"></div>
         <label class="opt" id="iautol" title="Betrifft Waffen anderer Art und Nebenhände, die du mit deiner Waffe nicht führen kannst. Einzigartiges bleibt immer."><input type="checkbox" id="iauto"> Unpassende Waffen und Nebenhände gleich zu Gold machen</label>
+        <label class="opt" title="Verglichen wird, was zu deinen Fähigkeiten passt. Freie Plätze werden immer gefüllt, Einzigartiges legst du selbst ab."><input type="checkbox" id="iwear"> Bessere Ausrüstung gleich anlegen</label>
         <div id="idet"></div>
         <p id="imsg" aria-live="polite"></p>
       </div>
