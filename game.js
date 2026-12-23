@@ -13,7 +13,7 @@ const UNL={gems:1,tree:0,craft:1,labor:3},UNLN={gems:'Fähigkeiten',tree:'Talent
 const unl=k=>!!C&&(k==='labor'?!!(C.scr&&C.scr.length):C.maxArea>=UNL[k]||!!(C.unl&&C.unl[k]));
 /* Schriftrollen: schalten Python-Werkzeuge im Labor Stück für Stück frei und erklären sie */
 const SCR=[
- {id:'f1',tr:'filter',n:'Der Beutefilter',c:150,a:['seltenheit'],x:'Eine Funktion bekommt Werte und gibt ein Ergebnis zurück. Dein Beutefilter ist die Funktion behalten(g): Für jeden Gegenstand g, der fällt, ruft das Spiel sie auf. Gibt sie True zurück, bleibt der Gegenstand liegen, bei False wird er sofort zu Gold.\n\nMit g.seltenheit liest du ein Attribut des Gegenstands: "normal", "magisch", "selten" oder "einzigartig". Mit == vergleichst du zwei Werte. if führt die eingerückten Zeilen nur aus, wenn die Bedingung wahr ist. return beendet die Funktion sofort.',
+ {id:'f1',tr:'filter',n:'Der Beutefilter',c:150,a:['seltenheit'],x:'Eine Funktion bekommt Werte und gibt ein Ergebnis zurück. Dein Beutefilter ist die Funktion behalten(g): Für jeden Gegenstand g, der fällt, ruft das Spiel sie auf. Gibt sie True zurück, bleibt der Gegenstand liegen, bei False wird er sofort zu Gold. Der Filter prüft auch die Karten, die du bei Schreinen und Wächtern zur Wahl bekommst: Was er ablehnt, wird einmal gegen etwas anderes getauscht.\n\nMit g.seltenheit liest du ein Attribut des Gegenstands: "normal", "magisch", "selten" oder "einzigartig". Mit == vergleichst du zwei Werte. if führt die eingerückten Zeilen nur aus, wenn die Bedingung wahr ist. return beendet die Funktion sofort.',
   ex:'def behalten(g):\n    if g.seltenheit == "normal":\n        return False\n    return True\n'},
  {id:'f2',tr:'filter',n:'Wahrheitswerte: g.besser',c:250,a:['besser'],x:'g.besser ist ein Wahrheitswert (bool): True, wenn der Gegenstand besser ist als dein angelegter, sonst False. Bedingungen verknüpfst du mit or (mindestens eine ist wahr), and (beide sind wahr) und not (das Gegenteil). Ein Vergleich wie g.seltenheit == "selten" ist selbst schon ein Wahrheitswert, den du direkt zurückgeben kannst.',
   ex:'def behalten(g):\n    if g.besser:\n        return True\n    return g.seltenheit == "selten" or g.seltenheit == "einzigartig"\n'},
@@ -650,7 +650,7 @@ function gemDet(){if(!invSel)return null;const row=(b,h)=>`<div class="row" styl
 function clearArea(){
   for(const e of enemies)scene.remove(e.g);for(const b of [...bolts,...eproj,...drops,...orbs])scene.remove(b.m);for(const s of shrines)scene.remove(s.g);
   for(const h of hz)scene.remove(h.m);hz=[];$('bossbar').hidden=true;$('loottip').hidden=true;
-  for(const t of towers)scene.remove(t.g);towers=[];for(const t of trails)scene.remove(t.m);trails=[];if(portal)scene.remove(portal.g);GRID.clear();SPK.a.length=0;DEB.a.length=0;blobs.count=0;shake=0;enemies=[];bolts=[];eproj=[];drops=[];shrines=[];orbs=[];rains=[];portal=null;later=[];endEnc();pzClear();shd=null;
+  for(const t of towers)scene.remove(t.g);towers=[];for(const t of trails)scene.remove(t.m);trails=[];if(portal)scene.remove(portal.g);GRID.clear();SPK.a.length=0;DEB.a.length=0;blobs.count=0;shake=0;enemies=[];bolts=[];eproj=[];drops=[];shrines=[];orbs=[];rains=[];portal=null;later=[];lootQ=null;endEnc();pzClear();shd=null;
 }
 function buildP(){
   for(const b of blades)scene.remove(b);blades=[];
@@ -1265,25 +1265,24 @@ function kill(e){
   if(R()<.22*lk*(1+P.X.kA)||e.elite)drop('gold',x+rand(-.5,.5),z+rand(-.5,.5),Math.ceil(rand(1,3)*(1+P.X.kA)*GK()*(e.elite===2?5:e.elite?2.5:1)*lk));
   if(e.elite===2&&R()<.3*lk||e.elite===1&&R()<.08*lk||e.st&&R()<.02*e.st||R()<.003*lk)drop('orb',x+rand(-.6,.6),z+rand(-.6,.6),randOrb());
   if(e.boss)bossDown(e,x,z,lk);
-  else if(e.elite===2){drop('item',x,z,R()<.03*lk?genUnique(A):genItem(2));if(R()<.15*lk)drop('gem',x+1,z,randGem(.25))}
-  else if(e.elite){if(R()<.65*lk)drop('item',x,z,genItem(hRar(R()<.75?1:2)));if(R()<.04*lk)drop('gem',x+1,z,randGem(.25))}
-  else if(e.st&&R()<.065*e.st*lk)drop('item',x,z,genItem(hRar(R()<.2*e.st?2:1)));
-  else if(R()<.027*lk)drop('item',x,z,genItem(hRar(R()<.3?1:0)));
+  else if(e.elite===2){if(R()<.03*lk)drop('item',x,z,genUnique(A));else if(R()<.3*lk)drop('item',x,z,genItem(2));if(R()<.15*lk)drop('gem',x+1,z,randGem(.25))}
+  else if(e.elite){if(R()<.1*lk)drop('item',x,z,genItem(hRar(R()<.75?1:2)));if(R()<.04*lk)drop('gem',x+1,z,randGem(.25))}
+  else if(R()<.004*lk)drop('item',x,z,genItem(hRar(1))); // Zufallsfunde sind selten: Ausrüstung kommt vor allem aus der Beute-Wahl
 }
 /* Wächter besiegt: kleine Wächter geben normale Beute und öffnen das Portal, der Akt-Boss gibt die große Beute */
 function bossDown(e,x,z,lk){$('bossbar').hidden=true;for(const m of enemies)if(m.add&&!m.dead){m.dead=true;scene.remove(m.g);puff(chest(m),0x8a8aa0,2,.3)}for(const h of hz)if(h.tele){h.dmg=0;h.t=Math.min(h.t,.05)}
   if(keepP())delete C.prog;
-  if(e.boss==='mini'){C.xp+=Math.ceil(nextXp(C.lvl)*.08);drop('item',x+rand(-1.5,1.5),z+rand(-1.5,1.5),genItem(hRar(R()<.6?1:2)));if(R()<.4)drop('item',x+rand(-1.5,1.5),z+rand(-1.5,1.5),genItem(1));
-    /* Gefahr zahlt sich beim Wächter sicher aus: je zwei Stufen ein weiterer Gegenstand, ab Stufe 3 eine Kugel */for(let i=0;i<zone.heat/2;i++)drop('item',x+rand(-2,2),z+rand(-2,2),genItem(hRar(1)));if(zone.heat>=3)drop('orb',x+rand(-2,2),z+rand(-2,2),randOrb());for(let i=0;i<3+zone.heat;i++)drop('gold',x+rand(-2,2),z+rand(-2,2),Math.ceil(4*GK()));
+  if(e.boss==='mini'){C.xp+=Math.ceil(nextXp(C.lvl)*.08);queueLoot({t:'Beute des Wächters',L:lootTrio(()=>hRar(R()<.7?1:2)),n:zone.heat>=HEAT2?2:1});
+    /* Gefahr zahlt sich beim Wächter sicher aus: ab Stufe HEAT2 darf man zwei Dinge nehmen, dazu gibt es eine Kugel */if(zone.heat>=HEAT2)drop('orb',x+rand(-2,2),z+rand(-2,2),randOrb());for(let i=0;i<3+zone.heat;i++)drop('gold',x+rand(-2,2),z+rand(-2,2),Math.ceil(4*GK()));
     if(R()<.2*lk)drop('orb',x+rand(-2,2),z+rand(-2,2),randOrb());banner('Der Wächter weicht','Das Portal ist offen');return openPortal()}
   C.xp+=Math.ceil(nextXp(C.lvl)*.5);C.bossK[A]=(C.bossK[A]||0)+1;later.push({t:1.5,f:()=>{run.stone=gainStone(A)}});
   /* Kampagne: Die Fähigkeitswahl kommt gebündelt im Ergebnisbildschirm nach der Aufstiegsprüfung (actDone) */
   const first=!unl('gems');C.unl=C.unl||{};C.unl.gems=1;delete C.bossD;if(keepP())run.gemFirst=first;else if(!XMAS)later.push({t:2,f:()=>offerGem(first)});
-  drop('item',x+rand(-2,2),z+rand(-2,2),genItem(2));if(R()<.25*lk)drop('item',x+rand(-1,1),z+rand(-1,1),genUnique(A));
-  {const q=R(),ex=x+rand(-2,2),ez=z+rand(-2,2),ns=nextScr();/* Wer den Code-Schrein ausgelassen hat, bekommt die erste Schriftrolle spätestens vom ersten Akt-Boss */if(!hasS('f1')&&!XMAS)drop('scr',ex,ez,'f1');else if(q<.5){const r=R();drop('item',ex,ez,genItem(r<.3?0:r<.7?1:2))}else if(q<.8||!ns)drop('orb',ex,ez,randOrb());else drop('scr',ex,ez,ns)}
+  {const ev=run.atlas&&run.atlas.ev;queueLoot({t:'Beute des Bosses',L:lootTrio(()=>2,ev==='zitadelle'||ATEV[ev]&&ATEV[ev].uniq?3:1),n:ev==='zitadelle'?2:1})}
+  {const q=R(),ex=x+rand(-2,2),ez=z+rand(-2,2),ns=nextScr();/* Wer den Code-Schrein ausgelassen hat, bekommt die erste Schriftrolle spätestens vom ersten Akt-Boss */if(!hasS('f1')&&!XMAS)drop('scr',ex,ez,'f1');else if(q<.6||!ns)drop('orb',ex,ez,randOrb());else drop('scr',ex,ez,ns)}
   for(let i=0;i<6;i++)drop('gold',x+rand(-2,2),z+rand(-2,2),Math.ceil(8*GK()));
-  if(run.atlas){const nd=run.atlas,ev=ATEV[nd.ev];C.atlas.done[nd.id]=1;if(ev&&ev.uniq)drop('item',x,z,genUnique(A));
-    if(nd.ev==='zitadelle'){for(let i=0;i<3;i++)drop('orb',x+rand(-2,2),z+rand(-2,2),randOrb());drop('item',x+1,z,genUnique(A))}
+  if(run.atlas){const nd=run.atlas,ev=ATEV[nd.ev];C.atlas.done[nd.id]=1;
+    if(nd.ev==='zitadelle'){for(let i=0;i<3;i++)drop('orb',x+rand(-2,2),z+rand(-2,2),randOrb())}
     save();banner(nd.name+' gemeistert','Neue Wege auf dem Atlas sind offen');later.push({t:4,f:()=>{if(state==='play')end('atlas')}})}
   else if(run.short&&XMAS){banner('Eisbart ist besiegt!','Eure Zahl für die Zahlenwand: '+XMAS_ZAHL);later.push({t:4,f:()=>{if(state!=='dead')end('short')}})}
   else if(run.short){banner('Kurzrunde geschafft!','Gleich kommt die Auswertung');later.push({t:3,f:()=>{if(state==='play')end('short')}})}
@@ -1439,11 +1438,11 @@ function addBlade(){blades.push(box(.9,.12,.25,0xd8d8e8,0,-5,0,scene,1))}
 let offer=[];
 /* Fragen mit Programm: erste Zeile ist die Frage, alles danach Python-Code */
 const qH=s=>{const i=s.indexOf('\n');return i<0?esc(s):esc(s.slice(0,i))+'<code class="qc">'+esc(s.slice(i+1))+'</code>'},q1=s=>s.split('\n')[0];
-function openPick(title,text,opts){$('loottip').hidden=true;state='pick';offer=opts;$('pt').textContent=title;$('pt').className='';$('pq').textContent=text;
-  $('cards').className='cards'+(opts.length===1?' one':'');$('cards').innerHTML=opts.map((o,i)=>`<button class="card ${o.cls||RN[o.r||0]}" data-i="${i}"><kbd>${i+1}</kbd><h3>${esc(o.n)}</h3>${o.d?`<p>${esc(o.d)}</p>`:''}</button>`).join('');
+function openPick(title,text,opts){$('loottip').hidden=true;state='pick';offer=opts;offer.t0=0;$('pt').textContent=title;$('pt').className='';$('pq').textContent=text;
+  $('cards').className='cards'+(opts.length===1?' one':'');$('cards').innerHTML=opts.map((o,i)=>`<button class="card ${o.cls||RN[o.r||0]}" data-i="${i}"><kbd>${i+1}</kbd><h3>${esc(o.n)}</h3>${o.d?`<p>${esc(o.d)}</p>`:''}${o.h||''}</button>`).join('');
   $('pick').hidden=false;$('hint').hidden=true;document.exitPointerLock?.()}
 function closePick(){$('pick').hidden=true;state='play';save();tryLock()}
-function choose(i){if(state==='pick'&&offer[i])offer[i].f()}
+function choose(i){if(state==='pick'&&offer[i]&&!(performance.now()-offer.t0<450))offer[i].f()}
 $('cards').addEventListener('click',e=>{const b=e.target.closest('.card');if(b)choose(+b.dataset.i)});
 function levelUp(){C.xp-=nextXp(C.lvl);C.lvl++;sfx('lvl');{const q=new V3(P.x,P.gy+.2,P.z);spark(q,0xf2c14e,40,1.2,{up:7,grav:2,life:1,size:.14});flash(q,0xf2c14e,3,.5)}save();
   if(C.lvl===10)syncMins();
@@ -1478,8 +1477,8 @@ function answer(mine,q,kind,ans){const ok=mine===q.r,rep=q.rep,chg=learn(q,ok),n
   if(enc.stage===0&&!enc.retry){enc.retry=1;return res(nt('Der Schrein gibt dir eine zweite Chance mit einer anderen Frage'+(S.fails>=2?' (★ Grundwissen)':'')+'.',later_,chg),'Zweite Frage',()=>openQuiz('quiz'))}
   if(enc.stage===0){const {x,z,si}=enc;endEnc();return res(nt('Der Schrein erlischt kurz und leuchtet gleich wieder auf, dann mit Fragen zum Grundwissen (★). Ein paar Gegner kriechen heraus.',later_),'Kämpfen',
     ()=>{closePick();for(let i=0;i<2+Math.min(A,2);i++){const m=spawn(poolType(),0,false,{x:P.x+rand(-10,10),z:P.z+rand(-10,10)});m.add=1}later.push({t:5,f:()=>spawnShrine('quiz',x,z,si)})})}
-  const lost=enc.gold,li=enc.items.length+enc.gems.length+enc.orbs.length;shrineDone(enc.si);endEnc();
-  res(nt('Der Schatz ist verloren ('+lost+' Gold'+(li?' und '+li+(li===1?' weiterer Schatz':' weitere Schätze'):'')+'). Der Schrein bleibt gereinigt.',later_,chg),'Weiter',closePick)}
+  const lost=enc.gold,li=enc.gems.length+enc.orbs.length;shrineDone(enc.si);endEnc();
+  res(nt('Der Schatz ist verloren (drei Karten, '+lost+' Gold'+(li?' und '+li+(li===1?' weiterer Schatz':' weitere Schätze'):'')+'). Der Schrein bleibt gereinigt.',later_,chg),'Weiter',closePick)}
 /* Ergebnis nach dem Akt-Boss in einem einzigen Fenster: Aufstiegsprüfung, Beute und die Wahl einer Fähigkeit. Danach öffnet sich das Portal ins Lager. */
 function actDone(ok){const all=ASCT.reduce((n,c)=>n+c.nodes.length,0),L=[],first=!!run.gemFirst;
   if(ok&&C.ascE>=all){C.gold+=150;L.push('✔ Aufstiegsprüfung bestanden: +150 Gold, denn alle Aufstiegs-Talente hast du schon verdient.')}
@@ -1493,6 +1492,38 @@ function actDone(ok){const all=ASCT.reduce((n,c)=>n+c.nodes.length,0),L=[],first
     .concat(ids.length?sup.map(s=>({n:SUPS[s].n+' · Verstärker',d:SUPS[s].p+'. Nachteil: '+SUPS[s].m+'.',f:()=>{newGem({s});fin();toast('Neuer Verstärker: '+SUPS[s].n+' · '+kn('inv')+' zum Einsetzen','#8aa0c8')}})):[]);
   openPick('Akt '+(A+1)+' geschafft!',L.join('\n\n'),opts.length?opts:[{n:'Weiter zum Portal',r:2,f:fin}])}
 
+/* ---------- Beute-Wahl: Schreine, Wächter und Bosse zeigen drei passende Gegenstände, einen nimmt man und trägt ihn sofort ----------
+   Die drei Karten haben verschiedene Rollen: eine für Schaden, eine zum Überleben, eine zum Ausprobieren. */
+const DEFK=['arm','life','regen','lpk'];
+/* Gewinn gegenüber dem getragenen Teil, getrennt nach Schaden (o), Überleben (d) und Tempo (t) */
+function gainOf(it){const W=affW(),a=istats(it),cur=curOf(it),b=cur?istats(cur):{},g={o:0,d:0,t:0};for(const k of new Set([...Object.keys(a),...Object.keys(b)]))g[k==='spd'?'t':DEFK.includes(k)?'d':'o']+=((a[k]||0)-(b[k]||0))*ringK(it.slot)*(W[k]||0);return g}
+const canWear=it=>!equipErr(it)&&!(it.slot==='weapon'&&hasT('hand'));
+function lootTrio(rar,uq=0){const L=[],used=()=>L.map(c=>c.it.slot);
+  const roll=(n,key)=>{let b=null,bs=-1e9;for(let i=0,k=0,miss=0;i<80&&k<n;i++){const it=genItem(rar());if(!canWear(it)||misfit(it)||used().includes(it.slot))continue;const G=gainOf(it);if(i<50&&score(it)<=0||G.o+G.d+G.t<=0&&miss++<1)continue;/* nie etwas anbieten, das zu keiner Fähigkeit passt. Schwächeres nur einmal neu würfeln: Wären alle Karten besser, würde die Ausrüstung viel zu schnell stark */k++;const s=key(G);if(s>bs){bs=s;b=it}}if(b)L.push({it:b})};
+  for(let i=0,t=0;i<uq&&t<40;t++){const it=genUnique(A);if(canWear(it)&&!L.some(c=>c.it.uid===it.uid)){L.push({it});i++}}
+  if(L.length<3)roll(2,g=>g.o);if(L.length<3)roll(2,g=>g.d-Math.max(0,g.o)*.6);
+  /* dritte Karte: manchmal eine andere Waffe, sonst irgendein weiterer Platz */
+  if(L.length<3&&C.gear.weapon&&!hasT('hand')&&R()<.35&&!used().includes('weapon')){const it=genItem(rar(),undefined,'weapon',pick(Object.keys(WPN).filter(w=>w!==C.gear.weapon.wt)));if(canWear(it))L.push({it})}
+  while(L.length<3){const n=L.length;roll(1,g=>g.o+g.d+g.t);if(L.length===n)break}
+  return shuffle(L)}
+/* Eine Karte: Rolle, Werte gegenüber jetzt und was dafür abgelegt wird */
+function lootOpt(c,f){const it=c.it,cur=curOf(it),g=gainOf(it),off=it.slot==='weapon'&&C.gear.off&&!offOk(C.gear.off.wt,it)?C.gear.off:null,wp=it.slot==='weapon'&&misfit(it);
+  const [k,t]=it.uid?['uq','★ Einzigartig']:wp?['ot','↺ Andere Waffe'+(WPN[it.wt].sk!==WPN[C.gear.weapon.wt].sk?': '+SKILLS[WPN[it.wt].sk].n:'')]:g.o+g.d+g.t<=0?['no',cur?'Schwächer als dein jetziges Teil':'Passt nicht zu deinen Fähigkeiten']:g.t>g.o&&g.t>g.d?['sp','➤ Schneller unterwegs']:g.o>=g.d?['of','⚔ Mehr Schaden']:['df','🛡 Hält mehr aus'];
+  return {it,n:it.name,cls:'loot '+RN[it.rar],f:()=>f(c),h:`<span class="li">${ico(icoKey(it),RC[it.rar])}</span><i class="ty">${esc(RARN[it.rar]+' · '+itype(it))}</i><u class="${k}">${esc(t)}</u>${uE(it)?`<p class="ue">★ ${esc(uE(it))}</p>`:''}${uX(it)?`<p class="ux">⚠ ${esc(uX(it))}</p>`:''}<p class="cp">${(cur?cmpTxt(it):Object.entries(istats(it)).map(([k,v])=>'▲ '+affTxt(k,v)).join('  ')).split('  ').map(cmpHtml).join('<br>')}</p>${off?`<p class="ux">⚠ Dazu passt kein ${esc(itype(off))}, du legst also auch „${esc(off.name)}“ ab.</p>`:''}<small>${cur?'statt '+esc(cur.name):'Der Platz ist noch frei'}</small>${c.sw?'<small class="py">🐍 von deinem Beutefilter getauscht</small>':''}`}}
+/* Gewählt heißt getragen. Das alte Teil kommt in den Rucksack. */
+function wear(it){const cur=curOf(it);equip(it);refreshP();sfx('item');lootItem(it,'✔ Angelegt'+(cur?' · '+cur.name+' liegt im Rucksack':''),1);if(it.uid)banner(it.name,it.lore)}
+const noGold=L=>Math.max(5,...L.filter(c=>!c.it.uid).map(c=>sellP(c.it)));
+/* Der selbst geschriebene Beutefilter prüft auch die Karten: Was er ablehnt, wird einmal gegen etwas anderes getauscht. */
+function filterCards(L,rar,draw){if(!filterOn())return;const me=offer;L.forEach(c=>{if(c.it.uid||c.chk)return;c.chk=1;fq.push({v:c.it,cb:ok=>{if(ok!==false||state!=='pick'||offer.src!==me.src)return;const o=L.filter(x=>x!==c).map(x=>x.it.slot);
+  for(let i=0;i<40;i++){const it=genItem(rar());if(canWear(it)&&!misfit(it)&&!o.includes(it.slot)&&(i>30||score(it)>0)){c.it=it;c.sw=1;break}}draw()}})});if(!fBusy)flushFilter()}
+let lootQ=null;
+/* Nach Wächter und Boss kurz warten, damit man den Sieg sieht. Wer vorher ins Portal läuft, bekommt die Wahl dort. */
+function queueLoot(q){lootQ=q;const go=()=>{if(!lootQ)return;if(state!=='play'||enc){later.push({t:.5,f:go});return}const q=lootQ;lootQ=null;offerLoot(q)};later.push({t:1.3,f:go})}
+function offerLoot(q){const src={};let n=q.n||1,t0=performance.now();const rar=q.rar||(()=>Math.max(1,...q.L.map(c=>c.it.uid?2:c.it.rar))),
+  draw=()=>{const G=noGold(q.L),opts=q.L.map(c=>lootOpt(c,()=>{q.L.splice(q.L.indexOf(c),1);wear(c.it);if(--n>0&&q.L.length){t0=performance.now();draw()}else closePick()}));
+    opts.push({n:'Nichts davon',d:'Dafür +'+G+' Gold',cls:'no',f:()=>{C.gold+=G;run.gold+=G;sfx('gold');lootGold(G);closePick()}});
+    openPick(q.t,(n>1?'Die Gefahr zahlt sich aus: Du darfst zwei Dinge nehmen.':q.n>1?'Nimm noch eins.':'Nimm eins davon mit.')+' Es wird sofort angelegt, dein altes Teil kommt in den Rucksack.',opts);$('cards').className='cards lootc';offer.src=src;offer.t0=t0};
+  draw();filterCards(q.L,rar,draw)}
 /* ---------- Gefahr: Jede bestandene Zusatzfrage macht das ganze Gebiet schwerer und seine Beute besser ----------
    Je Stufe: alle Gegner und der Wächter bekommen mehr Leben und Schaden, eine Elite-Gruppe kommt dazu, die Beute wächst. Gilt nur für dieses Gebiet und endet beim Tod. */
 const HEATM=8,hHp=h=>1+.15*h,hDm=h=>1+.08*h,hLk=h=>1+.25*h,pct=x=>Math.round(x*100-100)+' %';
@@ -1506,11 +1537,11 @@ function heatUp(){const h=zone.heat;if(h>=HEATM)return '';zone.heat=h+1;const a=
 /* Flammenanzeige: gefüllte und leere Stufen */
 const flames=h=>'<span class="fl">'+'🔥'.repeat(h)+'</span>';
 /* Beute wird mit der Gefahr nicht nur mehr, sondern auch besser */
-const hRar=r=>R()<.06*zone.heat?Math.min(2,r+1):r;
+const HEAT2=3,hRar=r=>R()<.12*zone.heat?Math.min(2,r+1):r;
 /* ---------- Schrein-Prüfung: Frage richtig → Welle → sichern oder höher pokern ---------- */
 const MAXST=5;
 function startEnc(x,z,si){if(si===undefined){si=zone.shr.length;zone.shr.push({kind:'quiz',x,z,done:0,fails:0})}const r=new T.Mesh(new T.RingGeometry(9.6,10,64),ADD(0x5fd0ff,.6));r.material.depthTest=false;r.renderOrder=2;
-  r.rotation.x=-Math.PI/2;r.position.set(x,ht(x,z)+.1,z);scene.add(r);enc={x,z,si,h0:zone.heat,stage:0,gold:0,items:[],gems:[],orbs:[],mobs:[],ring:r,active:false};openQuiz('quiz')}
+  r.rotation.x=-Math.PI/2;r.position.set(x,ht(x,z)+.1,z);scene.add(r);enc={x,z,si,h0:zone.heat,stage:0,gold:0,L:[],gems:[],orbs:[],mobs:[],ring:r,active:false};openQuiz('quiz')}
 function endEnc(){if(enc)scene.remove(enc.ring);enc=null}
 function startWave(){const s=++enc.stage,n=(A||run.atlas?4:3)+2*s+Math.floor(TIER()/2);enc.mobs=[];enc.active=true;
   enc.ring.material.color.setHex([0x5fd0ff,0x7aa2ff,0xc58bff,0xff8a2a,0xff3b2f][s-1]);
@@ -1519,24 +1550,20 @@ function startWave(){const s=++enc.stage,n=(A||run.atlas?4:3)+2*s+Math.floor(TIE
   banner(s>1?'Wagnis '+(s-1):'Schrein-Prüfung',n+' Wächter erheben sich')}
 function waveCleared(){const s=enc.stage;enc.active=false;sfx('item');if(s===1&&keepP()){C.prog={a:A,z:Z,sh:zone.shr.map((q,i)=>q.done||i===enc.si?1:0)};save()}/* gereinigt bleibt gereinigt, auch wenn das Wagnis danach tödlich endet */
   enc.gold+=Math.round((8+4*s*s)*GK());
-  // Beute-Treppe: 1 meist weiß · 2 blau/gelb · 3 Gems · 4 Seltenes und Kugeln · 5 legendär
-  if(s===1)enc.items.push(genItem(R()<.75?0:1));
-  if(s===2)enc.items.push(genItem(R()<.6?1:2));
-  if(s===3){enc.items.push(genItem(R()<.4?1:2));enc.gems.push(randGem(.5))}
-  if(s===4){enc.items.push(genItem(2));enc.orbs.push(randOrb());if(R()<.5)enc.orbs.push(randOrb())}
-  if(s===5){enc.items.push(R()<.25?genUnique(A):genItem(2));enc.gems.push(randGem(.6));enc.orbs.push('map')}
-  const loot=enc.gold+' Gold, '+enc.items.length+(enc.items.length>1?' Gegenstände':' Gegenstand')+': '+enc.items.map(i=>i.uid?'einzigartig: '+i.name:['normal (weiß)','magisch (blau)','selten (gelb)'][i.rar]).join(', ')+
-    (enc.gems.length?', '+enc.gems.map(gemName).join(', '):'')+(enc.orbs.length?', '+enc.orbs.map(k=>ORBS[k].n).join(', '):'');
-  const opts=[{n:'Schatz sichern',d:'Du nimmst alles mit.'+(zone.heat?' Die Gefahr im Gebiet bleibt bei '+zone.heat+'.':' Das Gebiet bleibt normal schwer.'),r:1,f:()=>{
-    C.gold+=enc.gold;run.gold+=enc.gold;sfx('gold');enc.items.forEach(gainItem);enc.gems.forEach(newGem);enc.orbs.forEach(k=>C.orbs[k]++);
+  /* Beute-Treppe: Jede Stufe legt drei neue, bessere Gegenstände zur Wahl hin. Fähigkeiten und Kugeln sammeln sich im Schatz. */
+  const rar=()=>hRar([R()<.3?1:0,R()<.6?1:2,R()<.35?1:2,2,2][s-1]);enc.L=lootTrio(rar,s===5&&R()<.5?1:0);
+  if(s===3)enc.gems.push(randGem(.5));if(s===4){enc.orbs.push(randOrb());if(R()<.5)enc.orbs.push(randOrb())}if(s===5){enc.gems.push(randGem(.6));enc.orbs.push('map')}
+  const src={},t0=performance.now(),first=s<MAXST&&!C.seen.heat,h=zone.heat;if(first)C.seen.heat=1;
+  const take=c=>{C.gold+=enc.gold;run.gold+=enc.gold;lootGold(enc.gold);enc.gems.forEach(newGem);enc.orbs.forEach(k=>C.orbs[k]++);
     shrineDone(enc.si);if(enc.gems.length)toast('Neu im Vorrat: '+enc.gems.map(gemName).join(', ')+(unl('gems')?' · '+kn('inv')+' zum Einsetzen':''),'#3fe0b0');
-    endEnc();closePick()}}];
-  const rl=Math.round((A?LEXP[A-1]:1)+Z*.6+1.5*(s-1)),risk=C.lvl<rl?' ⚠ Für deine Stufe '+C.lvl+' gefährlich (empfohlen ab Stufe '+rl+').':'',h=zone.heat;
-  if(s<MAXST)opts.push({n:'Noch eine Frage wagen',d:'Wagnis '+s+' ('+(stAfb(s)>1?'bis ':'')+AFBN[stAfb(s)]+'). Richtig: '+['blaue und gelbe Gegenstände','dazu Fähigkeiten','mehr Seltenes und Kugeln','25 % Chance auf einen legendären Gegenstand'][s-1]+' im Schatz'+(h<HEATM?' und Gefahr '+(h+1)+' im ganzen Gebiet':'')+'. Falsch: Der Schatz ist weg.'+risk,r:2,f:()=>openQuiz('quiz')});
-  openPick(s===1?'Schrein gereinigt!':'Wagnis '+(s-1)+' bestanden','',opts);
-  const first=s<MAXST&&!C.seen.heat;if(first)C.seen.heat=1;
-  $('pq').innerHTML='Im Schatz liegen: '+esc(loot)+'.'+(first?'<span class="hexp"><b>Du bestimmst, wie schwer das Gebiet wird.</b> Eine Frage reicht, um den Schrein zu reinigen. Jede weitere richtige Antwort lässt den Schatz wachsen und erhöht die <b>Gefahr 🔥</b> im ganzen Gebiet: Alle Gegner und der Wächter werden stärker, dafür lassen sie mehr und bessere Beute fallen. Im nächsten Gebiet beginnt die Gefahr wieder bei 0.</span>':'')
-    +(s<MAXST&&h<HEATM?`<span class="heat"><span><small>Jetzt</small><b>Gefahr ${h} ${flames(h)}</b>${h?esc(heatTxt(h)):'normale Gegner, normale Beute'}</span><i>➜</i><span class="n"><small>Nach dem Wagnis</small><b>Gefahr ${h+1} ${flames(h+1)}</b>${esc(heatTxt(h+1))}</span></span>`:h?`<span class="heat"><span><b>Gefahr ${h} ${flames(h)}</b>${esc(heatTxt(h))}</span></span>`:'')}
+    if(c)wear(c.it);else{const G=noGold(enc.L);C.gold+=G;run.gold+=G;lootGold(G);sfx('gold')}endEnc();closePick()};
+  const rl=Math.round((A?LEXP[A-1]:1)+Z*.6+1.5*(s-1)),risk=C.lvl<rl?`<em>⚠ Für deine Stufe ${C.lvl} gefährlich (empfohlen ab Stufe ${rl})</em>`:'';
+  const draw=()=>{const opts=enc.L.map(c=>lootOpt(c,take));opts.push({n:'Nichts davon',d:'Dafür +'+noGold(enc.L)+' Gold extra',cls:'no',f:()=>take(null)});
+    if(s<MAXST)opts.push({n:'Lieber noch eine Frage wagen',cls:'rare wag',f:()=>openQuiz('quiz'),h:`<p><b>Richtig:</b> ${['drei neue Karten, blau oder gelb','drei bessere Karten und eine Fähigkeit oder ein Verstärker','drei gelbe Karten und dazu Kugeln','drei gelbe Karten, oft ist eine einzigartige dabei'][s-1]}${h<HEATM?`. Das ganze Gebiet steigt auf <b>Gefahr ${h+1} ${flames(h+1)}</b>: ${esc(heatTxt(h+1))}`:''}.</p><p><b>Falsch:</b> Alles weg, auch diese Karten. <small>Frage: ${stAfb(s)>1?'bis ':''}${AFBN[stAfb(s)]}</small></p>${risk}`});
+    openPick(s===1?'Schrein gereinigt!':'Wagnis '+(s-1)+' bestanden','',opts);$('cards').className='cards lootc';offer.src=src;offer.t0=t0;
+    const ex=[enc.gold+' Gold',...enc.gems.map(gemName),...[...new Set(enc.orbs)].map(k=>{const n=enc.orbs.filter(x=>x===k).length;return (n>1?n+'× ':'')+ORBS[k].n})].join(', ');
+    $('pq').innerHTML='Nimm eins davon mit, dazu bekommst du '+esc(ex)+'.'+(h?` <span class="hn">Gefahr im Gebiet: ${h} ${flames(h)}</span>`:'')+(first?`<span class="hexp"><b>Du bestimmst, wie schwer das Gebiet wird.</b> Eine Frage reicht für den Schrein. Mit jeder weiteren richtigen Antwort steigt die <b>Gefahr 🔥</b> im ganzen Gebiet: Gegner und Wächter werden stärker, dafür gibt es mehr Gold und Kugeln und bessere Karten. Ab Gefahr ${HEAT2} darfst du beim Wächter zwei Dinge nehmen. Im nächsten Gebiet beginnt sie wieder bei 0.</span>`:'')};
+  draw();filterCards(enc.L,rar,draw)}
 
 /* ---------- Code-Schrein: echte Python-Aufgabe, ausgeführt mit Natter ---------- */
 const NATTER='https://cdn.jsdelivr.net/npm/@natterjs/web@0.2.0/dist/natter-web.js';
@@ -1612,10 +1639,10 @@ async function runCode(check){if(!kc||kc.busy)return;let N;try{N=await loadNatte
   if(ok===t.t.length&&res==='done'){sfx('lvl');setTimeout(()=>codeWon(),700)}else sfx('wrong')}
 function closeCode(){if(kc&&kc.runner)kc.runner.stop();$('code').hidden=true;const k=kc;kc=null;return k}
 function codeWon(){const k=closeCode();if(!k)return;C.codeDone=C.codeDone||[];if(!C.codeDone.includes(k.t.f))C.codeDone.push(k.t.f);run.correct++;run.asked++;
-  const hk=1-.25*k.hints,g=Math.round(60*GK()*hk),its=[genItem(2),genItem(R()<.5?2:1)].slice(0,k.hints>=2?1:2),gm=randGem(.6),ob=[randOrb(),randOrb(),'sock'].slice(0,3-k.hints);
-  C.xp+=Math.ceil(nextXp(C.lvl)*.25);C.gold+=g;run.gold+=g;sfx('gold');its.forEach(gainItem);newGem(gm);ob.forEach(o=>C.orbs[o]++);gainStone(A);shrineDone(k.si);/* Jeder Code-Schrein bringt eine Schriftrolle, die ersten beiden sind Beutefilter und Golem */const sr=!hasS('f1')?'f1':!hasS('b1')?'b1':nextScr();if(sr)gainScr(sr);
+  const hk=1-.25*k.hints,g=Math.round(60*GK()*hk),L=lootTrio(()=>k.hints>1&&R()<.5?1:2),gm=randGem(.6),ob=[randOrb(),randOrb(),'sock'].slice(0,3-k.hints);
+  C.xp+=Math.ceil(nextXp(C.lvl)*.25);C.gold+=g;run.gold+=g;sfx('gold');newGem(gm);ob.forEach(o=>C.orbs[o]++);gainStone(A);shrineDone(k.si);/* Jeder Code-Schrein bringt eine Schriftrolle, die ersten beiden sind Beutefilter und Golem */const sr=!hasS('f1')?'f1':!hasS('b1')?'b1':nextScr();if(sr)gainScr(sr);
   burst(new V3(k.x,ht(k.x,k.z)+1,k.z),0x3fe0b0,40,6);
-  openPick('Code-Schrein gemeistert!','Alle Tests bestanden'+(k.hints?' (mit '+k.hints+' Tipp'+(k.hints>1?'s':'')+')':'')+'. Belohnung: '+g+' Gold, '+its.length+(its.length>1?' Gegenstände, ':' Gegenstand, ')+gemName(gm)+', '+ob.map(o=>ORBS[o].n).join(', ')+', einen Wissensstein und viel Erfahrung.'+(sr?'\n\n📜 Neue Schriftrolle für das Python-Labor ('+kn('labor')+'): '+SCRI[sr].n:''),[{n:'Weiter',r:2,f:closePick}])}
+  openPick('Code-Schrein gemeistert!','Alle Tests bestanden'+(k.hints?' (mit '+k.hints+' Tipp'+(k.hints>1?'s':'')+')':'')+'. Belohnung: '+g+' Gold, '+gemName(gm)+', '+ob.map(o=>ORBS[o].n).join(', ')+', einen Wissensstein und viel Erfahrung.'+(sr?'\n\n📜 Neue Schriftrolle für das Python-Labor ('+kn('labor')+'): '+SCRI[sr].n:''),[{n:'Weiter: Gegenstand aussuchen',r:2,f:()=>offerLoot({t:'Beute des Code-Schreins',L})}])}
 function giveCode(){const k=closeCode();if(!k)return;sfx('wrong');const S=zone.shr[k.si],back=()=>{if(S)S.kind='quiz';later.push({t:4,f:()=>spawnShrine('quiz',k.x,k.z,k.si)})};
   if(A===0&&!run.atlas){openPick('Code-Schrein übersprungen','Kein Problem: Im ersten Akt gibt es dafür keine Strafe. Gleich leuchtet hier ein normaler Wissensschrein auf. Dein Code bleibt gespeichert, du kannst es später noch einmal versuchen.',[{n:'Weiter',f:()=>{closePick();back()}}]);return}
   openPick('Code-Schrein aufgegeben','Der Schrein verdirbt: Zwei Elite-Gegner brechen hervor. Gleich leuchtet hier ein normaler Wissensschrein auf. Dein Code bleibt gespeichert, du kannst die Aufgabe im nächsten Durchlauf erneut versuchen.',
@@ -1652,7 +1679,7 @@ const stopName=nx=>nx.a!==A?'Weiter in Akt '+(nx.a+1)+': '+AREAS[nx.a].n:nx.z>=Z
 /* Beute einsammeln (Aufheben und Portal nutzen dieselbe Logik) */
 function grab(o,quiet){o.got=1;if(o.kind==='xp'){C.xp+=o.v;if(!quiet)sfx('pick')}else if(o.kind==='gold'){C.gold+=o.v;run.gold+=o.v;lootGold(o.v);if(!quiet)sfx('gold')}else if(o.kind==='gem')gainGem(o.v);else if(o.kind==='orb')gainOrb(o.v);else if(o.kind==='scr')gainScr(o.v);else gainItem(o.v)}
 /* Durch das Portal: weiter ins nächste Gebiet oder ins Lager (Charakterbildschirm mit Händler) */
-function usePortal(){for(const o of drops)if(!o.got)grab(o,1);const nx=nextStop();scene.remove(portal.g);portal=null;
+function usePortal(){if(lootQ){const q=lootQ;lootQ=null;return offerLoot(q)}for(const o of drops)if(!o.got)grab(o,1);const nx=nextStop();scene.remove(portal.g);portal=null;
   if(!nx){C.atlas.open=true;save();return end(true)}if(run.short)return enterArea(nx.a,nx.z);save();
   if(isArena()){campMsg='🏆 Akt '+(A+1)+' geschafft! In diesem Akt: '+run.kills+' Kills, '+run.correct+' von '+run.asked+' Fragen richtig, '+run.gold+' Gold. Hier im Lager warten Händler und Talentbaum. Mit „Weiterspielen“ geht es in Akt '+(nx.a+1)+'.';document.exitPointerLock?.();clearArea();return openChar(C.id)}
   openPick(isArena()?'Akt '+(A+1)+' geschafft!':'Gebiet geschafft!','Bisher in diesem '+statN()+': '+run.kills+' Kills, '+run.gold+' Gold, '+run.correct+' von '+run.asked+' Fragen richtig. Im Lager warten Händler, Talentbaum und Ausrüstung. Dein Fortschritt bleibt.',
@@ -2025,7 +2052,7 @@ $('aside').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
     save();renderAtlas();$('amsg').textContent=msg}});
 
 /* ================= Python-Labor: Beutefilter und Begleiter ================= */
-const PYDOC={filter:'Schreibe behalten(g). Für jeden Gegenstand, der fällt, entscheidet deine Funktion: True bleibt liegen, False wird sofort zu Gold. Vorsicht: Was du wegfilterst, ist weg.',
+const PYDOC={filter:'Schreibe behalten(g). Für jeden Gegenstand, der fällt, entscheidet deine Funktion: True bleibt liegen, False wird sofort zu Gold. Auch wenn du dir bei Schreinen und Wächtern etwas aussuchst, hilft dein Filter: Karten, die er ablehnt, werden einmal ausgetauscht.',
 buddy:'Schreibe ziel(gegner). gegner ist eine Liste der Gegner in Reichweite, nach Abstand sortiert. Deine Funktion gibt einen davon zurück, und der Golem schießt auf ihn.'};
 const PYSLOT={weapon:'waffe',off:'nebenhand',helm:'helm',amulet:'amulett',chest:'brust',gloves:'handschuhe',legs:'hose',boots:'stiefel',ring:'ring'},PYRAR=['normal','magisch','selten','einzigartig'],PYAFF={arm:'ruestung',life:'leben',dmg:'schaden',spd:'tempo',regen:'regeneration',crit:'krit',as:'angriffstempo',cdr:'abklingzeit',critd:'kritschaden',aoe:'wirkungsbereich',lpk:'leben_pro_kill',dfire:'feuer',dcold:'kaelte',dchain:'blitz',dmelee:'nahkampf',dproj:'geschoss',darea:'flaeche'};
 const pyS=t=>JSON.stringify(String(t)),pyB=b=>b?'True':'False';
@@ -2049,9 +2076,9 @@ function queueFilter(o){o.pending=1;o.m.children.forEach(c=>{if(c.scale.y>3)c.vi
 async function flushFilter(){if(fBusy||!fq.length)return;fBusy=true;const batch=fq.splice(0,20),tok='§F'+Math.random().toString(36).slice(2,7);
   const src=pyCls('filter')+(C.py.filter||defCode('filter'))+'\n\n__L = ['+batch.map(o=>pyItem(o.v)).join(', ')+']\nfor __i in range(len(__L)):\n    print("'+tok+'", __i, behalten(__L[__i]) == True, sep="|")\n';
   const {out,err}=await pyRun(src,2000,pyCls('filter').split('\n').length-1);fBusy=false;
-  if(err){C.py.filterOn=false;save();toast('Beutefilter ausgeschaltet: '+err,'#ff8a7a');batch.forEach(o=>{o.pending=0;o.m.children.forEach(c=>c.visible=true)});return}
+  if(err){C.py.filterOn=false;save();toast('Beutefilter ausgeschaltet: '+err,'#ff8a7a');batch.forEach(o=>{if(o.cb)return;o.pending=0;o.m.children.forEach(c=>c.visible=true)});return}
   const res={};for(const l of out.split('\n'))if(l.startsWith(tok+'|')){const [,i,v]=l.split('|');res[i]=v==='True'}
-  let n=0,g=0;batch.forEach((o,i)=>{o.pending=0;if(o.got||!drops.includes(o))return;if(res[i]===false){o.got=1;n++;const gg=3+o.v.rar*6+A*3;g+=gg;C.gold+=gg;run.gold+=gg;burst(o.m.position.clone(),0x8a8278,6,2)}else o.m.children.forEach(c=>c.visible=true)});
+  let n=0,g=0;batch.forEach((o,i)=>{if(o.cb)return o.cb(res[i]);o.pending=0;if(o.got||!drops.includes(o))return;if(res[i]===false){o.got=1;n++;const gg=3+o.v.rar*6+A*3;g+=gg;C.gold+=gg;run.gold+=gg;burst(o.m.position.clone(),0x8a8278,6,2)}else o.m.children.forEach(c=>c.visible=true)});
   if(n)toast('Beutefilter: '+n+' verschrottet (+'+g+' Gold)','#c9b89a');if(fq.length)setTimeout(flushFilter,250)}
 /* Begleiter-Golem */
 let buddy=null,mins=[];const golK=()=>C.cls==='golem'?1.3:1;
@@ -2367,7 +2394,7 @@ function frame(now){let dt=Math.min(.05,(now-prev)/1000);prev=now;clock+=dt;
   sky.position.copy(cam.position);stars.position.copy(cam.position);sunDisc.position.copy(cam.position).addScaledVector(SUND,200);
   renderer.render(scene,cam);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-window.__aschenhain={gl:renderer,sc:scene,cam,cm:common,get P(){return P},get C(){return C},get enc(){return enc},get shrines(){return shrines},get state(){return state},get enemies(){return enemies},QS,SKF,RT,startArea,openCode,loadNatter,runCode,CODE,qH,openQuiz,startEnc,get kc(){return kc},get shd(){return shd},get zone(){return zone},BTASK,heatUp,drawQ,learn,adj,weakQs,score,affW,deErr,noneTip,spawnShrine,spawn,poolType,get done(){return done},ATLAS,openAtlas,openLabor,labTest,get buddy(){return buddy},flushFilter,get drops(){return drops},get run(){return run},UNIQ,genUnique,gainItem,openKodex,buildCode,viewBuild,end,get fps(){return fpsA},choose,startEnc,deErr,kill,renderChar,newChar,equip,get mins(){return mins},get offer(){return offer},get phase(){return phase},get tA(){return tA},get portal(){return portal},castAct,get towers(){return towers},get later(){return later},get A(){return A},get Z(){return Z},get zone(){return zone},get hz(){return hz},unl,keys,BATK,BOSSKIT,bossAct,ZONES_PER_ACT,fixChar,usePortal,nextStop,grab,
+window.__aschenhain={gl:renderer,sc:scene,cam,cm:common,get P(){return P},get C(){return C},get enc(){return enc},get shrines(){return shrines},get state(){return state},get enemies(){return enemies},QS,SKF,RT,startArea,openCode,loadNatter,runCode,CODE,qH,openQuiz,startEnc,get kc(){return kc},get shd(){return shd},get zone(){return zone},BTASK,heatUp,drawQ,learn,adj,weakQs,score,affW,deErr,noneTip,spawnShrine,spawn,poolType,get done(){return done},ATLAS,openAtlas,openLabor,labTest,get buddy(){return buddy},flushFilter,get drops(){return drops},get run(){return run},UNIQ,genUnique,gainItem,openKodex,buildCode,viewBuild,end,get fps(){return fpsA},choose,startEnc,deErr,kill,renderChar,newChar,equip,get mins(){return mins},get offer(){return offer},wave:startWave,cleared:waveCleared,lootTrio,offerLoot,gainOf,lootOpt,get lootQ(){return lootQ},get phase(){return phase},get tA(){return tA},get portal(){return portal},castAct,get towers(){return towers},get later(){return later},get A(){return A},get Z(){return Z},get zone(){return zone},get hz(){return hz},unl,keys,BATK,BOSSKIT,bossAct,ZONES_PER_ACT,fixChar,usePortal,nextStop,grab,
   openMap,closeMap,renderMap,switchWin,get loots(){return loots},get msel(){return msel},startZone:(a,z,short)=>startArea(a,short,undefined,z),openInv,closeInv,renderInv,openKeys,closeKeys,press,kb,kn,ks,TMR,toast,openPick,closePick,pause,openCraft,openTree,paused,bagEquip,SLOTORD,slotOf,uBuf,castFree:()=>{for(const r of RT.act)if(r)r.t=0},toBag,get M(){return M},get locked(){return locked},set locked(v){locked=v},
   /* Für Tests: das offene Fenster schließen */
   closeAll:()=>{({inv:closeInv,tree:closeTree,craft:closeCraft,kodex:closeKodex,labor:closeLabor,map:closeMap,pick:closePick,pause:()=>$('resume').click(),keys:()=>{closeKeys();$('resume').click()},code:()=>{closeCode();state='play'}}[state]||(()=>0))()},
