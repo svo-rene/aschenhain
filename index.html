@@ -16,7 +16,7 @@
   <div id="vig"></div>
   <div id="cross"></div>
   <div id="topw">
-    <div id="top"><span id="area"></span><span>Stufe <b id="lv">1</b></span><span><span id="kln">Kills (Akt)</span> <b id="kl">0</b></span><span>Gold <b id="gd">0</b></span><span id="ptsh" hidden></span></div>
+    <div id="top"><span id="area"></span><span>Stufe <b id="lv">1</b></span><span><span id="kln">Besiegt (Akt)</span> <b id="kl">0</b></span><span>Gold <b id="gd">0</b></span><span id="ptsh" hidden></span></div>
     <div id="goal"></div>
     <div id="steps"></div>
     <div id="bossbar" hidden><i></i><span id="bossname"></span></div>
@@ -90,7 +90,7 @@
           <p style="font-size:15px;margin-top:6px"><span id="focusInfo"></span> <button class="mini ghost" id="focusClr" hidden>Auswahl leeren</button></p>
         </details>
         <div class="cbtns"><button id="invBtn">Inventar und Fähigkeiten</button><button id="shopBtn">Händler</button><button id="treeBtn">Talentbaum</button><button id="craftBtn">Werkbank</button><button id="laborBtn">Python-Labor</button><button id="kodexBtn">Kodex</button><button id="atlasBtn" hidden>Atlas</button><button class="ghost" id="back">Hauptmenü</button></div>
-        <label class="opt"><input type="checkbox" id="easy"> Entspannter Modus: 30 % weniger Schaden, mit jedem Tod 2 % weniger (bis 60 %)</label>
+        <label class="opt"><input type="checkbox" id="easy"> Entspannter Modus: 30 % weniger Schaden, mit jeder Niederlage 2 % weniger (bis 60 %)</label>
         <label class="opt"><input type="checkbox" id="short"> Kurzrunde (ca. 15 Min.): Gebiet 1, Gebiet 3 mit Code-Schrein und der Boss eines Akts, danach Auswertung. Jeder Akt wählbar.</label>
         <details class="build"><summary>Build-Code teilen und ansehen</summary>
           <p style="font-size:15px">Der Build-Code enthält Talente, Aufstieg, Fähigkeiten und einzigartige Gegenstände. Kopiere deinen Code oder füge den Code einer Mitschülerin oder eines Mitschülers ein.</p>
@@ -128,7 +128,7 @@
     </div>
     <div id="apane" hidden>
       <p id="apts"></p>
-      <div id="asc" class="asc"></div>
+      <div class="agrid"><div id="awege"></div><div id="asc"></div><div id="aex"></div></div>
     </div>
   </div>
 </div>
@@ -252,7 +252,7 @@
 </div>
 
 <div class="ov center" id="dead" hidden>
-  <div class="panel"><h2 id="dt">Gefallen</h2>
+  <div class="panel"><h2 id="dt">Diesmal nicht geschafft</h2>
     <div id="mentor" hidden><div class="mface" aria-hidden="true"><i></i><i></i></div><div><h4>Archivarin Lumen</h4><div id="mtext"></div></div></div>
     <div class="stats" id="final"></div>
     <div class="row"><button id="again">Gebiet neu starten</button><button class="ghost" id="tochar">Ins Lager</button><button class="ghost" id="easyOn" hidden>Entspannten Modus einschalten</button></div><small id="best2"></small></div>
