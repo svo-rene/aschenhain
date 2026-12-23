@@ -476,3 +476,9 @@ body.shd #banner{visibility:hidden}
 #pq .hn{color:#ffb35a;font-weight:600}
 @media(max-width:640px){.cards.lootc{grid-template-columns:1fr}.lootc .wag{grid-column:auto}}
 @media(max-height:560px){.card.loot .li{position:absolute;right:46px;top:8px;width:34px;height:34px;padding:4px}.card.loot{padding:8px 10px}.card.loot h3{margin:0;padding-right:70px;font-size:16px}.card.loot p{font-size:12.5px;line-height:1.3}.card.loot .ty{font-size:12px}#pick:has(.lootc) h2{font-size:26px;margin:0}#pick:has(.lootc) #pq{font-size:14px;margin:0 0 6px}.hexp{font-size:13.5px;margin-top:6px;padding:8px 12px}}
+
+/* Ereignisse: violett wie ihr Lichtstrahl */
+#ptask.evp{background:#1b1030e8;border-color:#c58bff}#ptask.evp b{color:#dcb8ff}#ptask .tx{font:600 15px/1.4 system-ui,sans-serif}#ptask .bar{display:block;height:9px;margin:6px 0 2px;border-radius:5px;background:#ffffff22;overflow:hidden}#ptask .bar i{display:block;height:100%;background:#c58bff}
+#steps .ev{border-color:#c58bff;color:#dcb8ff}#steps .ev.on{background:#43256ad0;color:#fff}.sg{color:#dcb8ff!important}
+body.shd #toast{top:27%}
+@media(max-height:560px){body.shd #toast{top:36%}#ptask .tx{font-size:12.5px}#ptask .bar{height:6px;margin:3px 0 1px}}
