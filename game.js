@@ -19,13 +19,13 @@ const SCR=[
   ex:'def behalten(g):\n    if g.besser:\n        return True\n    return g.seltenheit == "selten" or g.seltenheit == "einzigartig"\n'},
  {id:'f3',tr:'filter',n:'Texte und Listen: g.platz und g.name',c:350,a:['platz','name'],x:'g.platz ist ein Text (str): "waffe", "nebenhand", "helm", "brust", "hose", "handschuhe", "stiefel", "amulett" oder "ring". g.name ist der Name des Gegenstands. Mit in prüfst du, ob ein Wert in einer Liste vorkommt (g.platz in ["ring", "helm"]) oder ob ein Teiltext in einem Text steht ("Ring" in g.name). != heißt „ungleich“.',
   ex:'def behalten(g):\n    if g.besser:\n        return True\n    if g.platz in ["ring", "helm"]:\n        return g.seltenheit != "normal"\n    return g.seltenheit == "einzigartig"\n'},
- {id:'f4',tr:'filter',n:'Dictionaries: g.werte',c:450,a:['werte'],x:'g.werte ist ein Dictionary: Es ordnet Schlüsseln Werte zu, z. B. g.werte["leben"]. Mögliche Schlüssel sind ruestung, leben, schaden, tempo, regeneration, krit, kritschaden, angriffstempo, abklingzeit, wirkungsbereich, leben_pro_kill sowie feuer, kaelte, blitz, nahkampf, geschoss und flaeche (Schaden einer Art). Nicht jeder Gegenstand hat jeden Schlüssel, und ein fehlender Schlüssel löst einen KeyError aus. g.werte.get("schaden", 0) liefert stattdessen 0, wenn der Schlüssel fehlt.',
+ {id:'f4',tr:'filter',n:'Dictionaries: g.werte',c:450,a:['werte'],x:'g.werte ist ein Dictionary: Es ordnet Schlüsseln Werte zu, z. B. g.werte["leben"]. Mögliche Schlüssel sind ruestung, leben, schaden, tempo, regeneration, krit, kritschaden, angriffstempo, abklingzeit, wirkungsbereich, wirkdauer, leben_pro_sieg sowie feuer, kaelte, blitz, nahkampf, geschoss, flaeche und dauer (Schaden einer Art, dauer = Schaden über Zeit). Nicht jeder Gegenstand hat jeden Schlüssel, und ein fehlender Schlüssel löst einen KeyError aus. g.werte.get("schaden", 0) liefert stattdessen 0, wenn der Schlüssel fehlt.',
   ex:'def behalten(g):\n    if g.besser:\n        return True\n    if g.werte.get("schaden", 0) >= 10:\n        return True\n    return g.werte.get("leben", 0) + g.werte.get("ruestung", 0) >= 40\n'},
  {id:'b1',tr:'buddy',n:'Der Begleiter-Golem',c:250,a:['abstand'],x:'Ein Golem kämpft an deiner Seite. Jede Sekunde ruft das Spiel deine Funktion ziel(gegner) auf, und der Golem schießt auf den Gegner, den sie zurückgibt. gegner ist eine Liste, nach Abstand sortiert: gegner[0] ist das erste Element und damit der nächste Gegner, len(gegner) ist die Anzahl. Jeder Gegner hat das Attribut abstand (in Metern).',
   ex:'def ziel(gegner):\n    # gegner[0] ist der nächste Gegner\n    return gegner[0]\n'},
  {id:'b2',tr:'buddy',n:'Schleifen: den Schwächsten finden',c:350,a:['leben','max_leben'],x:'Mit for g in gegner: gehst du die Liste Element für Element durch. Für ein Minimum merkst du dir den bisher besten Kandidaten und ersetzt ihn, sobald du einen besseren findest. leben ist das aktuelle Leben, max_leben das volle. So erledigt der Golem angeschlagene Gegner zuerst.',
   ex:'def ziel(gegner):\n    bester = gegner[0]\n    for g in gegner:\n        if g.leben < bester.leben:\n            bester = g\n    return bester\n'},
- {id:'b3',tr:'buddy',n:'Gegnerarten: elite, boss, typ',c:450,a:['elite','boss','typ'],x:'elite und boss sind Wahrheitswerte, typ ist ein Text: "zombie", "skel", "imp", "hexer" (Fernkämpfer) oder "brute". Mit mehreren Schleifen hintereinander baust du eine Rangfolge: Zuerst suchst du das Wichtigste. Findest du nichts, greift die nächste Regel.',
+ {id:'b3',tr:'buddy',n:'Gegnerarten: elite, boss, typ',c:450,a:['elite','boss','typ'],x:'elite und boss sind Wahrheitswerte, typ ist ein Text: "schlurfer", "klapper", "imp", "hexer" (Fernkämpfer) oder "brute". Mit mehreren Schleifen hintereinander baust du eine Rangfolge: Zuerst suchst du das Wichtigste. Findest du nichts, greift die nächste Regel.',
   ex:'def ziel(gegner):\n    for g in gegner:\n        if g.typ == "hexer":\n            return g\n    for g in gegner:\n        if g.elite or g.boss:\n            return g\n    return gegner[0]\n'}];
 const SCRI=Object.fromEntries(SCR.map(s=>[s.id,s])),hasS=id=>!!(C&&C.scr&&C.scr.includes(id));
 const nextOf=tr=>SCR.find(s=>s.tr===tr&&!hasS(s.id));
@@ -89,7 +89,7 @@ const XMAS_KI=['Wie nennt man KI, die auf bestimmte','Was berechnet ein Sprachmo
   'Was kennzeichnet wissensbasierte KI','Bei welchem Lernverfahren lernt das Modell','Welches Lernverfahren findet Gruppen','Ein Agent lernt durch Ausprobieren',
   'Wozu dienen Testdaten','Trainingsgenauigkeit 99 %','Regeln: R1','Ein Team testet sein Modell mit denselben Daten',
   'Ein Sprachmodell nennt selbstsicher','Ein Chatbot der Schulbibliothek'];
-function xmasPots(){const t=(a,f)=>(QS[a]||[]).filter(f),ki=t(8,q=>XMAS_KI.some(k=>q.q.startsWith(k)));
+function xmasPots(){/* a: Lernbereich in der festen Reihenfolge aus data.js */const t=(a,f)=>(QS[AKT[a]]||[]).filter(f),ki=t(8,q=>XMAS_KI.some(k=>q.q.startsWith(k)));
   if(XMAS_ZAHL===12)return[[.16,ki],[.105,t(0,q=>q.afb<=2)],[.105,t(1,q=>q.afb<=2)],[.105,t(2,q=>q.afb<=2)],[.105,t(3,q=>q.u<=1&&q.afb<=2)],
     [.105,t(4,q=>q.afb<=2)],[.105,t(5,q=>q.afb<=2)],[.105,t(6,q=>q.afb<=2)],[.105,t(7,q=>q.u<=1&&q.afb<=2)]];
   return[[.35,ki],[.30,t(8,q=>q.u===0)],[.25,t(1,q=>q.u<=2&&q.afb===1)],[.10,t(0,q=>q.u===1&&q.afb===1)]]}
@@ -100,9 +100,12 @@ function xmasQ(){const pots=xmasPots().filter(p=>p[1].length);
 function newChar(name,cls='ritter'){const id='c'+Date.now().toString(36)+Math.floor(R()*1e4),K=CLS[cls],gear={weapon:genItem(0,0,'weapon',K.w)};if(K.o)gear.off=genItem(0,0,'off',K.o);
   M.chars[id]=fixChar({id,name,cls,gear,auto:[{id:WPN[K.w].sk,sup:[null],wpn:1},null,null,null],act:[{id:'nova',sup:[null]},null,null,null],inv:[{s:WPN[K.w].sk==='slash'?'brut':'multi'}],orbs:{aug:1,map:1}});
   save();return id}
+const exN=c=>Object.values(c.exam||{}).filter(v=>v===1).length;
 function fixChar(c){c.auto=c.auto||[null,null,null,null];c.act=c.act||[null,null,null,null];c.inv=c.inv||[];c.gear=c.gear||{};c.asc=c.asc||{};c.sock=c.sock||{};
   /* c.tal: je Wahl im Talentbaum die Spalte. Alte Stände hatten c.tree mit Knoten-Namen: Alle Punkte und eingesetzten Wissenssteine kommen zurück. */
   if(c.tree){if(!Array.isArray(c.stones))c.stones=[];c.stones.push(...Object.values(c.sock).filter(Boolean));c.sock={};if(c.tree.length)c.talNew=1;for(const k of ['tree','mast','respec','treeHelp'])delete c[k]}c.tal=(c.tal||[]).filter(k=>LANES.some(l=>l.k===k)).slice(0,Math.max(0,(c.lvl||1)-1));
+  /* talV 2: ab dem dritten Kapitel gibt es neue Wahlen. Punkte ab dort kommen zurück, die ersten zehn bleiben. */
+  if((c.talV||1)<2){if(c.tal.length>10){c.tal.length=10;c.talNew=1}c.talV=2}
   c.lvl=c.lvl||1;c.xp=c.xp||0;c.gold=c.gold||0;c.maxArea=c.maxArea||0;c.deaths=c.deaths||0;c.mapLvl=c.mapLvl||{};
   c.box=c.box||{};if(!c.scr)c.scr=c.maxArea>=3?SCR.map(s=>s.id):[];c.kodex=c.kodex||{};c.atlas=c.atlas||{done:{},open:false};
   c.orbs=Object.assign({aug:0,reroll:0,qual:0,sock:0,map:0},c.orbs||{});
@@ -110,8 +113,14 @@ function fixChar(c){c.auto=c.auto||[null,null,null,null];c.act=c.act||[null,null
   for(const k in c.orbs)c.orbs[k]=Math.min(999,Math.max(0,parseInt(c.orbs[k])||0));if(typeof c.stones==='number'){c.orbs.sock+=c.stones;c.stones=[]}if(!Array.isArray(c.stones))c.stones=[];c.stones=c.stones.filter(s=>s&&s.fx);for(const s of c.stones)if(s.t)s.t=s.t.replace('Kleine gelernte Knoten im Umkreis wirken 50 % stärker.','Dazu +8 % Schaden für alles.');
   /* Akte: maxArea ist der erreichte Akt, zone das erreichte Gebiet darin. Alte Stände starten in Gebiet 1 ihres Akts. */
   for(const k in c.gear)if(!c.gear[k])delete c.gear[k];[...Object.values(c.gear),...(c.bag||[]),...(c.stock&&c.stock.items||[])].forEach(fixName);c.zone=clamp(parseInt(c.zone)||0,0,ZONES_PER_ACT);if(c.prog&&c.prog.a===undefined)delete c.prog;c.kills=c.kills||0;
-  delete c.ups;c.ascE=Math.max(c.ascE||0,Object.keys(c.asc).length);
-  c.py=c.py||{};if(!c.pet)c.pet={id:c.py.buddyOn?'golem':null,own:{}};if(!c.unl)c.unl=c.lvl>1||c.maxArea>0?{gems:1,tree:1,craft:1}:{};c.seen=c.seen||{};return c}
+  delete c.ups;
+  /* Aufstieg: c.exam je Akt 1 = bestanden, 0 = offen, -1 = verpasst (offen nach dem nächsten geschafften Gebiet). Alte Stände bekamen 2 Punkte je Prüfung (c.ascE): umrechnen und neu verteilen lassen. */
+  if(!c.exam){c.exam={};const n=Math.min(AREAS.length,Math.ceil(Math.max(c.ascE||0,Object.keys(c.asc).length)/2)),B=[...AREAS.keys()],bk=B.filter(a=>(c.bossK||{})[a]);
+    [...bk,...B.filter(a=>!bk.includes(a))].slice(0,n).forEach(a=>c.exam[a]=1);bk.forEach(a=>{if(c.exam[a]===undefined)c.exam[a]=0});if(n)c.ascNew=1;c.asc={}}delete c.ascE;c.ascX=c.ascX||0;
+  {const ok={};let left=exN(c)+c.ascX;const ws=ASCT.filter(w=>(!w.cls||w.cls===c.cls)&&w.t[0].some(n=>c.asc[n.id])).slice(0,ASCMAX);for(const w of ws)for(const t of w.t){const n=t.find(n=>c.asc[n.id]);if(!n||left<1)break;ok[n.id]=1;left--}c.asc=ok}
+  /* c.plan: Reihenfolge der Lernbereiche, mit der gespielt wurde. Hat sie sich geändert, bleiben Aktnummer und Beute, nur die Themenauswahl wird umgerechnet. */
+  {const pl=c.plan||(c.lvl>1||c.maxArea>0||c.focus?[0,1,2,3,4,5,6,7,8]:ORD);if(pl.join()!==ORD.join()){const m=i=>AKT[pl[i]];if(c.focus){c.focus.lb=(c.focus.lb||[]).map(m);c.focus.sub=(c.focus.sub||[]).map(k=>{const [i,u]=String(k).split('.');return m(+i)+'.'+u})}if(c.maxArea>0)c.planNew=1}c.plan=ORD.slice()}
+  c.py=c.py||{};for(const k in c.py)if(typeof c.py[k]==='string')c.py[k]=c.py[k].replace(/leben_pro_kill/g,'leben_pro_sieg').replace(/(["'])zombie\1/g,'$1schlurfer$1').replace(/(["'])skel\1/g,'$1klapper$1');if(!c.pet)c.pet={id:c.py.buddyOn?'golem':null,own:{}};if(!c.unl)c.unl=c.lvl>1||c.maxArea>0?{gems:1,tree:1,craft:1}:{};c.seen=c.seen||{};return c}
 
 /* ================= Menü: Charaktere, Sichern/Laden ================= */
 function qid(t){let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return 'q'+(h>>>0).toString(36)}
@@ -164,8 +173,8 @@ function openChar(id){C=fixChar(M.chars[id]);for(const n of Object.values(ATLAS.
 function renderChar(){
   $('cn').textContent=C.name;
   const tp=treePts(),ap=ascPts(),orbN=Object.values(C.orbs).reduce((a,b)=>a+b,0);
-  $('cinfo').innerHTML=esc(`${CLS[C.cls]?CLS[C.cls].n+' · ':''}Stufe ${C.lvl} · ${C.gold} Gold · ${orbN} Kugeln · ${C.deaths} Tode · Kodex ${Object.keys(C.kodex).length} / ${QS.flat().filter(q=>q.m).length}`+(C.easy?` · entspannt: ${Math.round((1-easyK())*100)} % weniger Schaden`:''))+(tp&&unl('tree')?` · <b class="warn">${tp} ${tp===1?'freier Talentpunkt':'freie Talentpunkte'}</b>`:'')+(ap?` · <b class="warn">${ap} freie Aufstiegspunkte</b>`:'');
-  $('cnote').hidden=!campMsg;$('cnote').textContent=campMsg;
+  $('cinfo').innerHTML=esc(`${CLS[C.cls]?CLS[C.cls].n+' · ':''}Stufe ${C.lvl} · ${C.gold} Gold · ${orbN} Kugeln · ${C.deaths} ${C.deaths===1?'Niederlage':'Niederlagen'} · Kodex ${Object.keys(C.kodex).length} / ${QS.flat().filter(q=>q.m).length}`+(C.easy?` · entspannt: ${Math.round((1-easyK())*100)} % weniger Schaden`:''))+(tp&&unl('tree')?` · <b class="warn">${tp} ${tp===1?'freier Talentpunkt':'freie Talentpunkte'}</b>`:'')+(ap?` · <b class="warn">${ap} ${ap===1?'freier Aufstiegspunkt':'freie Aufstiegspunkte'}</b>`:'');
+  if(C.planNew){campMsg='Die Gebiete haben eine neue Reihenfolge. Du bleibst in Akt '+(C.maxArea+1)+', alles Gesammelte behältst du. Verpasste Themen kannst du über die Karte nachholen.';C.planNew=0;save()}$('cnote').hidden=!campMsg;$('cnote').textContent=campMsg;
   $('atlasBtn').hidden=!C.atlas.open;$('short').checked=!!M.short;$('easy').checked=!!C.easy;const F=fixFocus(),ST=STUFEN[F.st];
   /* Klassenstufe: bei nur einer Stufe reicht Text, die Auswahlliste erscheint erst mit mehreren Einträgen in STUFEN */
   $('focusStufe').hidden=STUFEN.length<2;$('focusStufeT').textContent=STUFEN.length<2?ST.n:'Klassenstufe: ';
@@ -209,7 +218,7 @@ function restock(){const a=C.maxArea+(C.zone||0)/(ZONES_PER_ACT+1),own=owned(),f
 /* Preisfaktor: in den ersten beiden Akten ist Ware günstiger, weil dort noch wenig Gold fällt */
 const PK=()=>C.maxArea<1?3:C.maxArea<2?4.5:6,buyP=it=>Math.max(40,Math.round(Math.round((6+it.rar*14+(it.uid?80:0))*(it.sc||1))*PK()/5)*5);
 const rrCost=()=>(30+30*C.maxArea)*(1+(C.stock&&C.stock.rr||0)),UPC=()=>200*(C.maxArea+1);
-/* Klassenstufen für das gezielte Üben: lb = Indizes in AREAS. Weitere Stufen lassen sich hier ergänzen. */
+/* Klassenstufen für das gezielte Üben: lb = Aktnummern ab 0. Weitere Stufen lassen sich hier ergänzen. */
 const STUFEN=[{n:'Jahrgangsstufe 11/12 · Leistungskurs Informatik',lb:[0,1,2,3,4,5,6,7,8]}];
 const SKIC={ice:'🧊',wave:'💨',pause:'☕',tower:'🗼',arcane:'✦',fireball:'🔥',chainl:'⚡',arrow:'➶',xbow:'➹',slash:'⚔',nova:'❄',whirl:'🌀',meteor:'☄',aura:'♨',drain:'💧',rain:'☔',orb:'🔮',ping:'🏓',wurm:'🐛',wolke:'🦠',falle:'🛑',kreis:'🔋',klon:'👥',wand:'🧱',sprung:'🦘',funk:'📡',korb:'🗑️'};
 const wHint=x=>{if(x.slot==='weapon'&&C.gear.weapon&&x.wt!==C.gear.weapon.wt)return '<br><small style="color:#ffb35a">⚠ Andere Waffenart: Anlegen ändert deinen Auto-Angriff zu „'+esc(SKILLS[WPN[x.wt].sk].n)+'“.</small>';
@@ -247,7 +256,7 @@ const mapPt=(a,z)=>({x:MAPC[a][0]+(z-2.5)*44*(a>2&&a<6?-1:1),y:MAPC[a][1]+MAPDY[
 const MSPR={baum:['.lLl.','lLlll','lllll','.lll.','..t..','..t..'],tanne:['..l..','.lLl.','.lll.','lLlll','lllll','..t..'],berg:['....w....','...wwR...','..wwRRr..','..RRRrr..','.RRRRrrr.','RRRRrrrrr'],fels:['.RR..','RRrr.','Rrrrr'],
   kristall:['..c..','.cw..','.ccc.','cwccc','.ccc.'],burg:['R.R.R.R.R','RRRRRRRRR','.RrRRRrR.','.RRRRRRR.','.RrRdRrR.','.RRRdRRR.','.RRRdRRR.'],hoehle:['..RRRR..','.RRddrr.','RRddddrr','RddddddR','RddddddR'],
   grab:['.RR.','RRRR','RdRr','RRRr','RRRr'],kaktus:['..l..','l.l.l','l.lll','lll..','..l..','..l..'],saeule:['RRR','.R.','.R.','.r.','.R.','RRR'],pilz:['.lLl.','lLlLl','lllll','..w..','..w..'],gras:['l.l','lll']};
-const MDEC=[[['baum',16],['gras',50],['fels',5]],[['baum',64]],[['tanne',44],['baum',18],['gras',20]],[['burg',4],['fels',22],['tanne',14]],[['hoehle',9],['kristall',16],['fels',14]],[['berg',22],['tanne',18]],[['grab',30],['fels',10],['tanne',10]],[['kaktus',14],['saeule',18],['fels',10]],[['pilz',40],['kristall',10]]];
+const MDEC=byPlan([[['baum',16],['gras',50],['fels',5]],[['baum',64]],[['tanne',44],['baum',18],['gras',20]],[['burg',4],['fels',22],['tanne',14]],[['hoehle',9],['kristall',16],['fels',14]],[['berg',22],['tanne',18]],[['grab',30],['fels',10],['tanne',10]],[['kaktus',14],['saeule',18],['fels',10]],[['pilz',40],['kristall',10]]]);
 const hexc=n=>'#'+n.toString(16).padStart(6,'0');
 let mapImg={},msel={a:0,z:0},mapFrom='char',mapArm=false;
 function mapTerrain(open){if(mapImg[open])return mapImg[open];const W=250,H=150,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
@@ -288,23 +297,24 @@ function renderMap(){const sh=mapShort(),live=mapFrom==='play',here=live&&!run.a
   AREAS.forEach((a,i)=>{const [cx,cy]=MAPC[i],lock=!sh&&i>C.maxArea,w=Math.max(a.n.length*11+74,a.topic.length*7.4+24);
     h+=`<g class="ml${lock?' lock':''}${msel.a===i?' sel':''}" data-ma="${i}"><rect x="${cx-w/2}" y="${cy-72}" width="${w}" height="42" rx="6"/><text x="${cx}" y="${cy-54}" class="mn">${lock?'🔒 ':''}Akt ${i+1} · ${esc(a.n)}</text><text x="${cx}" y="${cy-37}" class="mt">${esc(a.topic)}</text>${C.mapLvl[i]?`<text x="${cx+w/2+4}" y="${cy-48}" class="mk">+${C.mapLvl[i]}</text>`:''}</g>`});
   for(const p of all){const can=mapCan(p.a,p.z),b=p.z===ZONES_PER_ACT,dn=!sh&&mapDone(p.a,p.z),hr=!sh&&here&&here.a===p.a&&here.z===p.z,s=msel.a===p.a&&msel.z===p.z,r=b?18:14;
-    h+=`<g class="mz${can?'':' lock'}${dn?' done':''}${hr?' here':''}${s?' sel':''}${b?' boss':''}" data-ma="${p.a}" data-mz="${p.z}" ${can?'tabindex="0"':''} role="button" aria-label="Akt ${p.a+1}, ${zShort(p.z)}${can?dn?', geschafft':'':', gesperrt'}"><title>Akt ${p.a+1} · ${zShort(p.z)}${can?dn?' · geschafft':'':' · gesperrt'}</title><circle class="mh" cx="${p.x}" cy="${p.y}" r="22"/>${s?`<circle class="ms" cx="${p.x}" cy="${p.y}" r="${r+6}"/>`:''}<circle class="mc" cx="${p.x}" cy="${p.y}" r="${r}"/><text x="${p.x}" y="${p.y+(b?7:6)}">${b?'★':dn?'✓':p.z+1}</text></g>`}
+    h+=`<g class="mz${can?'':' lock'}${dn?' done':''}${hr?' here':''}${s?' sel':''}${b?' boss':''}" data-ma="${p.a}" data-mz="${p.z}" ${can?'tabindex="0"':''} role="button" aria-label="Akt ${p.a+1}, ${zShort(p.z)}${can?dn?', geschafft':'':', gesperrt'}"><title>Akt ${p.a+1} · ${zShort(p.z)}${can?dn?' · geschafft':'':' · gesperrt'}</title><circle class="mh" cx="${p.x}" cy="${p.y}" r="22"/>${s?`<circle class="ms" cx="${p.x}" cy="${p.y}" r="${r+6}"/>`:''}<circle class="mc" cx="${p.x}" cy="${p.y}" r="${r}"/><text x="${p.x}" y="${p.y+(b?7:6)}">${b?'★':dn?'✓':p.z+1}</text>${b&&!sh&&(C.exam[p.a]===0||C.exam[p.a]===-1)?`<g class="mex${C.exam[p.a]?' wt':''}"><title>Aufstiegsprüfung ${C.exam[p.a]?'nach dem nächsten Gebiet wieder offen':'offen'}</title><circle cx="${p.x+17}" cy="${p.y-15}" r="11"/><text x="${p.x+17}" y="${p.y-9}">!</text></g>`:''}</g>`}
   if(here&&!sh){const p=mapPt(here.a,here.z),t=live?'Du bist hier':'Hier geht es weiter',w=t.length*8+16,x=clamp(p.x,w/2+6,994-w/2);h+=`<g class="mpin"><path d="M${p.x} ${p.y+20}l-8 11h16z"/><rect x="${x-w/2}" y="${p.y+31}" width="${w}" height="22" rx="5"/><text x="${x}" y="${p.y+47}">${t}</text></g>`}
   $('wsvg').innerHTML=h;renderMapDet(here)}
 function renderMapDet(here){const {a,z}=msel,ar=AREAS[a],sh=mapShort(),live=mapFrom==='play',can=mapCan(a,z),isH=here&&here.a===a&&here.z===z,b=z===ZONES_PER_ACT,code=z===CODE_ZONE&&M.code!==false,n=SHRN[z]+(z===CODE_ZONE&&!code?1:0),bl=mapBlock();
   const chips=[...Array(ZONES_PER_ACT+1).keys()].map(k=>`<button class="mzb${k===z?' on':''}${mapDone(a,k)&&!sh?' done':''}" data-mz="${k}" data-ma="${a}" ${mapCan(a,k)?'':'disabled'}>${k<ZONES_PER_ACT?`<b>${k+1}</b> ${ZNAME[k]}`:'<b>★</b> Boss'}${mapCan(a,k)?mapDone(a,k)&&!sh?' ✓':'':' 🔒'}</button>`).join('');
   const info=sh?'Kurzrunde: Gebiet 1, Gebiet 3 mit Code-Schrein, dann der Boss „'+ar.boss+'“. Danach kommt die Auswertung.':
     !can?(a===C.maxArea?'Noch gesperrt. Schaffe zuerst '+(z===C.zone+1?'':'die Gebiete davor, als Nächstes ')+zShort(C.zone)+'.':'Noch gesperrt. Besiege zuerst den Boss von Akt '+a+': '+AREAS[a-1].boss+'.'):
-    b?'Akt-Boss: '+ar.boss+', ein Kampf in drei Phasen. Danach wartet die Aufstiegsprüfung.':n+(n>1?' Wissensschreine':' Wissensschrein')+(code?' und 1 Code-Schrein (Python)':'')+(a||z?' · Ereignis: '+EVN[EVS[(z+a*2)%EVS.length]]:'')+' · Wächter am Ende: '+MINIB[z%MINIB.length];
+    b?'Akt-Boss: '+ar.boss+', ein Kampf in drei Phasen. '+(C.exam[a]===1?'Aufstiegsprüfung bestanden.':C.exam[a]===-1?'Aufstiegsprüfung: nach dem nächsten geschafften Gebiet wieder offen.':C.exam[a]===0?'Die Aufstiegsprüfung ist offen.':'Danach wartet die Aufstiegsprüfung.'):n+(n>1?' Wissensschreine':' Wissensschrein')+(code?' und 1 Code-Schrein (Python)':'')+(a||z?' · Ereignis: '+EVN[EVS[(z+a*2)%EVS.length]]:'')+' · Wächter am Ende: '+MINIB[z%MINIB.length];
   const go=sh?'Kurzrunde starten':isH?live?'Du bist hier':'Weiterspielen':mapArm?'Wirklich reisen?':mapDone(a,z)?'Noch einmal spielen':live?'Hierhin reisen':'Betreten';
   $('mdet').innerHTML=`<div class="mdi"><h4 style="color:${hexc(ar.cry)}">Akt ${a+1} · ${esc(ar.n)}${sh?'':' <span>'+esc(zShort(z))+'</span>'}</h4><p>${esc(info)}</p><p class="mdt">Fragen: ${esc(focusOn()?'deine Auswahl aus „Themenbereiche“':ar.topic)}${C.mapLvl[a]?` · <b class="warn">Karte +${C.mapLvl[a]}: mehr Gegner, bessere Beute</b>`:''}${mapArm?' · <b class="warn">Dein jetziges Gebiet beginnt dann später wieder von vorn.</b>':bl?' · <b class="warn">'+bl+'</b>':''}</p></div>`+
-    `<button id="mgo" ${!can||live&&isH||bl?'disabled':''}>${can?go:'🔒 Gesperrt'}</button>`+(sh?'':`<div class="mzs">${chips}</div>`)}
+    `<button id="mgo" ${!can||live&&isH||bl?'disabled':''}>${can?go:'🔒 Gesperrt'}</button>`+(!sh&&b&&C.exam[a]===0?`<button id="mex" class="mini">Zur Aufstiegsprüfung</button>`:'')+(sh?'':`<div class="mzs">${chips}</div>`)}
 function mapPick(a,z){mapArm=false;
   if(z===undefined)z=mapShort()?0:a===msel.a?msel.z:a===C.maxArea?C.zone:0;msel={a,z};renderMap()}
 function mapGo(){if(!mapCan(msel.a,msel.z)||mapBlock())return;const {a,z}=msel;
   if(mapFrom==='play'){if(a===A&&z===Z)return;if(!mapArm){mapArm=true;return renderMap()}save();$('mapov').hidden=true;return startArea(a,false,undefined,z)}
   mapShort()?startArea(a,true):startArea(a,false,undefined,z)}
-$('wmap').addEventListener('click',e=>{if(e.target.closest('#mgo'))return mapGo();const b=e.target.closest('[data-ma]');if(!b||b.disabled)return;mapPick(+b.dataset.ma,b.dataset.mz===undefined?undefined:+b.dataset.mz)});
+$('wmap').addEventListener('click',e=>{if(e.target.closest('#mgo'))return mapGo();
+  if(e.target.closest('#mex')){if(mapFrom==='char')return openTree('char','asc');noLock=true;try{closeMap()}finally{noLock=false}return openTree('play','asc')}const b=e.target.closest('[data-ma]');if(!b||b.disabled)return;mapPick(+b.dataset.ma,b.dataset.mz===undefined?undefined:+b.dataset.mz)});
 $('wsvg').addEventListener('dblclick',e=>{if(mapFrom==='char'&&e.target.closest('[data-mz]'))mapGo()});
 $('wsvg').addEventListener('keydown',e=>{const b=e.target.closest('[data-mz]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();mapPick(+b.dataset.ma,+b.dataset.mz);$('mgo').focus()}});
 /* Karte im laufenden Spiel */
@@ -379,6 +389,8 @@ const stars=(()=>{const n=600,a=new Float32Array(n*3);for(let i=0;i<n;i++){const
 scene.add(stars);
 const sunDisc=glow(0xffd9a0,70,.9);sunDisc.material.fog=false;sunDisc.renderOrder=-8;scene.add(sunDisc);
 /* Blockwelt: alle festen Blöcke eines Gebiets in einem Modell */
+/* Aussehen hängt am Lernbereich, nicht an der Aktnummer */
+const LA=ai=>AREAS[ai].id;
 let WB=[],WG=[],mobA=-1;const MOBG={};
 /* Würfel aus 8 Ecken (Bit 0 = x, 1 = y, 2 = z), Flächen nach innen gedreht */
 const HULL=[0,1,3,0,3,2, 4,6,7,4,7,5, 0,2,6,0,6,4, 1,5,7,1,7,3, 0,4,5,0,5,1, 2,3,7,2,7,6];
@@ -418,7 +430,7 @@ function buildWorld(ai,L){L=L||{};AX=L.ax||56;AZ=L.az||56;FLAT=L.flat?1:0;const 
   // Farben: Horizont = Nebel, Himmel oben dunkler, Licht passend zum Gebiet
   const fogC=mix(A_.fog,0xffffff,.12),hor=mix(fogC,A_.cry,.12),top=mix(A_.fog,0x0a0a24,.62),dark=top.getHSL({}).l<.12;
   SKYU.hor.value.copy(hor);SKYU.top.value.copy(top);SKYU.bot.value.copy(mix(A_.fog,0x000000,.35));scene.fog.color.copy(hor);
-  hemi.color.copy(mix(hor,0xffffff,.45));hemi.groundColor.copy(mix(A_.g[0],0x000000,.3));RIM.value.copy(mix(mix(A_.cry,0xffffff,.65),0x000000,.55));{const [sat,hell,mob]=LOOK.CALM[ai]||LOOK.CALM[0];CALM.value.set(sat,hell);MOBK.value=mob}
+  hemi.color.copy(mix(hor,0xffffff,.45));hemi.groundColor.copy(mix(A_.g[0],0x000000,.3));RIM.value.copy(mix(mix(A_.cry,0xffffff,.65),0x000000,.55));{const [sat,hell,mob]=LOOK.CALM[LA(ai)]||LOOK.CALM[0];CALM.value.set(sat,hell);MOBK.value=mob}
   stars.material.opacity=dark?.9:.35;sun.color.copy(mix(0xffc48a,A_.cry,.15));
   // Boden formen
   const pa=GEO.attributes.position,ca=GEO.attributes.color,gc=A_.g.map(s=>new T.Color(s));
@@ -429,10 +441,10 @@ function buildWorld(ai,L){L=L||{};AX=L.ax||56;AZ=L.az||56;FLAT=L.flat?1:0;const 
   // Bäume und Felsen
   const nt=Math.round(110*AX*AZ/3136*(zl?1.4:1));
   for(let i=0;i<nt;i++){const x=rand(-AX,AX),z=rand(-AZ,AZ);if(FLAT?Math.max(Math.abs(x),Math.abs(z))<AX-3:Math.hypot(x,z)<(zl?5:10)||zl&&(Math.hypot(x,z-AZ+5)<6||Math.hypot(x,z+AZ-9)<8))continue;const y0=ht(x,z);
-    if(R()<.6){LOOK.tree(ai,wbox,x,y0,z,A_,R);obs.push({x,z,r:.7})}
-    else{const s=rand(1,2.6);LOOK.rock(ai,wbox,x,y0,z,s,A_,R);obs.push({x,z,r:s*.62})}}
+    if(R()<.6){LOOK.tree(LA(ai),wbox,x,y0,z,A_,R);obs.push({x,z,r:.7})}
+    else{const s=rand(1,2.6);LOOK.rock(LA(ai),wbox,x,y0,z,s,A_,R);obs.push({x,z,r:s*.62})}}
   // Kleinkram am Boden, stößt nirgends an
-  for(let i=0,n=Math.round((zl?150:210)*(FLAT?.7:1));i<n;i++){const x=rand(-AX,AX),z=rand(-AZ,AZ);if(Math.hypot(x,z)<3||zl&&!FLAT&&Math.abs(x-pathX(z))<1.6||FLAT&&Math.hypot(x,z)<AX*.6)continue;LOOK.deco(ai,wbox,x,ht(x,z),z,A_,R)}
+  for(let i=0,n=Math.round((zl?150:210)*(FLAT?.7:1));i<n;i++){const x=rand(-AX,AX),z=rand(-AZ,AZ);if(Math.hypot(x,z)<3||zl&&!FLAT&&Math.abs(x-pathX(z))<1.6||FLAT&&Math.hypot(x,z)<AX*.6)continue;LOOK.deco(LA(ai),wbox,x,ht(x,z),z,A_,R)}
   if(!zl||FLAT)for(let i=0;i<8;i++){const a=i/8*TAU,pr=FLAT?AX-1.5:7,x=Math.cos(a)*pr,z=Math.sin(a)*pr,h=i%3?rand(1.2,2.6):4;wbox(1,h,1,0x8a8278,x,h/2,z);if(h>3){wbox(1.4,.4,1.4,0x9a9286,x,h,z);wbox(.3,.3,.3,A_.cry,x,h+.4,z,1)}obs.push({x,z,r:.75})}
   if(!FLAT){wbox(2.2,.4,2.2,pick(A_.rock),0,.2,0);wbox(3,.2,3,0x575360,0,.05,0);obs.push({x:0,z:0,r:1.2})}
   // Rand aus Felsen, dahinter ferne Berge
@@ -447,7 +459,7 @@ function buildWorld(ai,L){L=L||{};AX=L.ax||56;AZ=L.az||56;FLAT=L.flat?1:0;const 
   const wm=new T.Mesh(mergeBoxes(WB,true),WMAT);wm.castShadow=wm.receiveShadow=true;W.add(wm);
   if(WG.length)W.add(new T.Mesh(mergeBoxes(WG,false),WGMAT));
   // Gras
-  const gr=LOOK.GR[ai]||LOOK.GR[0],gcol=gc.slice(0,2).map(c=>c.clone().multiplyScalar(1.5)),fl=gr[2],D=new T.Object3D();let gi=0;
+  const gr=LOOK.GR[LA(ai)]||LOOK.GR[0],gcol=gc.slice(0,2).map(c=>c.clone().multiplyScalar(1.5)),fl=gr[2],D=new T.Object3D();let gi=0;
   while(gi<GRASSN){const x=rand(-AX,AX),z=rand(-AZ,AZ),onP=zl&&!FLAT&&Math.abs(x-pathX(z))<1.1&&R()<.85;if(onP)continue;const y0=ht(x,z),f=R()<gr[1],col=pick(gcol),big=Math.sin(x*.4+HSEED)*Math.cos(z*.35)>.25?1.45:1;
     if(f){D.position.set(x,y0+.24,z);D.rotation.set(Math.PI,R()*3,0);D.scale.set(.13,.16,.13);D.updateMatrix();grass.setMatrixAt(gi,D.matrix);grass.setColorAt(gi++,TC.setHex(pick(fl)));continue}
     for(let k=0;k<3&&gi<GRASSN;k++){const h=rand(.18,.42)*gr[0]*big;D.position.set(x+rand(-.16,.16),y0+h/2-.02,z+rand(-.16,.16));D.rotation.set(rand(-.3,.3),R()*3,rand(-.3,.3));D.scale.set(.05,h,.05);D.updateMatrix();
@@ -559,7 +571,7 @@ const XPK=t=>{const i=Math.min(8,Math.floor(t)),f=Math.min(1,t-i);return XPT[i]+
 const xpPen=()=>run.atlas?1:clamp(1-.25*(C.lvl-LEXP[A]-1),.15,1);
 let towers=[],enemies=[],bolts=[],eproj=[],drops=[],shrines=[],parts=[],fx=[],blades=[],later=[],orbs=[],rains=[],fields=[],lure=null;
 let RT={auto:[],act:[]};const DASH={t:0},FL={t:0};
-const DM=()=>(segOn('wut')?1.25:1)*P.dmg*(1+P.G.dmg/100)*(P.reapK||1)*(P.T.wut?1+1.2*(1-clamp(P.hp/MX(),0,1)):1)*(P.T.gold?1+Math.min(.6,.03*Math.floor(C.gold/100)):1)*(P.T.panzer?1+Math.min(1,ARM()*.004):1)*(P.wutT>0?1+P.X.tN:1)*(P.mkN?1+.03*P.mkN:1)*(P.U.gray?P.hp>MX()*.8?1+.5*P.U.gray:.85:1),MX=()=>Math.round((P.max+P.G.life)*P.lifeMul),LV=()=>1+.1*(C.lvl-1),ARM=()=>P.G.arm+P.arm,
+const DM=()=>(segOn('wut')?1.25:1)*P.dmg*(1+P.G.dmg/100)*(P.reapK||1)*ascDM()*(P.T.wut?1+1.2*(1-clamp(P.hp/MX(),0,1)):1)*(P.T.gold?1+Math.min(.6,.03*Math.floor(C.gold/100)):1)*(P.T.panzer?1+Math.min(1,ARM()*.004):1)*(P.wutT>0?1+P.X.tN:1)*(P.mkN?1+.03*P.mkN:1)*(P.U.gray?P.hp>MX()*.8?1+.5*P.U.gray:.85:1),MX=()=>Math.round((P.max+P.G.life)*P.lifeMul),LV=()=>1+.1*(C.lvl-1),ARM=()=>P.G.arm+P.arm,
   /* Rüstung wirkt gegen die Gegner des Akts, in dem man gerade steht. Im Lager zählt der Akt, in dem es weitergeht. Inventar, Händler und Feld rechnen alle hiermit. */
   inCamp=()=>state==='char'||state==='menu'||!run,armT=()=>inCamp()?C.maxArea+Math.min(C.zone||0,ZONES_PER_ACT)/(ZONES_PER_ACT+1):TIER(),armWhere=()=>inCamp()?'Akt '+(C.maxArea+1):run.atlas?'Atlas':'Akt '+(A+1),
   ARMK=()=>110*(1+armT()*.55),armRed=()=>Math.min(.62,ARM()/(ARM()+ARMK())),
@@ -656,14 +668,14 @@ function buildP(){
   for(const b of blades)scene.remove(b);blades=[];
   P={x:0,z:5,y:0,gy:0,vy:0,yaw:0,pitch:0,hp:0,max:100,lifeMul:1,arm:0,taken:1,spd:6.5,dmg:1,as:1,proj:0,pierce:0,cdr:1,regen:.5,onKill:0,magnet:3.5,area:1,chain:0,crit:.05,mleech:0,healK:1,
      inc:{all:0,fire:0,chain:0,area:0,proj:0,melee:0,cold:0,dot:0,bolt:0},X:Object.fromEntries(Object.keys(XF).map(k=>[k,0])),blT:0,
-     flask:3,flaskMax:3,flaskKills:0,inv:0,dashT:0,dx:0,dz:0,bob:0,frostT:4,whirlT:0,whirlTick:0,auraOn:false,auraTick:0,G:G0(),K:C.asc};
+     flask:3,flaskMax:3,flaskKills:0,inv:0,dashT:0,dx:0,dz:0,bob:0,frostT:4,whirlT:0,whirlTick:0,auraOn:false,auraTick:0,G:G0(),K:C.asc,Q:{}};/* Q: Zähler und Wartezeiten der Aufstiegswege */
   P.T={};for(const t of bigs())P.T[t.id]=1;talFx(applyFx);stoneFx();
   if(CLS[C.cls]&&CLS[C.cls].fx)applyFx(CLS[C.cls].fx);
-  for(const c of ASCT)for(const [id,,,fx] of c.nodes)if(C.asc[id]&&fx)applyFx(fx);
+  for(const w of ASCT)for(const n of w.t.flat())if(C.asc[n.id]&&n.fx)applyFx(n.fx);
   /* P.U[id]: Stärke des legendären Effekts, 2 beim Talent „Ein Ring“ */
   P.U={};for(const s in C.gear){const g=C.gear[s];if(g&&g.uid&&UNIQ[g.uid]){const n=P.U[g.uid]=ringK(s)>1?2:1;for(let i=0;i<n;i++)if(UNIQ[g.uid].fx)applyFx(UNIQ[g.uid].fx)}}
   if(P.U.huffman){P.pack=P.proj;P.proj=0}
-  if(P.T.glas)P.lifeMul*=.5;if(C.asc.blade){addBlade();addBlade()}for(let i=0;i<P.X.klinge;i++)addBlade();
+  if(P.T.glas)P.lifeMul*=.5;if(C.asc.blade){addBlade();addBlade()}for(let i=0;i<P.X.klinge+(P.K.blade6?1:0);i++)addBlade();
   P.as=Math.max(.3,P.as);P.cdr=CDR();
   calcG();P.hp=MX();P.flask=P.flaskMax;applyGems();
 }
@@ -707,7 +719,7 @@ const merke=q=>q.m?'\n\nMerke: '+q.m:'';
 function startArea(ai,short,node,zi){
   try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}
   buildP();const old=run;campMsg='';run={start:ai,cid:C.id,kills:0,asked:0,correct:0,gold:0,map:C.mapLvl[ai]||0,wrong:[],seenQ:new Set(),short:!!short&&!node,seq:short&&!node?(XMAS?[0,1,ZONES_PER_ACT]:[0,CODE_ZONE,ZONES_PER_ACT]):null,atlasK:1,lootK:1};
-  /* Kills, Fragen und Gold zählen für den ganzen Akt und überstehen Tod und Lagerbesuch. Schon gestellte Fragen bleiben gemerkt, damit sie sich nicht häufen. */
+  /* Kills, Fragen und Gold zählen für den ganzen Akt und überstehen Niederlage und Lagerbesuch. Schon gestellte Fragen bleiben gemerkt, damit sie sich nicht häufen. */
   if(!node&&!short&&C.actS&&C.actS.a===ai)for(const k of STATK)run[k]=C.actS[k]||0;
   if(old&&old.cid===C.id&&!old.atlas&&!node){run.seenQ=old.seenQ;run.wrong=old.wrong.slice(-6)}
   if(node){run.atlas=node;run.ev=ATEV[node.ev]||{};run.mods=node.mods.concat(node.extra||[]);run.atlasK=1+.35*node.r;run.lootK=1+.15*node.r+run.mods.reduce((a,m)=>a+AMOD[m].l,0);run.map=0}C.mapLvl[ai]=0;save();DASH.t=0;FL.t=0;
@@ -724,7 +736,7 @@ function intro(k){if(C.seen[k]||XMAS&&k!=='start')return;C.seen[k]=1;save();cons
   openPick(t,d,open?[{n:'Jetzt ansehen',r:2,f:()=>{closePick();open()}},{n:'Später',f:closePick}]:[{n:'Los geht’s',r:2,f:closePick}])}
 function enterArea(ai,zi=0){if(buddy){rmMate(buddy);buddy=null}mins.forEach(rmMate);mins=[];
   if(run.start!==ai)run.map=0;clearArea();A=ai;Z=zi;if(keepP()){if(run.statA!==undefined&&run.statA!==ai)for(const k of STATK)run[k]=0;run.statA=ai}bossHint=null;const ar=isArena(),dm=run.atlas?[28,50]:ar?[26,26]:ZDIM[Z%ZDIM.length];
-  buildWorld(ai,{ax:dm[0],az:dm[1],flat:ar,seed:Z+1+(run.atlas?run.atlas.r*3+7:0)});P.x=0;P.z=AZ-5;P.gy=ht(P.x,P.z);P.yaw=0;P.pitch=0;P.lastStand=0;P.reapK=1;P.hp=MX();P.flask=P.flaskMax;tA=0;phase='zone';
+  buildWorld(ai,{ax:dm[0],az:dm[1],flat:ar,seed:Z+1+(run.atlas?run.atlas.r*3+7:0)});P.x=0;P.z=AZ-5;P.gy=ht(P.x,P.z);P.yaw=0;P.pitch=0;P.lastStand=0;P.reapK=1;P.Q={};P.hp=MX();P.flask=P.flaskMax;tA=0;phase='zone';
   if(keepP()){if(ai>C.maxArea){C.maxArea=ai;C.zone=0}if(ai===C.maxArea&&Z>C.zone)C.zone=Z}save();
   populate();petSpawn();syncMins();
   {let t=1.2;for(const k of ['start','gems','tree','craft','labor'])if(!C.seen[k]&&(k==='start'||!XMAS&&unl(k)&&(k!=='tree'||C.lvl>1))){later.push({t,f:()=>{if(state==='play')intro(k);else C.seen[k]=0}});t+=.3}}
@@ -774,7 +786,7 @@ const TYPES={
   brute:{hp:150,spd:1.8,dmg:20,xp:6,s:1.75,skin:0x7a5a7e,body:0x4a3a2e,leg:0x3a2e26,eye:0xff8a2a,arms:-.3}
 };
 /* Modelle je Art, Akt, Variante und Augenfarbe. Alle gleichen Gegner teilen sich eines, jeder besteht nur aus fünf Teilen (Körper, Arme, Beine). */
-function mobGeo(type,v,ec,elite,boss){const xm=XMAS&&boss==='act',k=[type,v,ec,elite,boss||'',xm].join();if(MOBG[k])return MOBG[k];const D=TYPES[type],m=LOOK.mob(type,A,v,{D,eye:ec,elite,boss,xmas:xm}),cs=Math.cos(D.arms),sn=Math.sin(D.arms),mg=l=>mergeBoxes(l,true,true,elite===2?0xc87a10:elite===1?0x2a5ae0:0x08060c);
+function mobGeo(type,v,ec,elite,boss){const xm=XMAS&&boss==='act',k=[type,v,ec,elite,boss||'',xm].join();if(MOBG[k])return MOBG[k];const D=TYPES[type],m=LOOK.mob(type,LA(A),v,{D,eye:ec,elite,boss,xmas:xm}),cs=Math.cos(D.arms),sn=Math.sin(D.arms),mg=l=>mergeBoxes(l,true,true,elite===2?0xc87a10:elite===1?0x2a5ae0:0x08060c);
   /* Fernansicht: dasselbe Aussehen in einem Stück, ohne die kleinsten Teile */
   const big=q=>q[7]&&q[7].g||Math.max(q[0],q[1],q[2])>.28&&q[0]*q[1]*q[2]>.006,at=(l,x,y,rot)=>l.filter(big).map(q=>[q[0],q[1],q[2],q[3],q[4]+x,y+(rot?q[5]*cs-q[6]*sn:q[5]),rot?q[5]*sn+q[6]*cs:q[6],rot?{...q[7],rx:(q[7]&&q[7].rx||0)+D.arms}:q[7]]);
   const o={B:mg(m.B),L:m.L.map(mg),A:m.A.map(mg),s:m.s,lo:mg([...m.B.filter(big),...at(m.L[0],-.2,.8),...at(m.L[1],.2,.8),...at(m.A[0],-m.s,1.6,1),...at(m.A[1],m.s,1.6,1)])};o.all=[o.B,...o.L,...o.A,o.lo];return MOBG[k]=o}
@@ -829,7 +841,7 @@ function tele(shape,x,z,a,b,delay,dmg,rot){const grp=new T.Group(),E=.3,geo=shap
 function inTele(h){const dx=P.x-h.x,dz=P.z-h.z,d=Math.hypot(dx,dz);if(h.shape==='c')return d<h.a+.3;if(h.shape==='o')return d<h.a+.3&&d>h.b+.2;
   if(h.shape==='k')return d<h.a+.3&&(d<.6||(dx*Math.sin(h.rot)+dz*Math.cos(h.rot))/d>Math.cos(h.b+.05));
   const c=Math.cos(h.rot),s=Math.sin(h.rot),lx=dx*c-dz*s,lz=dx*s+dz*c;return Math.abs(lx)<h.a/2+.3&&Math.abs(lz)<h.b/2+.3}
-function hurtDot(d){if(state!=='play')return;d*=(segOn('schutz')?.75:1)*petDef()*(1-armRed())*P.taken*easyK();P.hp-=d;if(P.hp<=0){if(P.T.phoenix||P.K.iron3){P.hp=0;P.inv=0;P.blT=1;return hurt(0)}end(false)}}
+function hurtDot(d){if(state!=='play')return;d*=(segOn('schutz')?.75:1)*petDef()*(1-armRed())*P.taken*easyK();P.hp-=d;if(P.hp<=0){if(P.T.phoenix||P.K.iron3||P.K.iron7){P.hp=0;P.inv=0;P.blT=1;return hurt(0)}end(false)}}
 const easyK=()=>C.easy?Math.max(.4,.7-.02*C.deaths):1;
 /* Leben der Wächter als Vielfaches eines Brockens */
 const MINIHP=()=>A===0&&!run.atlas?3:4.5+.6*A,BOSSHP=()=>run.atlas?34+5*A:A===0?24:A===1?30:34+5*A;
@@ -855,7 +867,7 @@ const BHINT={stampf:'raus aus den Kreisen laufen',spalt:'seitlich aus dem Streif
 const AIMED=['stampf','spalt','regen','ansturm','kegel'];
 const BATKN={stampf:'Stampfer',spalt:'Spaltschlag',nova:'Druckkreis',ring:'Ringwelle',kreuz:'Kreuzfeuer',wellen:'Wellen',kegel:'Fächer',regen:'Meteorregen',ruf:'Verstärkung',ansturm:'Ansturm'};
 /* Angriffe je Akt-Boss: Phase 1, dazu ab 66 % Leben, dazu ab 33 % Leben */
-const BOSSKIT=[[['stampf','spalt'],['nova','ring','kegel'],['regen','ruf']],
+const BOSSKIT=byPlan([[['stampf','spalt'],['nova','ring','kegel'],['regen','ruf']],
   [['wellen','spalt','stampf'],['kreuz','ruf','kegel'],['regen','ansturm']],
   [['kegel','stampf','ruf'],['ring','nova','spalt'],['regen','kreuz']],
   [['spalt','kreuz','stampf'],['ruf','kegel','wellen'],['ansturm','regen']],
@@ -863,7 +875,7 @@ const BOSSKIT=[[['stampf','spalt'],['nova','ring','kegel'],['regen','ruf']],
   [['spalt','ansturm','kegel'],['wellen','ruf','stampf'],['kreuz','regen']],
   [['kegel','regen','spalt'],['ruf','ring','nova'],['kreuz','wellen','ansturm']],
   [['kreuz','stampf','ring'],['nova','kegel','ruf'],['wellen','ansturm','regen']],
-  [['wellen','kegel','spalt'],['ansturm','kreuz','ruf'],['ring','nova','regen','stampf']]];
+  [['wellen','kegel','spalt'],['ansturm','kreuz','ruf'],['ring','nova','regen','stampf']]]);
 const MINIKIT=['kegel','nova','ring','wellen','kegel'];
 const bossKit=e=>e.boss==='mini'?['stampf','spalt'].concat(A>0||Z>=2||run.atlas?[MINIKIT[Z%MINIKIT.length]]:[]):BOSSKIT[A].slice(0,e.ph+1).flat();
 function bossAct(e,force){/* s streckt die Vorwarnzeiten: die ersten beiden Akte sind gemächlicher */const s=run.atlas?1:A===0?1.35:A===1?1.15:1,kit=bossKit(e);let c=kit.filter(k=>k!==e.lastK);if(!c.length)c=kit;
@@ -880,7 +892,7 @@ const REL={'erbt von':[['Auto','Fahrzeug'],['Hund','Tier'],['Lehrkraft','Person'
   'ist Oberklasse von':(a,b)=>`${b} ist der speziellere Begriff und erbt von ${a}.`,'ist Objekt von':(a,b)=>`${a} ist ein einzelnes Exemplar, die Klasse ${b} ist der Bauplan.`};
 const SQLQ=[['WHERE','nur Personen aus Klasse 11 anzeigen','WHERE wählt Zeilen aus.'],['WHERE','nur Noten besser als 3 anzeigen','WHERE wählt Zeilen aus.'],['ORDER BY','Namen alphabetisch sortieren','ORDER BY sortiert das Ergebnis.'],['ORDER BY','die neuesten Einträge zuerst zeigen','ORDER BY … DESC sortiert absteigend.'],
   ['GROUP BY','die Anzahl je Klasse zählen','GROUP BY fasst Zeilen zu Gruppen zusammen.'],['GROUP BY','den Durchschnitt je Fach berechnen','GROUP BY fasst Zeilen zu Gruppen zusammen.'],['JOIN','zwei Tabellen über den Fremdschlüssel verbinden','JOIN … ON verbindet Tabellen.'],['JOIN','Schüler mit ihren Kursen aus einer zweiten Tabelle zeigen','JOIN … ON verbindet Tabellen.']];
-const BTASK=[
+const BTASK=byPlan([
   ()=>{const a=rint(0,1),b=rint(0,1),c=rint(0,1),n=a+b+c,f=(u,v)=>'S = '+u+', Ü = '+v;return {q:`Volladdierer: A = ${a}, B = ${b}, Übertrag-Eingang = ${c}. Was kommt heraus? (S Summe, Ü Übertrag)`,o:[f(0,0),f(1,0),f(0,1),f(1,1)],r:f(n%2,n>>1),w:`${a} + ${b} + ${c} = ${n}, binär ${n>>1}${n%2}: Übertrag ${n>>1}, Summe ${n%2}.`}},
   ()=>{const k=rint(5,12),v=rint(0,3);if(v===0)return {q:`i = 1\nwhile i < ${k}:\n    print(i)\n    ???\nWelche Zeile verhindert die Endlosschleife?`,o:['i = i + 1','i = i - 1','i = 1','print(i)'],r:'i = i + 1',w:`i < ${k} wird nur dann falsch, wenn i wächst.`};
     if(v===1)return {q:`n = ${k}\nwhile n > 0:\n    print(n)\n    ???\nWelche Zeile verhindert die Endlosschleife?`,o:['n = n - 1','n = n + 1','n = '+k,'print(n)'],r:'n = n - 1',w:'n > 0 wird nur dann falsch, wenn n kleiner wird.'};
@@ -897,7 +909,7 @@ const BTASK=[
   ()=>{if(R()<.5){const [a,b,r,w]=pick([[99,61,'Overfitting','Im Training fast perfekt, bei neuen Daten schwach: Das Modell hat auswendig gelernt.'],[97,58,'Overfitting','Der große Abstand zwischen Training und Test verrät das Auswendiglernen.'],[56,54,'Underfitting','Schon im Training schwach: Das Modell ist zu einfach.'],[93,91,'gutes Modell','Beide Werte sind hoch und liegen nah beieinander.']]);
       return {q:`Ein Modell erkennt im Training ${a} % richtig, bei neuen Testdaten ${b} %. Was liegt vor?`,o:['Overfitting','Underfitting','gutes Modell'],r,w}}
     const x1=rint(0,2),x2=rint(1,2),w1=rint(1,4),w2=rint(-2,2)||3,n=x1*w1+x2*w2,O=new Set([n,x1*w1-x2*w2,x1+x2+w1+w2]);let k=1;while(O.size<4)O.add(n+k++);
-    return {q:`Neuron: Eingaben ${x1} und ${x2}, Gewichte ${w1} und ${w2}. Wie groß ist die gewichtete Summe?`,o:[...O].map(String),r:String(n),w:`${x1} · ${w1} + ${x2} · ${w2<0?'('+w2+')':w2} = ${n}`}}];
+    return {q:`Neuron: Eingaben ${x1} und ${x2}, Gewichte ${w1} und ${w2}. Wie groß ist die gewichtete Summe?`,o:[...O].map(String),r:String(n),w:`${x1} · ${w1} + ${x2} · ${w2<0?'('+w2+')':w2} = ${n}`}}]);
 const PLR=2.4,PZN=2;let shd=null;
 function pzStart(e){shd={e,n:0,plates:[],why:'',wait:0,last:''};e.immT=1e9;e.castT=4;pzTask();
   if(!C.seen.plate){C.seen.plate=1;openPick(e.bn+' schützt sich','Der Boss ist jetzt unverwundbar. Oben am Bildschirm steht eine Aufgabe, und am Boden leuchten blaue Platten mit Antworten.\n\nStell dich auf die richtige Platte. '+PZN+' richtige Antworten zerbrechen den Schild. Dann ist der Boss kurz betäubt und nimmt 50 % mehr Schaden. Eine falsche Platte kostet 10 % Leben, danach kommt eine neue Aufgabe.',[{n:'Verstanden',r:2,f:closePick}])}}
@@ -924,13 +936,13 @@ function poolType(s=0){const d=TIER()*40+(run.atlas?40:Z*8)+s*6,p=['zombie','zom
 const SLOTS={weapon:['Waffe',[['dmg',8,14]]],off:['Nebenhand',[]],helm:['Helm',[['arm',6,12],['life',5,15]]],chest:['Brustpanzer',[['arm',14,26]]],legs:['Hose',[['arm',8,16],['life',5,12]]],gloves:['Handschuhe',[['arm',3,7],['as',2,4]]],boots:['Stiefel',[['arm',4,9],['spd',3,6]]],amulet:['Amulett',[['regen',.8,1.6]]],ring:['Ring',[['dmg',4,8]]]};
 /* Zusatzwerte: [Name, von, bis, Einheit, fest]. fest = wächst nicht mit dem Akt (Prozentwerte, die sonst zu stark würden) */
 const AFF={arm:['Rüstung',6,16,''],life:['Leben',10,25,''],dmg:['Schaden',5,12,' %'],spd:['Tempo',4,8,' %',1],regen:['Regeneration',.5,1.5,'/s'],crit:['Krit-Chance',2,5,' %',1],
-  as:['Angriffstempo',3,7,' %',1],cdr:['schnellere Abklingzeit',3,7,' %',1],critd:['Krit-Schaden',8,18,' %',1],aoe:['Wirkungsbereich',4,9,' %',1],lpk:['Leben pro Kill',1,2.5,''],
-  dfire:['Feuerschaden',6,13,' %'],dcold:['Kälteschaden',6,13,' %'],dchain:['Blitz- und Kettenschaden',6,13,' %'],dmelee:['Nahkampfschaden',6,13,' %'],dproj:['Geschossschaden',6,13,' %'],darea:['Flächenschaden',6,13,' %']};
-const AFFW={arm:1,life:1,dmg:3,spd:3,regen:10,crit:4,as:4,cdr:4,critd:1.2,aoe:2.5,lpk:6,dfire:1.6,dcold:1.6,dchain:1.6,dmelee:1.6,dproj:1.6,darea:1.6};
+  as:['Angriffstempo',3,7,' %',1],cdr:['schnellere Abklingzeit',3,7,' %',1],critd:['Krit-Schaden',8,18,' %',1],aoe:['Wirkungsbereich',4,9,' %',1],lpk:['Leben pro Sieg',1,2.5,''],
+  dfire:['Feuerschaden',6,13,' %'],dcold:['Kälteschaden',6,13,' %'],dchain:['Blitz- und Kettenschaden',6,13,' %'],dmelee:['Nahkampfschaden',6,13,' %'],dproj:['Geschossschaden',6,13,' %'],darea:['Flächenschaden',6,13,' %'],ddot:['Schaden über Zeit',6,13,' %'],dur:['Wirkdauer',8,15,' %',1]};
+const AFFW={arm:1,life:1,dmg:3,spd:3,regen:10,crit:4,as:4,cdr:4,critd:1.2,aoe:2.5,lpk:6,dfire:1.6,dcold:1.6,dchain:1.6,dmelee:1.6,dproj:1.6,darea:1.6,ddot:1.6,dur:1};
 const INAMES={helm:['Eisenhaube','Aschenhelm','Rabenmaske'],chest:['Kettenhemd','Schuppenpanzer','Lederwams'],boots:['Wanderstiefel','Schattentreter','Glutsohlen'],legs:['Reiterhose','Kettenhose','Lederhose'],gloves:['Lederhandschuhe','Panzerfäustlinge','Fingerlinge']};
 /* Ringe und Amulette haben verschiedene Grundwerte */
-const RINGB=[['Kupferring','dmg',4,8],['Mondring','life',8,16],['Funkenreif','crit',2,4],['Taktring','as',3,5],['Uhrwerkring','cdr',3,5],['Glutring','dfire',6,10],['Frostring','dcold',6,10],['Sturmring','dchain',6,10],['Schlagring','dmelee',6,10],['Zielring','dproj',6,10]],
-  AMUB=[['Bernsteinamulett','regen',.8,1.6],['Blutsteinamulett','lpk',1.5,3],['Falkenauge','critd',12,20],['Uhrenanhänger','cdr',3,5],['Sternenamulett','aoe',5,9],['Kompassanhänger','spd',3,6]];
+const RINGB=[['Kupferring','dmg',4,8],['Mondring','life',8,16],['Funkenreif','crit',2,4],['Taktring','as',3,5],['Uhrwerkring','cdr',3,5],['Glutring','dfire',6,10],['Frostring','dcold',6,10],['Sturmring','dchain',6,10],['Virenring','ddot',6,10],['Schlagring','dmelee',6,10],['Zielring','dproj',6,10]],
+  AMUB=[['Bernsteinamulett','regen',.8,1.6],['Herzsteinamulett','lpk',1.5,3],['Falkenauge','critd',12,20],['Uhrenanhänger','cdr',3,5],['Sternenamulett','aoe',5,9],['Kompassanhänger','spd',3,6],['Sanduhranhänger','dur',9,15]];
 /* Beinamen seltener Gegenstände stehen hinter dem Namen: „Kurzbogen der Chiffre“ */
 const PRE=['des Bitfürsten','der Schleife','des Compilers','des Routers','der Chiffre','des Schlüssels'];
 const fixName=it=>{if(it&&!it.uid&&typeof it.name==='string'){const m=/^(Des|Der) (.+?): (.+)$/.exec(it.name);if(m){it.name=m[3]+' d'+m[1].slice(1)+' '+m[2];it.pre=1}}};
@@ -948,7 +960,7 @@ const UNIQ={
   liskov:{n:'Liskovs Ersetzungsharnisch',slot:'chest',lb:3,base:{arm:36},fx:{lifeMul:.12},u:1,e:'+12 % mehr Leben. Heiltränke heilen 15 % mehr.',lore:'Barbara Liskov formulierte 1987 das Ersetzungsprinzip: Ein Objekt einer Unterklasse muss sich überall wie eines der Oberklasse verwenden lassen.'},
   chomsky:{n:'Chomskys Grammatikkrone',slot:'helm',lb:4,base:{arm:10,life:10},fx:{area:.25},e:'+25 % Wirkungsbereich',lore:'Noam Chomsky ordnete 1956 formale Grammatiken in eine Hierarchie, die heute seinen Namen trägt.'},
   bernerslee:{n:'Berners-Lees Netzgewand',slot:'chest',lb:5,base:{arm:22,life:15},fx:{chain:2},e:'Ketten springen 2-mal weiter',lore:'Tim Berners-Lee erfand 1989 am CERN das World Wide Web mit HTML, HTTP und URLs.'},
-  diffie:{n:'Diffie-Hellmans Schlüsselreif',slot:'ring',lb:6,base:{dmg:6,life:10},u:1,e:'Jeder Kill heilt 2 % deines Lebens',lore:'Whitfield Diffie und Martin Hellman zeigten 1976, wie zwei Fremde über eine abgehörte Leitung einen gemeinsamen Schlüssel vereinbaren.'},
+  diffie:{n:'Diffie-Hellmans Schlüsselreif',slot:'ring',lb:6,base:{dmg:6,life:10},u:1,e:'Jeder besiegte Gegner heilt dich um 2 % deines Lebens',lore:'Whitfield Diffie und Martin Hellman zeigten 1976, wie zwei Fremde über eine abgehörte Leitung einen gemeinsamen Schlüssel vereinbaren.'},
   codd:{n:'Codds Relationsstiefel',slot:'boots',lb:7,base:{arm:8,spd:5},u:1,e:'Gegner lassen 40 % mehr Gold und Beute fallen',lore:'Edgar F. Codd beschrieb 1970 das relationale Datenbankmodell: Daten in Tabellen, verknüpft über Schlüssel.'},
   weizenbaum:{n:'Weizenbaums Spiegel',slot:'ring',lb:8,base:{dmg:8,regen:1},u:1,e:'3 % des Schadens heilen dich',lore:'Joseph Weizenbaum schrieb 1966 das Chatprogramm ELIZA und warnte danach davor, Computern menschliches Urteilen zu überlassen.'},
   neumann:{n:'Von Neumanns Speicherhelm',slot:'helm',lb:0,base:{arm:14,life:15},fx:{cdr:.12},e:'−12 % Abklingzeit',lore:'John von Neumann beschrieb 1945 einen Rechner, der Programm und Daten im selben Speicher ablegt. So sind die meisten Computer bis heute gebaut.'},
@@ -963,7 +975,7 @@ const UNIQ={
   /* Hose, Handschuhe, Amulett. x = Nachteil: Solche Teile legt das Spiel nie von selbst an. */
   babbage:{n:'Babbages Zahnradhose',slot:'legs',lb:0,base:{arm:14,life:12},u:1,e:'Schwungrad: Solange du läufst, greifst du immer schneller an, nach 3 Sekunden um 60 %.',x:'Stehst du still, greifst du 25 % langsamer an.',lore:'Charles Babbage entwarf ab 1834 die Analytical Engine, eine programmierbare Rechenmaschine aus Zahnrädern. Fertig gebaut wurde sie nie.'},
   wirth:{n:'Wirths Schwerlasthose',slot:'legs',lb:1,base:{arm:30,life:30},fx:{lifeMul:.35,taken:-.1,spd:-.15},e:'+35 % mehr Leben, 10 % weniger erlittener Schaden',x:'Du läufst 15 % langsamer.',lore:'Niklaus Wirth veröffentlichte 1970 die Sprache Pascal. Er spottete, Software werde schneller langsam, als Hardware schnell wird.'},
-  cerf:{n:'Cerf-Kahns Pakethose',slot:'legs',lb:5,base:{arm:18,life:20},u:1,e:'Schaden kommt in Paketen: Er verteilt sich über 5 Sekunden, und jeder Kill löscht ein Fünftel vom Rest.',x:'Dein Leben füllt sich nicht mehr von selbst auf.',lore:'Vint Cerf und Bob Kahn beschrieben 1974 TCP: Daten reisen in Paketen, und was verloren geht, wird noch einmal geschickt.'},
+  cerf:{n:'Cerf-Kahns Pakethose',slot:'legs',lb:5,base:{arm:18,life:20},u:1,e:'Schaden kommt in Paketen: Er verteilt sich über 5 Sekunden, und jeder besiegte Gegner löscht ein Fünftel vom Rest.',x:'Dein Leben füllt sich nicht mehr von selbst auf.',lore:'Vint Cerf und Bob Kahn beschrieben 1974 TCP: Daten reisen in Paketen, und was verloren geht, wird noch einmal geschickt.'},
   hollerith:{n:'Holleriths Lochkartenhose',slot:'legs',lb:7,base:{arm:16,life:14},u:1,e:'Zählwerk: Jeder 12. besiegte Gegner löst eine große Explosion um dich aus.',lore:'Herman Hollerith wertete die US-Volkszählung von 1890 mit Lochkarten aus. Aus seiner Firma ging später IBM hervor.'},
   bartik:{n:'Bartiks Steckhandschuhe',slot:'gloves',lb:0,base:{arm:6,as:4},u:1,e:'Jeder 8. Treffer schickt einen Kettenblitz los, der auf bis zu 5 Gegner überspringt.',lore:'Jean Bartik und fünf weitere Frauen programmierten 1945 den ENIAC, indem sie Kabel umsteckten und Schalter stellten.'},
   karazuba:{n:'Karazubas Rechenhandschuhe',slot:'gloves',lb:1,base:{arm:6,crit:5},u:1,e:'Kritische Treffer machen doppelt so viel Schaden wie sonst.',x:'Treffer ohne Krit machen 30 % weniger Schaden.',lore:'Anatoli Karazuba fand 1960 einen Weg, große Zahlen mit weniger Rechenschritten malzunehmen: Er zerlegt sie in Hälften.'},
@@ -974,16 +986,20 @@ const UNIQ={
   rabin:{n:'Rabins Würfelamulett',slot:'amulet',lb:4,base:{crit:4},u:1,e:'Jeder Treffer würfelt seinen Schaden: irgendwo zwischen 40 % und 260 %.',x:'Verlassen kannst du dich auf keinen Treffer.',lore:'Michael Rabin machte 1980 den Zufall zum Werkzeug: Sein Primzahltest irrt sich fast nie und ist dafür sehr schnell.'},
   goedel:{n:'Gödels Unvollständigkeit',slot:'amulet',lb:4,base:{dmg:10},fx:{more:.6,lifeMul:-.35},e:'+60 % Schaden für alles',x:'Dein Leben bleibt unvollständig: 35 % weniger Leben.',lore:'Kurt Gödel bewies 1931: In jedem widerspruchsfreien System, das rechnen kann, gibt es wahre Sätze, die sich darin nicht beweisen lassen.'},
   perlman:{n:'Perlmans Spannbaum',slot:'amulet',lb:5,base:{aoe:6,regen:1},u:1,e:'Jeder Treffer gibt 30 % seines Schadens an den nächsten Gegner daneben weiter.',lore:'Radia Perlman entwickelte 1985 das Spanning Tree Protocol. Es verhindert, dass Daten in einem Netz endlos im Kreis laufen.'},
-  merkle:{n:'Merkles Hashkette',slot:'amulet',lb:6,base:{dmg:6,lpk:2},u:1,e:'Kette: Jeder Kill macht dich 3 % stärker, bis zu 90 %.',x:'Wirst du getroffen, reißt die Kette, und du fängst wieder bei null an.',lore:'Ralph Merkle beschrieb 1979 Bäume aus Hashwerten. Ändert sich irgendwo ein Zeichen, passt der oberste Hash nicht mehr. Blockchains nutzen das.'},
+  merkle:{n:'Merkles Hashkette',slot:'amulet',lb:6,base:{dmg:6,lpk:2},u:1,e:'Kette: Jeder besiegte Gegner macht dich 3 % stärker, bis zu 90 %.',x:'Wirst du getroffen, reißt die Kette, und du fängst wieder bei null an.',lore:'Ralph Merkle beschrieb 1979 Bäume aus Hashwerten. Ändert sich irgendwo ein Zeichen, passt der oberste Hash nicht mehr. Blockchains nutzen das.'},
   gray:{n:'Grays Transaktionsring',slot:'ring',lb:7,base:{dmg:7,life:10},u:1,e:'Alles oder nichts: Mit mehr als 80 % Leben machst du 50 % mehr Schaden.',x:'Mit weniger Leben machst du 15 % weniger Schaden.',lore:'Jim Gray arbeitete in den 1970ern die Idee der Transaktion aus: Entweder gelingen alle Schritte, oder es bleibt alles, wie es war.'},
   lamport:{n:'Lamports Uhrenring',slot:'ring',lb:8,base:{cdr:5,dmg:6},u:1,e:'Alle 10 Sekunden läuft die Zeit für alle Gegner in deiner Nähe 4 Sekunden lang langsamer.',lore:'Leslie Lamport zeigte 1978, wie sich Ereignisse auf verteilten Rechnern ordnen lassen, obwohl keine zwei Uhren gleich gehen.'},
+  /* Unikate zu den Zaubern mit Viren, Ködern und Wellen */
+  cohen:{n:'Cohens Laborhandschuhe',slot:'gloves',lb:6,base:{arm:6,ddot:12},u:1,e:'Jeder fünfte Treffer infiziert den Gegner. Besiegst du ihn, springt der Virus auf zwei weitere über.',lore:'Fred Cohen führte 1983 ein Programm vor, das sich selbst in andere Programme kopiert. Sein Betreuer Leonard Adleman nannte es Virus.'},
+  stoll:{n:'Stolls Köderhelm',slot:'helm',lb:6,base:{arm:13,life:14},u:1,e:'Beim Ausweichen lässt du ein Spiegelbild zurück, das Gegner ablenkt (alle 8 Sekunden).',lore:'Clifford Stoll lockte 1987 einen Hacker mit erfundenen Akten an, bis man seine Leitung zurückverfolgen konnte.'},
+  muuss:{n:'Muuss’ Echolot',slot:'amulet',lb:5,base:{aoe:6,cdr:3},u:1,e:'Jede aktive Fähigkeit sendet zusätzlich eine Ping-Welle um dich aus.',lore:'Mike Muuss schrieb 1983 an einem Abend das Programm ping. Er benannte es nach dem Geräusch eines Sonars.'},
   /* Unikate mit eigener Mechanik. wt = Waffen- oder Nebenhandart */
   hamming:{n:'Hammings Prüfschild',slot:'off',wt:'schild',lb:0,base:{arm:20,life:25},u:1,e:'Dornen-Aura: Gegner in deiner Nähe erleiden pro Sekunde Schaden in Höhe von 8 % deines maximalen Lebens.',lore:'Richard Hamming entwickelte 1950 Codes, die Übertragungsfehler nicht nur erkennen, sondern selbst korrigieren.'},
   moore:{n:'Moores Verdopplungsstab',slot:'weapon',wt:'stab',lb:3,min:2,base:{dmg:20},u:1,e:'Feuerball verschießt 2 zusätzliche Feuerbälle im Fächer (je 35 % Schaden).',lore:'Gordon Moore sagte 1965 voraus, dass sich die Zahl der Bauteile auf einem Chip regelmäßig verdoppelt. Das Mooresche Gesetz galt jahrzehntelang.'},
-  bresenham:{n:'Bresenhams Linienläufer',slot:'boots',lb:1,base:{arm:9,spd:6},u:1,e:'Flammenspur: Beim Laufen hinterlässt du brennenden Boden, der Gegner 2,5 s lang verbrennt.',lore:'Jack Bresenham fand 1962 ein Verfahren, das gerade Linien nur mit ganzen Zahlen Pixel für Pixel aufs Raster zeichnet.'},
+  bresenham:{n:'Bresenhams Linienläufer',slot:'boots',lb:1,base:{arm:9,spd:6},u:1,e:'Flammenspur: Beim Laufen hinterlässt du eine Feuerspur, die Gegnern 2,5 s lang schadet.',lore:'Jack Bresenham fand 1962 ein Verfahren, das gerade Linien nur mit ganzen Zahlen Pixel für Pixel aufs Raster zeichnet.'},
   boole:{n:'Booles Dreiklang',slot:'weapon',wt:'zweihand',lb:0,base:{dmg:30},u:1,e:'Jeder 3. Schwerthieb löst eine starke Schockwelle rund um dich aus (doppelter Schaden eines Hiebs).',lore:'George Boole zeigte 1854, dass sich logisches Schließen mit UND, ODER und NICHT wie Rechnen betreiben lässt.'},
   mandelbrot:{n:'Mandelbrots Splitterbogen',slot:'weapon',wt:'bogen',lb:1,base:{dmg:22},u:1,e:'Splitterpfeile: Pfeile zerspringen beim ersten Treffer in 3 Splitter (je 40 % Schaden).',lore:'Benoît Mandelbrot prägte 1975 das Wort Fraktal für Formen, die im Kleinen so aussehen wie im Großen. Am Computer wurden sie sichtbar.'},
-  erlang:{n:'Erlangs Warteschlangenköcher',slot:'off',wt:'koecher',lb:2,base:{dmg:12,crit:4},fx:{as:.1},u:1,e:'+10 % Tempo der Auto-Attacken. Jeder Kill löst mit 35 % Chance sofort eine Extra-Salve deiner Waffe aus.',lore:'Agner Krarup Erlang berechnete ab 1909, wie viele Leitungen eine Telefonvermittlung braucht. Daraus entstand die Warteschlangentheorie.'},
+  erlang:{n:'Erlangs Warteschlangenköcher',slot:'off',wt:'koecher',lb:2,base:{dmg:12,crit:4},fx:{as:.1},u:1,e:'+10 % Tempo der Auto-Attacken. Jeder besiegte Gegner löst mit 35 % Chance sofort eine Extra-Salve deiner Waffe aus.',lore:'Agner Krarup Erlang berechnete ab 1909, wie viele Leitungen eine Telefonvermittlung braucht. Daraus entstand die Warteschlangentheorie.'},
   coffman:{n:'Coffmans Verklemmungshelm',slot:'helm',lb:3,base:{arm:14,life:18},u:1,e:'Fällt dein Leben unter 35 %, erstarren alle Gegner in der Nähe für 3 s (alle 30 s).',lore:'Edward Coffman nannte 1971 vier Bedingungen, unter denen sich Prozesse gegenseitig blockieren. Fehlt eine, gibt es keine Verklemmung.'},
   sutherland:{n:'Sutherlands Lichtklinge',slot:'weapon',wt:'schwert',lb:3,base:{dmg:17},u:1,e:'Jeder Schwerthieb, der trifft, schickt eine Lichtklinge los. Sie durchschlägt alle Gegner (50 % Schaden).',lore:'Ivan Sutherland schrieb 1963 Sketchpad. Mit einem Lichtgriffel zeichnete man direkt auf den Bildschirm, der Anfang der Computergrafik.'},
   mccarthy:{n:'McCarthys Rekursionsarmbrust',slot:'weapon',wt:'armbrust',lb:4,base:{dmg:24},u:1,e:'Bolzen kehren am Ende ihrer Bahn zu dir zurück und treffen noch einmal.',lore:'John McCarthy entwarf 1958 die Sprache Lisp, in der Funktionen sich selbst aufrufen. 1955 prägte er den Begriff „künstliche Intelligenz“.'},
@@ -991,10 +1007,11 @@ const UNIQ={
   abramson:{n:'Abramsons ALOHA-Rute',slot:'weapon',wt:'zauberstab',lb:5,base:{dmg:17},u:1,e:'Jeder 5. Schuss sendet zusätzlich 8 Geschosse ringsum in alle Richtungen.',lore:'Norman Abramson nahm 1971 auf Hawaii das ALOHAnet in Betrieb, das erste Funknetz für Datenpakete. Seine Ideen stecken in Ethernet und WLAN.'},
   wilkes:{n:'Wilkes’ Zwischenspeicher',slot:'ring',lb:0,base:{cdr:6,dmg:8},u:1,e:'Aktive Fähigkeiten sind mit 30 % Chance sofort wieder bereit.',lore:'Maurice Wilkes baute 1949 den EDSAC und beschrieb 1965 einen kleinen, schnellen Zwischenspeicher vor dem Hauptspeicher: den Cache.'}};
 for(const u of Object.values(UNIQ))for(const k of ['e','x'])if(u[k])u[k]=u[k].replace(/ %/g,'\u00a0%');/* kein Umbruch vor dem Prozentzeichen */
+for(const t of [...TBIG.flatMap(Object.values),...ASCT.flatMap(w=>w.t.flat())])for(const k of ['p','x'])if(t[k])t[k]=t[k].replace(/ %/g,'\u00a0%');
 const uE=it=>it.uid&&UNIQ[it.uid]?UNIQ[it.uid].e:it.ue||'',uX=it=>it&&it.uid&&UNIQ[it.uid]&&UNIQ[it.uid].x||'';
 /* Nebenhand-Unikate fallen nur, wenn sie zur getragenen Waffe passen (Schild: Einhand, Köcher: Bogen/Armbrust) */
 function genUnique(lbA,id){const own=[...Object.values(C.gear),...(C.bag||[])].filter(g=>g&&g.uid).map(g=>g.uid),ks=Object.keys(UNIQ).filter(k=>UNIQ[k].slot!=='off'||offOk(UNIQ[k].wt,C.gear.weapon));
-  let pool=ks.filter(k=>UNIQ[k].lb===lbA&&!own.includes(k));/* min: fällt frühestens in diesem Akt */const early=k=>(UNIQ[k].min||0)>A&&!(run&&run.atlas);if(!pool.length||R()<.35)pool=ks.filter(k=>!own.includes(k)&&!early(k));if(!pool.length)pool=ks.filter(k=>!early(k));
+  let pool=ks.filter(k=>UNIQ[k].lb===LA(lbA)&&!own.includes(k));/* min: fällt frühestens in diesem Akt */const early=k=>(UNIQ[k].min||0)>A&&!(run&&run.atlas);if(!pool.length||R()<.35)pool=ks.filter(k=>!own.includes(k)&&!early(k));if(!pool.length)pool=ks.filter(k=>!early(k));
   const k=id||pick(pool),U=UNIQ[k],it={slot:U.slot,rar:3,aff:[],q:0,name:U.n,uid:k,lore:U.lore,ue:U.e};if(U.wt)it.wt=U.wt;return uScale(it,uSc(TIER()))}
 /* Unikate tragen die Stärke des Akts, in dem sie fallen (uSc). An der Werkbank lassen sie sich auf den aktuellen Akt aufwerten. */
 const uSc=t=>(1+t*.5)*1.25,uTarget=()=>uSc(C.maxArea+.5),uCan=it=>!!(it&&it.uid&&UNIQ[it.uid]&&(it.sc||1)<uTarget()*.97);
@@ -1015,7 +1032,7 @@ function istats(it){if(!it.base){it.base=it.stats||{};it.aff=[];it.q=0;it.sc=1;d
 /* Wert eines Gegenstands für die eigene Spielweise: Schaden einer Art zählt so viel, wie die benutzten Fähigkeiten davon haben.
    Der Waffenangriff zählt dreifach, andere automatische doppelt, aktive einfach. Wer keinen Nahkampf nutzt, für den ist Nahkampfschaden wertlos. */
 function affW(){const L=[];(C.auto||[]).forEach((g,i)=>{if(g&&SKILLS[g.id])L.push([SKILLS[g.id].tags,i?2:3])});(C.act||[]).forEach(g=>{if(g&&SKILLS[g.id])L.push([SKILLS[g.id].tags,1])});
-  const sum=L.reduce((n,x)=>n+x[1],0)||1,W={...AFFW};for(const k in W)if(k[0]==='d'&&AFF[k]&&k!=='dmg')W[k]=L.reduce((n,[t,w])=>n+(t.includes(k.slice(1))?w:0),0)/sum*3;return W}
+  const sum=L.reduce((n,x)=>n+x[1],0)||1,W={...AFFW};W.dur=[...(C.auto||[]),...(C.act||[])].filter(g=>g&&FELD.includes(g.id)).length*1.2;for(const k in W)if(k[0]==='d'&&AFF[k]&&k!=='dmg'&&k!=='dur')W[k]=L.reduce((n,[t,w])=>n+(t.includes(k.slice(1))?w:0),0)/sum*3;return W}
 const score=(it,W=C?affW():AFFW)=>it?Object.entries(istats(it)).reduce((s,[k,v])=>s+v*(W[k]||0),0)+(it.uid?60:0):0;
 const affTxt=(k,v)=>'+'+String(v).replace('.',',')+AFF[k][3]+' '+AFF[k][0];
 const idesc=it=>Object.entries(istats(it)).map(([k,v])=>affTxt(k,v)).join(', ')+(uE(it)?' · '+uE(it):'')+(uX(it)?' Nachteil: '+uX(it):'')+(it.q?' · geläutert '+it.q+'/3':'');
@@ -1090,11 +1107,11 @@ function openInv(from,tab){if(from==='play'&&state!=='play'&&state!=='pause')ret
 function closeInv(){for(const x of [...(C.bag||[]),...C.inv])delete x.nw;$('inv').hidden=true;$('itip').hidden=true;save();if(invFrom==='char'){renderChar();$('char').hidden=false}else{refreshP();state='play';tryLock()}}
 function statRows(){const G=P.G,pc=v=>(v<0?'−':'+')+Math.abs(Math.round(v*100))+' %',rt=RT.auto[0],n1=v=>String(Math.round(v*10)/10).replace('.',','),typ={fire:'Feuerschaden',cold:'Kälteschaden',chain:'Blitz- und Kettenschaden',melee:'Nahkampfschaden',proj:'Geschossschaden',area:'Flächenschaden',dot:'Schaden über Zeit'};
   const at=[['Schaden für alles',pc(DM()*(1+P.inc.all)-1)],...Object.entries(typ).map(([t,n])=>[n,(P.inc[t]||0)+(G['d'+t]||0)/100]).filter(x=>x[1]).map(([n,v])=>[n,pc(v)]),
-    ['Angriffstempo',pc(AS()-1)],...(rt?[[rt.sk.n,n1(rt.m.rate*AS()/rt.sk.cd)+' pro Sekunde']]:[]),['Krit-Chance',Math.round(critP()*100)+' %'],['Krit-Schaden','×'+n1(2+G.critd/100+critX())],['Abklingzeit',pc(CDR()-1)],['Wirkungsbereich',pc(AR()-1)]];
+    ['Angriffstempo',pc(AS()-1)],...(rt?[[rt.sk.n,n1(rt.m.rate*AS()/rt.sk.cd)+' pro Sekunde']]:[]),['Krit-Chance',Math.round(critP()*100)+' %'],['Krit-Schaden','×'+n1(2+G.critd/100+critX())],['Abklingzeit',pc(CDR()-1)],['Wirkungsbereich',pc(AR()-1)],...(durK()>1?[['Wirkdauer',pc(durK()-1)]]:[])];
   if(P.proj)at.push(['Zusätzliche Geschosse',(P.proj>0?'+':'')+P.proj]);if(P.chain)at.push(['Zusätzliche Kettensprünge','+'+P.chain]);
   const df=[['Leben',Math.ceil(Math.min(P.hp,MX()))+' / '+MX()],['Rüstung',ARM()],['Schutz ('+armWhere()+')','−'+Math.round(armRed()*100)+' % Schaden'],['Regeneration',n1(REG())+' pro Sekunde'],['Heiltränke',P.flaskMax+' Ladungen']];
-  if(P.onKill+G.lpk)df.push(['Leben pro Kill','+'+n1(P.onKill+G.lpk)]);if(petOn('kroete'))df.push(['Schutz durch Schildkröte','−'+n1(PETV.kroete(petOn('kroete')))+' %']);if(Math.abs(P.taken-1)>.001)df.push(['Erlittener Schaden',pc(P.taken-1)]);if(C.easy)df.push(['Entspannter Modus',pc(easyK()-1)+' Schaden']);
-  const so=[['Lauftempo',pc(P.spd*(1+G.spd/100)/6.5-1)],['Gold',C.gold],['Kills gesamt',C.kills||0],['Tode',C.deaths],['Fortschritt','Akt '+(C.maxArea+1)+' · '+(C.zone>=ZONES_PER_ACT?'Boss-Arena':'Gebiet '+(C.zone+1))]];
+  if(P.onKill+G.lpk)df.push(['Leben pro Sieg','+'+n1(P.onKill+G.lpk)]);if(petOn('kroete'))df.push(['Schutz durch Schildkröte','−'+n1(PETV.kroete(petOn('kroete')))+' %']);if(Math.abs(P.taken-1)>.001)df.push(['Erlittener Schaden',pc(P.taken-1)]);if(C.easy)df.push(['Entspannter Modus',pc(easyK()-1)+' Schaden']);
+  const so=[['Lauftempo',pc(P.spd*(1+G.spd/100)/6.5-1)],['Gold',C.gold],['Besiegte Gegner',C.kills||0],['Niederlagen',C.deaths],['Fortschritt','Akt '+(C.maxArea+1)+' · '+(C.zone>=ZONES_PER_ACT?'Boss-Arena':'Gebiet '+(C.zone+1))]];
   return {Angriff:at,Verteidigung:df,Sonstiges:so}}
 function renderInv(){const lager=invFrom==='char',bag=C.bag,need=nextXp(C.lvl),tp=treePts()+ascPts();
   $('itabs').innerHTML=[['char','Ausrüstung und Fähigkeiten'],...(petAny()?[['pet','Begleiter']]:[]),...(lager?[['shop','Händler']]:[])].map(([k,n])=>`<button class="mini tab${invTab===k?' on':''}" data-itab="${k}">${n}</button>`).join('')+(unl('craft')?'<button class="mini ghost" data-itab="craft">Werkbank</button>':'');
@@ -1218,37 +1235,37 @@ function applyFx(fx){for(const [k,v] of Object.entries(fx)){if(k.startsWith('inc
     flask:()=>P.flaskMax+=v,mleech:()=>P.mleech+=v}[k]||(()=>{if(k in P.X)P.X[k]+=v}))()}}
 function damage(e,a,col='#fff'){if(e.dead)return 0;if(e.immT>0){if(R()<.12)dmgNum(chest(e).setY(e.g.position.y+e.h+.2),'immun','#c9c9d6',14);return 0}if(mothNear(e))a*=1+PETV.motte(petOn('motte'))/100;const crit=R()<critP();if(crit)a*=(2+P.G.critd/100+P.X.cA+critX())*(P.U.karazuba?2:1);else if(P.U.karazuba)a*=.7;if(e.armored)a*=.5;if(e.bugT>0)a*=1.2;if(e.stunT>0)a*=1.5;a=gate(e,Math.max(1,Math.round(a)));if(!a)return 0;e.hp-=a;e.hitT=.1;if(crit)spark(chest(e),0xffd23b,5,5,{life:.25,size:.12});
   dmgNum(chest(e).setY(e.g.position.y+e.h+.2),a+(crit?'!':''),crit?'#ffd23b':col);sfx('hit');if(crit)onCrit(e,a);if(e.hp<=0&&!e.dead)kill(e);return a}
-function hit(e,a,col,g){if(e.dead)return;if(P.U.engelbart)a*=e===P.aimE?1.6:.85;if(P.U.rabin)a*=rand(.4,2.6);if(P.U.hopper)e.bugT=3;if(P.U.sparck&&e.elite)a*=1.2;if(P.U.turing&&!e.boss&&R()<.08*P.U.turing)e.stopT=1.5;if(g){if(g.m.luck)e.luck=1;if(g.m.shatter&&e.slowT>0)a*=1+g.m.shatter;if(g.m.chill||g.sk&&g.sk.tags.includes('cold'))e.slowT=Math.max(e.slowT,2)}if(P.K.frost2&&e.slowT>0)a*=1.25;
+function hit(e,a,col,g){if(e.dead)return;if(P.U.engelbart)a*=e===P.aimE?1.6:.85;if(P.U.rabin)a*=rand(.4,2.6);if(P.U.hopper)e.bugT=3;if(P.U.sparck&&e.elite)a*=1.2;if(P.U.turing&&!e.boss&&R()<.08*P.U.turing)e.stopT=1.5;if(g){if(g.m.luck)e.luck=1;if(g.m.shatter&&e.slowT>0)a*=1+g.m.shatter;if(g.m.chill||g.sk&&g.sk.tags.includes('cold'))e.slowT=Math.max(e.slowT,2)}a=ascHit(e,a,g);if(e.dead)return;
   if(P.T.fern)a*=Math.hypot(e.g.position.x-P.x,e.g.position.z-P.z)>8?1.7:.75;if(P.T.zehn&&(P.zeN=(P.zeN||0)+1)%10===0){a*=5;burst(chest(e),0xf2c14e,12,4)}
   const pj=!!g&&g.sk&&g.sk.tags.includes('proj'),ml=!!g&&g.sk&&g.sk.tags.includes('melee');e.pj=pj;if(pj&&P.X.gslow)e.slowT=Math.max(e.slowT,P.X.gslow);if(ml&&P.X.hheal)heal(P.X.hheal);
-  const d=damage(e,a,col);if(ml&&P.T.henker&&!e.dead&&!e.boss&&!(e.immT>0)&&e.hp<e.max*.25){e.hp=0;burst(chest(e),0xffffff,10,4);kill(e)}if(g&&g.m.burn&&!e.dead)e.dots.push({dps:d*g.m.burn/3,t:3});
+  const d=damage(e,a,col);if(d)talHit(e,d,g,ml,pj);if(ml&&P.T.henker&&!e.dead&&!e.boss&&!(e.immT>0)&&e.hp<e.max*.25){e.hp=0;burst(chest(e),0xffffff,10,4);kill(e)}if(g&&g.m.burn&&!e.dead)e.dots.push({dps:d*g.m.burn/3,t:3});
   if(P.U.perlman&&d>1){let o=null,bd=6;for(const n of nearList(e.g.position.x,e.g.position.z,6))if(n!==e&&!n.dead){const q=Math.hypot(n.g.position.x-e.g.position.x,n.g.position.z-e.g.position.z);if(q<bd){bd=q;o=n}}if(o){spark(chest(o),0x9dff8a,2,2,{grav:0,life:.25,size:.1});damage(o,d*.3,'#9dff8a')}}
   if(P.U.bartik&&!P.baB&&(P.baN=(P.baN||0)+1)>=8){P.baN=0;P.baB=1;chainFrom(e,4+P.chain,new V3(P.x,P.gy+1.2,P.z),UG.chain,28);P.baB=0}
   const lch=(P.U.weizenbaum?.03*P.U.weizenbaum:0)+(P.T.vampir?.04:0)+(g?g.m.leech:0)+(g&&g.sk.tags.includes('melee')?P.mleech:0);if(lch)P.hp=Math.min(MX(),P.hp+d*lch)}
 /* ---------- Talente im Kampf: Was passiert bei Krit, Sieg, Ausweichen, Treffer und mit der Zeit ---------- */
 const heal=n=>{P.hp=Math.min(MX(),P.hp+n*P.healK)},cool=s=>{for(const rt of RT.act)if(rt&&rt.t>0)rt.t-=s},
   TB={get mag(){return {m:DEFG.m,sk:{tags:['fire']}}},get cold(){return {m:DEFG.m,sk:{tags:['cold','area']}}},get proj(){return {m:DEFG.m,sk:{tags:['proj','bolt']}}},get all(){return {m:DEFG.m,sk:{tags:[]}}}};
-function onCrit(e,a){const X=P.X,p=chest(e);if(X.cN&&!e.dead)e.dots.push({dps:a*X.cN/3,t:3});if(X.cM&&!(P.cmT>0)){P.cmT=.5;cool(X.cM)}
+function onCrit(e,a){const X=P.X,p=chest(e);if(P.K.storm8&&!(P.Q.cz>0)){P.Q.cz=.33;later.push({t:.04,f:()=>{const t=e.dead?closest(14):e;if(t)chainFrom(t,2+P.chain,p,UG.chain,20)}})}if(X.cN&&!e.dead)e.dots.push({dps:a*X.cN/3,t:3});if(X.cM&&!(P.cmT>0)){P.cmT=.5;cool(X.cM)}
   if(X.cV&&!(P.cvT>0)){P.cvT=.5;heal(MX()*X.cV)}if(X.cG&&!(P.cgT>0)&&R()<X.cG){P.cgT=.15;const t=targets(1,24)[0];if(t)bolt(TB.proj,t,14,'arcane')}}
-function onKill(e){const X=P.X,T=P.T,p=chest(e),nx=()=>{let b=null,bd=12;for(const o of enemies){if(o.dead)continue;const d=Math.hypot(o.g.position.x-p.x,o.g.position.z-p.z);if(d<bd){bd=d;b=o}}return b};
+function onKill(e){talKill(e);const X=P.X,T=P.T,p=chest(e),nx=()=>{let b=null,bd=12;for(const o of enemies){if(o.dead)continue;const d=Math.hypot(o.g.position.x-p.x,o.g.position.z-p.z);if(d<bd){bd=d;b=o}}return b};
   if(X.kS)P.swT=3;if(X.kV)heal(MX()*X.kV);if(T.rausch){P.rauN=Math.min(10,(P.rauN||0)+1);P.rauT=5}if(T.ernte)cool(.5);
   if(X.kG&&R()<X.kG)later.push({t:.05,f:()=>{const t=nx();if(t)bolt(TB.proj,t,16,'arcane',p)}});
   if(X.kM&&R()<X.kM)later.push({t:.1,f:()=>explodeAt(p,3,dmgOf(TB.mag,24),null,true,true)});
   if(T.split&&e.pj)later.push({t:.03,f:()=>{for(let i=0;i<4;i++){const b=bolt(TB.proj,null,12,'arcane',p.clone(),dirAt(i/4*TAU+.4));b.life=.5}}})}
-function onDash(){const X=P.X,T=P.T;if(T.rettung){P.inv=1;heal(MX()*.08);ring(P.x,P.z,2,0x9dff8a,.4,true)}if(X.dV)heal(MX()*X.dV);
+function onDash(){const X=P.X,T=P.T;ascDash();if(T.rettung){P.inv=1;heal(MX()*.08);ring(P.x,P.z,2,0x9dff8a,.4,true)}if(X.dV)heal(MX()*X.dV);
   if(X.dN){for(const e of nearList(P.x,P.z,5))if(Math.hypot(e.g.position.x-P.x,e.g.position.z-P.z)<3+e.r)hit(e,dmgOf(UG.melee,25*X.dN),'#fff',null);ring(P.x,P.z,3,0xffb0a0,.3,true)}
   if(X.dM){const r=4+X.dM*.5;for(const e of nearList(P.x,P.z,r+2))if(Math.hypot(e.g.position.x-P.x,e.g.position.z-P.z)<r+e.r){hit(e,dmgOf(TB.cold,22*X.dM),'#9fe3ff',null);e.slowT=Math.max(e.slowT,3)}ring(P.x,P.z,r,0x9fe3ff,.45,true)}
   for(let i=0;i<X.dG;i++)bolt(TB.proj,null,14,'arcane',null,dirAt(i/X.dG*TAU))}
-const push=(e,k)=>{if(e.boss)return;const dx=e.g.position.x-P.x,dz=e.g.position.z-P.z,d=Math.hypot(dx,dz)||1;e.g.position.x+=dx/d*k;e.g.position.z+=dz/d*k};
+const push=(e,k,o=P)=>{if(e.boss)return;const dx=e.g.position.x-o.x,dz=e.g.position.z-o.z,d=Math.hypot(dx,dz)||1;e.g.position.x+=dx/d*k;e.g.position.z+=dz/d*k};
 function onHurt(e){const X=P.X;if(X.tN)P.wutT=4;if(X.tA&&R()<X.tA)DASH.t=0;
   if(X.tG){for(const o of nearList(P.x,P.z,5+X.tG))push(o,2+X.tG);ring(P.x,P.z,4+X.tG,0x9dff8a,.35,true)}
   if(X.tM&&!(P.tmT>0)){P.tmT=4;for(const o of nearList(P.x,P.z,6)){if(o.boss)o.slowT=Math.max(o.slowT,X.tM);else o.stopT=Math.max(o.stopT||0,X.tM)}ring(P.x,P.z,6,0x9fe3ff,.45,true)}
   if(P.T.dornen&&e&&!e.dead){spark(chest(e),0xffb35a,10,4,{life:.3});push(e,3);hit(e,dmgOf(TB.all,60),'#ffb35a',null)}}
 /* Nach jeder aktiven Fähigkeit. An/Aus-Fähigkeiten zählen nicht, sonst ließe sich das durch ständiges Umschalten ausnutzen. */
-function onCast(rt){const X=P.X,T=P.T;if(rt.sk.toggle)return;if(T.ladung)P.ladT=4;if(X.aheal)heal(X.aheal);if(T.blut)P.hp=Math.max(1,P.hp-MX()*.06);
+function onCast(rt){const X=P.X,T=P.T;if(rt.sk.toggle)return;talCast(rt);if(T.ladung)P.ladT=Math.max(P.ladT||0,4);if(X.aheal)heal(X.aheal);if(T.blut)P.hp=Math.max(1,P.hp-MX()*.06);
   if(T.zeit){for(const e of nearList(P.x,P.z,9)){if(e.boss)e.slowT=Math.max(e.slowT,1.5);else e.stopT=Math.max(e.stopT||0,1.5)}ring(P.x,P.z,9,0x9fe3ff,.5,true)}
   if(X.funk){const ts=targets(X.funk,22);for(let i=0;i<X.funk&&ts.length;i++)later.push({t:.1+i*.06,f:()=>{const e=ts[i%ts.length];if(!e.dead)bolt(TB.mag,e,9,'arcane')}})}}
-function talTick(dt){const X=P.X,T=P.T;for(const k of ['wutT','ladT','swT','cvT','cgT','cmT','tmT','blT'])if(P[k]>0)P[k]-=dt;if(P.rauT>0&&(P.rauT-=dt)<=0)P.rauN=0;
+function talTick(dt){const X=P.X,T=P.T;talTick2(dt);for(const k of ['wutT','ladT','swT','cvT','cgT','cmT','tmT','blT'])if(P[k]>0)P[k]-=dt;if(P.rauT>0&&(P.rauT-=dt)<=0)P.rauN=0;
   if(X.blitz&&(P.blzT=(P.blzT??2)-dt)<=0){const t=closest(16);if(t){P.blzT=4;chainFrom(t,X.blitz-1,new V3(P.x,P.gy+2.2,P.z),UG.chain,38)}else P.blzT=.5}
   if(X.stern&&(P.stT=(P.stT??3)-dt)<=0){const ts=targets(X.stern,20);P.stT=ts.length?6:.5;ts.forEach((e,i)=>later.push({t:.05+i*.25,f:()=>meteorAt(new V3(e.g.position.x,ht(e.g.position.x,e.g.position.z),e.g.position.z),2.8,TB.all,55,.7)}))}}
 function meteorAt(p,r,g,base,t=1.5){ring(p.x,p.z,r,0xff5a3a,t,false);
@@ -1265,9 +1282,9 @@ function kill(e){
   if(P.K.reaper&&run.kills%10===0){P.hp=Math.min(MX(),P.hp+MX()*.1);P.reapK=Math.min(1.4,(P.reapK||1)+.02)}
   onKill(e);if(e.thief&&evt&&evt.e===e)evWin();
   if(++P.flaskKills>=12||e.elite||e.boss){P.flaskKills=0;if(P.flask<P.flaskMax)P.flask++}
-  if(P.K.pyro3&&e.dots.length)explodeAt(chest(e),2.5,dmgOf({m:DEFG.m,sk:{tags:['fire','area']}},30),null,true,true);
+  ascKill(e);if(P.K.pyro3&&e.dots.length)explodeAt(chest(e),2.5,dmgOf({m:DEFG.m,sk:{tags:['fire','area']}},30),null,true,true);
   if(e.add)return; // herbeigerufene Helfer geben weder Erfahrung noch Beute
-  const xv=e.xp*xpPen(),n=Math.min(Math.ceil(xv),8);for(let i=0;i<n;i++)drop('xp',x+rand(-.7,.7),z+rand(-.7,.7),xv/n);
+  const xv=e.xp*xpPen()*(P.K.reaper6?1.2:1),n=Math.min(Math.ceil(xv),8);for(let i=0;i<n;i++)drop('xp',x+rand(-.7,.7),z+rand(-.7,.7),xv/n);
   const lk=(segOn('glueck')?1.5:1)*(e.luck?2:1)*(1+.6*run.map)*(P.U.codd?1.4:1)*(run.lootK||1)*hLk(zone.heat);C.bossK=C.bossK||{};
   if(R()<.22*lk*(1+P.X.kA)||e.elite)drop('gold',x+rand(-.5,.5),z+rand(-.5,.5),Math.ceil(rand(1,3)*(1+P.X.kA)*GK()*(e.elite===2?5:e.elite?2.5:1)*lk));
   if(e.elite===2&&R()<.3*lk||e.elite===1&&R()<.08*lk||e.st&&R()<.02*e.st||R()<.003*lk||petOn('fuchs')>=4&&R()<(e.elite===2?.3:e.elite?.08:.003)*lk)drop('orb',x+rand(-.6,.6),z+rand(-.6,.6),randOrb());
@@ -1277,7 +1294,10 @@ function kill(e){
   else if(R()<.004*lk)drop('item',x,z,genItem(hRar(1))); // Zufallsfunde sind selten: Ausrüstung kommt vor allem aus der Beute-Wahl
 }
 /* Wächter besiegt: kleine Wächter geben normale Beute und öffnen das Portal, der Akt-Boss gibt die große Beute */
-function bossDown(e,x,z,lk){$('bossbar').hidden=true;for(const m of enemies)if(m.add&&!m.dead){m.dead=true;scene.remove(m.g);puff(chest(m),0x8a8aa0,2,.3)}for(const h of hz)if(h.tele){h.dmg=0;h.t=Math.min(h.t,.05)}
+function bossDown(e,x,z,lk){$('bossbar').hidden=true;
+  /* Ein Gebiet geschafft: Verpasste Aufstiegsprüfungen sind wieder offen */
+  {const w=Object.keys(C.exam).filter(a=>C.exam[a]===-1);if(w.length){w.forEach(a=>C.exam[a]=0);later.push({t:3,f:()=>toast('Du darfst wieder zur Aufstiegsprüfung: '+w.map(a=>'Akt '+(+a+1)).join(', ')+' · Talentbaum '+kn('tree')+', „Aufstieg“','#f2c14e')})}}
+  for(const m of enemies)if(m.add&&!m.dead){m.dead=true;scene.remove(m.g);puff(chest(m),0x8a8aa0,2,.3)}for(const h of hz)if(h.tele){h.dmg=0;h.t=Math.min(h.t,.05)}
   if(keepP())delete C.prog;
   if(e.boss==='mini'){C.xp+=Math.ceil(nextXp(C.lvl)*.08);queueLoot({t:'Beute des Wächters',L:lootTrio(()=>hRar(R()<.7?1:2)),n:zone.heat>=HEAT2?2:1});
     /* Gefahr zahlt sich beim Wächter sicher aus: ab Stufe HEAT2 darf man zwei Dinge nehmen, dazu gibt es eine Kugel */if(zone.heat>=HEAT2)drop('orb',x+rand(-2,2),z+rand(-2,2),randOrb());for(let i=0;i<3+zone.heat;i++)drop('gold',x+rand(-2,2),z+rand(-2,2),Math.ceil(4*GK()));
@@ -1293,18 +1313,19 @@ function bossDown(e,x,z,lk){$('bossbar').hidden=true;for(const m of enemies)if(m
     save();banner(nd.name+' gemeistert','Neue Wege auf dem Atlas sind offen');later.push({t:4,f:()=>{if(state==='play')end('atlas')}})}
   else if(run.short&&XMAS){banner('Eisbart ist besiegt!','Eure Zahl für die Zahlenwand: '+XMAS_ZAHL);later.push({t:4,f:()=>{if(state!=='dead')end('short')}})}
   else if(run.short){banner('Kurzrunde geschafft!','Gleich kommt die Auswertung');later.push({t:3,f:()=>{if(state==='play')end('short')}})}
-  else{spawnShrine('asc',x,z);phase='asc';banner(e.bn+' ist besiegt','Geh zum goldenen Schrein: Dort wartet die Aufstiegsprüfung')}
+  else{if(C.exam[A]===undefined)C.exam[A]=0;spawnShrine('asc',x,z);phase='asc';banner(e.bn+' ist besiegt','Geh zum goldenen Schrein: Dort wartet die Aufstiegsprüfung')}
 }
-function hurt(d,by){if(P.inv>0||state!=='play')return;vmBlock=.35;if(d>0&&petBlock())return;
+function hurt(d,by){if(P.inv>0||state!=='play')return;vmBlock=.35;if(d>0&&(petBlock()||ascBlock()))return;
   if(P.T.schild&&!(P.blT>0)){P.blT=8;P.inv=.5;sfx('pick');spark(new V3(P.x,P.gy+1.2,P.z),0x7ab8ff,24,4,{life:.4,size:.14});ring(P.x,P.z,2,0x7ab8ff,.4,true);return}
-  d*=(segOn('schutz')?.75:1)*petDef()*(1-armRed())*P.taken*easyK()*(P.pauseT>0?.5:1);if(P.K.iron&&P.hp<MX()*.35)d*=.6;if(P.U.hamilton&&P.hp<MX()*.35)d*=.5;
+  d*=(segOn('schutz')?.75:1)*petDef()*(1-armRed())*P.taken*easyK()*(P.pauseT>0?.5:1);if(P.K.iron&&P.hp<MX()*.35)d*=.6;if(P.K.iron5&&P.Q.still>.4)d*=.7;if(P.Q.teeT>0)d*=Math.max(.3,1-P.X.trank);if(P.X.rA&&low())d*=Math.max(.3,1-P.X.rA);if(P.X.kessel){let n=0;inR(6,()=>n++);d*=Math.max(.3,1-P.X.kessel*Math.min(5,n))}if(P.K.frost6&&by&&by.slowT>0)d*=.5;if(P.U.hamilton&&P.hp<MX()*.35)d*=.5;
   if(P.U.chen)d*=1-Math.min(.2,.04*nearList(P.x,P.z,6).length);
-  if(P.T.zaeh)d=Math.min(d,MX()*.15);if(P.U.cerf)(P.dmgQ=P.dmgQ||[]).push({d,t:5});else P.hp-=d;P.inv=.4;onHurt(by);if(P.mkN>=5)toast('Kette gerissen bei '+P.mkN+' Kills','#ff8a7a');P.mkN=0;
+  if(P.T.zaeh)d=Math.min(d,MX()*.15);if(P.U.cerf)(P.dmgQ=P.dmgQ||[]).push({d,t:5});else P.hp-=d;P.inv=.4;onHurt(by);if(P.K.iron4)ascPay(d);if(P.mkN>=5)toast('Kette gerissen bei '+P.mkN+' Siegen','#ff8a7a');P.mkN=0;
   if(P.U.metcalfe&&!(P.metT>0)){P.metT=1;const t=closest(12);if(t)chainFrom(t,4+P.chain,new V3(P.x,P.gy+1.2,P.z),UG.chain,35)}
   if(P.U.coffman&&P.hp>0&&P.hp<MX()*.35&&!(P.cofT>0)){P.cofT=30;for(const e of nearList(P.x,P.z,11)){if(e.boss)e.slowT=Math.max(e.slowT,3);else e.stopT=3;spark(chest(e),0x9fe3ff,6,2,{life:.5,size:.12})}ring(P.x,P.z,11,0x9fe3ff,.6,true);sfx('nova');toast('Verklemmung! Die Gegner erstarren.','#9fe3ff')}sfx('hurt');addShake(.22);$('vig').style.opacity=1;setTimeout(()=>$('vig').style.opacity=0,180);fallen()}
 /* Leben aufgebraucht: erst die Rettungen, dann das Ende */
 function fallen(){if(P.hp>0)return;P.dmgQ=null;
   if(P.T.phoenix&&run.phx!==A+':'+Z){run.phx=A+':'+Z;P.hp=MX();P.inv=2;explodeAt(new V3(P.x,P.gy+1,P.z),9,dmgOf(TB.all,200),null,true);banner('Phönix','Du stehst mit vollem Leben wieder auf');return}
+  if(P.K.iron7&&!(P.Q.uns>0)){P.Q.uns=60;P.Q.dbl=4;P.hp=MX()*.5;P.inv=4;ring(P.x,P.z,6,0x9dff8a,.8,true);flash(new V3(P.x,P.gy+1,P.z),0x9dff8a,4,.5);sfx('lvl');banner('Stehaufmännchen','4 Sekunden unverwundbar und doppelt so stark');return}
   if(P.K.iron3&&!P.lastStand){P.lastStand=1;P.hp=MX()*.3;P.inv=1.5;toast('Notfallplan!','#9dff8a');return}
   end(false)}
 function addFx(obj,life,upd,shared){scene.add(obj);fx.push({obj,life,max:life,upd,shared})}
@@ -1326,6 +1347,11 @@ const SLASHG=crescent(Math.PI/2-1.25,Math.PI/2+1.25,.5),BLADEG=joinG([crescent(M
 const FRES=(col,op=1)=>{const m=new T.ShaderMaterial({uniforms:{c:{value:new T.Color(col)},o:{value:op}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
   vertexShader:'varying float r;void main(){vec4 v=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);r=1.-abs(dot(n,normalize(-v.xyz)));gl_Position=projectionMatrix*v;}',
   fragmentShader:'uniform vec3 c;uniform float o;varying float r;void main(){float k=pow(r,2.2);gl_FragColor=vec4(mix(c,vec3(1.),k*.45)*(k*1.5+.12),o);}'});return m};
+/* Große Nahkampf-Talente, für Schwerthieb und Ping */
+function mlBig(g){
+    if(P.T.wurf&&(P.wuN=(P.wuN||0)+1)%3===0){const b=bolt(g,null,26,'arcane',new V3(P.x,P.gy+1.1,P.z),dirAt(0));b.pierce=99;b.chain=0;b.ret=0;b.own=0;mkBlade(b,1.3)}
+    if(P.T.beben&&(P.beN=(P.beN||0)+1)%4===0){const rr=6.5*AR();for(const e of nearList(P.x,P.z,rr+2))if(Math.hypot(e.g.position.x-P.x,e.g.position.z-P.z)<reach(e,rr)){hit(e,dmgOf(g,45),'#ffd08a',g);if(!e.boss)e.stopT=Math.max(e.stopT||0,.8)}ring(P.x,P.z,rr,0xc8a070,.5,true);debris(new V3(P.x,P.gy+.2,P.z),0x6a5a4a,14,6);addShake(.25);sfx('nova')}
+}
 /* Eiszacken der Frostnova: ein Kranz in einem Modell */
 const ICEG=(()=>{const gs=[];for(let i=0;i<26;i++){const a=i/26*TAU+(i%3)*.06,h=.1+(i*7%5)*.035,q=i%2?.9:.74,c=new T.ConeGeometry(.035+(i%3)*.012,h,4,1);c.translate(0,h*.42,0);shadeG(c,(x,y)=>[.2+y*2.4,.5+y*2.2,.85+y]);c.rotateX(.45);c.rotateY(a);c.translate(Math.sin(a)*q,0,Math.cos(a)*q);gs.push(c)}return joinG(gs)})();
 /* Blitze und Strahlen: ein einziges Band je Blitz, zur Kamera gedreht, Kern weiß, Rand farbig */
@@ -1367,8 +1393,8 @@ function bolt(g,e,base,kind,from,dir){const o=from||muzzle(),ar=kind==='arrow'||
   bolts.push({m,v,sp,life:P.T.pilot?1.7:1.3,dmg:dmgOf(g,base),pierce:g.m.pierce+P.pierce+(P.T.scharf?99:0),chain:kind==='fire'?0:g.m.chain+(P.T.prall?2:0),ret:P.T.bumerang&&kind!=='fire'?1:0,own:1+g.m.pierce+g.m.chain,hit:new Set(),k:kind,g});return bolts[bolts.length-1]}
 /* Brandflecken: dunkle Flecken im selben Modell wie die Gegnerschatten, kosten also keinen eigenen Zeichenbefehl */
 let scars=[];const scorch=(x,z,s,t)=>{scars.push({x,z,s,t,max:t});if(scars.length>24)scars.shift()};
-function explodeAt(p,r,dmg,g,fire,second){if(!second)sfx('fire');
-  for(const e of nearList(p.x,p.z,r+2.5))if(Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z)<r+e.r)hit(e,dmg,'#ffb35a',g);
+function explodeAt(p,r,dmg,g,fire,second){if(!second)sfx('fire');const big=fire&&P.K.pyro6;if(big){r*=1.35;dmg*=1.35}
+  for(const e of nearList(p.x,p.z,r+2.5))if(Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z)<r+e.r){hit(e,dmg,'#ffb35a',g);if(big&&!e.dead)push(e,1.6,p)}
   const col=fire?0xff6a1a:0x9fe3ff,hot=fire?0xffd08a:0xdff6ff,q=p.clone();q.y=Math.max(q.y,ht(q.x,q.z)+.3);
   const m=new T.Mesh(SPHG,FRES(col));m.position.copy(q);addFx(m,.4,(o,k)=>{o.scale.setScalar(.3+(1-k*k*k)*r);o.material.uniforms.o.value=Math.min(1,k*1.6)},'mat');scorch(q.x,q.z,r*1.5,second?1:2.2);
   puff(q,hot,r*2.4,.3,1);ring(q.x,q.z,r,col,.4,true);
@@ -1379,7 +1405,7 @@ function explodeAt(p,r,dmg,g,fire,second){if(!second)sfx('fire');
 function chainFrom(first,jumps,from,g,base){sfx('zap');const seen=new Set(),pts=[from];let cur=first;
   for(let i=0;i<=jumps&&cur;i++){seen.add(cur);const c=chest(cur),p0=pts[pts.length-1];
     for(let j=1;j<=4;j++){const q=p0.clone().lerp(c,j/5);q.x+=rand(-.4,.4);q.y+=rand(-.4,.4);q.z+=rand(-.4,.4);pts.push(q)}pts.push(c);
-    hit(cur,dmgOf(g,base),'#bfe6ff',g);spark(c,0xbfe6ff,5,3,{grav:0,life:.22,size:.1});let nx=null,nd=9;
+    hit(cur,dmgOf(g,base),'#bfe6ff',g);if(P.K.storm4&&!cur.boss)cur.stopT=Math.max(cur.stopT||0,.5);spark(c,0xbfe6ff,5,3,{grav:0,life:.22,size:.1});let nx=null,nd=9;
     for(const e of enemies){if(e.dead||seen.has(e))continue;const d=Math.hypot(e.g.position.x-cur.g.position.x,e.g.position.z-cur.g.position.z);if(d<nd){nd=d;nx=e}}cur=nx}
   zap(pts,0x8fd0ff,.05,.25);flash(pts[pts.length-1],0x9fd8ff,2,.2)}
 function ring(x,z,r,col,life,grow){const m=new T.Mesh(RINGG,ADDV(col));m.material.depthTest=false;m.renderOrder=2;m.rotation.x=-Math.PI/2;m.position.set(x,ht(x,z)+.15,z);
@@ -1396,9 +1422,8 @@ const SKF={
   chainl(g){const t=targets(1,22)[0];if(!t)return false;chainFrom(t,3+P.chain+g.m.chain,muzzle(),g,26);kick=1},
   slash(g){const f=fwd2(),r=(3.4*g.m.area*AR()+P.X.rng)*(P.T.riese?2:1)*(P.T.pilot?1.5:1),rd=!!P.T.rund;let any=false;
     for(const e of enemies){const dx=e.g.position.x-P.x,dz=e.g.position.z-P.z,d=Math.hypot(dx,dz)||1;if(d<reach(e,r)&&(rd||(dx*f.x+dz*f.z)/d>.2)){hit(e,dmgOf(g,30),'#fff',g);spark(chest(e),0xffffff,4,4,{life:.2,size:.1});any=true}}
-    if(!any)return false;sfx('slash');
-    if(P.T.wurf&&(P.wuN=(P.wuN||0)+1)%3===0){const b=bolt(g,null,26,'arcane',new V3(P.x,P.gy+1.1,P.z),dirAt(0));b.pierce=99;b.chain=0;b.ret=0;b.own=0;mkBlade(b,1.3)}
-    if(P.T.beben&&(P.beN=(P.beN||0)+1)%4===0){const rr=6.5*AR();for(const e of nearList(P.x,P.z,rr+2))if(Math.hypot(e.g.position.x-P.x,e.g.position.z-P.z)<reach(e,rr)){hit(e,dmgOf(g,45),'#ffd08a',g);if(!e.boss)e.stopT=Math.max(e.stopT||0,.8)}ring(P.x,P.z,rr,0xc8a070,.5,true);debris(new V3(P.x,P.gy+.2,P.z),0x6a5a4a,14,6);addShake(.25);sfx('nova')}
+    if(!any&&!(P.K.blade4&&shotNear()))return false;sfx('slash');
+    mlBig(g);
     if(rd)ring(P.x,P.z,r,0xe8eeff,.22,true);
     if(P.U.sutherland&&g===RT.auto[0]){const b=bolt(g,null,15,'arcane',new V3(P.x,P.gy+1.1,P.z),dirAt(0));b.pierce=99;b.chain=0;mkBlade(b,1.1)}
     if(P.U.boole&&g===RT.auto[0]&&(P.boN=(P.boN||0)+1)%3===0){const rr=6.5*AR();for(const e of nearList(P.x,P.z,rr+2))if(Math.hypot(e.g.position.x-P.x,e.g.position.z-P.z)<reach(e,rr))hit(e,dmgOf(g,60),'#ffe9a0',g);ring(P.x,P.z,rr,0xffe9a0,.45,true);ring(P.x,P.z,rr*.6,0xffffff,.3,true);addShake(.15);sfx('nova')}
@@ -1421,13 +1446,13 @@ const SKF={
     for(let i=0;i<24;i++){const a=P.yaw+(i/23-.5)*1.9,q=new V3(P.x-Math.sin(a)*r*.7,P.gy+.6,P.z-Math.cos(a)*r*.7);spark(q,0xe8eeff,1,3,{grav:0,life:.3,size:.14})}},
   pause(g){P.hp=Math.min(MX(),P.hp+MX()*.25);P.pauseT=3;sfx('heal');spark(new V3(P.x,P.gy+.3,P.z),0x9dff8a,24,1.5,{up:4,grav:0,life:.7,size:.12});toast('Kurze Pause: halber Schaden für 3 s','#9dff8a')},
   tower(g){const f=fwd2(),x=P.x-f.z*2.6-f.x*1.2,z=P.z+f.x*2.6-f.z*1.2,grp=new T.Group();box(.8,2.2,.8,0x4a5a6a,0,1.1,0,grp);box(.55,.35,.55,0x3fe0b0,0,2.4,0,grp,1);grp.position.set(x,ht(x,z),z);scene.add(grp);
-    towers.push({g:grp,life:8,tick:0,gg:g});sfx('pick')},
+    towers.push({g:grp,life:8*durK(),tick:0,gg:g});sfx('pick')},
   /* --- Zauber mit Ort und Dauer liegen in fields, siehe updFields --- */
-  ping(g){const r=4.4*g.m.area*AR();let any=false;for(const e of enemies)if(!e.dead&&Math.hypot(e.g.position.x-P.x,e.g.position.z-P.z)<reach(e,r)){any=true;hit(e,dmgOf(g,22),'#ffd27a',g)}
-    if(!any)return false;sfx('slash');ring(P.x,P.z,r,0xffd27a,.38,true);ring(P.x,P.z,r*.55,0xfff0c8,.26,true)},
+  ping(g){const r=(4.4*g.m.area*AR()+P.X.rng)*(P.T.riese?1.6:1)*(P.T.pilot?1.5:1);let any=false;for(const e of enemies)if(!e.dead&&Math.hypot(e.g.position.x-P.x,e.g.position.z-P.z)<reach(e,r)){any=true;hit(e,dmgOf(g,22),'#ffd27a',g)}
+    if(!any)return false;sfx('slash');ring(P.x,P.z,r,0xffd27a,.38,true);ring(P.x,P.z,r*.55,0xfff0c8,.26,true);mlBig(g)},
   wurm(g){const n=Math.max(1,1+g.m.proj+P.proj),al=targets(40,22),ts=[...al.filter(e=>!sick(e)),...al.filter(sick)].slice(0,n);if(!ts.length)return false;ts.forEach((e,i)=>weak(bolt(g,e,8,'wurm'),i>g.m.proj));sfx('shot');kick=Math.max(kick,.5)},
   wolke(g){const p=aimPoint();addField('wolke',p.x,p.z,4.2*g.m.area*AR(),6,g);sfx('nova')},
-  falle(g){const p=aimPoint(),L=fields.filter(f=>f.k==='falle');if(L.length>2)L[0].t=0;addField('falle',p.x,p.z,3.2*g.m.area*AR(),25,g);sfx('pick')},
+  falle(g){const p=aimPoint();trapAt(p.x,p.z,g)},
   kreis(g){addField('kreis',P.x,P.z,4*g.m.area*AR(),7,g);sfx('heal')},
   klon(g){for(const f of fields)if(f.k==='klon')f.t=0;addField('klon',P.x,P.z,4*g.m.area*AR(),5,g);sfx('dash')},
   wand(g){const p=aimPoint(),dx=p.x-P.x,dz=p.z-P.z,d=Math.hypot(dx,dz)||1,k=clamp(d,3,12)/d;addField('wand',P.x+dx*k,P.z+dz*k,4.5*g.m.area*AR(),5,g,P.yaw);sfx('fire')},
@@ -1442,7 +1467,8 @@ const SKF={
    Ein Feld: k Art, x/z Ort, r Radius, t Restzeit, g Fähigkeit, m Modell, a bewegte Teile. */
 const FCOL={wolke:0xb8f020,falle:0x8fd0ff,kreis:0x5affa0,klon:0xa8c8ff,wand:0xff7a2a,korb:0xa060ff},
   RINGT=shadeG(new T.RingGeometry(.965,1,64,1),()=>1),FLAMEG=shadeG(new T.PlaneGeometry(1,1,4,6).translate(0,.5,0),(x,y)=>{const k=Math.pow(1-y,1.05)*(1-Math.pow(Math.abs(x)*2,3)*.5);return [k*1.1,k*k*.62,k*k*k*.25]});
-function addField(k,x,z,r,t,g,yaw=0){const c=FCOL[k],y=ht(x,z),m=new T.Group(),a={},f={k,x,z,y,r,t,max:t,g,m,a,yaw,tick:.3,grow:0};m.position.set(x,y,z);
+function trapAt(x,z,g){const L=fields.filter(f=>f.k==='falle'&&f.t>0);if(L.length>=(P.T.bauherr?6:3))L[0].t=0;addField('falle',x,z,3.2*g.m.area*AR(),25,g);sfx('pick')}
+function addField(k,x,z,r,t,g,yaw=0){if(k!=='korb'){t*=durK();r*=groK()}const c=FCOL[k],y=ht(x,z),m=new T.Group(),a={},f={k,x,z,y,r,t,max:t,g,m,a,yaw,tick:.3,grow:0};m.position.set(x,y,z);
   const own=(o,rot)=>{if(rot)o.rotation.x=-Math.PI/2;o.material.depthTest=false;o.renderOrder=2;m.add(o);return o};
   if(k!=='wand'&&k!=='klon'){a.rim=own(new T.Mesh(k==='korb'||k==='falle'?RINGT:RINGG,ADDV(c,.75)),1);a.rim.position.y=.13;a.fill=own(new T.Mesh(new T.CircleGeometry(1,40),ADD(c,k==='falle'?.035:k==='korb'?.05:.13)),1);a.fill.position.y=.1}
   if(k==='wolke'){a.p=[];for(let i=0;i<(gfxHi()?11:6);i++){const s=glow(c,1,.26);s.userData={a:R()*TAU,d:Math.sqrt(R())*.8,h:rand(.4,1.5),s:rand(.6,1)};m.add(s);a.p.push(s)}}
@@ -1456,7 +1482,7 @@ function addField(k,x,z,r,t,g,yaw=0){const c=FCOL[k],y=ht(x,z),m=new T.Group(),a
   scene.add(m);fields.push(f);if(k==='klon')lure=f;return f}
 /* Geteilte Formen und Materialien (box) bleiben erhalten, nur eigene werden freigegeben */
 function fieldFree(f){scene.remove(f.m);const sh=new Set(Object.values(MC)),G=new Set([RINGG,RINGT,FLAMEG,BOX,SPHG]);f.m.traverse(o=>{if(o.material&&!sh.has(o.material))o.material.dispose();if(o.isMesh&&!G.has(o.geometry))o.geometry.dispose()})}
-/* Wurm: Gift über 4 Sekunden. Beim Tod springt er auf weitere Gegner, höchstens 4 Sprünge weit. */
+/* Wurm: Schaden über 4 Sekunden. Ist der Gegner besiegt, springt er auf weitere Gegner, höchstens 4 Sprünge weit. */
 const sick=e=>e.dots.some(d=>d.w);
 function infect(e,g,n,dmg){if(e.dead)return;e.dots.push({dps:dmg*(1+g.m.burn)/4,t:4,heal:g.m.leech,w:1});e.wrm={g,n,dmg}}
 function wormJump(e){const w=e.wrm;if(!w||w.n>=4||!sick(e))return;const p=e.g.position,c=chest(e);nearList(p.x,p.z,8).filter(o=>!o.dead&&!sick(o)).map(o=>[Math.hypot(o.g.position.x-p.x,o.g.position.z-p.z),o]).filter(a=>a[0]<7).sort((a,b)=>a[0]-b[0]).slice(0,2+w.g.m.chain+P.chain)
@@ -1488,9 +1514,9 @@ function leapTick(dt){const L=P.leap;L.t+=dt;const k=Math.min(1,L.t/L.d);P.x=L.x
   P.leap=null;P.y=0;const g=L.g,r=3.8*g.m.area*AR(),q=new V3(P.x,ht(P.x,P.z)+.2,P.z);for(const e of nearList(P.x,P.z,r+2.5))if(!e.dead&&Math.hypot(e.g.position.x-P.x,e.g.position.z-P.z)<reach(e,r)){hit(e,dmgOf(g,65),'#ffb35a',g);if(!e.boss)e.stopT=Math.max(e.stopT||0,.8)}
   ring(P.x,P.z,r,0xffb35a,.45,true);debris(q,0x6a5a4a,16,7);spark(q,0xffd08a,20,6,{grav:6,life:.4,size:.14});flash(q,0xffb35a,2.5,.25);addShake(.25);sfx('fire')}
 const VMD={schwert:.24,zweihand:.5,stab:.3,zauberstab:.22,bogen:.3,armbrust:.35};
-function fire(rt,isAct){const r=SKF[rt.id](rt);if(r===false)return false;
+function fire(rt,isAct){const ml=rt.sk.tags.includes('melee')&&!rt.sk.noEcho;if(ml&&P.K.blade5&&P.Q.aus>0)P.Q.ausM=1;const r=SKF[rt.id](rt);if(P.Q.ausM){P.Q.ausM=0;if(r!==false)P.Q.aus=0}if(r===false)return false;if(ml&&P.K.blade4)ascParry(rt);
   if(isAct)vmAnim('cast',.35);else if(rt===RT.auto[0]){const wt=vmKey.split('|')[0];vmAnim('atk',VMD[wt]||.25)}
-  if(!isAct){const T=P.T,pj=rt.sk.tags.includes('proj');rt.n=(rt.n||0)+1;if(T.doppel&&rt.id==='slash'||T.dreimal&&rt.n%3===0)later.push({t:.16,f:()=>SKF[rt.id](rt)});
+  if(!isAct){const T=P.T,pj=rt.sk.tags.includes('proj');rt.n=(rt.n||0)+1;talShot(rt);if(T.doppel&&rt.sk.tags.includes('melee')||T.dreimal&&rt.n%3===0)later.push({t:.16,f:()=>SKF[rt.id](rt)});
     if(T.rundum&&pj&&rt.n%5===0){const k={arrow:'arrow',xbow:'xbow',fireball:'fire'}[rt.id]||'arcane';for(let i=0;i<10;i++)bolt(rt,null,k==='fire'?20:14,k,null,dirAt(i/10*TAU+.3));sfx('fire')}}
   if((rt.m.echo||isAct&&P.T.echo)&&!rt.sk.noEcho||!isAct&&P.U.lovelace&&R()<.25*P.U.lovelace)later.push({t:isAct?.35:.25,f:()=>SKF[rt.id](rt)});return true}
 function castAct(i){const rt=RT.act[i];if(!rt||state!=='play'||rt.t>0)return;if(P.T.pilot){toast('Mit „Autopilot“ kannst du keine aktiven Fähigkeiten benutzen.','#ffb35a');return}
@@ -1500,7 +1526,71 @@ function dash(){if(P.T.fels){toast('Ein Fels weicht nicht aus.','#ffb35a');retur
   if(f||r){mx=-Math.sin(P.yaw)*f+Math.cos(P.yaw)*r;mz=-Math.cos(P.yaw)*f-Math.sin(P.yaw)*r}
   const l=Math.hypot(mx,mz);P.dx=mx/l*42;P.dz=mz/l*42;P.dashT=.17;P.inv=.35;onDash();sfx('dash');spark(new V3(P.x,P.gy+.25,P.z),0xc58bff,16,3,{grav:0,life:.35,size:.1});
   if(P.K.blade3){for(const e of enemies)if(Math.hypot(e.g.position.x-P.x,e.g.position.z-P.z)<3.5+e.r)hit(e,dmgOf({m:DEFG.m,sk:{tags:['melee','area']}},40),'#fff',null);ring(P.x,P.z,3.5,0xe8e8ff,.3,true)}}
-function flask(){if(P.T.vampir){toast('Vampire trinken keine Heiltränke.','#ffb35a');return}if(FL.t>0||P.flask<=0||P.hp>=MX())return;FL.t=1;P.flask--;P.hp=Math.min(MX(),P.hp+MX()*((P.K.reaper3?.65:.45)+(P.U.liskov?.15:0))*P.healK);sfx('heal');spark(new V3(P.x,P.gy+.3,P.z),0x9dff8a,24,1.5,{up:4,grav:0,life:.7,size:.12})}
+function flask(){if(P.T.vampir){toast('Mit „Energiezapfer“ wirken Heiltränke nicht.','#ffb35a');return}if(FL.t>0||P.flask<=0||P.hp>=MX())return;FL.t=1;P.flask--;if(P.X.trank)P.Q.teeT=6;P.hp=Math.min(MX(),P.hp+MX()*((P.K.reaper3?.65:.45)+(P.U.liskov?.15:0))*P.healK);sfx('heal');spark(new V3(P.x,P.gy+.3,P.z),0x9dff8a,24,1.5,{up:4,grav:0,life:.7,size:.12})}
+/* ---------- Aufstiegswege im Kampf ---------- */
+const ascG=(...t)=>({m:DEFG.m,sk:{tags:t}});
+/* Kleine und große Talente zu den neuen Zaubern */
+const low=()=>P.hp<MX()*.5,durK=()=>(1+P.X.dauer+P.G.dur/100)*(P.T.bauherr?2:1),groK=()=>P.T.bauherr?1.25:1;
+/* Nach jedem Treffer mit Schaden d: ml Nahkampf, pj Geschoss */
+function talHit(e,d,g,ml,pj){const X=P.X,Q=P.Q;if(Q.tb)return;
+  if(!e.dead){if(ml&&X.nach)e.dots.push({dps:d*X.nach/3,t:3});if(pj&&X.virus)e.dots.push({dps:d*X.virus/3,t:3,w:0});
+    if(pj&&P.T.schleuder&&!sick(e))infect(e,{m:g&&g.m||DEFG.m},0,d*.7);
+    if(ml&&R()<X.wucht||pj&&R()<X.nagel){if(e.boss)e.slowT=Math.max(e.slowT,1.5);else e.stopT=Math.max(e.stopT||0,1);spark(chest(e),0xffe27a,6,2,{life:.35,size:.12})}}
+  if(P.U.cohen&&!e.dead&&(P.coN=(P.coN||0)+1)>=5&&!sick(e)){P.coN=0;infect(e,{m:DEFG.m},0,dmgOf({m:DEFG.m,sk:{tags:['dot']}},40))}
+  if(ml&&X.durch&&d>1){Q.tb=1;const p=e.g.position;inR(3,o=>{if(o!==e)damage(o,d*X.durch,'#ffe9c0')},p.x,p.z);Q.tb=0}}
+function talKill(e){const X=P.X,p=chest(e);if(X.domino&&R()<X.domino)later.push({t:.12,f:()=>{let b=null,bd=5;for(const o of nearList(p.x,p.z,6)){if(o.dead)continue;const q=Math.hypot(o.g.position.x-p.x,o.g.position.z-p.z);if(q<bd){bd=q;b=o}}if(b){puff(chest(b),0xffe9c0,1.6,.3);hit(b,dmgOf(TB.all,45),'#ffe9c0',null);if(!b.boss)b.stopT=Math.max(b.stopT||0,1)}}})}
+function talCast(rt){const X=P.X,Q=P.Q;if(X.kalt){inR(8,e=>{e.slowT=Math.max(e.slowT,X.kalt)});ring(P.x,P.z,8,0x9fe3ff,.4,true)}
+  if(P.U.muuss)later.push({t:.1,f:()=>SKF.ping({m:DEFG.m,sk:SKILLS.ping})});
+  if(P.T.bunt){Q.bu=(Q.bu||[]).filter(b=>b[1]>tA&&b[0]!==rt.id);Q.bu.push([rt.id,tA+8]);if(Q.bu.length>=3){Q.bu=[];Q.buT=8;toast('Bunte Mischung: 80 % mehr Schaden','#f2c14e');ring(P.x,P.z,3,0xf2c14e,.6,true)}}}
+function talShot(rt){if(P.X.streu&&R()<P.X.streu){const a=rand(-.1,.1);for(const o of [-.25,0,.25])bolt(TB.proj,null,14,'arcane',null,dirAt(a+o))}}
+/* Dampfwalze: alles auf dem Weg beim Ausweichen und Springen */
+function talRoll(){const Q=P.Q;if(!(P.dashT>0||P.leap)){Q.wz=null;return}Q.wz=Q.wz||new Set();inR(4,e=>{if(Q.wz.has(e)||Math.hypot(e.g.position.x-P.x,e.g.position.z-P.z)>reach(e,1.6))return;Q.wz.add(e);hit(e,dmgOf(UG.melee,70),'#ffd08a',null);if(!e.boss)e.stopT=Math.max(e.stopT||0,1);puff(chest(e),0xffd08a,1.4,.25)})}
+function talTick2(dt){const X=P.X,Q=P.Q;for(const k of ['buT','teeT','zuT','stoT'])if(Q[k]>0)Q[k]-=dt;if(P.T.walze)talRoll();
+  if(X.rV&&low())heal(MX()*X.rV*dt);if(X.rM&&low())cool(dt*X.rM);
+  if(X.zaehb)inR(X.zaehb,e=>{e.slowT=Math.max(e.slowT,.3)});
+  if(X.legt&&(Q.leg=(Q.leg??3)-dt)<=0){if(closest(18)){Q.leg=12/X.legt;const f=fwd2();trapAt(P.x+f.x*3,P.z+f.z*3,{m:DEFG.m,sk:SKILLS.falle})}else Q.leg=.5}
+  if(P.T.zuflucht&&low()&&!(Q.zuT>0)){Q.zuT=15;SKF.kreis({m:DEFG.m,sk:SKILLS.kreis});toast('Zuflucht: Bleib im grünen Kreis','#7dffb0')}}
+const ascDM=()=>(P.Q.buT>0?1.8:1)*(P.X.rN&&low()?1+P.X.rN:1)*(P.K.reaper4&&zone&&zone.wis?1+.1*Math.min(5,zone.wis):1)*(P.K.iron6&&P.Q.um?1+.06*Math.min(10,P.Q.um):1)*(P.Q.dbl>0?2:1);
+const inR=(r,fn,x=P.x,z=P.z)=>{for(const e of nearList(x,z,r+2.5))if(!e.dead&&Math.hypot(e.g.position.x-x,e.g.position.z-z)<r+e.r)fn(e)};
+/* Vor jedem Treffer: Schaden anpassen und Zähler führen */
+function ascHit(e,a,g){const K=P.K,Q=P.Q,tg=g&&g.sk?g.sk.tags:[];
+  if(K.frost2&&e.slowT>0)a*=1.25;if(Q.fla>0&&tg.includes('fire'))a*=2;
+  if(tg.includes('melee')){if(Q.ausM)a*=3;if(K.blade8){a*=1+.04*(Q.mei||0);Q.mei=Math.min(20,(Q.mei||0)+1);Q.meiT=4}}
+  if(K.frost4&&!(e.frzT>tA)&&R()<.15){e.frzT=tA+3;if(e.boss)e.slowT=Math.max(e.slowT,2.5);else e.stopT=Math.max(e.stopT||0,1);spark(chest(e),0x9fe3ff,8,2,{life:.5,size:.13})}
+  if(K.frost8&&e.slowT>0&&!Q.nul&&(e.frN=(e.frN||0)+1)>=5&&!(Q.nulT>tA)){e.frN=0;Q.nul=1;Q.nulT=tA+2;const c=chest(e);explodeAt(c,3.2,dmgOf(TB.cold,55),null,false,true);debris(c,0xbfefff,10,6,1.2);sfx('nova');Q.nul=0}
+  return a}
+function ascKill(e){const K=P.K,Q=P.Q,p=chest(e);if(Q.flaW>0)Q.flaW-=1;if(Q.genW>0)Q.genW-=1;
+  if(K.frost5&&e.slowT>0)later.push({t:.03,f:()=>{for(let i=0;i<6;i++){const b=bolt(ascG('proj','bolt','cold'),null,16,'arcane',p.clone(),dirAt(i/6*TAU+.3));b.life=.45;b.pierce=1;b.chain=0;b.ret=0}}})}
+function ascDash(){const K=P.K,Q=P.Q;if(P.U.stoll&&!(Q.stoT>0)){Q.stoT=8;SKF.klon({m:DEFG.m,sk:SKILLS.klon})}if(K.pyro4)Q.spur=1.1;if(K.blade5)Q.aus=4;
+  if(K.storm6){const c=new V3(P.x,P.gy+.2,P.z);zap([c.clone().setY(P.gy+14),c.clone().add(new V3(rand(-.8,.8),9,rand(-.8,.8))),c.clone().add(new V3(rand(-.8,.8),4,rand(-.8,.8))),c],0xffe27a,.09,.35);flash(c,0xffe27a,3,.3);ring(P.x,P.z,4.2,0xffe27a,.4,true);sfx('zap');
+    inR(4.2,e=>{hit(e,dmgOf(UG.chain,75),'#ffe27a',null);if(!e.boss)e.stopT=Math.max(e.stopT||0,1)})}}
+/* Vergeltung: erlittenen Schaden sammeln */
+function ascPay(d){const Q=P.Q;Q.pay=(Q.pay||0)+d;if(Q.pay<MX()*.3)return;Q.pay=0;ring(P.x,P.z,7,0x9dff8a,.5,true);ring(P.x,P.z,4,0xffffff,.35,true);addShake(.3);sfx('nova');inR(7,e=>{hit(e,dmgOf(TB.all,120),'#9dff8a',null);if(!e.dead)push(e,4)})}
+/* Schildwall: drei kreisende Schilde */
+const shieldM=[0,1,2].map(()=>{const q=new T.Group();box(.62,.78,.1,0x5a7a9a,0,0,0,q);box(.4,.52,.14,0x9dff8a,0,0,0,q,1);q.visible=false;scene.add(q);return q});
+function ascBlock(){const Q=P.Q;if(!P.K.iron8)return false;Q.sh=Q.sh||[0,0,0];const i=Q.sh.findIndex(t=>t<=0);if(i<0)return false;Q.sh[i]=10;P.inv=.4;sfx('pick');const p=shieldM[i].position.clone();spark(p,0x9dff8a,22,4,{life:.4,size:.14});debris(p,0x7a9aba,6,4);return true}
+/* Parade: Geschosse in Reichweite fliegen zurück */
+const shotNear=()=>eproj.some(b=>b.life>0&&Math.hypot(b.m.position.x-P.x,b.m.position.z-P.z)<4.5);
+function ascParry(rt){const r=5;let n=0;for(const b of eproj){const p=b.m.position;if(b.life>0&&Math.hypot(p.x-P.x,p.z-P.z)<r){b.life=0;n++;const v=b.v.clone().negate(),q=bolt(rt,null,34,'arcane',p.clone(),v);q.life=1.2;spark(p,0xffffff,10,3,{life:.3,size:.12})}}if(n)sfx('slash')}
+/* Nach jeder richtigen Antwort */
+function ascRight(){if(!P)return;if(P.K.reaper4&&zone){zone.wis=Math.min(5,(zone.wis||0)+1);toast('Wissen ist Macht: +'+10*zone.wis+' % Schaden in diesem Gebiet','#c58bff')}
+  if(P.K.reaper5){P.hp=MX();P.flask=P.flaskMax;P.ladT=Math.max(P.ladT||0,15);toast('Aha-Moment: volles Leben, volle Tränke, doppeltes Tempo','#c58bff')}}
+function ascTick(dt,moving){const K=P.K,Q=P.Q;for(const k of ['cz','spur','aus','dbl','uns','fla','gen','autoT'])if(Q[k]>0)Q[k]-=dt;if(Q.meiT>0&&(Q.meiT-=dt)<=0)Q.mei=0;
+  Q.still=moving?0:(Q.still||0)+dt;if(K.iron5&&Q.still>.4)heal(MX()*.02*dt);
+  if(K.iron6&&(Q.umT=(Q.umT||0)-dt)<=0){Q.umT=.25;let n=0;inR(6,()=>n++);Q.um=n}
+  if(K.pyro5&&(Q.lfT=(Q.lfT||1)-dt)<=0){Q.lfT=1;const src=enemies.filter(e=>!e.dead&&e.dots.length);for(const e of src){let b=null,bd=4.5;for(const o of nearList(e.g.position.x,e.g.position.z,5))if(!o.dead&&!o.dots.length){const d=Math.hypot(o.g.position.x-e.g.position.x,o.g.position.z-e.g.position.z);if(d<bd){bd=d;b=o}}
+    if(b){const s=e.dots.reduce((m,o)=>o.dps>m.dps?o:m);b.dots.push({dps:s.dps*.85,t:3,heal:s.heal});beam(chest(e),chest(b),0xff8a2a)}}}
+  if(K.pyro7&&(Q.met=(Q.met??3)-dt)<=0){const ts=targets(5,20);Q.met=ts.length?8:.5;for(let i=0;i<(ts.length?5:0);i++){const e=ts[i%ts.length];later.push({t:.05+i*.18,f:()=>{const p=e.g.position,x=p.x+(i<ts.length?0:rand(-2,2)),z=p.z+(i<ts.length?0:rand(-2,2));meteorAt(new V3(x,ht(x,z),z),3.2,ascG('fire','area'),42,.7)}})}}
+  if(K.pyro8&&!(Q.fla>0)&&(Q.flaW=(Q.flaW??4)-dt)<=0&&closest(16)){Q.fla=8;Q.flaW=20;sfx('fire');toast('Flammengestalt!','#ff8a2a');flash(new V3(P.x,P.gy+1,P.z),0xff8a2a,4,.4)}
+  if(Q.fla>0){const r=4.6*AR();auraM.visible=true;auraM.position.set(P.x,P.gy+.13,P.z);auraM.scale.setScalar(r*(1+Math.sin(tA*9)*.03));for(let i=0;i<2;i++){const a=R()*TAU,d=r*Math.sqrt(R());spark(new V3(P.x+Math.cos(a)*d,P.gy+.2,P.z+Math.sin(a)*d),pick([0xff8a2a,0xffc04a,0xff4a1a]),1,.8,{up:3,grav:-1.5,life:.8,size:.16})}
+    if((Q.flaT=(Q.flaT||0)-dt)<=0){Q.flaT=.4;inR(r,e=>hit(e,dmgOf(ascG('fire','area'),12),'#ffb35a',ascG('fire','area')))}}
+  if(K.storm5&&moving){Q.dyn=(Q.dyn||0)+Math.hypot(P.x-(Q.lx??P.x),P.z-(Q.lz??P.z));if(Q.dyn>=15){const t=closest(16);if(t){Q.dyn=0;chainFrom(t,3+P.chain,new V3(P.x,P.gy+1.2,P.z),UG.chain,32)}else Q.dyn=15}}Q.lx=P.x;Q.lz=P.z;
+  if(K.storm7&&(Q.gew=(Q.gew??1)-dt)<=0){const L=nearList(P.x,P.z,15).filter(e=>!e.dead&&Math.hypot(e.g.position.x-P.x,e.g.position.z-P.z)<14);if(L.length){Q.gew=1;const e=pick(L),p=e.g.position;chainFrom(e,1+P.chain,new V3(p.x+rand(-2,2),p.y+15,p.z+rand(-2,2)),UG.chain,28)}else Q.gew=.3}
+  if(K.frost7){inR(9,e=>{e.slowT=Math.max(e.slowT,.4)});if((Q.eis=(Q.eis??5)-dt)<=0){let n=0;inR(9,e=>{n++;if(!e.boss)e.stopT=Math.max(e.stopT||0,1.5);spark(chest(e),0x9fe3ff,6,2,{life:.5,size:.13})});if(n){Q.eis=5;ring(P.x,P.z,9,0x9fe3ff,.6,true);sfx('nova')}else Q.eis=.5}}
+  if(K.blade7&&(Q.kst=(Q.kst??3)-dt)<=0){const ts=targets(8,18);Q.kst=ts.length?6:.5;if(ts.length){sfx('slash');for(let i=0;i<8;i++)later.push({t:.02+i*.05,f:()=>{const e=ts[i%ts.length],o=e.dead?closest(18):e;if(!o)return;const b=bolt(ascG('melee'),o,46,'arcane',new V3(P.x+rand(-1.2,1.2),P.gy+rand(1.2,2.2),P.z+rand(-1.2,1.2)));b.chain=0;b.ret=0;mkBlade(b,.8)}})}}
+  if(K.reaper7&&!P.T.pilot&&!(Q.autoT>0)){Q.autoT=.3;const rt=RT.act[0];if(rt&&!rt.sk.toggle&&rt.t<=0&&!(P.U.thompson&&!rt.one)&&(rt.id==='pause'||rt.id==='kreis'?P.hp<MX()*.6:closest(rt.id==='nova'||rt.id==='whirl'?5:14)))castAct(0)}
+  if(K.reaper8&&!(Q.gen>0)&&(Q.genW=(Q.genW??5)-dt)<=0&&closest(20)){Q.gen=6;Q.genW=20;for(const rt of RT.act)if(rt)rt.t=0;sfx('lvl');toast('Geniestreich: Alle Fähigkeiten sind bereit','#c58bff');ring(P.x,P.z,3,0xc58bff,.6,true)}
+  if(K.iron8)Q.sh=(Q.sh||[0,0,0]).map(t=>Math.max(0,t-dt));shieldM.forEach((m,i)=>{m.visible=!!K.iron8&&Q.sh[i]<=0;if(m.visible){const a=tA*1.4+i/3*TAU;m.position.set(P.x+Math.cos(a)*1.9,P.gy+1.05+Math.sin(tA*2+i)*.08,P.z+Math.sin(a)*1.9);m.rotation.y=-a+Math.PI/2}})}
 function addBlade(){blades.push(box(.9,.12,.25,0xd8d8e8,0,-5,0,scene,1))}
 
 /* ================= Auswahl: Stufenaufstieg, Fragen, Aufstieg ================= */
@@ -1539,8 +1629,8 @@ function showResult(ok,q,ans,mine,note,btn,go){state='pick';$('pt').textContent=
     +(q.m?`<div class="merke"><b>Merke</b> ${esc(q.m)}</div>`:'')+(note?`<p class="rnote">${esc(note)}</p>`:'')+`<button class="card rare go" data-i="0"><kbd>1</kbd><h3>${esc(btn)}</h3></button>`}
 function answer(mine,q,kind,ans){const ok=mine===q.r,rep=q.rep,chg=learn(q,ok),nt=(...a)=>a.filter(Boolean).join('\n'),res=(note,btn,go)=>showResult(ok,q,ans,mine,note,btn,go);save();
   if(kind==='asc'){
-    if(ok){run.correct++;sfx('lvl');C.xp+=Math.ceil(nextXp(C.lvl)*.15)}else sfx('wrong');return res(chg,'Weiter zur Belohnung',()=>actDone(ok))}
-  if(ok){run.correct++;sfx('lvl');C.xp+=Math.ceil(nextXp(C.lvl)*.05);const up=enc.stage>0?heatUp():'';return res(nt(rep&&'Beim zweiten Versuch gewusst: Die Frage ist aus „Noch üben“ gestrichen.',up,chg),'Weiter: '+(enc.stage?'stärkere Wächter':'Wächter')+' besiegen',()=>{closePick();startWave()})}
+    if(ok){run.correct++;ascRight();sfx('lvl');C.xp+=Math.ceil(nextXp(C.lvl)*.15)}else sfx('wrong');return res(chg,'Weiter zur Belohnung',()=>actDone(ok))}
+  if(ok){run.correct++;ascRight();sfx('lvl');C.xp+=Math.ceil(nextXp(C.lvl)*.05);const up=enc.stage>0?heatUp():'';return res(nt(rep&&'Beim zweiten Versuch gewusst: Die Frage ist aus „Noch üben“ gestrichen.',up,chg),'Weiter: '+(enc.stage?'stärkere Wächter':'Wächter')+' besiegen',()=>{closePick();startWave()})}
   sfx('wrong');const later_='Die Frage kommt später noch einmal. Bis dahin steht sie im Kodex unter „Noch üben“.';
   const S=zone.shr[enc.si];if(!enc.stage)S.fails++;
   if(enc.stage===0&&!enc.retry){enc.retry=1;return res(nt('Der Schrein gibt dir eine zweite Chance mit einer anderen Frage'+(S.fails>=2?' (★ Grundwissen)':'')+'.',later_,chg),'Zweite Frage',()=>openQuiz('quiz'))}
@@ -1550,10 +1640,11 @@ function answer(mine,q,kind,ans){const ok=mine===q.r,rep=q.rep,chg=learn(q,ok),n
 /* Schrein verpasst: Er erlischt, ein paar Gegner kommen, nach 5 Sekunden steht er wieder da */
 function shrFail(){const {x,z,si}=enc;endEnc();return ()=>{closePick();for(let i=0;i<2+Math.min(A,2);i++){const m=spawn(poolType(),0,false,{x:P.x+rand(-10,10),z:P.z+rand(-10,10)});m.add=1}later.push({t:5,f:()=>spawnShrine('quiz',x,z,si)})}}
 /* Ergebnis nach dem Akt-Boss in einem einzigen Fenster: Aufstiegsprüfung, Beute und die Wahl einer Fähigkeit. Danach öffnet sich das Portal ins Lager. */
-function actDone(ok){const all=ASCT.reduce((n,c)=>n+c.nodes.length,0),L=[],first=!!run.gemFirst;
-  if(ok&&C.ascE>=all){C.gold+=150;L.push('✔ Aufstiegsprüfung bestanden: +150 Gold, denn alle Aufstiegs-Talente hast du schon verdient.')}
-  else if(ok){const n=Math.min(2,all-C.ascE);C.ascE+=n;L.push('✔ Aufstiegsprüfung bestanden: +'+n+' Aufstiegspunkte für besonders starke Talente (Talentbaum '+kn('tree')+', „Aufstieg“).')}
-  else L.push('✘ Aufstiegsprüfung nicht bestanden. Nach dem nächsten Akt-Boss gibt es eine neue Chance.');
+function actDone(ok){const L=[],first=!!run.gemFirst;
+  if(ok&&C.exam[A]===1){C.gold+=150;L.push('✔ Aufstiegsprüfung bestanden: +150 Gold. Den Punkt für Akt '+(A+1)+' hattest du schon.')}
+  else if(ok){C.exam[A]=1;L.push('✔ Aufstiegsprüfung bestanden: +1 Aufstiegspunkt. Damit lernst du ein besonders starkes Talent (Talentbaum '+kn('tree')+', „Aufstieg“).')}
+  else if(C.exam[A]===1)L.push('✘ Diesmal nicht bestanden. Deinen Aufstiegspunkt für Akt '+(A+1)+' behältst du natürlich.');
+  else{C.exam[A]=-1;L.push('✘ Aufstiegsprüfung nicht bestanden. Der Punkt ist nicht verloren: Schaff ein weiteres Gebiet, dann darfst du sie mit einer neuen Frage wiederholen (Talentbaum '+kn('tree')+', „Aufstieg“).')}
   if(run.stone)L.push('Dazu ein Wissensstein: '+run.stone.t.split('.')[0]+'.');
   const own=owned(),ids=shuffle(GEMSK().filter(k=>!own.includes(k))).slice(0,first?3:2),sup=first?[]:[pick(Object.keys(SUPS))],fin=()=>{closePick();openPortal();save()};
   if(ids.length)L.push(first?'Wähle deine erste neue Fähigkeit. „Auto“ feuert von selbst, „aktiv“ löst du mit einer Taste aus.'
@@ -1568,7 +1659,7 @@ function actDone(ok){const all=ASCT.reduce((n,c)=>n+c.nodes.length,0),L=[],first
 const TKN={ord:'Reihenfolge',err:'Fehlersuche',weg:'Weg ablaufen'},TKSEQ=['ord','','weg','err','','weg'];
 let tk=null,tkForce=null;/* tkForce: nur für Tests, '' = immer Fragen */
 const tkIn=(i,u)=>focusOn()?(C.focus.lb||[]).includes(i)||(C.focus.sub||[]).includes(i+'.'+u):i===A,
-  tkAll=k=>k==='weg'?WEGE.filter(w=>tkIn(w.lb,w.u)):TASKS.flatMap((L,i)=>L.filter(t=>t.k===k&&tkIn(i,t.u)));
+  tkAll=k=>k==='weg'?WEGE.filter(w=>tkIn(AKT[w.lb],w.u)):TASKS.flatMap((L,i)=>L.filter(t=>t.k===k&&tkIn(i,t.u)));
 /* Welche Art ist dran? Der allererste Schrein stellt immer eine Frage. Gibt es zum Thema keinen Weg, kommt etwas zum Ordnen oder Suchen. */
 function tkKind(S){if(XMAS||S.fails>=2)return '';if(tkForce!==null)return tkForce;if(S.tk!==undefined)return S.tk;if(!C.qN)return '';C.tkN=C.tkN||0;let k=TKSEQ[C.tkN++%TKSEQ.length];
   if(k&&!tkAll(k).length)k=['err','ord'].find(j=>j!==k&&tkAll(j).length&&(k!=='weg'||j===(C.tkN%4===3?'err':'ord')))||['ord','err'].find(j=>tkAll(j).length)||'';return S.tk=k}
@@ -1599,7 +1690,7 @@ function tkEnd(ok){const {t}=tk,c=t.c?' code':'';let h;
   tk=null;tkDone(t,ok,'<div class="tke">'+h+'</div>',t.k==='err'?{q:t.q,r:t.r.trim(),m:t.m}:null)}
 /* gemeinsamer Abschluss: Ergebnis mit Lösung und Merksatz, danach Wächter oder erloschener Schrein */
 function tkDone(t,ok,h,wrong){const a=adj(),S=zone.shr[enc.si];C.hist=(C.hist||[]).concat(ok?1:0).slice(-8);{const M=C.tk=C.tk||{};M[t.id]=[ok?1:0,M[t.id]?M[t.id][1]:C.tkC||0]}const b=adj(),chg=b===a?'':b>a?'Es läuft gut: Die nächsten Aufgaben werden etwas schwerer.':'Die nächsten Aufgaben werden etwas leichter.';
-  let go,note,btn;if(ok){run.correct++;sfx('lvl');C.xp+=Math.ceil(nextXp(C.lvl)*.05);note=chg;btn='Weiter: Wächter besiegen';go=()=>{closePick();startWave()}}
+  let go,note,btn;if(ok){run.correct++;ascRight();sfx('lvl');C.xp+=Math.ceil(nextXp(C.lvl)*.05);note=chg;btn='Weiter: Wächter besiegen';go=()=>{closePick();startWave()}}
   else{sfx('wrong');if(wrong)run.wrong.push(wrong);S.fails=Math.max(2,S.fails+1);go=shrFail();btn='Kämpfen';note='Der Schrein erlischt kurz und leuchtet gleich wieder auf, dann mit einer Frage zum Grundwissen (★). Ein paar Gegner kriechen heraus.'}
   save();state='pick';const t0=performance.now();offer=[{f:()=>{if(performance.now()-t0<350)return;$('pt').className='';go()}}];$('pick').hidden=false;document.exitPointerLock?.();
   $('pt').textContent=ok?'✓ Geschafft!':'✗ Leider nicht geschafft';$('pt').className=ok?'rok':'rno';$('pq').innerHTML='<span class="rq">'+(ok?'So ist es richtig:':'So wäre es richtig gewesen:')+'</span>';
@@ -1915,7 +2006,7 @@ async function runCode(check){if(!kc||kc.busy)return;let N;try{N=await loadNatte
   if(bad.length){$('ktests').insertAdjacentHTML('beforeend','<li class="no">✘ Die Aufgabe verlangt einen eigenen Lösungsweg. Nicht erlaubt: '+esc(bad.join(', '))+'</li>');$('kstat').textContent+=', aber mit verbotenem Hilfsmittel';sfx('wrong');return}
   if(ok===t.t.length&&res==='done'){sfx('lvl');setTimeout(()=>codeWon(),700)}else sfx('wrong')}
 function closeCode(){if(kc&&kc.runner)kc.runner.stop();$('code').hidden=true;const k=kc;kc=null;return k}
-function codeWon(){const k=closeCode();if(!k)return;C.codeDone=C.codeDone||[];if(!C.codeDone.includes(k.t.f))C.codeDone.push(k.t.f);run.correct++;run.asked++;
+function codeWon(){const k=closeCode();if(!k)return;ascRight();C.codeDone=C.codeDone||[];if(!C.codeDone.includes(k.t.f))C.codeDone.push(k.t.f);run.correct++;run.asked++;
   const hk=1-.25*k.hints,g=Math.round(60*GK()*hk),L=lootTrio(()=>k.hints>1&&R()<.5?1:2),gm=randGem(.6),ob=[randOrb(),randOrb(),'sock'].slice(0,3-k.hints);
   C.xp+=Math.ceil(nextXp(C.lvl)*.25);C.gold+=g;run.gold+=g;sfx('gold');newGem(gm);ob.forEach(o=>C.orbs[o]++);gainStone(A);shrineDone(k.si);/* Jeder Code-Schrein bringt eine Schriftrolle, die ersten beiden sind Beutefilter und Golem */const sr=!hasS('f1')?'f1':!hasS('b1')?'b1':nextScr();if(sr)gainScr(sr);
   burst(new V3(k.x,ht(k.x,k.z)+1,k.z),0x3fe0b0,40,6);
@@ -1958,23 +2049,23 @@ function grab(o,quiet){o.got=1;if(o.kind==='xp'){C.xp+=o.v;if(!quiet)sfx('pick')
 /* Durch das Portal: weiter ins nächste Gebiet oder ins Lager (Charakterbildschirm mit Händler) */
 function usePortal(){if(lootQ){const q=lootQ;lootQ=null;return offerLoot(q)}for(const o of drops)if(!o.got)grab(o,1);const nx=nextStop();scene.remove(portal.g);portal=null;
   if(!nx){C.atlas.open=true;save();return end(true)}if(run.short)return enterArea(nx.a,nx.z);save();
-  if(isArena()){campMsg='🏆 Akt '+(A+1)+' geschafft! In diesem Akt: '+run.kills+' Kills, '+run.correct+' von '+run.asked+' Fragen richtig, '+run.gold+' Gold. Hier im Lager warten Händler und Talentbaum. Mit „Weiterspielen“ geht es in Akt '+(nx.a+1)+'.';document.exitPointerLock?.();clearArea();return openChar(C.id)}
-  openPick(isArena()?'Akt '+(A+1)+' geschafft!':'Gebiet geschafft!','Bisher in diesem '+statN()+': '+run.kills+' Kills, '+run.gold+' Gold, '+run.correct+' von '+run.asked+' Fragen richtig. Im Lager warten Händler, Talentbaum und Ausrüstung. Dein Fortschritt bleibt.',
+  if(isArena()){campMsg='🏆 Akt '+(A+1)+' geschafft! In diesem Akt: '+run.kills+' Gegner besiegt, '+run.correct+' von '+run.asked+' Fragen richtig, '+run.gold+' Gold. Hier im Lager warten Händler und Talentbaum. Mit „Weiterspielen“ geht es in Akt '+(nx.a+1)+'.';document.exitPointerLock?.();clearArea();return openChar(C.id)}
+  openPick(isArena()?'Akt '+(A+1)+' geschafft!':'Gebiet geschafft!','Bisher in diesem '+statN()+': '+run.kills+' Gegner besiegt, '+run.gold+' Gold, '+run.correct+' von '+run.asked+' Fragen richtig. Im Lager warten Händler, Talentbaum und Ausrüstung. Dein Fortschritt bleibt.',
     [{n:stopName(nx),d:'Leben und Heiltränke werden aufgefüllt.',r:2,f:()=>{closePick();enterArea(nx.a,nx.z)}},{n:'Ins Lager',d:'Händler, Talente, Fähigkeiten. Danach geht es mit „Weiterspielen“ an derselben Stelle weiter.',f:()=>{$('pick').hidden=true;clearArea();openChar(C.id)}}])}
 
 
 /* ================= Talentbaum ================= */
 /* Jeder Punkt ist eine Wahl aus fünf Talenten (data.js: LANES, TROWS, TBIG). C.tal merkt sich je Wahl die Spalte, z. B. ['m','v','m'].
-   Nach den acht Kapiteln geht es mit kleinen Wahlen ohne Ende weiter. */
+   Nach den neun Kapiteln geht es mit kleinen Wahlen ohne Ende weiter. */
 const TCH=TCHAP.length,TSTAGES=TCH*5,ROM=n=>['','I','II','III','IV','V','VI','VII','VIII','IX','X'][n]||String(n),LK=LANES.map(l=>l.k),LANE=Object.fromEntries(LANES.map(l=>[l.k,l]));
-const tCh=i=>i<TSTAGES?Math.floor(i/5):TCH,isBig=i=>i<TSTAGES&&i%5===4,tRowN=i=>i<TSTAGES?tCh(i)%2*4+i%5:(i-TSTAGES)%8,
+const tCh=i=>i<TSTAGES?Math.floor(i/5):TCH,isBig=i=>i<TSTAGES&&i%5===4,tRowN=i=>i<TSTAGES?tCh(i)%3*4+i%5:(i-TSTAGES)%12,
   tWahl=i=>isBig(i)?['Große Wahl','Dieses Talent ändert, wie du spielst. Was passt zu dir?']:[TROWS[tRowN(i)].w,TROWS[tRowN(i)].q];
 /* Ein Talent: Wahl i, Spalte k. Kleine Talente kommen wieder und werden dann stärker (I, II, III …) */
 function talOf(i,k){if(isBig(i))return {fx:{},big:1,...TBIG[tCh(i)][k]};
-  const no=i<TSTAGES?Math.floor(tCh(i)/2)+1:TCH/2+1+Math.floor((i-TSTAGES)/8),[n,fx]=TROWS[tRowN(i)][k];return {n:n+' '+ROM(no),fx}}
+  const no=i<TSTAGES?Math.floor(tCh(i)/3)+1:TCH/3+1+Math.floor((i-TSTAGES)/12),[n,fx]=TROWS[tRowN(i)][k];return {n:n+' '+ROM(no),fx}}
 /* Große Talente: hasT('ring2') fragt die Auswahl ab, im Lauf ist P.T dieselbe Liste als schneller Zugriff */
 const bigs=()=>C?C.tal.map((k,i)=>isBig(i)?talOf(i,k):null).filter(Boolean):[],hasT=id=>bigs().some(t=>t.id===id),RESC=()=>10+C.lvl*2;
-const treePts=()=>C?Math.max(0,C.lvl-1-C.tal.length):0,ascPts=()=>C?C.ascE-Object.keys(C.asc).length:0;
+const treePts=()=>C?Math.max(0,C.lvl-1-C.tal.length):0,ascPts=()=>C?exN(C)+C.ascX-Object.keys(C.asc).length:0;
 const talFx=f=>C.tal.forEach((k,i)=>f(talOf(i,k).fx,i));
 /* Wissenssteine: Jedes fertige Kapitel öffnet einen Sockel (C.sock[Kapitel]) */
 const sockOpen=c=>C.tal.length>=(c+1)*5;
@@ -1994,16 +2085,16 @@ const TICO={fire:'....x....|...xx....|...xxx...|..xxxx.x.|.xxx.xxx.|.xx...xx.|.x
   crit:'....x....|..xxxxx..|.x..x..x.|.x.....x.|xxx.x.xxx|.x.....x.|.x..x..x.|..xxxxx..|....x....',dmg:'....x....|....x....|...xxx...|xxxxxxxxx|.xxxxxxx.|..xxxxx..|..xxxxx..|.xxx.xxx.|.x.....x.',flask:'...xxx...|....x....|...xxx...|..x...x..|.x.....x.|.xxxxxxx.|.xxxxxxx.|.xxxxxxx.|..xxxxx..',
   dot:'....x....|....x....|...xxx...|..xxxxx..|.xxxxxxx.|.xxxxxxx.|.xxxxxxx.|..xxxxx..|...xxx...',stone:'....x....|...xxx...|..xx.xx..|.xx...xx.|xx.....xx|.xx...xx.|..xx.xx..|...xxx...|....x....'};
 const TIP=Object.fromEntries(Object.entries(TICO).map(([k,v])=>[k,v.split('|').map((r,y)=>[...r].map((c,x)=>c==='x'?`M${x} ${y}h1v1h-1z`:'').join('')).join('')])),
-  FXI={taken:'arm',chain:'bolt',area:'area','inc.proj':'proj',proj:'proj',pierce:'proj','inc.melee':'melee',mleech:'melee',life:'life',lifeMul:'life',arm:'arm',regen:'regen',kill:'regen',flask:'flask',as:'as',cdr:'cdr',spd:'spd',crit:'crit','inc.all':'dmg',more:'dmg'},
-  XI={klinge:'melee',funk:'fire',stern:'stone',kS:'as',kG:'proj',kM:'area',kV:'regen',kA:'stone',hheal:'life',gslow:'cold',aheal:'regen',dN:'melee',dG:'proj',dM:'cold',dV:'regen',dA:'spd',rng:'melee',blitz:'bolt',cN:'dot',cG:'proj',cM:'cdr',cV:'regen',cA:'dmg',tN:'dmg',tG:'area',tM:'cold',tA:'spd'},
+  FXI={taken:'arm',chain:'bolt',area:'area','inc.proj':'proj',proj:'proj',pierce:'proj','inc.melee':'melee',mleech:'melee',life:'life',lifeMul:'life',arm:'arm',regen:'regen',kill:'regen',flask:'flask',as:'as',cdr:'cdr',spd:'spd',crit:'crit','inc.all':'dmg','inc.dot':'dot',more:'dmg'},
+  XI={klinge:'melee',funk:'fire',stern:'stone',kS:'as',kG:'proj',kM:'area',kV:'regen',kA:'stone',hheal:'life',gslow:'cold',aheal:'regen',dN:'melee',dG:'proj',dM:'cold',dV:'regen',dA:'spd',rng:'melee',blitz:'bolt',cN:'dot',cG:'proj',cM:'cdr',cV:'regen',cA:'dmg',tN:'dmg',tG:'area',tM:'cold',tA:'spd',nach:'dot',virus:'dot',dauer:'cdr',trank:'flask',wucht:'melee',nagel:'proj',kalt:'cold',zaehb:'arm',legt:'bolt',durch:'area',streu:'proj',kessel:'arm',domino:'area',rN:'dmg',rG:'spd',rM:'cdr',rV:'regen',rA:'arm'},
   tIcon=t=>t.ic||XI[Object.keys(t.fx)[0]]||FXI[Object.keys(t.fx)[0]]||'dmg',icoS=(k,col)=>`<svg viewBox="0 0 9 9" aria-hidden="true"><path d="${TIP[k]}" fill="${col}"/></svg>`;
 /* Texte aus den Werten: dieselben Namen in den Karten und in der Summe */
-const FXN={'inc.all':'Schaden für alles','inc.melee':'Nahkampfschaden','inc.proj':'Geschossschaden',more:'Gesamtschaden',as:'Angriffstempo',cdr:'Abklingzeit',crit:'Krit-Chance',area:'Radius',proj:'Geschosse oder Ziele',pierce:'durchbohrte Gegner',chain:'Kettensprünge',
-  life:'maximales Leben',lifeMul:'maximales Leben',arm:'Rüstung',regen:'Leben pro Sekunde',kill:'Leben pro Kill',mleech:'Nahkampf-Heilung',flask:'Heiltrank-Ladungen',spd:'Laufgeschwindigkeit',taken:'erlittener Schaden'},FXABS=['proj','pierce','chain','life','arm','regen','kill','flask'],FXMUL=['as','spd','area','more','taken'],
+const FXN={'inc.all':'Schaden für alles','inc.melee':'Nahkampfschaden','inc.proj':'Geschossschaden','inc.dot':'Schaden über Zeit',more:'Gesamtschaden',as:'Angriffstempo',cdr:'Abklingzeit',crit:'Krit-Chance',area:'Radius',proj:'Geschosse oder Ziele',pierce:'durchbohrte Gegner',chain:'Kettensprünge',
+  life:'maximales Leben',lifeMul:'maximales Leben',arm:'Rüstung',regen:'Leben pro Sekunde',kill:'Leben pro Sieg',mleech:'Nahkampf-Heilung',flask:'Heiltrank-Ladungen',spd:'Laufgeschwindigkeit',taken:'erlittener Schaden'},FXABS=['proj','pierce','chain','life','arm','regen','kill','flask'],FXMUL=['as','spd','area','more','taken'],
   FX1={proj:'Geschoss oder Ziel',chain:'Kettensprung',pierce:'durchbohrter Gegner',flask:'Heiltrank-Ladung'};
 /* Eigene Wirkungen der kleinen Talente (P.X): [Name in der Summe, Text für den Wert v, Anzeige des Werts, worauf es wirkt] */
-const pz=v=>Math.round(v*100)+' %',kz=v=>String(Math.round(v*10)/10).replace('.',','),pl=(v,a,b)=>v===1?a:v+' '+b,XF={
-  klinge:['Kreisende Klingen',v=>pl(v,'Eine Klinge kreist','Klingen kreisen')+' um dich und schneidet Gegner.',kz],
+const pz=v=>Math.round(v*100)+'\u00a0%',kz=v=>String(Math.round(v*10)/10).replace('.',','),pl=(v,a,b)=>v===1?a:v+' '+b,XF={
+  klinge:['Kreisende Klingen',v=>pl(v,'Eine Klinge kreist','Klingen kreisen')+' um dich und trifft Gegner.',kz],
   funk:['Zauberfunken',v=>`Nach jeder aktiven Fähigkeit fliegen ${v} Funken auf Gegner.`,kz,['act']],
   stern:['Sternschnuppen',v=>'Alle 6 Sekunden fällt '+pl(v,'ein Stern','Sterne')+' auf einen Gegner.',kz],
   kS:['Schwung nach Sieg',v=>`Danach läufst und schlägst du 3 Sekunden lang ${pz(v)} schneller.`,pz],
@@ -2016,12 +2107,12 @@ const pz=v=>Math.round(v*100)+' %',kz=v=>String(Math.round(v*10)/10).replace('.'
   aheal:['Leben je Fähigkeit',v=>`Jede aktive Fähigkeit heilt ${kz(v)} Leben.`,kz,['act']],
   dN:['Rempler',()=>'Du rammst alle Gegner in deiner Nähe.',v=>'Stärke '+kz(v)],
   dG:['Abschiedsgruß',v=>`Du feuerst ${v} Geschosse in alle Richtungen.`,kz],
-  dM:['Frostspur',()=>'Ein Frostring verletzt und verlangsamt Gegner.',v=>'Stärke '+kz(v)],
+  dM:['Frostspur',()=>'Ein Frostring trifft und verlangsamt Gegner.',v=>'Stärke '+kz(v)],
   dV:['Heilung beim Ausweichen',v=>`Das heilt dich um ${pz(v)} deines Lebens.`,pz],
   dA:['Schneller ausweichen',v=>`Ausweichen ist ${pz(v)} schneller wieder bereit.`,pz],
   rng:['Reichweite im Nahkampf',v=>`Deine Hiebe reichen ${kz(v)} Meter weiter.`,v=>'+'+kz(v)+' m',['melee']],
   blitz:['Gewitter',v=>`Alle 4 Sekunden springt ein Blitz über ${v} Gegner.`,v=>kz(v)+' Gegner'],
-  cN:['Wunde',v=>`Der Gegner blutet: ${pz(v)} des Schadens extra in 3 Sekunden.`,pz],
+  cN:['Nachhall',v=>`Der Treffer wirkt nach: ${pz(v)} des Schadens extra in 3 Sekunden.`,pz],
   cG:['Doppelschuss',v=>`${pz(v)} Chance: Ein Extra-Geschoss fliegt hinterher.`,pz],
   cM:['Geistesblitz',v=>`Alle Abklingzeiten werden ${kz(v)} Sekunden kürzer (höchstens 2-mal pro Sekunde).`,v=>kz(v)+' s',['act']],
   cV:['Aufatmen',v=>`Das heilt dich um ${pz(v)} deines Lebens (höchstens 2-mal pro Sekunde).`,pz],
@@ -2029,7 +2120,25 @@ const pz=v=>Math.round(v*100)+' %',kz=v=>String(Math.round(v*10)/10).replace('.'
   tN:['Wut nach Treffer',v=>`Danach machst du 4 Sekunden lang ${pz(v)} mehr Schaden.`,v=>'+'+pz(v)],
   tG:['Rückstoß',()=>'Alle Gegner in der Nähe fliegen zurück.',v=>'Stärke '+kz(v)],
   tM:['Frostschock',v=>`Gegner in der Nähe erstarren ${pl(v,'eine Sekunde','Sekunden')} lang.`,v=>kz(v)+' s'],
-  tA:['Reflexe',v=>`${pz(v)} Chance: Ausweichen ist sofort wieder bereit.`,pz]};
+  tA:['Reflexe',v=>`${pz(v)} Chance: Ausweichen ist sofort wieder bereit.`,pz],
+  nach:['Nachschlag',v=>`Nahkampftreffer wirken nach: ${pz(v)} des Schadens extra in 3 Sekunden.`,pz,['melee']],
+  virus:['Virenpfeile',v=>`Deine Geschosse infizieren: ${pz(v)} des Schadens extra in 3 Sekunden.`,pz,['proj']],
+  dauer:['Wirkdauer',v=>`Wolken, Wände, Fallen, Kreise, Spiegelbilder und Türme bleiben ${pz(v)} länger.`,v=>'+'+pz(v),['feld']],
+  trank:['Kräutertee',v=>`Nach einem Heiltrank erleidest du 6 Sekunden lang ${pz(v)} weniger Schaden.`,pz],
+  wucht:['Wuchtiger Hieb',v=>`${pz(v)} Chance: Ein Nahkampftreffer lähmt den Gegner eine Sekunde lang.`,pz,['melee']],
+  nagel:['Festgenagelt',v=>`${pz(v)} Chance: Ein Geschoss hält den Gegner eine Sekunde lang fest.`,pz,['proj']],
+  kalt:['Kälteschauer',v=>`Jede aktive Fähigkeit verlangsamt alle Gegner in deiner Nähe ${kz(v)} Sekunden lang.`,v=>kz(v)+' s',['act']],
+  zaehb:['Zäher Boden',v=>`Gegner im Umkreis von ${kz(v)} Metern laufen langsamer.`,v=>kz(v)+' m'],
+  legt:['Fallensteller',v=>`Alle ${kz(12/v)} Sekunden legst du von selbst einen Haltepunkt: Wer drauftritt, löst einen Kettenblitz aus.`,v=>'Stärke '+kz(v)],
+  durch:['Durchzug',v=>`Nahkampftreffer geben ${pz(v)} ihres Schadens an alle Gegner daneben weiter.`,pz,['melee']],
+  streu:['Streuschuss',v=>`${pz(v)} Chance: Dein Auto-Angriff feuert drei Geschosse extra im Fächer.`,pz,['auto']],
+  kessel:['Eingekesselt',v=>`Jeder Gegner in deiner Nähe senkt deinen erlittenen Schaden um ${pz(v)} (höchstens 5 Gegner).`,pz],
+  domino:['Dominoeffekt',v=>`${pz(v)} Chance: Ein besiegter Gegner reißt den nächsten mit. Der erleidet Schaden und taumelt.`,pz],
+  rN:['Zähne zusammen',v=>`Unter halbem Leben machst du ${pz(v)} mehr Schaden.`,v=>'+'+pz(v)],
+  rG:['Abstand gewinnen',v=>`Unter halbem Leben läufst du ${pz(v)} schneller.`,v=>'+'+pz(v)],
+  rM:['Notstrom',v=>`Unter halbem Leben laden aktive Fähigkeiten ${pz(v)} schneller.`,v=>'+'+pz(v),['act']],
+  rV:['Zweite Luft',v=>`Unter halbem Leben heilst du ${pz(v)} deines Lebens pro Sekunde.`,pz],
+  rA:['Ruhig bleiben',v=>`Unter halbem Leben erleidest du ${pz(v)} weniger Schaden.`,pz]};
 const fxV=(k,v)=>(v<0?'−':'+')+String(FXABS.includes(k)?Math.round(Math.abs(v)*10)/10:Math.round(Math.abs(v)*100)).replace('.',',')+(FXABS.includes(k)?'':' %'),
   fxBad=(k,v)=>k==='taken'?v>0:v<0,
   fxTxt=(k,v)=>k==='proj'?'Du schießt auf ein Ziel mehr (halber Schaden).':k==='pierce'?'Deine Geschosse durchbohren einen Gegner mehr (halber Schaden).':XF[k]?XF[k][1](v):fxV(k,k==='cdr'?-v:v)+' '+(v===1&&FX1[k]||FXN[k]),
@@ -2040,25 +2149,26 @@ function fxSum(tal){const S={};tal.forEach((c,i)=>{for(const [k,v] of Object.ent
 const FXA=[...Object.keys(XF),...Object.keys(FXN)],fxN=k=>XF[k]?XF[k][0]:FXN[k],sumV=(k,v)=>Math.abs(v||0)<1e-6?(XF[k]?'–':FXABS.includes(k)?'0':'0 %'):XF[k]?XF[k][2](v):fxV(k,k==='cdr'?-v:v);
 const tSum=()=>{const S=fxSum(C.tal);return FXA.filter(k=>Math.abs(S[k]||0)>1e-6).map(k=>[fxN(k),sumV(k,S[k])])};
 /* Welche eingesetzten Fähigkeiten haben etwas davon? null = hilft immer (Leben, Tempo …) */
-const FXT={'inc.melee':['melee'],proj:['proj'],pierce:['bolt'],cdr:['act'],as:['auto']},skHas=(s,x)=>x==='act'?!s.auto:x==='auto'?!!s.auto:s.tags.includes(x);
+const FELD=['wolke','falle','kreis','klon','wand','tower'];
+const FXT={'inc.melee':['melee'],'inc.dot':['dot'],proj:['proj'],pierce:['bolt'],cdr:['act'],as:['auto']},skHas=(s,x)=>x==='act'?!s.auto:x==='auto'?!!s.auto:x==='mauto'?!!s.auto&&s.tags.includes('melee'):x==='pauto'?!!s.auto&&s.tags.includes('proj'):x==='echo'?!s.auto&&!s.noEcho:x==='feld'?FELD.some(k=>SKILLS[k]===s):x[0]==='#'?SKILLS[x.slice(1)]===s:s.tags.includes(x);
 const mySk=()=>[...C.auto,...C.act].filter(g=>g&&SKILLS[g.id]).map(g=>SKILLS[g.id]);
 function fitOf(t){let L=t.fit;if(t.big&&!L)return null;if(!L){L=[];for(const k in t.fx){const f=XF[k]?XF[k][3]:FXT[k];if(!f)return null;L.push(...f)}}return mySk().filter(s=>L.some(x=>skHas(s,x))).map(s=>s.n)}
 /* Hauptspalte nach der ersten Auto-Attacke: Nahkampf, Magie oder Geschosse */
 function myLane(){const s=mySk()[0];return !s?'a':s.tags.includes('melee')?'n':s.tags.some(x=>MAGT.includes(x))?'m':s.tags.includes('proj')?'g':'a'}
 /* Empfehlung: die eigene Spalte, bei Schutz und Treffern Verteidigung. Große Talente mit Nachteil werden nie von selbst empfohlen. */
-function tRec(i){const m=myLane();if(!isBig(i))return tRowN(i)===2||tRowN(i)===7?'v':m;return [m,'a','v'].find(k=>!talOf(i,k).x&&(fitOf(talOf(i,k))||[1]).length)||'v'}
+function tRec(i){const m=myLane();if(!isBig(i))return [2,7,11].includes(tRowN(i))?'v':m;return [m,'a','v'].find(k=>!talOf(i,k).x&&(fitOf(talOf(i,k))||[1]).length)||'v'}
 /* Nach jeder Änderung: Ausrüstung, die das neue Talent verbietet, wandert in den Rucksack. Ohne „Bloße Hände“ gehört immer eine Waffe in die Hand. */
 function gearFix(){const off=s=>{const x=C.gear[s];if(x){delete C.gear[s];toBag(x);toast(x.name+' liegt jetzt im Rucksack','#ffb35a')}};
   if(hasT('leicht'))off('chest');if(hasT('doppel')&&C.gear.off&&C.gear.off.wt==='schild')off('off');if(hasT('einring')&&C.gear.ring2){if(!C.gear.ring||score(C.gear.ring2)>score(C.gear.ring))[C.gear.ring,C.gear.ring2]=[C.gear.ring2,C.gear.ring];if(C.gear.ring2)off('ring2');else delete C.gear.ring2}
   if(!C.gear.weapon&&!hasT('hand')){const w=C.bag.filter(x=>x.slot==='weapon').sort((a,b)=>score(b)-score(a))[0];if(w)C.bag.splice(C.bag.indexOf(w),1);equip(w||genItem(0,0,'weapon',CLS[C.cls]?CLS[C.cls].w:'schwert'))}}
 let tsel=null,treeFrom='play',ttab='tree',tjust=-1;
 /* Aufstieg gibt es erst nach dem ersten Akt-Boss. Vorher bleibt er im Fenster verborgen. */
-const ascOpen=()=>!!(C&&(C.ascE>0||Object.keys(C.asc).length||Object.values(C.bossK||{}).some(Boolean)));
+const ascOpen=()=>!!(C&&(Object.keys(C.exam).length||C.ascX||Object.values(C.bossK||{}).some(Boolean)));
 function openTree(from,tab){if(from==='play'&&state!=='play'&&state!=='pick'&&state!=='pause')return;if(locked_('tree'))return;treeFrom=from;if(from!=='char'){state='tree';document.exitPointerLock?.()}
   ttab=tab==='asc'&&ascOpen()?'asc':'tree';tsel=null;['char','pause','pick','craft','inv'].forEach(i=>$(i).hidden=true);$('tree').hidden=false;renderTree();tGo(C.tal.length)}
-function closeTree(){$('tree').hidden=true;save();if(treeFrom==='char'){renderChar();$('char').hidden=false}else{refreshP();syncMins();state='play';tryLock()}}
+function closeTree(){$('tree').hidden=true;aq=null;apk=null;aarm=false;save();if(treeFrom==='char'){renderChar();$('char').hidden=false}else{refreshP();syncMins();state='play';tryLock()}}
 $('tclose').onclick=closeTree;
-function refreshP(){const keep={x:P.x,z:P.z,y:P.y,gy:P.gy||0,yaw:P.yaw,pitch:P.pitch,hp:P.hp/MX(),flask:P.flask,blT:P.blT||0,mkN:P.mkN||0,dmgQ:P.dmgQ||null,hoN:P.hoN||0};buildP();Object.assign(P,keep);P.hp=keep.hp*MX();P.flask=Math.min(keep.flask,P.flaskMax)}
+function refreshP(){const keep={x:P.x,z:P.z,y:P.y,gy:P.gy||0,yaw:P.yaw,pitch:P.pitch,hp:P.hp/MX(),flask:P.flask,blT:P.blT||0,mkN:P.mkN||0,dmgQ:P.dmgQ||null,hoN:P.hoN||0,Q:P.Q};buildP();Object.assign(P,keep);P.hp=keep.hp*MX();P.flask=Math.min(keep.flask,P.flaskMax)}
 /* Wahl i in die Mitte des Fensters rollen */
 function tGo(i,smooth){const b=$('tscroll'),r=b.querySelector(`[data-row="${i}"]`);if(r)b.scrollTo({top:r.offsetTop-Math.max(60,(b.clientHeight-r.offsetHeight)/2),behavior:smooth&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'auto'})}
 /* Was ein Klick gerade tun kann: 'lock' einrasten, 'swap' wechseln, 'have' gewählt, 'wait' noch nicht dran */
@@ -2081,12 +2191,10 @@ function renderTree(){const tp=treePts(),ap=ascPts(),n=C.tal.length;
   const aO=ascOpen();if(!aO)ttab='tree';
   $('ttabs').innerHTML=`<button class="mini tab${ttab==='tree'?' on':''}" data-ttab="tree">Talente</button>`+(aO?`<button class="mini tab${ttab==='asc'?' on':''}${ap?' hot':''}" data-ttab="asc">Aufstieg${ap?' · '+ap+' frei':''}</button>`:'<span class="lockl">🔒 Aufstieg: nach dem ersten Akt-Boss</span>');
   $('tpts').innerHTML=ttab==='asc'?`<b class="${ap?'hot':''}">${ap}</b> ${ap===1?'Aufstiegspunkt':'Aufstiegspunkte'} frei`:`<b class="${tp?'hot':''}">${tp}</b> ${tp===1?'Punkt':'Punkte'} frei`;
-  $('tres').textContent=ttab==='asc'?'':`Wechseln: ${RESC()} Gold · du hast ${C.gold}`;
+  $('tres').textContent=ttab==='asc'?`Umlernen: ${RESC()} Gold · du hast ${C.gold}`:`Wechseln: ${RESC()} Gold · du hast ${C.gold}`;
   $('tpane').hidden=ttab!=='tree';$('apane').hidden=ttab!=='asc';
   if(ttab==='asc'){
-    $('apts').innerHTML=(ap?`<b class="warn">Du hast ${ap} ${ap===1?'Aufstiegspunkt':'Aufstiegspunkte'}.</b> Klick auf einen hell umrandeten Kasten, um ihn zu lernen. `:C.ascE?'Alle Aufstiegspunkte sind verteilt. ':'<b>Du hast noch keine Aufstiegspunkte.</b> Die ersten 2 bekommst du, wenn du nach einem Akt-Boss die Aufstiegsprüfung am goldenen Schrein bestehst. ')+'Aufstiegswege sind besonders starke Talente, in den Texten heißen sie kurz „Aufstieg“. Jeder Weg hat drei Stufen, die nacheinander gelernt werden. Du darfst Wege mischen. Jede bestandene Aufstiegsprüfung nach einem Akt-Boss bringt 2 Punkte. Ein Klick auf die zuletzt gelernte Stufe verlernt sie wieder.';
-    $('asc').innerHTML=ASCT.map(c=>`<div><h5 style="color:${c.col}">${esc(c.n)}</h5>${c.nodes.map(([id,nm,d],i)=>{const on=!!C.asc[id],can=!on&&(i===0||C.asc[c.nodes[i-1][0]])&&ap>0,
-      last=on&&(i===2||!C.asc[c.nodes[i+1][0]]);return `<button class="an${on?' on':can?' can':''}" data-asc="${id}" ${on&&!last||!on&&!can?'disabled':''} title="${on?'Klick: verlernen':'Klick: lernen'}"><b>${on?'✔ ':''}${esc(nm)}</b>${esc(d)}</button>`}).join('')}</div>`).join('');return}
+    return renderAsc()}
   const mine=myLane(),rec=tp>0?tRec(n):'',end=Math.max(TSTAGES,n+4,C.lvl+3),box=$('tscroll'),top=box.scrollTop,fk=document.activeElement?.dataset?.opt;
   $('tlanes').innerHTML='<span></span>'+LANES.map(l=>`<span style="color:${l.col}">${icoS(l.ic,l.col)}${esc(l.n)}${l.k===mine?'<em>dein Stil</em>':''}</span>`).join('');
   let h='<svg id="tlin" aria-hidden="true"></svg>';
@@ -2097,7 +2205,7 @@ function renderTree(){const tp=treePts(),ap=ascPts(),n=C.tal.length;
       return `<button class="to${on?' on':''}${sel?' sel':''}${st==='now'&&rec===k?' rec':''}${tjust===i&&on?' just':''}" data-opt="${i}${k}" style="--c:${LANE[k].col}" aria-label="${esc(t.n+': '+talTxt(t)+(on?', eingerastet':''))}"><i class="tm">${icoS(tIcon(t),on?'#17121f':LANE[k].col)}</i><b>${on?'✔ ':''}${esc(t.n)}</b><span class="tfx">${talHtml(t)}</span>${sel&&c==='lock'?'<u>Klick: einrasten</u>':sel&&c==='swap'?`<u>${C.gold>=RESC()?'Klick: '+RESC()+' Gold':'Zu wenig Gold'}</u>`:st==='now'&&rec===k?'<u class="r">💡 Empfehlung</u>':''}</button>`}).join('')+'</div>';
     if(i<TSTAGES&&i%5===4){const c=tCh(i),s=C.sock[c];h+=`<div class="tsock${sockOpen(c)?' open':''}">${icoS('stone','#3fe0b0')}${sockOpen(c)?s?`<span><b>${esc(s.n)}</b> ${esc(s.t)}</span><button class="mini ghost" data-out="${c}">Herausnehmen</button>`:C.stones.length?`<span>Sockel frei. Wissensstein einsetzen:</span>${C.stones.map((x,j)=>`<button class="mini" data-put="${c}.${j}">${esc(x.t)}</button>`).join('')}`:'<span>Sockel frei. Wissenssteine bekommst du von Akt-Bossen und Code-Schreinen.</span>':`<span>Sockel für einen Wissensstein: öffnet sich, wenn Kapitel ${c+1} fertig ist</span>`}</div>`}}
   box.innerHTML=h;box.scrollTop=top;tLines();if(fk)box.querySelector(`[data-opt="${fk}"]`)?.focus({preventScroll:true});
-  $('tinfo').innerHTML=(C.talNew&&tp>0?`<p class="warn">Der Talentbaum ist neu. Du hast alle ${tp} Punkte zurückbekommen und kannst sie frei verteilen.</p>`:'')+tInfoHtml();
+  $('tinfo').innerHTML=(C.talNew&&tp>0?`<p class="warn">Der Talentbaum ist neu. Du hast ${tp} ${tp===1?'Punkt':'Punkte'} zurückbekommen und kannst sie frei verteilen.</p>`:'')+tInfoHtml();
   const cur=tCh(n);$('tsec').innerHTML=TCHAP.map((c,j)=>{const dn=Math.min(5,Math.max(0,n-j*5));return `<button data-chap="${j}" class="${j===cur?'on':''}${dn===5?' full':''}"><span><b>${j+1} · ${esc(c)}</b></span><i>${[0,1,2,3,4].map(x=>{const k=C.tal[j*5+x];return `<s style="${k?'background:'+LANE[k].col:''}"></s>`}).join('')}</i></button>`}).join('');
   const sum=tSum(),bg=bigs();$('tmore').innerHTML=(bg.length?`<details class="tdet" open><summary>Deine großen Talente</summary>${bg.map(t=>`<p><b class="gt">${esc(t.n)}</b><br>${talHtml(t)}</p>`).join('')}</details>`:'')+(sum.length?`<details class="tdet" open><summary>Deine kleinen Talente zusammen</summary><div class="tsum">${sum.map(([a,v])=>`<div><span>${esc(a)}</span><b>${v}</b></div>`).join('')}</div></details>`:'')+
     `<details class="tdet"><summary>So geht’s</summary><p>Jede Stufe bringt einen Punkt, und jeder Punkt ist eine Wahl aus fünf Talenten. In jeder Reihe steht in derselben Spalte derselbe Spielstil. Du darfst die Spalten frei mischen.</p><p>Jede fünfte Wahl ist eine große: Sie ändert, wie du spielst. ⚠ heißt, dass sie auch einen Nachteil hat. Kleine Talente kommen wieder und werden dann stärker. Ein fertiges Kapitel öffnet einen Sockel für einen Wissensstein.</p></details>`+
@@ -2117,7 +2225,36 @@ $('tinfo').addEventListener('click',e=>{const a=e.target.closest('button')?.data
   else if(a==='fill'){while(treePts()>0)C.tal.push(tRec(C.tal.length));gearFix();C.talNew=0;tsel=null;sfx('lvl');save();renderTree();tGo(C.tal.length,true)}});
 $('tsec').addEventListener('click',e=>{const b=e.target.closest('[data-chap]');if(b){const h=$('tscroll').querySelector(`h3[data-chap="${b.dataset.chap}"]`);$('tscroll').scrollTo({top:h.offsetTop-6,behavior:'smooth'})}});
 $('ttabs').addEventListener('click',e=>{const b=e.target.closest('[data-ttab]');if(b){ttab=b.dataset.ttab;renderTree()}});
-$('asc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const id=b.dataset.asc;if(C.asc[id])delete C.asc[id];else C.asc[id]=1;sfx('pick');save();renderTree()});
+/* ---------- Aufstieg: links die Wege, in der Mitte die vier Stufen, rechts die Prüfungen ---------- */
+let aw=null,apk=null,aq=null,aarm=false;
+const AWEGE=()=>ASCT.filter(w=>!w.cls||w.cls===C.cls),aHas=w=>w.t.filter(t=>t.some(n=>C.asc[n.id])).length,aBeg=()=>AWEGE().filter(aHas).length,ASTN=['Einstieg','Ausbau','Können','Meisterstück'];
+/* Was geht mit diesem Talent? have: gelernt, swap: tauschen, learn: lernen, sonst der Grund, warum nicht */
+function aCan(w,i,n){if(C.asc[n.id])return 'have';if(w.t[i].some(o=>C.asc[o.id]))return 'swap';if(!aHas(w)&&aBeg()>=ASCMAX)return 'max';if(i>aHas(w))return 'wait';return ascPts()>0?'learn':'none'}
+const exOpen=()=>Object.keys(C.exam).filter(a=>C.exam[a]===0).map(Number);
+function renderAsc(){const ap=ascPts(),W=AWEGE();if(!W.some(w=>w.id===aw))aw=(W.find(w=>aHas(w)&&aHas(w)<4)||W.find(aHas)||W[0]).id;const w=W.find(x=>x.id===aw),nW=aBeg(),full=!aHas(w)&&nW>=ASCMAX,op=exOpen();
+  $('apts').innerHTML=C.ascNew?`<b class="warn">Der Aufstieg ist neu.</b> Jeder Weg hat jetzt vier Stufen. Du hast ${ap} ${ap===1?'Punkt':'Punkte'} zurückbekommen und kannst sie frei verteilen.`:ap?`<b class="warn">${ap===1?'Ein Punkt ist':ap+' Punkte sind'} frei.</b> Such dir links einen Weg aus und klick auf ein Talent mit goldenem Rand.`:op.length?'<b class="warn">Eine Aufstiegsprüfung ist offen.</b> Rechts kannst du sie ablegen und einen Punkt bekommen.':exN(C)?'Alle Punkte sind verteilt. Der nächste Punkt wartet beim nächsten Akt-Boss.':'<b>Du hast noch keinen Punkt.</b> Besiege einen Akt-Boss und beantworte die Frage am goldenen Schrein.';
+  $('awege').innerHTML=`<p class="awn">Wege begonnen: <b>${nW} von ${ASCMAX}</b></p>`+W.map(x=>{const k=aHas(x);return `<button class="aw${x.id===aw?' sel':''}${k?' on':''}${!k&&nW>=ASCMAX?' zu':''}" data-aw="${x.id}" style="--c:${x.col}"><i class="tm">${icoS(x.ic,k?'#17121f':x.col)}</i><span><b>${esc(x.n)}</b>${x.cls?'<em>dein Klassenweg</em>':''}<small>${esc(x.d)}</small></span><u aria-label="${k} von 4 Stufen">${[0,1,2,3].map(i=>`<s${i<k?' class="on"':''}></s>`).join('')}</u></button>`}).join('');
+  $('asc').style.setProperty('--c',w.col);
+  $('asc').innerHTML=`<div class="ahd"><h4 style="color:${w.col}">${esc(w.n)}</h4><p>${full?`<b class="warn">Du hast schon ${ASCMAX} Wege begonnen.</b> Setz einen davon zurück, wenn du diesen gehen willst.`:'Auf jeder Stufe nimmst du eins von zwei Talenten.'}</p>${aHas(w)?`<button class="mini ghost" data-aback="1" ${C.gold>=RESC()*aHas(w)?'':'disabled'}>${aarm?'Wirklich zurücksetzen?':`Weg zurücksetzen · ${RESC()*aHas(w)} Gold`}</button>`:''}</div>`+
+    w.t.map((t,i)=>{const dn=t.some(n=>C.asc[n.id]),now=!dn&&i===aHas(w)&&!full;return `<div class="ast${dn?' done':now&&ap?' now':''}${i===3?' big':''}"><div class="anr"><b>${i+1}</b><span>${ASTN[i]}</span></div>`+t.map(n=>{const c=aCan(w,i,n),sel=apk===n.id,go=c==='learn'||c==='swap';
+      return `<button class="an ${c}${sel?' sel':''}" data-an="${n.id}"><i class="tm">${icoS(n.ic,c==='have'?'#17121f':w.col)}</i><span class="at"><b>${c==='have'?'✔ ':''}${esc(n.n)}</b>${esc(n.p)}</span>${sel&&c==='learn'?'<u>Noch ein Klick: lernen</u>':sel&&c==='swap'?`<u>${C.gold>=RESC()?`Noch ein Klick: tauschen für ${RESC()} Gold`:`Tauschen kostet ${RESC()} Gold, du hast ${C.gold}`}</u>`:sel&&!go&&c!=='have'?`<u class="no">${c==='wait'?'Zuerst Stufe '+(aHas(w)+1)+' lernen':c==='max'?'Höchstens '+ASCMAX+' Wege':'Kein Punkt frei'}</u>`:''}</button>`}).join('')+'</div>'}).join('');
+  /* Prüfungen: eine je Akt, dazu die Frage selbst */
+  if(aq){const {q,ans,mine,a}=aq,ok=mine===q.r;$('aex').innerHTML=`<div class="quiz aqz"><h4>Aufstiegsprüfung · Akt ${a+1}</h4><p>${qH(q.q)}</p>`+(mine===undefined?ans.map((x,i)=>`<button class="tg" data-aans="${i}"><b>${i+1}</b> · ${esc(frm(x))}</button>`).join(''):
+      `<ul class="rans">${ans.map(x=>`<li class="${x===q.r?'ok':x===mine?'no':''}">${x===q.r?'✓ ':x===mine?'✗ ':''}${esc(frm(x))}</li>`).join('')}</ul>${q.m?`<div class="merke"><b>Merke</b> ${esc(q.m)}</div>`:''}<p class="aqr">${ok?'<b class="ok">✓ Bestanden: +1 Aufstiegspunkt</b>':'<b class="warn">✗ Noch nicht.</b> Schaff ein weiteres Gebiet, dann bekommst du eine neue Frage.'}</p><button class="mini" data-aqz="1">Weiter</button>`)+'</div>'}
+  else $('aex').innerHTML=`<h4>Aufstiegsprüfungen</h4><p>Jeder Akt hat eine. Bestanden bringt sie einen Punkt.</p><div class="exl">${AREAS.map((x,a)=>{const v=C.exam[a];return v===1?`<div class="ok"><b>Akt ${a+1}</b><span>✔ bestanden</span></div>`:v===0?`<div class="op"><b>Akt ${a+1}</b><button class="mini" data-aex="${a}">Prüfung ablegen</button></div>`:v===-1?`<div><b>Akt ${a+1}</b><span class="warn">nach 1 Gebiet</span></div>`:`<div class="lo"><b>Akt ${a+1}</b><span>nach dem Boss</span></div>`}).join('')}</div>${op.length?'<p class="tl2">Eine Frage, eine Antwort. Schließt du das Fenster vorher, gilt sie als verpasst. Verpasste Prüfungen darfst du beliebig oft wiederholen.</p>':''}`}
+$('awege').addEventListener('click',e=>{const b=e.target.closest('[data-aw]');if(!b)return;aw=b.dataset.aw;apk=null;aarm=false;sfx('pick');renderTree();$('asc').scrollTop=0});
+$('asc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const w=ASCT.find(x=>x.id===aw);
+  if(b.dataset.aback){const k=aHas(w);if(!aarm){aarm=true;return renderTree()}aarm=false;if(C.gold<RESC()*k)return;C.gold-=RESC()*k;for(const n of w.t.flat())delete C.asc[n.id];sfx('gold');save();return renderTree()}
+  const id=b.dataset.an;if(!id)return;aarm=false;const i=w.t.findIndex(t=>t.some(n=>n.id===id)),n=w.t[i].find(n=>n.id===id),c=aCan(w,i,n);
+  if(apk===id&&c==='learn'){C.asc[id]=1;C.ascNew=0;apk=null;sfx('lvl');save()}
+  else if(apk===id&&c==='swap'){if(C.gold<RESC())return;C.gold-=RESC();for(const o of w.t[i])delete C.asc[o.id];C.asc[id]=1;apk=null;sfx('gold');save()}
+  else{apk=c==='have'?null:id;sfx('pick')}renderTree();$('asc').querySelector(`[data-an="${id}"]`)?.focus({preventScroll:true})});
+/* Prüfung nachholen. Sie zählt schon beim Öffnen als verpasst, damit man sich keine leichtere Frage durch Schließen holt. */
+function exStart(a){if(C.exam[a]!==0||aq)return;const q=drawQ(2,a);C.exam[a]=-1;aq={a,q,ans:shuffle([q.r,...q.f])};save();renderTree();$('aex').scrollIntoView?.({block:'nearest'})}
+$('aex').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.aex!==undefined)return exStart(+d.aex);if(d.aqz){aq=null;return renderTree()}
+  if(d.aans!==undefined&&aq&&aq.mine===undefined){aq.mine=aq.ans[+d.aans];const ok=aq.mine===aq.q.r;learn(aq.q,ok);if(run){run.asked++;if(ok)run.correct++}if(ok){C.exam[aq.a]=1;sfx('lvl')}else sfx('wrong');save();renderTree()}});
+addEventListener('keydown',e=>{if(!aq||aq.mine!==undefined||$('tree').hidden)return;const m=/^Digit([1-6])$/.exec(e.code);if(m)$('aex').querySelector(`[data-aans="${m[1]-1}"]`)?.click()});
 
 /* ---------- Build-Code: Talente, Aufstieg und Gems zum Teilen ---------- */
 const b64e=t=>btoa(String.fromCharCode(...new TextEncoder().encode(t))),b64d=t=>new TextDecoder().decode(Uint8Array.from(atob(t),c=>c.charCodeAt(0)));
@@ -2126,7 +2263,7 @@ function buildCode(){const g=x=>x?[x.id,...x.sup.map(s=>s||'')]:0;
 function viewBuild(code){let d;try{d=JSON.parse(b64d(code.trim().replace(/^AH1-/,'')))}catch(e){return '<p class="minus">Das ist kein gültiger Build-Code.</p>'}
   const tal=[...String(d.p||'')].filter(k=>LANE[k]).slice(0,200),big=tal.map((k,i)=>[k,i]).filter(([,i])=>isBig(i)).map(([k,i])=>talOf(i,k).n),secs=LANES.map(l=>[l,tal.filter(k=>k===l.k).length]).filter(x=>x[1]);
   const gl=a=>(a||[]).filter(Boolean).map(([id,...sp])=>SKILLS[id]?`<li><b style="color:${SKILLS[id].col}">${esc(SKILLS[id].n)}</b>${sp.filter(Boolean).length?' + '+sp.filter(Boolean).map(x=>esc(SUPS[x]?SUPS[x].n:x)).join(', '):''}</li>`:'').join('');
-  const asc=ASCT.flatMap(c=>c.nodes.filter(n=>(d.a||[]).includes(n[0])).map(n=>`<li><b style="color:${c.col}">${esc(c.n)}:</b> ${esc(n[1])}</li>`)).join('');
+  const asc=ASCT.map(w=>[w,w.t.flat().filter(n=>(d.a||[]).includes(n.id))]).filter(x=>x[1].length).map(([w,L])=>`<li><b style="color:${w.col}">Aufstieg ${esc(w.n)}:</b> ${esc(L.map(n=>n.n).join(', '))}</li>`).join('');
   return `<h4>${esc(d.n||'Build')} · Stufe ${d.l||'?'}</h4><p>${d.t&&!d.p?'Dieser Code stammt aus dem alten Talentbaum. Seine Talente gibt es nicht mehr.':tal.length+' Talente'+(tal.length?': ':'')}${secs.map(([S,n])=>`<span style="color:${S.col}">${esc(S.n)} ${n}</span>`).join(', ')}</p>`+
     (big.length?`<p>Große Talente: ${big.map(esc).join(', ')}</p>`:'')+(asc?`<ul>${asc}</ul>`:'')+`<p>Auto-Attacken:</p><ul>${gl(d.au)}</ul><p>Aktive Fähigkeiten:</p><ul>${gl(d.ac)}</ul>`+
     ((d.u||[]).length?`<p>Einzigartig: ${d.u.map(k=>UNIQ[k]?esc(UNIQ[k].n):'').join(', ')}</p>`:'')}
@@ -2258,13 +2395,13 @@ function end(won){state='dead';document.exitPointerLock?.();$('banner').style.op
   /* Wer mehrmals am selben Boss scheitert, bekommt den entspannten Modus direkt angeboten */
   $('easyOn').hidden=!!won||C.easy||!(atBoss&&C.bossD.n>=2||C.deaths>=4);$('easyOn').disabled=false;$('easyOn').textContent='Entspannten Modus einschalten (30 % weniger Schaden)';
   $('again').textContent=won==='atlas'||run.atlas?'Zum Atlas':'Gebiet neu starten';
-  $('dt').textContent=won==='atlas'?'Atlas-Knoten gemeistert: '+run.atlas.name:won==='short'?'Kurzrunde geschafft: '+AREAS[A].n:won?'Der Aschenhain ist befreit':'Gefallen in '+AREAS[A].n;
+  $('dt').textContent=won==='atlas'?'Atlas-Knoten gemeistert: '+run.atlas.name:won==='short'?'Kurzrunde geschafft: '+AREAS[A].n:won?'Der Aschenhain ist befreit':'Diesmal nicht geschafft: '+AREAS[A].n;
   if(XMAS){$('again').hidden=won==='short';$('tochar').hidden=true;$('mentor').style.display=won?'none':'';if(won==='short')$('dt').textContent='Eisbart ist besiegt!'}
   $('mentor').hidden=!!won;if(!won)$('mtext').innerHTML=mentorLines().map(l=>'<p>'+esc(l)+'</p>').join('');
-  $('final').innerHTML=[['Akt',(A+1)+' / '+AREAS.length],['Stufe',C.lvl],['Kills in diesem '+statN(),run.kills],['Fragen richtig ('+statN()+')',run.correct+' von '+run.asked],['Gold in diesem '+statN(),run.gold],['Kills gesamt',C.kills||0],['Tode gesamt',C.deaths]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('')+(XMAS&&won==='short'?`<div class="xzahl">„Frostbert wird toben, aber hier ist seine Zahl.“<b>${XMAS_ZAHL}</b>Tragt sie in die Zahlenwand ein.</div>`:'');
-  $('best2').textContent=won==='short'?'Beute, Erfahrung und Merksätze bleiben erhalten.':won?'Alle Akte geschafft. Der Atlas ist jetzt offen: Im Charakterbildschirm wartet eine große Karte mit Events und Endbossen.':'Beute, Fähigkeiten und Stufen bleiben erhalten'+(keepP()&&done?', ebenso '+(done>1?'deine '+done+' gereinigten Schreine':'dein gereinigter Schrein'):'')+'. Du startest am Anfang dieses Gebiets, nicht des ganzen Akts. Beim Tod gehen 5 % Erfahrung der aktuellen Stufe verloren.';$('dead').hidden=false}
+  $('final').innerHTML=[['Akt',(A+1)+' / '+AREAS.length],['Stufe',C.lvl],['Besiegte Gegner in diesem '+statN(),run.kills],['Fragen richtig ('+statN()+')',run.correct+' von '+run.asked],['Gold in diesem '+statN(),run.gold],['Besiegte Gegner gesamt',C.kills||0],['Niederlagen gesamt',C.deaths]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('')+(XMAS&&won==='short'?`<div class="xzahl">„Frostbert wird toben, aber hier ist seine Zahl.“<b>${XMAS_ZAHL}</b>Tragt sie in die Zahlenwand ein.</div>`:'');
+  $('best2').textContent=won==='short'?'Beute, Erfahrung und Merksätze bleiben erhalten.':won?'Alle Akte geschafft. Der Atlas ist jetzt offen: Im Charakterbildschirm wartet eine große Karte mit Events und Endbossen.':'Beute, Fähigkeiten und Stufen bleiben erhalten'+(keepP()&&done?', ebenso '+(done>1?'deine '+done+' gereinigten Schreine':'dein gereinigter Schrein'):'')+'. Du startest am Anfang dieses Gebiets, nicht des ganzen Akts. Eine Niederlage kostet 5 % der Erfahrung für die aktuelle Stufe.';$('dead').hidden=false}
 
-/* Nach dem Tod: Gespräch mit der Archivarin (wie in Hades) */
+/* Nach einer Niederlage: Gespräch mit der Archivarin (wie in Hades) */
 $('easyOn').onclick=()=>{C.easy=true;save();$('easyOn').disabled=true;$('easyOn').textContent='✔ Entspannter Modus ist an'};
 function mentorLines(){const L=[],d=C.deaths,w=run.wrong.filter(q=>q.m),bd=C.bossD&&C.bossD.a===A&&C.bossD.z===Z&&phase==='boss'?C.bossD.n:0;
   if(bd&&P.lastHit&&BHINT[P.lastHit])L.push('Dich hat „'+BATKN[P.lastHit]+'“ erwischt. Merk dir dafür: '+BHINT[P.lastHit]+'.');
@@ -2331,7 +2468,8 @@ $('aside').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 /* ================= Python-Labor: Beutefilter und Begleiter ================= */
 const PYDOC={filter:'Schreibe behalten(g). Für jeden Gegenstand, der fällt, entscheidet deine Funktion: True bleibt liegen, False frisst dein Begleiter (ohne Begleiter: Gold). Auch wenn du dir bei Schreinen und Wächtern etwas aussuchst, hilft dein Filter: Karten, die er ablehnt, werden einmal ausgetauscht.',
 buddy:'Schreibe ziel(gegner). gegner ist eine Liste der Gegner in Reichweite, nach Abstand sortiert. Deine Funktion gibt einen davon zurück, und der Golem schießt auf ihn.'};
-const PYSLOT={weapon:'waffe',off:'nebenhand',helm:'helm',amulet:'amulett',chest:'brust',gloves:'handschuhe',legs:'hose',boots:'stiefel',ring:'ring'},PYRAR=['normal','magisch','selten','einzigartig'],PYAFF={arm:'ruestung',life:'leben',dmg:'schaden',spd:'tempo',regen:'regeneration',crit:'krit',as:'angriffstempo',cdr:'abklingzeit',critd:'kritschaden',aoe:'wirkungsbereich',lpk:'leben_pro_kill',dfire:'feuer',dcold:'kaelte',dchain:'blitz',dmelee:'nahkampf',dproj:'geschoss',darea:'flaeche'};
+const PYSLOT={weapon:'waffe',off:'nebenhand',helm:'helm',amulet:'amulett',chest:'brust',gloves:'handschuhe',legs:'hose',boots:'stiefel',ring:'ring'},PYRAR=['normal','magisch','selten','einzigartig'],PYAFF={arm:'ruestung',life:'leben',dmg:'schaden',spd:'tempo',regen:'regeneration',crit:'krit',as:'angriffstempo',cdr:'abklingzeit',critd:'kritschaden',aoe:'wirkungsbereich',lpk:'leben_pro_sieg',ddot:'dauer',dur:'wirkdauer',dfire:'feuer',dcold:'kaelte',dchain:'blitz',dmelee:'nahkampf',dproj:'geschoss',darea:'flaeche'};
+const PYTYP={zombie:'schlurfer',skel:'klapper'};
 const pyS=t=>JSON.stringify(String(t)),pyB=b=>b?'True':'False';
 function pyItem(it){const st=istats(it),w='{'+Object.entries(st).map(([k,v])=>pyS(PYAFF[k])+': '+v).join(', ')+'}';
   return `Gegenstand(${pyS(it.name)}, ${pyS(PYSLOT[it.slot])}, ${pyS(PYRAR[it.rar])}, ${w}, ${pyB(score(it)>score(curOf(it)))})`}
@@ -2461,7 +2599,7 @@ function updMin(b,k,dt){const p=b.g.position,f=fwd2(),s=k%2?-1:1,hx=P.x-f.z*3.6*
   if((b.t-=dt)<=0&&t){b.t=.9;beam(new V3(p.x,p.y+1.7,p.z),chest(t),0xffb35a);damage(t,9*DM()*LV()*(1+P.inc.all)*golK(),'#ffcf8a')}}
 async function buddyThink(){const b=buddy,p=b.g.position;const list=enemies.filter(e=>!e.dead).map(e=>[Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z),e]).filter(a=>a[0]<20).sort((a,c)=>a[0]-c[0]).slice(0,12);
   if(!list.length){b.tgt=null;return}b.busy=true;const tok='§B'+Math.random().toString(36).slice(2,7);
-  const src=pyCls('buddy')+(C.py.buddy||defCode('buddy'))+'\n\n__L = ['+list.map(([d,e],i)=>`Gegner(${i}, ${Math.round(d*10)/10}, ${Math.ceil(e.hp)}, ${Math.ceil(e.max)}, ${pyB(e.elite)}, ${pyB(e.boss)}, ${pyS(e.type)})`).join(', ')+']\n__z = ziel(__L)\nprint("'+tok+'", __z.nr if isinstance(__z, Gegner) else -1, sep="|")\n';
+  const src=pyCls('buddy')+(C.py.buddy||defCode('buddy'))+'\n\n__L = ['+list.map(([d,e],i)=>`Gegner(${i}, ${Math.round(d*10)/10}, ${Math.ceil(e.hp)}, ${Math.ceil(e.max)}, ${pyB(e.elite)}, ${pyB(e.boss)}, ${pyS(PYTYP[e.type]||e.type)})`).join(', ')+']\n__z = ziel(__L)\nprint("'+tok+'", __z.nr if isinstance(__z, Gegner) else -1, sep="|")\n';
   const {out,err}=await pyRun(src,1500,pyCls('buddy').split('\n').length-1);if(buddy!==b)return;b.busy=false;
   if(err){if(!b.err)toast('Begleiter verwirrt: '+err+' · Er nimmt jetzt einfach den nächsten Gegner.','#ff8a7a');b.err=1;b.dt=6;return}
   b.err=0;const m=out.split('\n').find(l=>l.startsWith(tok+'|')),i=m?+m.split('|')[1]:-1;b.tgt=list[i]?list[i][1]:null}
@@ -2547,7 +2685,7 @@ function setCd(id,k){const el=$(id);if(el)el.children[1].style.height=Math.max(0
 function hud(){
   $('hp').firstElementChild.style.transform=`scaleX(${Math.max(0,P.hp/MX())})`;$('hp').lastElementChild.textContent=Math.ceil(Math.max(0,P.hp))+' / '+MX();{const u=uBuf(),b=$('ubuf');if(b.textContent!==u){b.textContent=u;b.hidden=!u}}
   $('xp').firstElementChild.style.transform=`scaleX(${Math.min(1,C.xp/nextXp(C.lvl))})`;
-  $('area').innerHTML=(run.atlas?`Atlas · <b>${esc(run.atlas.name)}</b>`:`Akt <b>${A+1}</b> ${esc(AREAS[A].n)} · ${isArena()?'Boss-Arena':'Gebiet <b>'+(Z+1)+'</b>/'+ZONES_PER_ACT}`)+(run.mods&&run.mods.length?` <b style="color:#ff6a5e">${run.mods.map(m=>AMOD[m].n).join(', ')}</b>`:'')+(run.map?` <b style="color:#ff6a5e">Karte +${run.map}</b>`:'')+(zone.heat?` <b class="hh">🔥 Gefahr ${zone.heat} · Beute +${pct(hLk(zone.heat))}</b>`:'')+(zone.seg?` <b class="sg">✦ ${SEG[zone.seg][1]}</b>`:'');$('lv').textContent=C.lvl;{const n=unl('tree')?treePts()+ascPts():0,h=$('ptsh');h.hidden=!n;if(n)h.textContent='✦ '+n+(n===1?' Punkt':' Punkte')+' frei · '+kn('tree')}$('kl').textContent=run.kills;$('kln').textContent='Kills ('+statN()+')';$('gd').textContent=C.gold;
+  $('area').innerHTML=(run.atlas?`Atlas · <b>${esc(run.atlas.name)}</b>`:`Akt <b>${A+1}</b> ${esc(AREAS[A].n)} · ${isArena()?'Boss-Arena':'Gebiet <b>'+(Z+1)+'</b>/'+ZONES_PER_ACT}`)+(run.mods&&run.mods.length?` <b style="color:#ff6a5e">${run.mods.map(m=>AMOD[m].n).join(', ')}</b>`:'')+(run.map?` <b style="color:#ff6a5e">Karte +${run.map}</b>`:'')+(zone.heat?` <b class="hh">🔥 Gefahr ${zone.heat} · Beute +${pct(hLk(zone.heat))}</b>`:'')+(zone.seg?` <b class="sg">✦ ${SEG[zone.seg][1]}</b>`:'');$('lv').textContent=C.lvl;{const n=unl('tree')?treePts()+ascPts():0,h=$('ptsh');h.hidden=!n;if(n)h.textContent='✦ '+n+(n===1?' Punkt':' Punkte')+' frei · '+kn('tree')}$('kl').textContent=run.kills;$('kln').textContent='Besiegt ('+statN()+')';$('gd').textContent=C.gold;
   if(fewLeft())for(const m of enc.mobs)if(!m.dead&&!m.mark){m.mark=glow(0x5fd0ff,1.4,.95);m.mark.position.y=m.h+1.3;m.g.add(m.mark)}
   $('goal').textContent=enc&&enc.active?`Schrein ${done+1}${enc.stage>1?' · Wagnis '+(enc.stage-1):''}: ${enc.mobs.filter(m=>!m.dead).length} Wächter übrig · Schatz ${enc.gold} Gold`
     :wegOn()?'Lauf über die Platten · '+TKN.weg:phase==='zone'?(zone.arena?'Der Boss erwacht …':'Folge dem '+(shrines[0]&&shrines[0].kind==='code'?'grünen Lichtstrahl zum Code-Schrein':'blauen Lichtstrahl zum Wissensschrein')+` · Gegner ${zone.dead}/${zone.total}`):phase==='boss'&&bossHint&&tA<bossHint.t?'⚠ '+BATKN[bossHint.k]+': '+BHINT[bossHint.k]:phase==='boss'?(zone.arena?shd?'🛡 Stell dich auf die blaue Platte mit der richtigen Antwort':'Boss: '+AREAS[A].boss+' · weiche den Markierungen am Boden aus':`Besiege den Wächter am Ende des Gebiets (roter Punkt) · Gegner ${zone.dead}/${zone.total}`):phase==='asc'?'Lege am goldenen Schrein die Aufstiegsprüfung ab':'Betritt das Portal';
@@ -2574,7 +2712,7 @@ function aimEnemy(){const f=fwd(),c=cam.position;let b=null,bd=34;for(const e of
   if(Math.hypot(x-f.x*d,(y-f.y*d)*.5,z-f.z*d)<e.r+.5+d*.03){bd=d;b=e}}return b}
 /* Zustand legendärer Teile in einer Zeile über der Lebensleiste */
 function uBuf(){const o=[],sum=P.dmgQ?P.dmgQ.reduce((s,q)=>s+q.d*q.t/5,0):0;if(P.U.merkle)o.push('Kette '+(P.mkN||0)+(P.mkN?': +'+3*P.mkN+' %':''));if(P.U.babbage)o.push('Schwungrad '+(P.babV>0?'+'+Math.round(60*P.babV):'−25')+' %');
-  if(P.U.cerf&&sum>=1)o.push('Noch unterwegs: '+Math.round(sum)+' Schaden');if(P.U.hollerith)o.push('Zählwerk '+(P.hoN||0)+' / 12');if(P.U.gray)o.push(P.hp>MX()*.8?'Transaktion +'+50*P.U.gray+' %':'Transaktion −15 %');return o.join('   ')}
+  if(P.U.cerf&&sum>=1)o.push('Noch unterwegs: '+Math.round(sum)+' Schaden');if(P.U.hollerith)o.push('Zählwerk '+(P.hoN||0)+' / 12');if(P.U.gray)o.push(P.hp>MX()*.8?'Transaktion +'+50*P.U.gray+' %':'Transaktion −15 %');if(P.Q.fla>0)o.push('Flammengestalt '+Math.ceil(P.Q.fla)+' s');if(P.Q.gen>0)o.push('Geniestreich '+Math.ceil(P.Q.gen)+' s');if(P.K.iron7&&P.Q.uns>0)o.push('Stehaufmännchen wieder in '+Math.ceil(P.Q.uns)+' s');if(P.K.blade8&&P.Q.mei)o.push('Schwertmeister +'+4*P.Q.mei+' %');if(P.K.reaper4&&zone.wis)o.push('Wissen +'+10*Math.min(5,zone.wis)+' %');return o.join('   ')}
 function uniqTick(dt,moving){P.metT-=dt;aimM.visible=false;
   if(P.U.babbage)P.babV=moving?Math.min(1,(P.babV||0)+dt/3):Math.max(0,(P.babV||0)-dt*2);
   if(P.U.engelbart){const e=P.aimE=aimEnemy();if(e){aimM.visible=true;aimM.position.set(e.g.position.x,e.g.position.y+.12,e.g.position.z);aimM.scale.setScalar(e.r+.6);aimM.rotation.z=tA*1.5}}
@@ -2583,22 +2721,23 @@ function uniqTick(dt,moving){P.metT-=dt;aimM.visible=false;
   P.cofT-=dt;P.erT-=dt;thornM.visible=!!P.U.hamming;
   if(P.U.hamming){const rr=4.5;thornM.position.set(P.x,P.gy+.14,P.z);thornM.scale.setScalar(rr*(1+Math.sin(tA*5)*.04));
     if((P.thT=(P.thT||0)-dt)<=0){P.thT=.5;for(const e of nearList(P.x,P.z,rr+2))if(Math.hypot(e.g.position.x-P.x,e.g.position.z-P.z)<rr+e.r){damage(e,MX()*.04*LV(),'#9dff8a');spark(chest(e),0x9dff8a,2,2,{life:.25,size:.09})}}}
-  if(P.U.bresenham&&moving&&P.y<=0){const l=trails[trails.length-1];if(!l||Math.hypot(l.x-P.x,l.z-P.z)>1.3){const m=new T.Mesh(TRG,ADD(0xff6a1a,.5));m.material.depthTest=false;m.renderOrder=2;m.rotation.x=-Math.PI/2;m.position.set(P.x,P.gy+.09,P.z);scene.add(m);trails.push({x:P.x,z:P.z,t:2.5,tick:.1,m})}}
+  if((P.U.bresenham||P.Q.spur>0)&&moving&&P.y<=0){const l=trails[trails.length-1];if(!l||Math.hypot(l.x-P.x,l.z-P.z)>1.3){const m=new T.Mesh(TRG,ADD(0xff6a1a,.5));m.material.depthTest=false;m.renderOrder=2;m.rotation.x=-Math.PI/2;m.position.set(P.x,P.gy+.09,P.z);scene.add(m);trails.push({x:P.x,z:P.z,t:P.Q.spur>0?4:2.5,d:P.Q.spur>0?26:9,tick:.1,m})}}
   for(const t of trails){t.t-=dt;t.m.material.opacity=Math.min(.5,t.t*.5);if(R()<dt*6)spark(new V3(t.x+rand(-.8,.8),t.m.position.y+.1,t.z+rand(-.8,.8)),pick([0xff8a2a,0xffc04a,0xff4a1a]),1,.6,{up:2.5,grav:-1,life:.6,size:.12});
-    if((t.tick-=dt)<=0){t.tick=.5;for(const e of nearList(t.x,t.z,3))if(!e.dead&&!(e.trT>tA)&&Math.hypot(e.g.position.x-t.x,e.g.position.z-t.z)<1.15+e.r){e.trT=tA+.45;hit(e,dmgOf(UG.fire,9),'#ffb35a',null)}}}
-  if(trails.length&&trails[0].t<=0){scene.remove(trails[0].m);trails[0].m.material.dispose();trails.shift()}}
+    if((t.tick-=dt)<=0){t.tick=.5;for(const e of nearList(t.x,t.z,3))if(!e.dead&&!(e.trT>tA)&&Math.hypot(e.g.position.x-t.x,e.g.position.z-t.z)<1.15+e.r){e.trT=tA+.45;hit(e,dmgOf(UG.fire,t.d),'#ffb35a',null)}}}
+  if(trails.length&&trails[0].t<=0){scene.remove(trails[0].m);trails[0].m.material.dispose();trails.shift()}
+}
 function update(dt){
   tA+=dt;if((saveT+=dt)>10){saveT=0;save()}
   if(held('lookL'))P.yaw+=2.4*dt;if(held('lookR'))P.yaw-=2.4*dt;if(held('lookU'))P.pitch=Math.min(1.45,P.pitch+1.5*dt);if(held('lookD'))P.pitch=Math.max(-1.45,P.pitch-1.5*dt);
   const f=(held('fwd')?1:0)-(held('back')?1:0),r=(held('right')?1:0)-(held('left')?1:0);
-  const mx=-Math.sin(P.yaw)*f+Math.cos(P.yaw)*r,mz=-Math.cos(P.yaw)*f-Math.sin(P.yaw)*r,ml=Math.hypot(mx,mz),sp=P.spd*(segOn('eile')?1.2:1)*(1+P.G.spd/100)*(P.swT>0?1+P.X.kS:1)*(P.whirlT>0?.7:1)*(P.chill>0?.6:1);P.chill-=dt;
+  const mx=-Math.sin(P.yaw)*f+Math.cos(P.yaw)*r,mz=-Math.cos(P.yaw)*f-Math.sin(P.yaw)*r,ml=Math.hypot(mx,mz),sp=P.spd*(segOn('eile')?1.2:1)*(1+P.G.spd/100)*(P.swT>0?1+P.X.kS:1)*(P.X.rG&&low()?1+P.X.rG:1)*(P.whirlT>0?.7:1)*(P.chill>0?.6:1);P.chill-=dt;
   if(P.leap)leapTick(dt);else if(P.dashT>0){P.dashT-=dt;P.x+=P.dx*dt;P.z+=P.dz*dt}else if(ml>0){P.x+=mx/ml*sp*dt;P.z+=mz/ml*sp*dt;P.bob+=dt*11}
   if(held('jump')&&P.y<=0)P.vy=7.5;if(!P.leap){P.vy-=22*dt;P.y=Math.max(0,P.y+P.vy*dt);pushOut(P,.45)}P.gy=ht(P.x,P.z);const sk=shake*shake;shake=Math.max(0,shake-dt*2.2);
   cam.position.set(P.x+(R()-.5)*sk,P.gy+1.6+P.y+Math.sin(P.bob)*.05+(R()-.5)*sk*.8,P.z+(R()-.5)*sk);cam.rotation.set(P.pitch+(R()-.5)*sk*.05,P.yaw,0);cam.updateMatrixWorld();updView();
   P.hp=Math.min(MX(),P.hp+REG()*dt);P.inv-=dt;DASH.t-=dt;FL.t-=dt;
   // Skills
-  for(const rt of RT.auto)if(rt&&(rt.t-=dt)<=0&&fire(rt,false))rt.t=rt.sk.cd/(rt.m.rate*AS())*(P.T.scharf&&rt.sk.tags.includes('proj')?2:1);talTick(dt);
-  for(const rt of RT.act)if(rt)rt.t-=dt;
+  for(const rt of RT.auto)if(rt&&(rt.t-=dt)<=0&&fire(rt,false))rt.t=rt.sk.cd/(rt.m.rate*AS())*(P.T.scharf&&rt.sk.tags.includes('proj')?2:1);talTick(dt);ascTick(dt,ml>0||P.dashT>0);
+  for(const rt of RT.act)if(rt)rt.t-=dt*(P.Q.gen>0?3:1);
   if(P.K.frost&&(P.frostT-=dt)<=0){P.frostT=4;SKF.nova(DEFG)}
   if(P.whirlT>0){P.whirlT-=dt;whirlM.visible=true;whirlM.position.set(P.x,P.gy+.45,P.z);whirlM.rotation.y+=dt*18;{const a=whirlM.rotation.y;for(const sg of [1,-1])spark(new V3(P.x+Math.cos(a)*1.4*sg,P.gy+.45,P.z-Math.sin(a)*1.4*sg),0xdfe6ff,1,.5,{grav:0,life:.22,size:.07})}
     if((P.whirlTick-=dt)<=0){P.whirlTick=.25;const g=P.whirlG,rr=2.8*g.m.area*AR();for(const e of enemies)if(Math.hypot(e.g.position.x-P.x,e.g.position.z-P.z)<reach(e,rr))hit(e,dmgOf(g,15),'#fff',g);sfx('slash')}}
@@ -2663,13 +2802,13 @@ function update(dt){
   gridBuild();
   for(const e of enemies){if(e.dead)continue;const a=e.g.position,ra=e.r;near(a.x,a.z,3.4,o=>{if(o.id<=e.id)return;const b=o.g.position,dx=b.x-a.x,dz=b.z-a.z,m=ra+o.r;
     if(Math.abs(dx)>m||Math.abs(dz)>m)return;const d=Math.hypot(dx,dz);if(d<m&&d>1e-4){const pu=(m-d)/2/d;a.x-=dx*pu;a.z-=dz*pu;b.x+=dx*pu;b.z+=dz*pu}})}
-  for(const e of enemies){if(e.dead)continue;const p=e.g.position,dx=p.x-P.x,dz=p.z-P.z,d=Math.hypot(dx,dz);if(d<e.kd){if(d<1e-3){p.x+=e.kd;continue}const k=e.kd/d;p.x=P.x+dx*k;p.z=P.z+dz*k}}
+  /* im Sprung fliegt man über Gegner hinweg, statt sie vor sich herzuschieben */if(!P.leap)for(const e of enemies){if(e.dead)continue;const p=e.g.position,dx=p.x-P.x,dz=p.z-P.z,d=Math.hypot(dx,dz);if(d<e.kd){if(d<1e-3){p.x+=e.kd;continue}const k=e.kd/d;p.x=P.x+dx*k;p.z=P.z+dz*k}}
   {let bn=0;const BM=blobs.instanceMatrix.array;const put=(x,y,z,sz)=>{const o=bn*16;BM.fill(0,o,o+16);BM[o]=sz;BM[o+5]=1;BM[o+10]=sz;BM[o+12]=x;BM[o+13]=y+.06;BM[o+14]=z;BM[o+15]=1;bn++};
     for(const e of enemies){const p=e.g.position;pushOut(p,e.r);p.y=ht(p.x,p.z);if(!e.dead&&bn<SHN-1&&Math.abs(p.x-P.x)<40&&Math.abs(p.z-P.z)<40)put(p.x,p.y,p.z,e.r*3.2)}
     for(const s of scars){s.t-=dt;if(bn<SHN-1&&s.t>0)put(s.x,ht(s.x,s.z)+.01,s.z,s.s*Math.min(1,s.t/s.max*3))}scars=scars.filter(s=>s.t>0);
     if(buddy)put(buddy.g.position.x,buddy.g.position.y,buddy.g.position.z,1.6);blobs.count=bn;blobs.instanceMatrix.needsUpdate=true}
-  blades.forEach((b,i)=>{const a=tA*3.2+i/blades.length*TAU;b.position.set(P.x+Math.cos(a)*2.4,P.gy+1,P.z+Math.sin(a)*2.4);b.rotation.y=-a;
-    for(const e of enemies)if(!e.dead&&e.bladeT<=0&&Math.hypot(e.g.position.x-b.position.x,e.g.position.z-b.position.z)<e.r+.6){e.bladeT=.35;damage(e,dmgOf({m:DEFG.m,sk:{tags:['melee']}},14)*1.5,'#e8e8ff')}});
+  blades.forEach((b,i)=>{const a=tA*3.2+i/blades.length*TAU;const gr=P.K.blade6?2:1,br=gr>1?3:2.4;b.scale.setScalar(gr);b.position.set(P.x+Math.cos(a)*br,P.gy+1,P.z+Math.sin(a)*br);b.rotation.y=-a;
+    for(const e of enemies)if(!e.dead&&e.bladeT<=0&&Math.hypot(e.g.position.x-b.position.x,e.g.position.z-b.position.z)<e.r+.6*gr){e.bladeT=.35;damage(e,dmgOf({m:DEFG.m,sk:{tags:['melee']}},14)*1.5*gr,'#e8e8ff')}});
   // Geschosse
   for(const b of bolts){b.m.position.addScaledVector(b.v,dt);b.life-=dt;if(!b.blade)b.m.rotateZ(dt*9);const p=b.m.position;if(R()<(b.ar?.35:.75))spark(p,b.k==='fire'?pick([0xff8a2a,0xffc04a]):b.ar?0xd9ffc8:b.k==='wurm'?0xc6ff4a:0xb07bff,1,.5,{grav:b.k==='fire'?-2:0,life:.3,size:b.k==='fire'?.17:.1});
     if(b.k==='fire'){let boom=p.y<ht(p.x,p.z)+.15||b.life<=0;if(!boom)for(const e of nearList(p.x,p.z,3))if(!e.dead&&p.y-e.g.position.y<e.h+.3&&Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z)<e.r+.4){boom=true;break}
@@ -2752,7 +2891,7 @@ function frame(now){let dt=Math.min(.05,(now-prev)/1000);prev=now;clock+=dt;
   sky.position.copy(cam.position);stars.position.copy(cam.position);sunDisc.position.copy(cam.position).addScaledVector(SUND,200);
   renderer.render(scene,cam);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-window.__aschenhain={gl:renderer,sc:scene,cam,cm:common,get P(){return P},get C(){return C},get enc(){return enc},get shrines(){return shrines},get state(){return state},get enemies(){return enemies},QS,TASKS,WEGE,TKN,openTask,wegStep,wegOn,obs,tkKind,tkAll,get tk(){return tk},set tkForce(v){tkForce=v},SKF,RT,startArea,openCode,loadNatter,runCode,CODE,qH,openQuiz,startEnc,get kc(){return kc},get shd(){return shd},get zone(){return zone},BTASK,heatUp,drawQ,learn,adj,weakQs,score,affW,deErr,noneTip,spawnShrine,spawn,poolType,get done(){return done},ATLAS,openAtlas,openLabor,labTest,get buddy(){return buddy},PETS,petSpawn,petSet,petFeed,petCur,petOffer,petDue,petPic,critP,petRec,foodOf,drop,grab_:grab,flushFilter,get drops(){return drops},get run(){return run},UNIQ,genUnique,gainItem,openKodex,buildCode,viewBuild,end,get fps(){return fpsA},choose,startEnc,deErr,kill,renderChar,newChar,equip,get mins(){return mins},get offer(){return offer},wave:startWave,cleared:waveCleared,lootTrio,offerLoot,gainOf,lootOpt,evSpawn,evBits,EVS,get evt(){return evt},get later(){return later},get lootQ(){return lootQ},get phase(){return phase},get tA(){return tA},get portal(){return portal},castAct,get towers(){return towers},get fields(){return fields},get lure(){return lure},get eproj(){return eproj},applyGems,get later(){return later},get A(){return A},get Z(){return Z},get zone(){return zone},get hz(){return hz},unl,keys,BATK,BOSSKIT,bossAct,ZONES_PER_ACT,fixChar,usePortal,nextStop,grab,
+window.__aschenhain={gl:renderer,sc:scene,cam,cm:common,get P(){return P},ASCT,ascRight,explodeAt,chainFrom,get blades(){return blades},get C(){return C},get enc(){return enc},get shrines(){return shrines},get state(){return state},get enemies(){return enemies},QS,TASKS,WEGE,TKN,openTask,wegStep,wegOn,obs,tkKind,tkAll,get tk(){return tk},set tkForce(v){tkForce=v},SKF,RT,startArea,openCode,loadNatter,runCode,CODE,qH,openQuiz,startEnc,get kc(){return kc},get shd(){return shd},get zone(){return zone},BTASK,heatUp,drawQ,learn,adj,weakQs,score,affW,deErr,noneTip,spawnShrine,spawn,poolType,get done(){return done},ATLAS,openAtlas,openLabor,labTest,get buddy(){return buddy},PETS,petSpawn,petSet,petFeed,petCur,petOffer,petDue,petPic,critP,petRec,foodOf,drop,grab_:grab,flushFilter,get drops(){return drops},get run(){return run},UNIQ,genUnique,gainItem,openKodex,buildCode,viewBuild,end,get fps(){return fpsA},choose,startEnc,deErr,kill,renderChar,newChar,equip,get mins(){return mins},get offer(){return offer},wave:startWave,cleared:waveCleared,lootTrio,offerLoot,gainOf,lootOpt,evSpawn,evBits,EVS,get evt(){return evt},get later(){return later},get lootQ(){return lootQ},get phase(){return phase},get tA(){return tA},get portal(){return portal},castAct,get towers(){return towers},get fields(){return fields},get lure(){return lure},get eproj(){return eproj},applyGems,get later(){return later},get A(){return A},get Z(){return Z},get zone(){return zone},get hz(){return hz},unl,keys,BATK,BOSSKIT,bossAct,ZONES_PER_ACT,fixChar,usePortal,nextStop,grab,
   openMap,closeMap,renderMap,switchWin,get loots(){return loots},get msel(){return msel},startZone:(a,z,short)=>startArea(a,short,undefined,z),openInv,closeInv,renderInv,openKeys,closeKeys,press,kb,kn,ks,TMR,toast,openPick,closePick,pause,openCraft,openTree,paused,bagEquip,SLOTORD,slotOf,uBuf,castFree:()=>{for(const r of RT.act)if(r)r.t=0},toBag,get M(){return M},get locked(){return locked},set locked(v){locked=v},
   /* Für Tests: das offene Fenster schließen */
   closeAll:()=>{({inv:closeInv,tree:closeTree,craft:closeCraft,kodex:closeKodex,labor:closeLabor,map:closeMap,pick:closePick,pause:()=>$('resume').click(),keys:()=>{closeKeys();$('resume').click()},code:()=>{closeCode();state='play'}}[state]||(()=>0))()},
