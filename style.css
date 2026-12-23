@@ -573,3 +573,11 @@ body.shd #ptask{width:fit-content;min-width:min(330px,100%);max-width:min(560px,
 @media(prefers-reduced-motion:reduce){.an .ar,.beam{animation:none!important}}
 @media(max-width:760px){#atlas #aside{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:40vh;padding:10px 12px}.abot{right:8px;left:8px;top:58px;bottom:auto}#aleg{display:none}.atop{top:6px;left:12px}.atop h2{font-size:24px;display:inline}}
 @media(max-height:560px){#aleg{display:none}.atop h2{font-size:24px}}
+/* Rolle einer Fähigkeit und Auren in der Leiste */
+.rolle{display:inline-block;margin:4px 0;padding:2px 10px;border-radius:20px;border:1px solid var(--rc);color:var(--rc);background:#120d1acc;font-size:14px;font-weight:600}
+.card.skc{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;position:relative}.card.skc>kbd{position:absolute;right:14px;top:14px;float:none}.card.skc h3{padding-right:44px}.card.skc .wie{color:var(--dim,#b9aecb);font-size:13px;margin-bottom:6px}.card.skc .minus{color:#ff9a8a;font-size:15px;margin-top:8px}
+.sk.au{box-shadow:0 0 12px var(--gold);animation:auf 2.4s ease-in-out infinite}.sk.au b{color:var(--gold);font-size:10.5px}@keyframes auf{50%{box-shadow:0 0 4px var(--gold)}}
+@media(prefers-reduced-motion:reduce){.sk.au{animation:none}}
+.rolle+.rolle{margin-left:4px}.card.skc .rolle{font-size:13px;padding:2px 8px;margin:4px 0 0}.card.skc .rolle+.rolle{margin:4px 0}
+.sarts{display:flex;flex-wrap:wrap;gap:4px;margin:5px 0}.sart{font-size:12.5px;padding:1px 7px;border-radius:14px;background:#3fe0b022;border:1px solid #3fe0b088;color:#b8f5e2}.sart.tl{background:none;border-color:#ffffff40;color:#cfc6de}
+#hp.sch{outline:2px solid #8ac8ff;box-shadow:0 0 10px #8ac8ff}
