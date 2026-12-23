@@ -462,3 +462,17 @@ body.nav #inv .whead{display:none}body.nav #inv .invcols{margin-top:2px}.whead{f
 .rans li:not(.ok):not(.no){display:none}.rans li{padding:3px 10px}#pick:has(.cards.res) h2{font-size:26px;margin:0 0 4px}#pick:has(.cards.res) #pq{font-size:14px;margin:0 0 6px}.cards.res{gap:6px}.merke{font-size:15px;padding:7px 12px;line-height:1.35}.rnote{font-size:13px}.cards.res .go{position:sticky;bottom:4px;padding-top:8px;padding-bottom:8px}#ptask p{font-size:14px}}
 body.shd #banner{visibility:hidden}
 @media(max-height:560px){body.shd #goal{display:none}#ptask{width:100%;padding:3px 10px;margin-top:2px}#ptask b{font-size:12px}#ptask p{font-size:13px;line-height:1.3;margin:0}body.shd #bossbar{height:14px}body.shd #bossbar span{line-height:11px;font-size:11px}}
+/* --- Beute-Wahl: drei Karten, darunter Gold oder Wagnis --- */
+.cards.lootc{grid-template-columns:repeat(3,minmax(0,1fr));width:min(960px,100%)}
+.card.loot{position:relative;padding:12px 14px 10px;min-height:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.card.loot kbd{position:absolute;right:12px;top:12px;margin:0}.card.loot .li{order:-2;width:52px;height:52px;padding:6px;box-sizing:border-box;background:#0f0b18;border-radius:8px}.card.loot .li svg{width:100%;height:100%;display:block}
+.card.loot h3{margin:4px 0 0;font-size:19px}.card.loot .ty{font-style:normal;font-size:13px;opacity:.75}
+.card.loot u{text-decoration:none;font-weight:700;font-size:14px;padding:2px 9px;border-radius:99px;margin:3px 0;background:#ffffff18;color:#ddd}
+.card.loot u.of{background:#5a2320;color:#ffc2b3}.card.loot u.df{background:#173d5c;color:#b5e2ff}.card.loot u.sp{background:#1e4a3a;color:#b5ffd8}.card.loot u.uq{background:#5c3010;color:#ffd0a0}.card.loot u.ot{background:#3d2a5c;color:#e0c8ff}
+.card.loot p{font-size:14px;line-height:1.4}.card.loot .ue{color:#ffc58a}.card.loot .ux{color:#ffb3a6}.card.loot .up{color:#7dffb8}.card.loot .down{color:#ff9a8a}
+.card.loot>small{margin:auto 0 0;padding-top:4px;font-size:12.5px;opacity:.7}.card.loot .py{color:#ffe58a;opacity:1;margin:0}
+.card.unique{border-color:#ff8a2a;background:#2a1a14}.card.unique h3{color:#ff9d4a}
+.lootc .card.no{min-height:0;align-self:stretch}.lootc .card.no h3{font-size:17px}.lootc .wag{grid-column:span 2;min-height:0;background:#2a1a14;border-color:#ff8a2a}.lootc .wag h3{color:#ffb35a}.lootc .wag p{font-size:14px;margin-bottom:3px}.lootc .wag small{display:inline;margin:0;opacity:.75}.lootc .wag em{font-style:normal;font-size:13.5px;color:#ffd27a}
+#pq .hn{color:#ffb35a;font-weight:600}
+@media(max-width:640px){.cards.lootc{grid-template-columns:1fr}.lootc .wag{grid-column:auto}}
+@media(max-height:560px){.card.loot .li{position:absolute;right:46px;top:8px;width:34px;height:34px;padding:4px}.card.loot{padding:8px 10px}.card.loot h3{margin:0;padding-right:70px;font-size:16px}.card.loot p{font-size:12.5px;line-height:1.3}.card.loot .ty{font-size:12px}#pick:has(.lootc) h2{font-size:26px;margin:0}#pick:has(.lootc) #pq{font-size:14px;margin:0 0 6px}.hexp{font-size:13.5px;margin-top:6px;padding:8px 12px}}
