@@ -136,7 +136,7 @@ function renderMenu(){
   $('chars').innerHTML=cs.length?cs.map(c=>`<div><span><b>${esc(c.name)}</b>${c.cls&&CLS[c.cls]?' · '+CLS[c.cls].n:''} · Stufe ${c.lvl} · Akt ${c.maxArea+1} (${esc(AREAS[Math.min(c.maxArea,AREAS.length-1)].n)}), ${(c.zone||0)>=ZONES_PER_ACT?'Boss-Arena':'Gebiet '+((c.zone||0)+1)}</span><span class="row">
     <button class="mini" data-play="${esc(c.id)}">Spielen</button><button class="mini ghost" data-del="${esc(c.id)}">${delArm===c.id?'Wirklich löschen?':'Löschen'}</button></span></div>`).join('')
     :'<div><span>Noch kein Charakter. Gib unten einen Namen ein.</span></div>';
-  $('codeOn').checked=M.code!==false;$('gfxLow').checked=M.gfx==='low';$('shakeOff').checked=M.shake===false;if($('nn').value!==M.draft)$('nn').value=M.draft||'';
+  $('codeOn').checked=M.code!==false;$('gfxLow').checked=M.gfx==='low';$('shakeOff').checked=M.shake===false;$('sndOff').checked=M.snd===false;if($('nn').value!==M.draft)$('nn').value=M.draft||'';
   renderCls();renderKeyHelp();
 }
 $('chars').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -150,7 +150,7 @@ $('nn').addEventListener('input',()=>{M.draft=$('nn').value;save()});
 $('nn').addEventListener('keydown',e=>{if(e.key==='Enter')$('mk').click()});
 $('codeOn').addEventListener('change',()=>{M.code=$('codeOn').checked;save()});
 $('gfxLow').addEventListener('change',()=>{M.gfx=$('gfxLow').checked?'low':'hi';save();applyGfx()});
-$('shakeOff').addEventListener('change',()=>{M.shake=!$('shakeOff').checked;save()});
+$('shakeOff').addEventListener('change',()=>{M.shake=!$('shakeOff').checked;save()});$('sndOff').addEventListener('change',()=>{M.snd=!$('sndOff').checked;save()});
 $('exp').onclick=async()=>{const txt=JSON.stringify({game:'aschenhain',v:2,chars:M.chars,keys:M.keys,klab:M.klab},null,1);
   $('impt').value=txt;try{await navigator.clipboard.writeText(txt);$('impm').textContent='Kopiert. In eine Datei wie aschenhain.json einfügen und speichern.'}
   catch(e){$('impt').select();$('impm').textContent='Kopieren wurde blockiert. Der Text steht im Feld darunter und ist markiert: mit Strg+C kopieren.'}};
@@ -551,7 +551,16 @@ const auraD=new T.Mesh(new T.CircleGeometry(1,40),ADD(0xff4a1a,.12));auraD.rotat
 
 /* ---------- Sound ---------- */
 let AC=null;const last={};
-function sfx(t){if(!AC)return;const n=AC.currentTime;if(last[t]&&n-last[t]<.04)return;last[t]=n;
+/* Bausteine für Boss-Töne: Ton gleitet von f0 nach f1, Rauschen durch einen wandernden Filter. t = Sekunden ab jetzt */
+/* Gemeinsamer Ausgang mit Begrenzer: Viele Einschläge auf einmal werden nicht zu laut */
+let SOUT=null;const sndOut=()=>{if(!SOUT||SOUT.context!==AC){SOUT=AC.createDynamicsCompressor();SOUT.threshold.value=-14;SOUT.ratio.value=12;SOUT.attack.value=.002;SOUT.release.value=.15;SOUT.connect(AC.destination)}return SOUT};
+const sndOn=()=>AC&&M.snd!==false;
+function tone(ty,f0,f1,t,d,v){if(!sndOn())return;const n=AC.currentTime+Math.max(0,t),o=AC.createOscillator(),q=AC.createGain();o.connect(q);q.connect(sndOut());o.type=ty;o.frequency.setValueAtTime(f0,n);o.frequency.exponentialRampToValueAtTime(f1,n+d);
+  q.gain.setValueAtTime(.0001,n);q.gain.exponentialRampToValueAtTime(v,n+Math.min(.03,d*.3));q.gain.setValueAtTime(v,n+d*.6);q.gain.exponentialRampToValueAtTime(.0001,n+d);o.start(n);o.stop(n+d+.02)}
+let NOISE=null;function hiss(f0,f1,t,d,v,Q=1.2){if(!sndOn())return;if(!NOISE){NOISE=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const a=NOISE.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
+  const n=AC.currentTime+Math.max(0,t),s=AC.createBufferSource(),b=AC.createBiquadFilter(),q=AC.createGain();s.buffer=NOISE;s.loop=true;b.type='bandpass';b.Q.value=Q;b.frequency.setValueAtTime(f0,n);b.frequency.exponentialRampToValueAtTime(f1,n+d);s.connect(b);b.connect(q);q.connect(sndOut());
+  q.gain.setValueAtTime(.0001,n);q.gain.exponentialRampToValueAtTime(v,n+Math.min(.05,d*.4));q.gain.setValueAtTime(v,n+d*.7);q.gain.exponentialRampToValueAtTime(.0001,n+d);s.start(n);s.stop(n+d+.02)}
+function sfx(t){if(!sndOn())return;const n=AC.currentTime;if(last[t]&&n-last[t]<.04)return;last[t]=n;
   const S={shot:['square',740,300,.05,.025],hit:['triangle',220,90,.07,.04],kill:['square',300,60,.12,.05],nova:['sine',900,120,.45,.12],fire:['sawtooth',180,60,.35,.08],
     zap:['sawtooth',1400,300,.2,.05],hurt:['square',140,60,.2,.1],lvl:['triangle',440,880,.4,.1],pick:['sine',1200,1600,.05,.03],dash:['triangle',300,900,.15,.06],
     heal:['sine',500,1000,.3,.08],gold:['square',1600,2400,.08,.03],wrong:['sawtooth',200,80,.5,.08],item:['triangle',600,1500,.25,.07],slash:['triangle',500,150,.12,.06]}[t];
@@ -676,7 +685,7 @@ function gemDet(){if(!invSel)return null;const row=(b,h)=>`<div class="row" styl
 function clearArea(){
   for(const e of enemies)scene.remove(e.g);for(const b of [...bolts,...eproj,...drops,...orbs])scene.remove(b.m);for(const s of shrines)scene.remove(s.g);
   for(const h of hz)scene.remove(h.m);hz=[];$('bossbar').hidden=true;$('loottip').hidden=true;
-  for(const t of towers)scene.remove(t.g);towers=[];fields.forEach(fieldFree);fields=[];lure=null;for(const t of trails)scene.remove(t.m);trails=[];if(portal)scene.remove(portal.g);GRID.clear();SPK.a.length=0;DEB.a.length=0;blobs.count=0;shake=0;enemies=[];bolts=[];eproj=[];drops=[];shrines=[];orbs=[];rains=[];portal=null;later=[];lootQ=null;liveMsg=null;endEnc();pzClear();shd=null;evClear();
+  for(const t of towers)scene.remove(t.g);towers=[];fields.forEach(fieldFree);fields=[];lure=null;for(const t of trails)scene.remove(t.m);trails=[];if(portal)scene.remove(portal.g);GRID.clear();SPK.a.length=0;DEB.a.length=0;blobs.count=0;shake=0;enemies=[];bolts=[];eproj=[];drops=[];shrines=[];orbs=[];rains=[];portal=null;later=[];lootQ=null;liveMsg=null;endEnc();pzEnd();SPN=0;evClear();
 }
 function buildP(){
   for(const b of blades)scene.remove(b);blades=[];
@@ -842,7 +851,7 @@ function hazard(x,z,r,life,dps,col){const m=new T.Mesh(new T.CircleGeometry(r,24
    Bei Ringen ist die sichere Mitte grün, sobald dort kein früherer Angriff mehr droht. */
 const TMAT=(col,op)=>new T.MeshBasicMaterial({color:col,transparent:true,opacity:op,depthWrite:false,depthTest:false,side:T.DoubleSide,toneMapped:false});
 let curAtk='';
-function tele(shape,x,z,a,b,delay,dmg,rot){const grp=new T.Group(),E=.3,geo=shape==='c'?new T.CircleGeometry(a,32):shape==='o'?new T.RingGeometry(b,a,48):shape==='k'?new T.CircleGeometry(a,20,-Math.PI/2-b,2*b):new T.PlaneGeometry(a,b);
+function tele(shape,x,z,a,b,delay,dmg,rot,o={}){const grp=new T.Group(),E=.3,geo=shape==='c'?new T.CircleGeometry(a,32):shape==='o'?new T.RingGeometry(b,a,48):shape==='k'?new T.CircleGeometry(a,20,-Math.PI/2-b,2*b):new T.PlaneGeometry(a,b);
   const out=new T.Mesh(geo,TMAT(0xc0105a,.32)),fill=new T.Mesh(geo,TMAT(0xff2f7a,.5)),em=TMAT(0xffffff,.95),eg=[];let safeM=null;
   if(shape==='c')eg.push(new T.RingGeometry(a-E,a,48));
   else if(shape==='o'){eg.push(new T.RingGeometry(a-E,a,64));safeM=new T.Group();const sd=new T.Mesh(new T.CircleGeometry(b,40),TMAT(0x2fe08a,.3)),sr=new T.Mesh(new T.RingGeometry(b-E,b,48),TMAT(0x7dffb8,.95));sr.position.z=.02;safeM.add(sd,sr)}
@@ -851,7 +860,10 @@ function tele(shape,x,z,a,b,delay,dmg,rot){const grp=new T.Group(),E=.3,geo=shap
   const parts=[out,fill,new T.Mesh(eg.length>1?joinG(eg):eg[0],em)];if(safeM)parts.push(safeM);
   parts.forEach((m,i)=>{m.rotation.x=-Math.PI/2;m.position.y=i*.01;m.renderOrder=2+(i>1?1:0);grp.add(m)});if(safeM)safeM.traverse(o=>{o.renderOrder=3});
   grp.position.set(x,ht(x,z)+.1,z);grp.rotation.y=rot||0;scene.add(grp);
-  hz.push({tele:1,shape,x,z,a,b,rot:rot||0,t:delay,max:delay,dmg,m:grp,fill,em,safeM,k:curAtk})}
+  const q={tele:1,shape,x,z,a,b,rot:rot||0,t:delay,max:delay,dmg,m:grp,fill,em,safeM,k:curAtk,mid:o.mid,pk:o.pk};
+  if(o.lab){const l=label(o.lab,'#ffffff',Math.max(70,o.lab.length*20+36),'#3a0a2ae6');l.scale.multiplyScalar(1.7);l.position.set(0,1.1,o.lz||0);l.renderOrder=6;grp.add(l)}
+  if(o.fall){const f=q.fall=new T.Group(),m=new T.Mesh(new T.BoxGeometry(1.1,1.1,1.1),new T.MeshBasicMaterial({color:atkC(curAtk),toneMapped:false}));m.rotation.set(.6,.5,0);f.add(m,glow(atkC(curAtk),4.5,.8));f.visible=false;grp.add(f)}
+  hz.push(q);return q}
 function inTele(h){const dx=P.x-h.x,dz=P.z-h.z,d=Math.hypot(dx,dz);if(h.shape==='c')return d<h.a+.3;if(h.shape==='o')return d<h.a+.3&&d>h.b+.2;
   if(h.shape==='k')return d<h.a+.3&&(d<.6||(dx*Math.sin(h.rot)+dz*Math.cos(h.rot))/d>Math.cos(h.b+.05));
   const c=Math.cos(h.rot),s=Math.sin(h.rot),lx=dx*c-dz*s,lz=dx*s+dz*c;return Math.abs(lx)<h.a/2+.3&&Math.abs(lz)<h.b/2+.3}
@@ -866,20 +878,108 @@ const BATK={
   spalt(e,s){const p=e.g.position,a=toP(p),L=24;tele('r',p.x+Math.sin(a)*L/2,p.z+Math.cos(a)*L/2,2.6,L,1.1*s,e.dmg*2.2,a);return 1.6},
   nova(e,s){const p=e.g.position;tele('c',p.x,p.z,8,0,1.5*s,e.dmg*2);return 1.7*s},
   ring(e,s){const p=e.g.position;tele('o',p.x,p.z,19,6.5,1.8*s,e.dmg*2);return 1.9*s},
-  kreuz(e,s){const p=e.g.position,a=toP(p)+Math.PI/4;for(let i=0;i<4;i++)tele('r',p.x,p.z,3,64,(i<2?1.4:2.7)*s,e.dmg*2,a+i*Math.PI/2+(i<2?0:Math.PI/4));return 2.8*s},
+  kreuz(e,s){const p=e.g.position,a=toP(p)+Math.PI/4;for(let i=0;i<4;i++)tele('r',p.x,p.z,3,64,(i<2?1.4:2.7)*s,e.dmg*2,a+i*Math.PI/2+(i<2?0:Math.PI/4),{mid:1});return 2.8*s},
   wellen(e,s){const p=e.g.position;tele('c',p.x,p.z,6,0,1.3*s,e.dmg*1.8);tele('o',p.x,p.z,12,6,2.2*s,e.dmg*1.8);tele('o',p.x,p.z,18,12,3.1*s,e.dmg*1.8);return 3.1*s},
   kegel(e,s){const p=e.g.position,a=toP(p);tele('k',p.x,p.z,16,.5,1.2*s,e.dmg*2,a);for(const o of [-1.25,1.25])tele('k',p.x,p.z,16,.5,2.3*s,e.dmg*2,a+o);return 2.3*s},
-  regen(e,s){for(let i=0;i<8;i++){const a=R()*TAU,d=rand(0,9);tele('c',P.x+Math.cos(a)*d,P.z+Math.sin(a)*d,2.1,0,(1.2+i*.18)*s,e.dmg*1.3)}return 1.4},
+  regen(e,s){for(let i=0;i<8;i++){const a=R()*TAU,d=rand(0,9);tele('c',P.x+Math.cos(a)*d,P.z+Math.sin(a)*d,2.1,0,(1.2+i*.18)*s,e.dmg*1.3,0,{fall:1})}return 1.4},
   ruf(e,s){const p=e.g.position;if(enemies.filter(m=>m.add&&!m.dead).length>=6)return BATK.stampf(e,s);
     for(let i=0;i<(A?3:2);i++){const m=spawn(A>3&&!i?'hexer':'skel',0,false,{x:p.x,z:p.z});m.add=1;m.xp=0}banner(e.bn,'ruft Verstärkung');return 1.2},
   ansturm(e,s){const p=e.g.position,a=toP(p),L=Math.min(28,Math.hypot(P.x-p.x,P.z-p.z)+7),tx=clamp(p.x+Math.sin(a)*L,-AX+2,AX-2),tz=clamp(p.z+Math.cos(a)*L,-AZ+2,AZ-2);
-    tele('r',p.x+Math.sin(a)*L/2,p.z+Math.cos(a)*L/2,3.6,L,1.3*s,e.dmg*2.4,a);later.push({t:1.3*s,f:()=>{if(!e.dead)e.rush={x:tx,z:tz,t:.3}}});return 1.3*s+.7}};
+    tele('r',p.x+Math.sin(a)*L/2,p.z+Math.cos(a)*L/2,3.6,L,1.3*s,e.dmg*2.4,a);later.push({t:1.3*s,f:()=>{if(!e.dead)e.rush={x:tx,z:tz,t:.3}}});return 1.3*s+.7},
+  /* ---- Spezialangriffe, je Akt-Boss einer, passend zum Lernbereich. e.hx merkt sich die Zeitpunkte der Einschläge ---- */
+  bits(e,s){const c=bMid(e),W=5.6,v=rint(0,3),bit=(i,j)=>[(i+j)%2,i%2,j%2,((i>>1)+j)%2][v],t1=1.8*s,t2=1.6*s,put=(b,t)=>{for(let i=0;i<4;i++)for(let j=0;j<4;j++)if(bit(i,j)===b)tele('r',c.x+(i-1.5)*W,c.z+(j-1.5)*W,W-.3,W-.3,t,e.dmg*1.6,0,{mid:2,lab:String(b)})};
+    put(1,t1);bLater(e,t1,()=>put(0,t2));e.hx=[t1,t1+t2];return t1+t2},
+  schleife(e,s){const p=e.g.position,a=toP(p)+Math.PI/10,w=R()<.5?1:-1,N=10,dt=.16*s,t0=1.3*s,rd=(o,t)=>{for(let i=0;i<N;i++){const r=a+o+w*i/N*TAU,L=24;tele('r',p.x+Math.sin(r)*L/2,p.z+Math.cos(r)*L/2,2.2,L,t+i*dt,e.dmg*1.6,r)}},t2=t0+N*dt;
+    rd(0,t0);bLater(e,t2-.3,()=>rd(Math.PI/N,1.3*s));e.hx=[t0+N*dt/2,t2+1*s+N*dt/2];return t2+1.3*s+N*dt-.3},
+  wurzel(e,s){const p=e.g.position,a=toP(p),L=8,ast=(x,z,r,n,t)=>{const x2=x+Math.sin(r)*L,z2=z+Math.cos(r)*L;tele('r',(x+x2)/2,(z+z2)/2,2.8-(2-n)*.4,L,t,e.dmg*1.8,r);if(n>0)for(const q of [-1,1])ast(x2,z2,r+q*(n>1?.55:.4),n-1,t+.55*s)};
+    ast(p.x,p.z,a,2,1.2*s);ast(p.x,p.z,a+2.1,1,1.2*s);ast(p.x,p.z,a-2.1,1,1.2*s);return 1.6*s},
+  erben(e,s){const p=e.g.position,a=toP(p),H=[[0,0,1.4*s]];for(const [i,q] of [-1,1].entries()){const x=clamp(p.x+Math.cos(a)*q*8,-AX+3,AX-3),z=clamp(p.z-Math.sin(a)*q*8,-AZ+3,AZ-3);H.push([x-p.x,z-p.z,(2.2+i*.8)*s]);bGhost(e,x,z,(2.2+i*.8)*s+.4)}
+    for(const [dx,dz,t] of H){const x=p.x+dx,z=p.z+dz;tele('k',x,z,18,.42,t,e.dmg*1.8,toP({x,z}))}return 1.8*s},
+  automat(e,s){const c=bMid(e),N=shuffle([0,1,2,3,4,5]).map((k,i)=>({x:c.x+Math.sin(k/6*TAU)*8.5,z:c.z+Math.cos(k/6*TAU)*8.5})),t0=1.3*s,d=.45*s,l=N[5];N.forEach((n,i)=>{if(i<5)tele('c',n.x,n.z,3.5,0,t0+i*d,e.dmg*1.6,0,{lab:'q'+i})});
+    const t1=t0+5*d+1.3*s;tele('o',l.x,l.z,26,4,t1,e.dmg*1.8,0,{lab:'sicher'});return t0+3*d},
+  pakete(e,s){const c=bMid(e),q=R()<.5?0:Math.PI/2,t1=1.4*s,lane=(r,t)=>{for(let i=0;i<4;i++){const o=(i-1.5)*6.4;tele('r',c.x+Math.cos(r)*o,c.z-Math.sin(r)*o,3,44,t+i*.14*s,e.dmg*1.6,r+(i%2?Math.PI:0),{pk:1})}};
+    lane(q,t1);bLater(e,t1,()=>lane(q+Math.PI/2,1.5*s));e.hx=[t1,t1+.42*s,t1+1.5*s,t1+1.92*s];return t1+1.5*s},
+  hydra(e,s){const p=e.g.position,a=toP(p),o=shuffle([0,1,2]);for(let i=0;i<6;i++){const n=o.indexOf(i%3);tele('k',p.x,p.z,19,Math.PI/6-.02,(1.5+n*.95)*s,e.dmg*1.8,a+i/6*TAU,{lab:n+1+'.',lz:7})}return 3.4*s},
+  tabelle(e,s){const c=bMid(e),W=5,q=R()<.5?0:Math.PI/2,li=(r,L,t)=>{for(const i of L){const o=(i-2)*W;tele('r',c.x+Math.cos(r)*o,c.z-Math.sin(r)*o,W-.25,25,t,e.dmg*1.6,r)}};
+    li(q,[0,2,4],1.6*s);bLater(e,1.6*s,()=>li(q+Math.PI/2,[0,2,4],1.5*s));bLater(e,3.1*s,()=>li(q,[1,3],1.4*s));e.hx=[1.6*s,3.1*s,4.5*s];return 4.5*s},
+  punkte(e,s){for(let i=0;i<8;i++){const f=()=>tele('c',P.x,P.z,2.4,0,1.05*s,e.dmg*1.3,0,{fall:1});i?bLater(e,i*.4*s,f):f()}e.hx=[0,1,2,3,4,5,6,7].map(i=>(1.05+i*.4)*s);return 3*s}};
+/* Mitte zwischen Boss und Figur: dort liegen die Muster der Spezialangriffe */
+const bMid=e=>({x:clamp((P.x+e.g.position.x)/2,-Math.max(0,AX-12),Math.max(0,AX-12)),z:clamp((P.z+e.g.position.z)/2,-Math.max(0,AZ-12),Math.max(0,AZ-12))});
+/* Zweiter Teil eines Angriffs: entfällt, wenn der Boss vorher besiegt, betäubt oder geschützt ist */
+const bLater=(e,t,f)=>{const c=e.cast,k=curAtk;later.push({t,f:()=>{if(e.dead||e.cast!==c||!c)return;curAtk=k;f();curAtk=''}})};
+const BSIG=byPlan(['bits','schleife','wurzel','erben','automat','pakete','hydra','tabelle','punkte']);
+/* ---------- Handschrift der Angriffe: eigene Bewegung, eigene Farbe, eigener Ton ----------
+   Der Ton beginnt mit dem Ausholen und endet mit dem Einschlag. So erkennt man den Angriff auch, wenn man gerade nicht hinsieht. */
+const ATKC={stampf:0xe0a860,spalt:0xff8a2a,nova:0xb07bff,ring:0x5fd0ff,kreuz:0xff4a5a,wellen:0x4ae0c0,kegel:0xffd23b,regen:0xff6a2a,ruf:0x9dff8a,ansturm:0xff3b2f},atkC=k=>ATKC[k]||AREAS[A].cry;
+const BSND={
+  stampf:T_=>T_.forEach(t=>{/* höher als eine echte Trommel, damit auch Laptop-Lautsprecher sie wiedergeben */tone('triangle',230,120,t-.5,.15,.17);tone('triangle',230,120,t-.25,.15,.21)}),
+  spalt:T_=>{hiss(350,4200,0,T_[0],.13,2.5);tone('sawtooth',150,620,0,T_[0],.045)},
+  nova:T_=>{tone('sine',85,540,0,T_[0],.1);tone('triangle',86,560,0,T_[0],.05)},
+  ring:T_=>{tone('triangle',200,1300,.3,.4,.06);tone('sine',1300,170,.75,Math.max(.2,T_[0]-.75),.07)},
+  kreuz:T_=>T_.forEach(t=>[.9,.6,.3].forEach((d,i)=>tone('square',700+i*160,700+i*160,t-d,.1,.055))),
+  wellen:T_=>T_.forEach((t,i)=>tone('triangle',170*1.3**i,340*1.3**i,t-.55,.5,.08)),
+  kegel:T_=>T_.forEach((t,i)=>hiss(260,1700,i?T_[i-1]+.1:0,i?t-T_[i-1]-.1:t,.26,3)),
+  regen:T_=>{for(let i=0;i<5;i++)tone('sine',2300-i*150,700,.15+i*.22,.45,.035)},
+  ruf:()=>{for(const f of [147,220,294])tone('sawtooth',f*.97,f,0,.9,.03)},
+  ansturm:T_=>{let t=0,d=.26;while(t<T_[0]-.05){tone('square',62,52,t,.08,.07);hiss(300,200,t,.09,.05);t+=d;d*=.86}},
+  spezial:T_=>{const f=1+A*.05;[330,415,495].forEach((q,i)=>tone('sine',q*f,q*f,i*.09,.8,.05));T_.forEach(t=>tone('triangle',980*f,980*f,t-.28,.1,.05))}};
+const boom=()=>{hiss(900,90,0,.35,.22,.7);tone('sine',125,38,0,.42,.2)},roar=()=>{tone('sawtooth',120,62,0,1,.07);tone('sawtooth',127,66,0,1,.06);hiss(500,180,0,.9,.1,1)};
+/* Haltung je Angriff. q Zielwerte (ax/bx Arme vor und zurück, az/bz Arme zur Seite, l0/l1 Beine, lean Oberkörper, tw Drehung, hop Höhe), u Ausholen 0..1, h Nachklang des Einschlags 1..0, i Nummer des Einschlags */
+const POSE={
+  stampf(q,u,h,i){const n=(i+(h>0?1:0))%2;if(h>.25){q.lean=.22;q.ax=q.bx=.2}else{q[n?'l1':'l0']=-1.7*u;q.az=-.9*u;q.bz=.9*u;q.lean=-.18*u;q.hop=.35*u}},
+  spalt(q,u,h){if(h>0){q.ax=q.bx=-.35;q.lean=.5;q.l0=-.5}else{q.ax=q.bx=-.3-2.9*u;q.lean=-.32*u;q.l1=.35*u}},
+  nova(q,u,h){if(h>0){q.az=-1.9;q.bz=1.9;q.hop=.5*h;q.lean=-.25}else{q.ax=q.bx=-1.5*u;q.az=.55*u;q.bz=-.55*u;q.lean=.45*u;q.hop=-.35*u;q.roll=u>.5?Math.sin(tA*45)*.03:0}},
+  ring(q,u,h){if(h>0){q.az=-1.2;q.bz=1.2;q.lean=.35;q.hop=0}else if(u<.3){q.hop=-.4*u/.3;q.lean=.3*u/.3;q.ax=q.bx=.6}else{q.hop=5*Math.sin((u-.3)/.7*Math.PI);q.ax=q.bx=-3;q.l0=q.l1=.5}},
+  kreuz(q,u,h,i){q.az=-1.55;q.bz=1.55;q.ax=q.bx=0;q.tw=(i+u*u)*Math.PI*1.5;q.hop=.25*u},
+  wellen(q,u,h,i){if(h>.3){q[i%2?'ax':'bx']=-.3;q.lean=.38}else{q[i%2?'bx':'ax']=-3*u;q.lean=-.15*u}},
+  kegel(q,u,h,i){const d=i%2?-1:1;q.ax=q.bx=-1.55;q.az=-.35;q.bz=.35;q.tw=h>0?d*1.3*(1-h*.2):d*(-1.25)*u;if(h>0)q.tw*=-1},
+  regen(q,u){q.ax=q.bx=-3.05;q.az=-.35;q.bz=.35;q.lean=-.28;q.roll=Math.sin(tA*30)*.025},
+  ruf(q,u,h){if(u<.45&&!h){q.lean=-.35;q.ax=q.bx=-.6}else{q.lean=.35;q.ax=q.bx=.9;q.az=-.7;q.bz=.7;q.roll=Math.sin(tA*40)*.04}},
+  ansturm(q,u,h){if(h>0){q.lean=.65;q.ax=q.bx=-1.4}else{q.lean=.5*u;q.ax=q.bx=1*u;q.l1=.2+Math.sin(tA*16)*.6}},
+  betaeubt(q){q.lean=.4;q.ax=q.bx=.1;q.hop=-.2;q.roll=Math.sin(tA*3)*.06},
+  schild(q){q.az=-1;q.bz=1;q.ax=q.bx=0;q.hop=1.1+Math.sin(tA*1.8)*.18;q.l0=.25;q.l1=.1},
+  auftritt(q,u,h,i,c){const t=c.t;if(t<.6){q.hop=17*(1-(t/.6)**2);q.ax=q.bx=-2.8}else if(t<1){q.lean=.45;q.ax=q.bx=-.4;q.hop=0}else POSE.ruf(q,1,0)},
+  phase(q){POSE.ruf(q,1,0)}};
+Object.assign(POSE,{bits:POSE.regen,schleife:POSE.kreuz,wurzel:POSE.spalt,erben:POSE.ruf,automat:POSE.stampf,pakete:POSE.kegel,hydra:POSE.kegel,tabelle:POSE.wellen,punkte:POSE.regen});
+function bossPose(e,dt,es,near){const c=e.cast,D=e.D,q=e.q||(e.q={ax:D.arms,bx:D.arms,az:0,bz:0,l0:0,l1:0,lean:0,tw:0,hop:0,roll:0}),z={ax:D.arms,bx:D.arms,az:0,bz:0,l0:0,l1:0,lean:0,tw:0,hop:0,roll:0};let r=9,u=0;
+  if(c){c.t+=dt;let i=0;while(i<c.hits.length&&c.hits[i]<=c.t)i++;const p=i?c.hits[i-1]:0,n=c.hits[i],h=i?Math.max(0,1-(c.t-p)/.4):0;u=n===undefined?0:clamp((c.t-p)/Math.max(.05,n-p),0,1);POSE[c.k](z,u,h,i,c);r=h>0?26:13;if(c.t>(c.hits[c.hits.length-1]||c.end||.9)+.45)e.cast=null}
+  else if(e.stunT>0)POSE.betaeubt(z);else if(shd&&shd.e===e)POSE.schild(z);
+  else{e.anim+=dt*es*2.8;const sw=Math.sin(e.anim)*.7*(e.castT>0?0:1),hi=near&&e.atk>.55?-Math.sin((1-Math.min(1,e.atk))/.45*Math.PI)*1.5:0;z.l0=sw;z.l1=-sw;z.ax+=sw*.4+hi;z.bx+=-sw*.4+hi;z.hop=Math.abs(sw)*.07}
+  if(!c&&Math.abs(q.tw)>Math.PI)q.tw-=TAU*Math.round(q.tw/TAU);
+  for(const k in z)q[k]+=(z[k]-q[k])*Math.min(1,dt*(k==='hop'&&c?30:r));
+  e.arms[0].rotation.set(q.ax,0,q.az);e.arms[1].rotation.set(q.bx,0,q.bz);e.legs[0].rotation.x=q.l0;e.legs[1].rotation.x=q.l1;e.body.position.y=0;e.hop=q.hop;e.g.rotation.order='YXZ';e.g.rotation.x=q.lean;e.g.rotation.z=q.roll;e.g.rotation.y+=q.tw;
+  /* Leuchten in den Händen: wächst beim Ausholen, in der Farbe des Angriffs */
+  if(!e.hg)e.hg=e.arms.map(a=>{const s=glow(0xffffff,1,.9);s.position.set(0,-.85,.12);a.add(s);return s});
+  const on=c&&u>0&&c.k!=='auftritt'&&c.k!=='phase';for(const s of e.hg){s.visible=!!on;if(on){s.material.color.setHex(atkC(c.k));s.scale.setScalar(.5+1.7*u+Math.sin(tA*30)*.12)}}
+  if(on&&R()<.5){const w=new V3();e.arms[R()<.5?0:1].localToWorld(w.set(0,-.85,.1));spark(w,atkC(c.k),1,1.2,{up:c.k==='regen'?7:1.5,grav:-1,life:.5,size:.14})}
+  if(e.au)e.au.rotation.y+=dt*(1.2+e.ph*.8)}
+/* Durchsichtige Kopie des Bosses (Vererbung) */
+function bGhost(e,x,z,life){const gr=new T.Group(),m=new T.MeshBasicMaterial({color:atkC('erben'),transparent:true,opacity:.3,depthWrite:false,toneMapped:false});e.pm.forEach((p,i)=>{const q=new T.Mesh(p.geometry,m);q.position.copy(p.position);q.scale.copy(p.scale);if(i>2)q.rotation.x=-2.8;gr.add(q)});gr.position.set(x,ht(x,z),z);gr.rotation.y=toP({x,z});
+  addFx(gr,life,(o,k)=>{m.opacity=.28*Math.min(1,k*5);o.children.slice(3).forEach(a=>a.rotation.x=k*life<.4?-.4:-2.8)},'geo')}
+/* Risse im Boden: rein optisch, verblassen nach zwei Sekunden */
+const CRG={};function crackG(sh,a,b,w){const key=[sh,a.toFixed(1),(b||0).toFixed(1),w].join();if(CRG[key])return CRG[key];const P_=[],I=[],seg=(x0,z0,x1,z1,w0,w1)=>{const dx=x1-x0,dz=z1-z0,l=Math.hypot(dx,dz)||1,nx=-dz/l,nz=dx/l,o=P_.length/3;P_.push(x0+nx*w0,0,z0+nz*w0,x0-nx*w0,0,z0-nz*w0,x1+nx*w1,0,z1+nz*w1,x1-nx*w1,0,z1-nz*w1);I.push(o,o+1,o+2,o+1,o+3,o+2)},
+    zig=(x,z,r,L,n)=>{for(let i=0;i<n;i++){const q=r+rand(-.55,.55),x2=x+Math.sin(q)*L/n,z2=z+Math.cos(q)*L/n;seg(x,z,x2,z2,w*(1-i/n),w*(1-(i+1)/n));if(i&&R()<.5){const v=q+(R()<.5?1:-1)*.9;seg(x2,z2,x2+Math.sin(v)*L/n*.7,z2+Math.cos(v)*L/n*.7,w*.5,.01)}x=x2;z=z2}};
+  if(sh==='c')for(let i=0;i<7;i++)zig(0,0,i/7*TAU+rand(-.2,.2),a*.95,3);else if(sh==='o')for(let i=0;i<14;i++){const r=i/14*TAU;zig(Math.sin(r)*b,Math.cos(r)*b,r,Math.min(6,a-b),3)}else if(sh==='k')for(let i=-2;i<3;i++)zig(0,0,i/2*b*.85,a*.95,6);else{zig(0,-b/2,0,b,Math.max(3,Math.round(b/3)));zig(a*.2,-b/2,0,b*.7,Math.max(2,Math.round(b/4)))}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P_,3));g.setIndex(I);return CRG[key]=g}
+/* Brocken, die aus dem Boden brechen und wieder versinken */
+let SPN=0;function spikes(L,col){const n=M.gfx==='low'?2:1,g=new T.Group(),st=mat(AREAS[A].rock[0]),gl=mat(col,1);/* nichts direkt vor der Kamera */L=L.filter(([x,z],i)=>i%n===0&&Math.hypot(x-P.x,z-P.z)>3.2).slice(0,Math.max(0,110-SPN));if(!L.length)return;for(const [i,[x,z,hh]] of L.entries()){const s=rand(.35,.6),m=new T.Mesh(BOX,i%3?st:gl);m.scale.set(s,hh,s);m.position.set(x,ht(x,z)+hh*.3,z);m.rotation.set(rand(-.35,.35),R()*3,rand(-.35,.35));g.add(m)}
+  SPN+=L.length;addFx(g,.95,(o,k)=>{const t=1-k;o.position.y=t<.1?-1.8*(1-t/.1):t>.55?-2.2*((t-.55)/.45):0},true);later.push({t:.9,f:()=>SPN-=L.length})}
+function bossHit(h){const col=atkC(h.k),low=!FLAT,W=(lx,lz)=>[h.x+lx*Math.cos(h.rot)+lz*Math.sin(h.rot),h.z-lx*Math.sin(h.rot)+lz*Math.cos(h.rot)],L=[];
+  for(const [w,cc,op,y] of [[.34,0x0a0608,.75,.05],[.13,col,.95,.07]]){const m=new T.Mesh(crackG(h.shape,h.a,h.b,w),TMAT(cc,op));m.material.depthTest=!low;m.renderOrder=1;m.position.set(h.x,ht(h.x,h.z)+y,h.z);m.rotation.y=h.rot;addFx(m,2.2,(o,k)=>{o.material.opacity=op*Math.min(1,k*1.6)},'geo')}
+  if(h.shape==='c'){const n=h.a>4?12:6;for(let i=0;i<n;i++){const a=i/n*TAU+R()*.4,d=h.a*rand(.35,.85);L.push([h.x+Math.sin(a)*d,h.z+Math.cos(a)*d,rand(.9,1.9)])}ring(h.x,h.z,h.a*1.25,col,.4,true)}
+  else if(h.shape==='o'){for(let i=0;i<18;i++){const a=i/18*TAU,d=Math.min(h.b+rand(1,6),h.a);L.push([h.x+Math.sin(a)*d,h.z+Math.cos(a)*d,rand(1,2)])}ring(h.x,h.z,h.a,col,.6,true)}
+  else if(h.shape==='k'){for(let d=2;d<h.a;d+=2.2)for(const q of [-.6,0,.6])if(R()<.8)L.push([h.x+Math.sin(h.rot+q*h.b)*d,h.z+Math.cos(h.rot+q*h.b)*d,rand(.8,1.8)])}
+  else{const n=Math.min(14,Math.max(3,Math.round(h.b/2)));if(!h.pk)for(let i=0;i<n;i++)L.push([...W(rand(-.32,.32)*h.a,(i+.5)/n*h.b-h.b/2),rand(.9,2)]);
+    else{const p=new T.Group();p.add(new T.Mesh(BOX,mat(col,1)),glow(col,6,.8));p.children[0].scale.set(1.8,1.8,1.8);const [x0,z0]=W(0,-h.b/2),[x1,z1]=W(0,h.b/2);addFx(p,.4,(o,k)=>{o.position.set(x1+(x0-x1)*k,1.4,z1+(z0-z1)*k);o.rotation.y=k*9;spark(o.position,col,2,2,{life:.4,size:.16})},true)}}
+  spikes(L.filter(([x,z])=>Math.abs(x)<AX&&Math.abs(z)<AZ),col);if(!(tA-bossHit.t<.12)){bossHit.t=tA;boom()}}
 /* Kurzer Rat je Angriff: steht während des Angriffs in der Zielzeile und nach einem Tod bei der Archivarin */
 const BHINT={stampf:'raus aus den Kreisen laufen',spalt:'seitlich aus dem Streifen gehen',nova:'Abstand zum Boss halten',ring:'ganz nah an den Boss, in den grünen Kreis',kreuz:'zwischen die Streifen stellen, sie kommen zweimal',
-  wellen:'erst Abstand halten, nach jedem Knall in den grünen Bereich nachrücken',kegel:'seitlich aus dem Fächer laufen',regen:'in Bewegung bleiben',ruf:'die Helfer zuerst besiegen',ansturm:'seitlich aus der Bahn gehen'};
+  wellen:'erst Abstand halten, nach jedem Knall in den grünen Bereich nachrücken',kegel:'seitlich aus dem Fächer laufen',regen:'in Bewegung bleiben',ruf:'die Helfer zuerst besiegen',ansturm:'seitlich aus der Bahn gehen',
+  bits:'erst weg von den Feldern mit 1, danach weg von den Feldern mit 0',schleife:'in die Lücken zwischen den Strahlen, die zweite Runde kommt versetzt',wurzel:'seitlich weg von den Ästen, sie verzweigen sich nach außen',erben:'drei Fächer nacheinander: erst der Boss, dann seine Kopien',automat:'den Kreisen ausweichen und dann in den grünen Zustand laufen',
+  pakete:'zwischen die Leitungen stellen, erst in der einen Richtung, dann quer dazu',hydra:'dorthin laufen, wo es gerade eingeschlagen ist',tabelle:'erst raus aus den Zeilen, dann raus aus den Spalten',punkte:'immer weiterlaufen, er zielt dorthin, wo du gerade stehst'};
 /* Angriffe, die auf den Standort der Spielfigur zielen: Sie treffen auch, wer auf Abstand bleibt */
 const AIMED=['stampf','spalt','regen','ansturm','kegel'];
-const BATKN={stampf:'Stampfer',spalt:'Spaltschlag',nova:'Druckkreis',ring:'Ringwelle',kreuz:'Kreuzfeuer',wellen:'Wellen',kegel:'Fächer',regen:'Meteorregen',ruf:'Verstärkung',ansturm:'Ansturm'};
+const BATKN={stampf:'Stampfer',spalt:'Spaltschlag',nova:'Druckkreis',ring:'Ringwelle',kreuz:'Kreuzfeuer',wellen:'Wellen',kegel:'Fächer',regen:'Meteorregen',ruf:'Verstärkung',ansturm:'Ansturm',bits:'Bitmuster',schleife:'Schleifendurchlauf',wurzel:'Wurzelschlag',erben:'Vererbung',automat:'Zustandswechsel',pakete:'Paketsturm',hydra:'Hash-Biss',tabelle:'Kreuztabelle',punkte:'Auswendiglernen'};
 /* Angriffe je Akt-Boss: Phase 1, dazu ab 66 % Leben, dazu ab 33 % Leben */
 const BOSSKIT=byPlan([[['stampf','spalt'],['nova','ring','kegel'],['regen','ruf']],
   [['wellen','spalt','stampf'],['kreuz','ruf','kegel'],['regen','ansturm']],
@@ -894,8 +994,17 @@ const MINIKIT=['kegel','nova','ring','wellen','kegel'];
 const bossKit=e=>e.boss==='mini'?['stampf','spalt'].concat(A>0||Z>=2||run.atlas?[MINIKIT[Z%MINIKIT.length]]:[]):BOSSKIT[A].slice(0,e.ph+1).flat();
 function bossAct(e,force){/* s streckt die Vorwarnzeiten: die ersten beiden Akte sind gemächlicher */const s=run.atlas?1:A===0?1.35:A===1?1.15:1,kit=bossKit(e);let c=kit.filter(k=>k!==e.lastK);if(!c.length)c=kit;
   /* Wer weit weg steht, wird öfter gezielt angegriffen. Sonst wären Akt-Bosse für Fernkämpfer harmlos. */
-  const far=Math.hypot(P.x-e.g.position.x,P.z-e.g.position.z)>9,aim=c.filter(k=>AIMED.includes(k)),k=force||pick(far&&aim.length&&R()<.6?aim:c);
-  e.lastK=k;curAtk=k;e.castT=BATK[k](e,s);curAtk='';bossHint={k,t:tA+e.castT+.6};e.bt=e.boss==='mini'?2.8*s:[2.4,1.9,1.4][e.ph]*(s>1?1.1:1)}
+  const far=Math.hypot(P.x-e.g.position.x,P.z-e.g.position.z)>9,aim=c.filter(k=>AIMED.includes(k)),sig=e.boss==='act'&&!XMAS&&!shd&&(e.sigN=(e.sigN??2)-1)<0;
+  let k=force||(sig?BSIG[A]:shd?pick(['stampf','spalt']):pick(far&&aim.length&&R()<.6?aim:c));if(sig&&!force)e.sigN=3;if(k==='ruf'&&enemies.filter(m=>m.add&&!m.dead).length>=6)k='stampf';
+  const n0=hz.length,cs=e.cast={k,t:0,hits:[]};e.lastK=k;curAtk=k;e.hx=null;const ct=BATK[k](e,s);curAtk='';
+  cs.hits=e.hx||[...new Set(hz.slice(n0).map(h=>+h.t.toFixed(2)))].sort((a,b)=>a-b);if(!cs.hits.length)cs.hits=[.75];
+  /* Beim Ausholen dreht sich der Boss nicht mehr mit: Er schaut dorthin, wo er zuschlägt */if(['spalt','kegel','ansturm','wurzel','erben'].includes(k))cs.rot=toP(e.g.position);
+  e.castT=Math.max(ct,cs.hits[0]+.2);(BSND[k]||BSND.spezial)(cs.hits);const p=e.g.position,col=atkC(k);if(BSIG.includes(k)){ring(p.x,p.z,7,col,.5,true);puff(chest(e),col,6,.4)}
+  bossHint={k,t:tA+Math.max(e.castT,cs.hits[cs.hits.length-1])+.4};e.bt=e.boss==='mini'?2.8*s:[2.4,1.9,1.4][e.ph]*(s>1?1.1:1)}
+/* Angekündigte Flächen verpuffen: bei Schild, Betäubung und Sieg */
+function bossStop(e){e.cast=null;for(const h of hz)if(h.tele){h.dmg=0;h.t=Math.min(h.t,.05)}}
+/* Splitter, die um den Boss kreisen: je Phase mehr */
+function bossAura(e){if(e.au)e.g.remove(e.au);const g=e.au=new T.Group(),n=e.ph*4,c=AREAS[A].cry;for(let i=0;i<n;i++){const a=i/n*TAU,m=new T.Mesh(BOX,mat(c,1));m.scale.set(.22,.7,.22);m.position.set(Math.sin(a)*2.3,1.6+Math.sin(a*2)*.7,Math.cos(a)*2.3);m.rotation.set(.4,a,.3);g.add(m)}if(e.ph>1){const s=glow(0xff3b2f,7,.35);s.position.y=1.8;g.add(s)}e.g.add(g)}
 /* ---------- Schild-Aufgaben der Akt-Bosse ----------
    Bei 66 % und 33 % Leben schützt sich der Boss. Am Boden erscheinen Platten mit Antworten zur Aufgabe, die oben steht. Zwei richtige zerbrechen den Schild.
    Jede Funktion baut eine neue Aufgabe zum Thema des Bosses: q Frage, o Antworten, r richtige Antwort, w Erklärung */
@@ -924,25 +1033,51 @@ const BTASK=byPlan([
       return {q:`Ein Modell erkennt im Training ${a} % richtig, bei neuen Testdaten ${b} %. Was liegt vor?`,o:['Overfitting','Underfitting','gutes Modell'],r,w}}
     const x1=rint(0,2),x2=rint(1,2),w1=rint(1,4),w2=rint(-2,2)||3,n=x1*w1+x2*w2,O=new Set([n,x1*w1-x2*w2,x1+x2+w1+w2]);let k=1;while(O.size<4)O.add(n+k++);
     return {q:`Neuron: Eingaben ${x1} und ${x2}, Gewichte ${w1} und ${w2}. Wie groß ist die gewichtete Summe?`,o:[...O].map(String),r:String(n),w:`${x1} · ${w1} + ${x2} · ${w2<0?'('+w2+')':w2} = ${n}`}}]);
-/* Nach zwei Niederlagen gegen denselben Boss reicht eine richtige Antwort je Schild */
-const PLR=2.4,PZN=2,pzN=()=>bossHelp()>1?1:PZN;let shd=null;
-function pzStart(e){shd={e,n:0,plates:[],why:'',wait:0,last:''};e.immT=1e9;e.castT=4;pzTask();
-  if(!C.seen.plate){C.seen.plate=1;openPick(e.bn+' schützt sich','Der Boss ist jetzt unverwundbar. Oben am Bildschirm steht eine Aufgabe, und am Boden leuchten blaue Platten mit Antworten.\n\nStell dich auf die richtige Platte. '+PZN+' richtige Antworten zerbrechen den Schild. Dann ist der Boss kurz betäubt und nimmt 50 % mehr Schaden. Eine falsche Platte kostet 10 % Leben, danach kommt eine neue Aufgabe.',[{n:'Verstanden',r:2,f:closePick}])}}
-function pzClear(){if(shd)for(const p of shd.plates){scene.remove(p.g);p.g.traverse(o=>{if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose()}})}if(shd)shd.plates=[]}
-function pzTask(){let t;do t=(kamOn()?pick(BTASK):BTASK[A])();while(t.q===shd.last);shd.last=t.q;shd.t=t;const cz=zone.wz+4,os=shuffle(t.o),alt=shd.lay=!shd.lay,pos=os.length===3?alt?[[0,-9],[-9,6],[9,6]]:[[0,9],[-9,-6],[9,-6]]:alt?[[-9,-7],[9,-7],[-9,8],[9,8]]:[[0,-10],[-12,0],[12,0],[0,10]]; // abwechselnd zwei Muster, damit neue Platten woanders liegen als die letzten
-  os.forEach((o,i)=>{const q={x:clamp(pos[i][0],-AX+3,AX-3),z:clamp(cz+pos[i][1],-AZ+3,AZ-3)};{const dx=q.x-P.x,dz=q.z-P.z,d=Math.hypot(dx,dz)||1,w=PLR+2.5;if(d<w){q.x=clamp(P.x+dx/d*w,-AX+3,AX-3);q.z=clamp(P.z+dz/d*w,-AZ+3,AZ-3)}}pushOut(q,1.2);const g=new T.Group(),flat=(geo,m,y)=>{const me=new T.Mesh(geo,m);me.rotation.x=-Math.PI/2;me.position.y=y;me.renderOrder=2;g.add(me);return me};
-    flat(new T.CircleGeometry(PLR,36),TMAT(0x1f6fb0,.55),.1);const fill=flat(new T.CircleGeometry(PLR,36),TMAT(0x8fe6ff,.75),.12);flat(new T.RingGeometry(PLR-.22,PLR,40),TMAT(0xffffff,.95),.14);
+/* Reihenfolgen fürs Ablaufen: [Aufgabe, Reihenfolge, Merksatz, Begriffe die nicht dazugehören] */
+const BORD=byPlan([
+  ()=>{if(R()<.6){const L=shuffle([1,2,3,4,5,6,7,8,9,10,12]).slice(0,4).sort((a,b)=>a-b);return ['Laufe die Binärzahlen der Größe nach ab, die kleinste zuerst.',L.map(n=>n.toString(2)),L.map(n=>n.toString(2)+' = '+n).join(', ')+'.']}return ['Laufe die Speichergrößen ab, die kleinste zuerst.',['Bit','Byte','Kilobyte','Megabyte'],'8 Bit sind 1 Byte, 1000 Byte sind 1 Kilobyte, 1000 Kilobyte sind 1 Megabyte.']},
+  ()=>{if(R()<.5)return ['Laufe die Laufzeiten ab, die mit dem kleinsten Aufwand zuerst.',['log n','n','n · log n','n²'],'Für große n gilt: log n < n < n · log n < n².'];const a=rint(1,4),L=[...Array(7).keys()].map(i=>a+i*3),t=pick([0,2,4,6]),w=[3,t<3?1:5,t].map(i=>L[i]);return [`Sortierte Liste: ${L.join(', ')}. Laufe die Zahlen ab, die die binäre Suche nach ${L[t]} prüft.`,w.map(String),`Erst die Mitte ${w[0]}, dann die Mitte der passenden Hälfte: ${w[1]}, dann ${w[2]}.`,L.filter(x=>!w.includes(x)).slice(0,2).map(String)]},
+  ()=>pick([['A, B und C kommen nacheinander auf einen Stapel. Laufe sie so ab, wie sie wieder heruntergenommen werden.',['C','B','A'],'Stapel: Was zuletzt hinaufkam, kommt zuerst herunter (LIFO).'],['X, Y und Z stellen sich nacheinander in eine Schlange. Laufe sie so ab, wie sie an die Reihe kommen.',['X','Y','Z'],'Schlange: Wer zuerst kommt, ist zuerst dran (FIFO).'],['Suchbaum: Wurzel 50, darunter 30 und 70, unter der 30 stehen 20 und 40. Laufe den Weg zur 40 ab.',['50','30','40'],'40 < 50: nach links zur 30. 40 > 30: nach rechts zur 40.',['70','20']]]),
+  ()=>pick([['Laufe vom Allgemeinen zum Speziellen.',['Lebewesen','Tier','Hund','Dackel'],'Oben steht die allgemeinste Oberklasse, jede Unterklasse ist spezieller.'],['Du hast eine Datei geändert. Laufe die Git-Befehle bis zum Hochladen ab.',['git add','git commit','git push'],'add merkt vor, commit speichert, push lädt hoch.',['git clone']]]),
+  ()=>pick([['Laufe die Schritte ab, in denen ein Compiler ein Programm übersetzt.',['Quelltext lesen','Token bilden','Syntaxbaum bauen','Code erzeugen'],'Der Scanner bildet Token, der Parser den Syntaxbaum, danach entsteht der Code.'],['Grammatik: S → aS | b. Laufe die Ableitung von aab ab.',['S','aS','aaS','aab'],'S ⇒ aS ⇒ aaS ⇒ aab.',['aSb']]]),
+  ()=>pick([['Laufe die Schichten des TCP/IP-Modells von unten nach oben ab.',['Netzzugang','Internet','Transport','Anwendung'],'Unten das Netz, dann IP, dann TCP oder UDP, oben Dienste wie HTTP.'],['Du öffnest eine Webseite. Laufe ab, was nacheinander passiert.',['DNS-Anfrage','TCP-Verbindung','HTTP-Anfrage','HTTP-Antwort'],'Erst die IP-Adresse finden, dann verbinden, dann fragen, dann kommt die Seite.']]),
+  ()=>{if(R()<.35)return ['Eine Nachricht wird signiert. Laufe die Schritte ab.',['Hashwert bilden','Hashwert signieren','Nachricht senden','Signatur prüfen'],'Signiert wird der Hashwert mit dem privaten Schlüssel, geprüft wird mit dem öffentlichen.'];const w=pick(['HUT','RAD','TOR','ZUG','BUS']),k=rint(1,5),z=c=>String.fromCharCode((c.charCodeAt(0)-65+k)%26+65),r=[...w].map(z),x=shuffle([...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].filter(c=>!r.includes(c))).slice(0,2);return [`Verschlüssele ${w} mit Caesar, Verschiebung ${k}. Laufe die Buchstaben des Geheimtexts ab.`,r,`${w} wird zu ${r.join('')}: Jeder Buchstabe rückt ${k===1?'eine Stelle':k+' Stellen'} weiter.`,x]},
+  ()=>pick([['Laufe die Teile einer SQL-Abfrage in der richtigen Reihenfolge ab.',['SELECT','FROM','WHERE','ORDER BY'],'SELECT Spalten FROM Tabelle WHERE Bedingung ORDER BY Spalte.'],['So entsteht eine Datenbank. Laufe die Schritte ab.',['ER-Modell zeichnen','Tabellen anlegen','Daten eintragen','Daten abfragen'],'Erst modellieren, dann Tabellen anlegen und füllen, dann abfragen.']]),
+  ()=>pick([['So entsteht ein KI-Modell. Laufe die Schritte ab.',['Daten sammeln','Modell trainieren','Modell testen','Modell einsetzen'],'Getestet wird vor dem Einsatz, und zwar mit Daten, die das Modell noch nicht kennt.'],['Wasserfallmodell: Laufe die Phasen ab.',['Analyse','Entwurf','Umsetzung','Test'],'Im Wasserfallmodell beginnt eine Phase erst, wenn die vorige fertig ist.']])]);
+/* Nach zwei Niederlagen gegen denselben Boss reicht eine richtige Antwort je Schild (beim Einsammeln drei statt vier Begriffe).
+   Drei Arten wechseln sich ab: plat zwei Fragen mit Antwort-Platten, sam passende Begriffe einsammeln, ord Platten in der richtigen Reihenfolge ablaufen.
+   Fehler kosten kein Leben, aber der Boss heilt sich um 5 %, höchstens zweimal je Schild. */
+const PLR=2.4,PZN=2,pzN=()=>bossHelp()>1?1:PZN,PZM=['plat','sam','ord'],PZT={plat:'Stell dich auf die Platte mit der richtigen Antwort',sam:'Bleib kurz auf jedem Begriff stehen, der passt',ord:'Lauf die Platten in der richtigen Reihenfolge ab'};let shd=null,pzForce='';
+function pzStart(e){bossStop(e);const m=pzForce||(run.atlas?pick(PZM):PZM[(A+e.ph-1)%3]);shd={e,m,n:0,heal:0,plates:[],why:'',wt:0,wait:0,last:'',need:pzN()};e.immT=1e9;e.castT=4;pzTask();
+  const b=shd.sb=new T.Group(),r=e.h*.72;b.add(new T.Mesh(new T.SphereGeometry(r,20,14),ADD(0x3f9fff,.2)),new T.Mesh(new T.IcosahedronGeometry(r*1.04,1),new T.MeshBasicMaterial({color:0x9fe3ff,wireframe:true,transparent:true,opacity:.55,toneMapped:false})));scene.add(b);
+  if(!C.seen.plate){C.seen.plate=1;openPick(e.bn+' schützt sich','Der Boss ist jetzt unverwundbar. Oben am Bildschirm steht eine Aufgabe, und am Boden leuchten blaue Platten.\n\nLöse die Aufgabe, indem du dich auf die richtigen Platten stellst. Dann zerbricht der Schild, der Boss ist kurz betäubt und nimmt 50 % mehr Schaden. Bei einem Fehler heilt er sich ein wenig. Lass dir Zeit zum Lesen: Solange greift er seltener an.',[{n:'Verstanden',r:2,f:closePick}])}}
+function pzClear(){if(shd){for(const p of shd.plates)pzFree(p);shd.plates=[]}}
+function pzFree(p){scene.remove(p.g);p.g.traverse(o=>{if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose()}})}
+function pzEnd(){pzClear();if(shd&&shd.sb){scene.remove(shd.sb);shd.sb.children.forEach(m=>{m.geometry.dispose();m.material.dispose()})}shd=null}
+function pzTask(){const S=shd;let t,L;
+  if(S.m==='plat'){do t=(kamOn()?pick(BTASK):BTASK[A])();while(t.q===S.last);L=shuffle(t.o).map(o=>({o,ok:o===t.r}))}
+  else if(S.m==='sam'){const q=pick(kamOn()?SAM.flat():SAM[A]);t={q:q.q,w:q.m};S.need=bossHelp()>1?3:4;L=shuffle([...shuffle([...q.r]).slice(0,S.need).map(o=>({o,ok:true})),...shuffle([...q.f]).slice(0,3).map(([o,y])=>({o,ok:false,y}))])}
+  else{const [q,s,w,x]=(kamOn()?pick(BORD):BORD[A])();t={q,w,s};S.need=s.length;L=shuffle([...s,...(x||[])]).map(o=>({o,ok:o===s[0]}))}
+  S.last=t.q;S.t=t;const cz=zone.wz+4,n=L.length,alt=S.lay=!S.lay;/* abwechselnd zwei Muster, damit neue Platten woanders liegen als die letzten */
+  const pos=n===3?alt?[[0,-9],[-9,6],[9,6]]:[[0,9],[-9,-6],[9,-6]]:n===4?alt?[[-9,-7],[9,-7],[-9,8],[9,8]]:[[0,-10],[-12,0],[12,0],[0,10]]:L.map((_,i)=>{const a=i/n*TAU+(alt?.3:0),r=i%2?7:11.5;return [Math.sin(a)*r,Math.cos(a)*r]});
+  const Rr=S.m==='sam'?1.7:PLR;
+  L.forEach((l,i)=>{const o=l.o,q={x:clamp(pos[i][0],-AX+3,AX-3),z:clamp(cz+pos[i][1],-AZ+3,AZ-3)};{const dx=q.x-P.x,dz=q.z-P.z,d=Math.hypot(dx,dz)||1,w=Rr+(n>4?1:2.5);if(d<w){q.x=clamp(P.x+dx/d*w,-AX+3,AX-3);q.z=clamp(P.z+dz/d*w,-AZ+3,AZ-3)}}pushOut(q,1.2);const g=new T.Group(),flat=(geo,m,y)=>{const me=new T.Mesh(geo,m);me.rotation.x=-Math.PI/2;me.position.y=y;me.renderOrder=2;g.add(me);return me};
+    const bg=flat(new T.CircleGeometry(Rr,36),TMAT(0x1f6fb0,.55),.1),fill=flat(new T.CircleGeometry(Rr,36),TMAT(0x8fe6ff,.75),.12);flat(new T.RingGeometry(Rr-.22,Rr,40),TMAT(0xffffff,.95),.14);
     const lb=label(o,'#ffffff',Math.max(90,o.length*18+36),'#0b2740e6'),ls=lb.scale.clone();lb.position.y=2.5;lb.renderOrder=6;g.add(lb);g.position.set(q.x,ht(q.x,q.z),q.z);scene.add(g);fill.scale.setScalar(.001);
-    shd.plates.push({...q,g,fill,lb,ls,o,t:0,arm:Math.hypot(P.x-q.x,P.z-q.z)>PLR})})}
-/* Läuft jedes Bild: Wer 1,3 s auf einer Platte steht, hat geantwortet (drüberlaufen zählt nicht). Eine Platte zählt erst, wenn man nicht schon beim Erscheinen darauf stand. */
-function pzTick(dt){const e=shd.e;if(e.dead){pzClear();shd=null;return}
-  if(shd.wait>0){if((shd.wait-=dt)<=0)pzTask();return}
-  for(const p of shd.plates){const on=Math.hypot(P.x-p.x,P.z-p.z)<PLR&&P.dashT<=0;{const d=Math.hypot(P.x-p.x,P.z-p.z);p.lb.scale.copy(p.ls).multiplyScalar(clamp(d/7,1.2,4));p.lb.position.y=2+d*clamp((d-8)/16*.15,-.03,.2)} /* ferne Schilder größer und höher, damit nahe sie nicht verdecken */if(!on)p.arm=1;p.t=on&&p.arm?p.t+dt:Math.max(0,p.t-dt*2);p.fill.scale.setScalar(Math.max(.001,Math.min(1,p.t/1.3)));
-    if(p.t<1.3)continue;const ok=p.o===shd.t.r,c=new V3(p.x,p.g.position.y+.5,p.z);pzClear();
-    if(ok){shd.n++;shd.why='✓ Richtig! '+shd.t.w;sfx('lvl');ring(p.x,p.z,5,0x5fd0ff,.5,true);spark(c,0x9ff6ff,30,4,{life:.6})}
-    else{shd.why='✗ „'+p.o+'“ ist falsch. Richtig: '+shd.t.r+'. '+shd.t.w;sfx('wrong');P.hp=Math.max(1,P.hp-MX()*.1);addShake(.2);flash(c,0xff3f7a,3,.4)}
-    if(shd.n>=pzN()){const w=shd.why;shd=null;e.immT=0;e.castT=5;e.stunT=5;for(const h of hz)if(h.tele){h.dmg=0;h.t=Math.min(h.t,.05)}banner('Schild zerbrochen!','5 Sekunden lang nimmt der Boss 50 % mehr Schaden');toast(w,'#9ff6ff');flash(chest(e),0x5fd0ff,4,.6);sfx('nova')}
-    else shd.wait=ok?1.2:3;return}}
+    S.plates.push({...q,...l,g,bg,fill,lb,ls,r:Rr,t:0,arm:Math.hypot(P.x-q.x,P.z-q.z)>Rr})})}
+/* Läuft jedes Bild. Bei Fragen muss man 1,3 s auf der Platte stehen, sonst kürzer. Wer beim Ausweichen nur darüberläuft, löst nichts aus. Eine Platte zählt erst, wenn man nicht schon beim Erscheinen darauf stand. */
+function pzTick(dt){const S=shd,e=S.e,hold=S.m==='plat'?1.3:S.m==='ord'?1:.75;/* länger als bloßes Darüberlaufen dauert */if(e.dead)return pzEnd();
+  {const c=chest(e);S.sb.position.copy(c);S.sb.rotation.y+=dt*.6;S.sb.children[1].material.opacity=.3+.25*Math.sin(tA*3)}if(S.wt>0)S.wt-=dt;
+  if(S.wait>0){if((S.wait-=dt)<=0)pzTask();return}
+  for(const p of S.plates){if(p.done)continue;const d=Math.hypot(P.x-p.x,P.z-p.z),on=d<p.r&&P.dashT<=0;p.lb.scale.copy(p.ls).multiplyScalar(clamp(d/7,1.2,4));p.lb.position.y=2+d*clamp((d-8)/16*.15,-.03,.2);/* ferne Schilder größer und höher, damit nahe sie nicht verdecken */if(!on)p.arm=1;p.t=on&&p.arm?p.t+dt:Math.max(0,p.t-dt*2);p.fill.scale.setScalar(Math.max(.001,Math.min(1,p.t/hold)));
+    if(p.t<hold)continue;const c=new V3(p.x,p.g.position.y+.5,p.z),t=S.t;
+    if(p.ok){S.n++;sfx('lvl');ring(p.x,p.z,5,0x5fd0ff,.5,true);spark(c,0x9ff6ff,30,4,{life:.6});
+      if(S.m==='plat')S.why='✓ Richtig! '+t.w;else{p.done=1;p.ok=false;p.lb.visible=S.m==='ord';p.bg.material.color.setHex(0x1f9a5a);p.fill.scale.setScalar(1);p.fill.material.color.setHex(0x5fe08a);if(S.m==='ord'){(S.way=S.way||[]).push(p.o);for(const q of S.plates)q.ok=q.o===t.s[S.n]}S.why='✓ '+p.o;S.wt=S.n<S.need?1.5:0}}
+    else{sfx('wrong');addShake(.2);flash(c,0xff3f7a,3,.4);let hl='';if(S.heal<2){S.heal++;const v=Math.round(e.max*.05);e.hp=Math.min(e.max,e.hp+v);dmgNum(chest(e).setY(e.g.position.y+e.h+.4),'+'+v,'#7dff8a',22);ring(e.g.position.x,e.g.position.z,5,0x5fe08a,.7,false);spark(chest(e),0x7dff8a,26,3,{up:3,grav:-1,life:.8});hl=' Der Boss heilt sich etwas.'}
+      if(S.m==='plat')S.why='✗ „'+p.o+'“ ist falsch. Richtig: '+t.r+'. '+t.w+(/[.!?]$/.test(t.w)?'':'.')+hl;else if(S.m==='sam'){S.why='✗ '+p.o+': '+p.y+'.'+hl;p.done=1;pzFree(p)}else{S.why='✗ „'+p.o+'“ ist noch nicht dran oder gehört nicht dazu.'+hl;p.t=0;p.arm=0}S.wt=6;
+      if(S.m!=='plat'){if(S.m==='sam')S.plates=S.plates.filter(q=>q!==p);return}}
+    if(S.n>=S.need){const w=S.m==='plat'?S.why:'✓ Geschafft! '+t.w;spark(chest(e),0x9fe3ff,60,8,{life:.8,size:.2});pzEnd();bossStop(e);e.immT=0;e.castT=5;e.stunT=5;banner('Schild zerbrochen!','5 Sekunden lang nimmt der Boss 50 % mehr Schaden');toast(w,'#9ff6ff');flash(chest(e),0x5fd0ff,4,.6);sfx('nova');hiss(3000,700,0,.5,.12,2)}
+    else if(S.m==='plat'){pzClear();S.wait=p.ok?1.2:3;S.wt=S.wait}return}}
 /* Akt-Bosse zeigen jede Phase: Ein Treffer kann ihr Leben nicht unter die nächste Schwelle (66 %, 33 %) drücken. */
 const gate=(e,a)=>e.thief?a&&clamp(a,Math.ceil(e.max*.04),Math.ceil(e.max*.08)):e.boss&&e.boss!=='mini'&&e.ph<2?Math.min(a,Math.max(0,Math.ceil(e.hp-e.max*[.66,.33][e.ph]))):a;
 function poolType(s=0){const d=TIER()*40+(run.atlas?40:Z*8)+s*6,p=['zombie','zombie','skel'];if(d>25)p.push('skel','imp');if(d>50)p.push('imp','imp');if(d>80)p.push('hexer');if(d>110)p.push('brute');return pick(p)}
@@ -2788,7 +2923,7 @@ function radar(){rc.clearRect(0,0,130,130);const c=65,k=65/32,cs=Math.cos(P.yaw)
   if(evt){const q=evt.k==='paket'&&evt.on?evt.ro[evt.i]:evt;dot(q.x,q.z,'#c58bff',9)}
   if(liveOn())for(const p of enc.live.L)if(p.g)dot(p.x,p.z,'#9fe3ff',6);
   for(const s of shrines)dot(s.x,s.z,s.kind==='asc'?'#f2c14e':s.kind==='code'?'#3fe0b0':'#5fd0ff',10);
-  if(shd)for(const p of shd.plates)dot(p.x,p.z,'#5fd0ff',9);
+  if(shd)for(const p of shd.plates)if(!p.done)dot(p.x,p.z,'#5fd0ff',9);
   if(portal)dot(portal.x,portal.z,'#c58bff',10);
   rc.fillStyle='#fff';rc.beginPath();rc.moveTo(c,c-7);rc.lineTo(c-5,c+5);rc.lineTo(c+5,c+5);rc.fill()}
 function setCd(id,k){const el=$(id);if(el)el.children[1].style.height=Math.max(0,Math.min(1,k))*100+'%'}
@@ -2798,8 +2933,8 @@ function hud(){
   $('area').innerHTML=(run.atlas?`Atlas · <b>${esc(run.atlas.name)}</b>`:`Akt <b>${A+1}</b> ${esc(AREAS[A].n)} · ${isArena()?'Boss-Arena':'Gebiet <b>'+(Z+1)+'</b>/'+ZONES_PER_ACT}`)+(run.mods&&run.mods.length?` <b style="color:#ff6a5e">${run.mods.map(m=>AMOD[m].n).join(', ')}</b>`:'')+(run.map?` <b style="color:#ff6a5e">Karte +${run.map}</b>`:'')+(zone.heat?` <b class="hh">🔥 Gefahr ${zone.heat} · Beute +${pct(hLk(zone.heat))}</b>`:'')+(adV()>0?` <b class="ad">💪 ${adV()}</b>`:'')+(zone.seg?` <b class="sg">✦ ${SEG[zone.seg][1]}</b>`:'');$('lv').textContent=C.lvl;{const n=unl('tree')?treePts()+ascPts():0,h=$('ptsh');h.hidden=!n;if(n)h.textContent='✦ '+n+(n===1?' Punkt':' Punkte')+' frei · '+kn('tree')}$('kl').textContent=run.kills;$('kln').textContent='Besiegt ('+statN()+')';$('gd').textContent=C.gold;
   if(fewLeft())for(const m of enc.mobs)if(!m.dead&&!m.mark){m.mark=glow(0x5fd0ff,1.4,.95);m.mark.position.y=m.h+1.3;m.g.add(m.mark)}
   $('goal').textContent=enc&&enc.active?`Schrein ${done+1}${enc.stage>1?' · Wagnis '+(enc.stage-1):''}: ${enc.mobs.filter(m=>!m.dead).length} Wächter übrig · Schatz ${enc.gold} Gold`
-    :wegOn()?'Lauf über die Platten · '+TKN.weg:liveOn()?'Löse die Aufgabe rund um den Schrein':phase==='zone'?(zone.arena?'Der Boss erwacht …':'Folge dem '+(shrines[0]&&shrines[0].kind==='code'?'grünen Lichtstrahl zum Code-Schrein':'blauen Lichtstrahl zum Wissensschrein')+` · Gegner ${zone.dead}/${zone.total}`):phase==='boss'&&bossHint&&tA<bossHint.t?'⚠ '+BATKN[bossHint.k]+': '+BHINT[bossHint.k]:phase==='boss'?(zone.arena?shd?'🛡 Stell dich auf die blaue Platte mit der richtigen Antwort':'Boss: '+(kamOn()?run.atlas.boss:AREAS[A].boss)+' · weiche den Markierungen am Boden aus':`Besiege den Wächter am Ende des Gebiets (roter Punkt) · Gegner ${zone.dead}/${zone.total}`):phase==='asc'?'Lege am goldenen Schrein die '+(kamOn()?'Meisterprüfung':'Aufstiegsprüfung')+' ab':'Betritt das Portal';
-  {const h=shd?`<b>🛡 Phase ${shd.e.ph+1} · Schild: ${shd.n} von ${pzN()} Aufgaben gelöst</b>${shd.why&&shd.wait>0?`<p class="${shd.why[0]==='✓'?'ok':'no'}">${esc(shd.why)}</p>`:`<p>${esc(shd.t.q)}</p>`}`:wegPan()||livePan()||evPan();if(h!==hud.p){$('ptask').innerHTML=hud.p=h;$('ptask').hidden=!h;$('ptask').classList.toggle('evp',!shd&&!wegOn()&&!liveOn()&&!liveMsg);document.body.classList.toggle('weg',wegOn());document.body.classList.toggle('shd',!!h&&!wegOn())}}
+    :wegOn()?'Lauf über die Platten · '+TKN.weg:liveOn()?'Löse die Aufgabe rund um den Schrein':phase==='zone'?(zone.arena?'Der Boss erwacht …':'Folge dem '+(shrines[0]&&shrines[0].kind==='code'?'grünen Lichtstrahl zum Code-Schrein':'blauen Lichtstrahl zum Wissensschrein')+` · Gegner ${zone.dead}/${zone.total}`):phase==='boss'&&bossHint&&tA<bossHint.t?'⚠ '+BATKN[bossHint.k]+': '+BHINT[bossHint.k]:phase==='boss'?(zone.arena?shd?'🛡 Der Boss ist geschützt. Löse die Aufgabe, dann zerbricht der Schild':'Boss: '+(kamOn()?run.atlas.boss:AREAS[A].boss)+' · weiche den Markierungen am Boden aus':`Besiege den Wächter am Ende des Gebiets (roter Punkt) · Gegner ${zone.dead}/${zone.total}`):phase==='asc'?'Lege am goldenen Schrein die '+(kamOn()?'Meisterprüfung':'Aufstiegsprüfung')+' ab':'Betritt das Portal';
+  {const h=shd?`<b>🛡 Phase ${shd.e.ph+1} · Schild: ${shd.n} von ${shd.need} ${shd.m==='plat'?'Aufgaben gelöst':shd.m==='sam'?'gesammelt':'Schritten'}</b>${shd.why&&shd.wait>0?'':`<p>${esc(shd.t.q)}</p>`}${shd.why&&shd.wt>0?`<p class="${shd.why[0]==='✓'?'ok':'no'}">${esc(shd.why)}</p>`:shd.wait>0?'':`<p class="lh">${PZT[shd.m]}${shd.way?' · bisher: '+esc(shd.way.join(' → ')):''}</p>`}`:wegPan()||livePan()||evPan();if(h!==hud.p){$('ptask').innerHTML=hud.p=h;$('ptask').hidden=!h;$('ptask').classList.toggle('evp',!shd&&!wegOn()&&!liveOn()&&!liveMsg);document.body.classList.toggle('weg',wegOn());document.body.classList.toggle('shd',!!h&&!wegOn())}}
   $('goal').classList.toggle('warn',phase==='boss'&&!!bossHint&&tA<bossHint.t);
   /* Die drei Schritte eines Gebiets, damit immer klar ist, was als Nächstes kommt */
   {const st=zone.arena||enc&&enc.active?-1:phase==='zone'?0:phase==='boss'?1:phase==='portal'?2:-1,h=st<0?'':[`Schreine ${done}/${zone.shr.length}`,'Wächter','Portal'].map((t,i)=>`<span class="${i<st?'dn':i===st?'on':''}">${i<st?'✓':i+1} ${t}</span>`).join('')+(st>=0&&evt?`<span class="ev${evt.on?' on':''}">◆ ${EVN[evt.k]}</span>`:'');if(h!==hud.s)$('steps').innerHTML=hud.s=h}
@@ -2877,6 +3012,7 @@ function update(dt){
   if(buddy)updBuddy(dt);for(let k=0;k<mins.length;k++)updMin(mins[k],k,dt);
   // Kampagne
   if(phase==='zone'&&!enc&&done>=zone.shr.length&&tA>2.5){phase='boss';const big=zone.arena||!!run.atlas,e=spawn('brute',2,big?'act':'mini',{x:zone.wx,z:zone.wz});e.g.position.set(zone.wx,ht(zone.wx,zone.wz),zone.wz);
+    /* Auftritt: Der Boss kracht von oben in die Arena und brüllt */if(big){e.cast={k:'auftritt',t:0,hits:[],end:1.7};e.castT=2.2;e.immT=.7;e.q={ax:-2.8,bx:-2.8,az:0,bz:0,l0:0,l1:0,lean:0,tw:0,hop:17,roll:0};e.hop=17;tone('sine',1500,160,0,.6,.07);later.push({t:.6,f:()=>{if(e.dead)return;const q=e.g.position;boom();addShake(.45);ring(q.x,q.z,12,AREAS[A].cry,.7,true);flash(new V3(q.x,1.5,q.z),AREAS[A].cry,5,.5);spikes([...Array(16).keys()].map(i=>[q.x+Math.sin(i/16*TAU)*rand(3,5.5),q.z+Math.cos(i/16*TAU)*rand(3,5.5),rand(1.2,2.4)]),AREAS[A].cry)}},{t:1.05,f:()=>!e.dead&&roar()})}
     banner(big?e.bn:e.bn+' erscheint',big?'Achte auf die Markierungen am Boden und weiche aus':'Der Wächter wartet am Ende des Gebiets (roter Punkt auf dem Radar)')}
   if(enc&&enc.active&&enc.mobs.every(m=>m.dead)){waveCleared();return hud()}
   if(enc)enc.ring.rotation.z+=dt*.3;if(wegOn()){wegTick(dt);if(state!=='play')return hud()}if(liveOn()){liveTick(dt);if(state!=='play')return hud()}
@@ -2891,9 +3027,9 @@ function update(dt){
     if(e.lbl&&!e.boss)e.lbl.visible=d>6;if(e.stopT>0){e.stopT-=dt;move=false;e.atk=Math.max(e.atk,.3)}if(e.bugT>0)e.bugT-=dt;
     if(e.boss){const hp=e.hp/e.max,ph=e.boss==='mini'?0:hp>.66?0:hp>.33?1:2;$('bossbar').firstElementChild.style.transform=`scaleX(${Math.max(0,hp)})`;
       if(e.immT>0)e.immT-=dt;
-      if(ph>e.ph){e.ph=ph;e.castT=1.3;e.bt=.3;e.immT=1.3;e.forceK=pick(BOSSKIT[A][ph]);if(XMAS)banner(e.bn+' · Phase '+(ph+1),ph===1?'Neue Angriffe kommen dazu':'Letzte Phase: schneller und mit allen Angriffen');ring(p.x,p.z,10,0xff6a5e,.6,true);flash(chest(e),0xff6a5e,3,.5);addShake(.25);sfx('nova');if(!XMAS)pzStart(e)}if(e.stunT>0)e.stunT-=dt;
+      if(ph>e.ph){e.ph=ph;bossStop(e);e.castT=1.3;e.bt=.3;e.immT=1.3;e.forceK=pick(BOSSKIT[A][ph]);e.cast={k:'phase',t:0,hits:[],end:.9};bossAura(e);roar();spikes([...Array(12).keys()].map(i=>[p.x+Math.sin(i/12*TAU)*4,p.z+Math.cos(i/12*TAU)*4,2]),AREAS[A].cry);if(XMAS)banner(e.bn+' · Phase '+(ph+1),ph===1?'Neue Angriffe kommen dazu':'Letzte Phase: schneller und mit allen Angriffen');ring(p.x,p.z,10,0xff6a5e,.6,true);flash(chest(e),0xff6a5e,3,.5);addShake(.25);sfx('nova');if(!XMAS)pzStart(e)}if(e.stunT>0)e.stunT-=dt;
       if(e.rush){const k=Math.min(1,dt/Math.max(dt,e.rush.t));p.x+=(e.rush.x-p.x)*k;p.z+=(e.rush.z-p.z)*k;if((e.rush.t-=dt)<=0)e.rush=null;move=false}
-      if(e.castT>0){e.castT-=dt;move=false}else if((e.bt-=dt*(shd?.45:1))<=0){bossAct(e,e.forceK);e.forceK=null}}
+      if(e.castT>0){e.castT-=dt;move=false}else if((e.bt-=dt*(shd?.35:1))<=0){bossAct(e,shd?null:e.forceK);if(!shd)e.forceK=null}if(shd&&shd.e===e)move=false}
     if(e.thief){evThief(e,dt,d,es);if(e.dead)continue;move=false;e.atk=1}
     if(e.D.ranged&&d<13){move=d>9;if((e.atk-=dt)<=0){e.atk=2.4;const m=new T.Mesh(BOLTG.foe,BVM);m.add(gsp(GE,1.9));m.position.copy(chest(e));m.lookAt(tx,ty+1.2,tz);scene.add(m);e.atkA=.35;
       eproj.push({m,v:new V3(tx,ty+1.2,tz).sub(m.position).normalize().multiplyScalar(10),life:3,dmg:e.dmg})}}
@@ -2901,10 +3037,10 @@ function update(dt){
       /* Bosse und Schrein-Wächter bleiben nicht an Felsen hängen: Wer eine Sekunde lang nicht vorankommt, geht kurz hindurch */if((e.boss||e.st)&&d>e.kd+1&&(e.sT=(e.sT||0)+dt)>1){if(e.sP&&Math.hypot(p.x-e.sP[0],p.z-e.sP[1])<es*.3)e.thru=1.6;e.sP=[p.x,p.z];e.sT=0}}
     if(e.thru>0)e.thru-=dt;
     /* Akt-Bosse schlagen im Nahkampf seltener und schwächer zu: gefährlich sind ihre angekündigten Angriffe */
-    if(!e.D.ranged&&(e.atk-=dt)<=0&&d<e.kd+.35&&(lu||P.y<1.2)&&!(e.boss&&e.boss!=='mini'&&e.castT>0)){const ab=e.boss&&e.boss!=='mini';e.atk=ab?1.6:1;if(lu)spark(new V3(tx,ty+1.2,tz),0xbfd4ff,5,2.5,{life:.3,size:.1});else hurt(e.dmg*(ab?.6:1),e)}
-    e.g.rotation.y=e.thief?e.dir:Math.atan2(dx,dz);
+    if(!e.D.ranged&&(e.atk-=dt)<=0&&d<e.kd+.35&&(lu||P.y<1.2)&&!(e.boss&&e.boss!=='mini'&&(e.castT>0||shd))){const ab=e.boss&&e.boss!=='mini';e.atk=ab?1.6:1;if(lu)spark(new V3(tx,ty+1.2,tz),0xbfd4ff,5,2.5,{life:.3,size:.1});else hurt(e.dmg*(ab?.6:1),e)}
+    e.g.rotation.y=e.thief?e.dir:e.cast&&e.cast.rot!==undefined?e.cast.rot:Math.atan2(dx,dz);if(e.boss)bossPose(e,dt,move?es:0,d<e.kd+.6);
     const far=!e.boss&&d>(e.lodOn?26:30);if(far!==!!e.lodOn){e.lodOn=far;for(const c of e.g.children)if(c!==e.lbl)c.visible=c===e.lo?far:!far}
-    if(!far&&(d<6||inView(p,e.h))){e.anim+=dt*es*2.8;const sw=Math.sin(e.anim)*.7,hi=e.atkA>0?-(e.atkA-=dt)*2.6:e.castT>0?Math.min(1,e.castT*3)*(-2.5-e.D.arms):!e.D.ranged&&d<e.kd+.6&&e.atk>.55?-Math.sin((1-Math.min(1,e.atk))/.45*Math.PI)*1.5:0;e.legs[0].rotation.x=sw;e.legs[1].rotation.x=-sw;e.arms[0].rotation.x=e.D.arms+sw*.4+hi;e.arms[1].rotation.x=e.D.arms-sw*.4+hi;
+    if(!far&&!e.boss&&(d<6||inView(p,e.h))){e.anim+=dt*es*2.8;const sw=Math.sin(e.anim)*.7,hi=e.atkA>0?-(e.atkA-=dt)*2.6:e.castT>0?Math.min(1,e.castT*3)*(-2.5-e.D.arms):!e.D.ranged&&d<e.kd+.6&&e.atk>.55?-Math.sin((1-Math.min(1,e.atk))/.45*Math.PI)*1.5:0;e.legs[0].rotation.x=sw;e.legs[1].rotation.x=-sw;e.arms[0].rotation.x=e.D.arms+sw*.4+hi;e.arms[1].rotation.x=e.D.arms-sw*.4+hi;
       e.body.position.y=Math.abs(sw)*.07*e.sv;e.body.rotation.z=sw*.07;e.body.rotation.x=hi<0?-hi*.06:0}
     if(e.hitT>0||e.fl){e.hitT-=dt;e.g.scale.setScalar(1+Math.max(0,e.hitT)*1.3);const on=e.hitT>0;if(on!==e.fl){e.fl=on;e.pm.forEach(m=>{if(on){m.material=EHIT}else m.material=EMAT})}}
     if(e.dots.length){let s=0,h=0;for(const o of e.dots){const x=Math.min(dt,o.t);o.t-=dt;s+=o.dps*x;if(o.heal)h+=o.dps*x*o.heal}e.dots=e.dots.filter(o=>o.t>0);
@@ -2916,7 +3052,7 @@ function update(dt){
     if(Math.abs(dx)>m||Math.abs(dz)>m)return;const d=Math.hypot(dx,dz);if(d<m&&d>1e-4){const pu=(m-d)/2/d;a.x-=dx*pu;a.z-=dz*pu;b.x+=dx*pu;b.z+=dz*pu}})}
   /* im Sprung fliegt man über Gegner hinweg, statt sie vor sich herzuschieben */if(!P.leap)for(const e of enemies){if(e.dead)continue;const p=e.g.position,dx=p.x-P.x,dz=p.z-P.z,d=Math.hypot(dx,dz);if(d<e.kd){if(d<1e-3){p.x+=e.kd;continue}const k=e.kd/d;p.x=P.x+dx*k;p.z=P.z+dz*k}}
   {let bn=0;const BM=blobs.instanceMatrix.array;const put=(x,y,z,sz)=>{const o=bn*16;BM.fill(0,o,o+16);BM[o]=sz;BM[o+5]=1;BM[o+10]=sz;BM[o+12]=x;BM[o+13]=y+.06;BM[o+14]=z;BM[o+15]=1;bn++};
-    for(const e of enemies){const p=e.g.position;if(e.thru>0){p.x=clamp(p.x,-AX,AX);p.z=clamp(p.z,-AZ,AZ)}else pushOut(p,e.r);if(e.boss&&FLAT){/* in der Arena nie zwischen die Randfelsen */p.x=clamp(p.x,4.6-AX,AX-4.6);p.z=clamp(p.z,4.6-AZ,AZ-4.6)}p.y=ht(p.x,p.z);if(!e.dead&&bn<SHN-1&&Math.abs(p.x-P.x)<40&&Math.abs(p.z-P.z)<40)put(p.x,p.y,p.z,e.r*3.2)}
+    for(const e of enemies){const p=e.g.position;if(e.thru>0){p.x=clamp(p.x,-AX,AX);p.z=clamp(p.z,-AZ,AZ)}else pushOut(p,e.r);if(e.boss&&FLAT){/* in der Arena nie zwischen die Randfelsen */p.x=clamp(p.x,4.6-AX,AX-4.6);p.z=clamp(p.z,4.6-AZ,AZ-4.6)}p.y=ht(p.x,p.z)+(e.hop||0);if(!e.dead&&bn<SHN-1&&Math.abs(p.x-P.x)<40&&Math.abs(p.z-P.z)<40)put(p.x,p.y-(e.hop||0),p.z,e.r*3.2)}
     for(const s of scars){s.t-=dt;if(bn<SHN-1&&s.t>0)put(s.x,ht(s.x,s.z)+.01,s.z,s.s*Math.min(1,s.t/s.max*3))}scars=scars.filter(s=>s.t>0);
     if(buddy)put(buddy.g.position.x,buddy.g.position.y,buddy.g.position.z,1.6);blobs.count=bn;blobs.instanceMatrix.needsUpdate=true}
   blades.forEach((b,i)=>{const a=tA*3.2+i/blades.length*TAU;const gr=P.K.blade6?2:1,br=gr>1?3:2.4;b.scale.setScalar(gr);b.position.set(P.x+Math.cos(a)*br,P.gy+1,P.z+Math.sin(a)*br);b.rotation.y=-a;
@@ -2938,9 +3074,12 @@ function update(dt){
   eproj=eproj.filter(b=>{if(b.life>0)return true;scene.remove(b.m);return false});
   enemies=enemies.filter(e=>!e.dead);
   for(const h of hz){h.t-=dt;const k=Math.max(0,h.t/h.max);
-    if(h.tele){h.fill.scale.setScalar(1-k);h.em.opacity=h.t<.35?1:.6+.4*Math.sin(tA*13);h.fill.material.opacity=h.t<.35?.8:.5;
+    if(h.tele){/* Streifen füllen sich vom Boss aus nach vorn, Ringe werden kräftiger. Kurz vor dem Einschlag blitzt die Fläche hell auf. */
+      if(h.shape==='o')h.fill.material.opacity=.08+.65*(1-k);else{if(h.shape!=='r')h.fill.scale.setScalar(1-k);else if(h.mid===2)h.fill.scale.setScalar(1-k);else if(h.mid)h.fill.scale.set(1-k,1,1);else{h.fill.scale.set(1,1-k,1);h.fill.position.z=-h.b/2*k}h.fill.material.opacity=h.t<.35?.8:.5}
+      h.em.opacity=h.t<.35?1:.6+.4*Math.sin(tA*13);if(h.t<.16&&!h.wh){h.wh=1;h.fill.material.color.setHex(0xffc8dc)}
+      if(h.fall){h.fall.visible=h.t<.8;h.fall.position.y=.5+h.t*24;h.fall.rotation.y+=dt*6}
       if(h.safeM)h.safeM.visible=!hz.some(o=>o!==h&&o.tele&&o.t>0&&o.t<h.t&&Math.hypot(o.x-h.x,o.z-h.z)<1&&(o.shape==='c'||o.shape==='o'&&o.b<h.b));
-      if(h.t<=0){if(h.dmg&&inTele(h)){P.lastHit=h.k;hurt(h.dmg)}const q=new V3(h.x,ht(h.x,h.z)+.3,h.z);spark(q,0xff4f8a,h.shape==='c'?16:26,6,{life:.4});debris(q,0x4a3a30,8,6);flash(q,0xff3f7a,2.5,.3);addShake(.1);sfx('fire')}}
+      if(h.t<=0){if(h.dmg&&inTele(h)){P.lastHit=h.k;hurt(h.dmg)}if(h.dmg)bossHit(h);const q=new V3(h.x,ht(h.x,h.z)+.3,h.z);spark(q,0xff4f8a,h.shape==='c'?16:26,6,{life:.4});debris(q,0x4a3a30,8,6);flash(q,0xff3f7a,2.5,.3);addShake(.1)}}
     else{h.m.material.opacity=.45*Math.min(1,k*3);if(R()<.2){const a=R()*TAU,d=R()*h.r*.8;spark(new V3(h.x+Math.cos(a)*d,h.m.position.y,h.z+Math.sin(a)*d),h.col||0xff7a2a,1,.6,{up:2,grav:-1,life:.6,size:.1})}if(P.y<.4&&Math.hypot(P.x-h.x,P.z-h.z)<h.r)hurtDot(h.dps*dt)}}
   hz=hz.filter(h=>{if(h.t>0)return true;scene.remove(h.m);h.m.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});return false});
   // Beute
@@ -2981,7 +3120,7 @@ function xmasStart(){AREAS[0].boss='Eisbart (Frostberts Gehilfe)';document.body.
   const o=document.createElement('div');o.className='ov center';o.id='xmas';
   o.innerHTML=`<div class="panel"><h2>❄ Frostberts Eiswache</h2><p>Der Eiskobold <b>Frostbert</b> hat den Weihnachtsmann eingesperrt. Den Weg bewacht sein Schneemann-Gehilfe <b>Eisbart</b>. Wer ihn besiegt, erfährt eine Zahl für die Zahlenwand.</p>
   <p><b>So geht’s:</b> Lauft durch zwei Gebiete. Folgt dem blauen Lichtstrahl zu den Wissensschreinen und beantwortet die Fragen. Nach jedem Gebiet kommt ein Wächter, danach ein Portal. In der Arena wartet Eisbart. Weicht den pinken Flächen am Boden aus.</p>
-  <p>Steuerung: W A S D laufen, Maus schauen, Shift ausweichen, F Heiltrank. Angegriffen wird von selbst. Wer stirbt, startet nur das aktuelle Gebiet neu.</p>
+  <p>Steuerung: W A S D laufen, Maus schauen, Shift ausweichen, F Heiltrank. Angegriffen wird von selbst. Wer verliert, startet nur das aktuelle Gebiet neu.</p>
   <p><b>Wählt eure Figur:</b></p><div class="row" id="xcls"></div></div>`;
   document.body.appendChild(o);$('menu').hidden=true;
   for(const k of Object.keys(CLS)){const b=document.createElement('button');b.textContent=CLS[k].n;b.onclick=()=>{
@@ -3003,7 +3142,7 @@ function frame(now){let dt=Math.min(.05,(now-prev)/1000);prev=now;clock+=dt;
   sky.position.copy(cam.position);stars.position.copy(cam.position);sunDisc.position.copy(cam.position).addScaledVector(SUND,200);
   renderer.render(scene,cam);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-window.__aschenhain={SAM,kurzQ,liveOn,liveStart,adV,adEval,bossHelp,AREAS,kamZ,kamNode,kamNote,kamDrop,kamOn,masterStart,exN,gl:renderer,sc:scene,cam,cm:common,get P(){return P},ASCT,ascRight,explodeAt,chainFrom,get blades(){return blades},get C(){return C},get enc(){return enc},get shrines(){return shrines},get state(){return state},get enemies(){return enemies},QS,TASKS,WEGE,TKN,openTask,wegStep,wegOn,obs,tkKind,tkAll,get tk(){return tk},set tkForce(v){tkForce=v},SKF,RT,startArea,openCode,loadNatter,runCode,CODE,qH,openQuiz,startEnc,get kc(){return kc},get shd(){return shd},get zone(){return zone},BTASK,heatUp,drawQ,learn,adj,weakQs,score,affW,deErr,noneTip,spawnShrine,spawn,poolType,get done(){return done},ATLAS,openAtlas,openLabor,labTest,get buddy(){return buddy},PETS,petSpawn,petSet,petFeed,petCur,petOffer,petDue,petPic,critP,petRec,foodOf,drop,grab_:grab,flushFilter,get drops(){return drops},get run(){return run},UNIQ,genUnique,gainItem,openKodex,buildCode,viewBuild,end,get fps(){return fpsA},choose,startEnc,deErr,kill,renderChar,newChar,equip,get mins(){return mins},get offer(){return offer},wave:startWave,cleared:waveCleared,lootTrio,offerLoot,gainOf,lootOpt,evSpawn,evBits,EVS,get evt(){return evt},get later(){return later},get lootQ(){return lootQ},get phase(){return phase},get tA(){return tA},get portal(){return portal},castAct,get towers(){return towers},get fields(){return fields},get lure(){return lure},get eproj(){return eproj},applyGems,get later(){return later},get A(){return A},get Z(){return Z},get zone(){return zone},get hz(){return hz},unl,keys,BATK,BOSSKIT,bossAct,ZONES_PER_ACT,fixChar,usePortal,nextStop,grab,
+window.__aschenhain={boom,roar,set AC(v){AC=v},BSIG,BATKN,BHINT,BORD,POSE,BSND,ATKC,inTele,tone,set pzForce(v){pzForce=v},SAM,kurzQ,liveOn,liveStart,adV,adEval,bossHelp,AREAS,kamZ,kamNode,kamNote,kamDrop,kamOn,masterStart,exN,gl:renderer,sc:scene,cam,cm:common,get P(){return P},ASCT,ascRight,explodeAt,chainFrom,get blades(){return blades},get C(){return C},get enc(){return enc},get shrines(){return shrines},get state(){return state},get enemies(){return enemies},QS,TASKS,WEGE,TKN,openTask,wegStep,wegOn,obs,tkKind,tkAll,get tk(){return tk},set tkForce(v){tkForce=v},SKF,RT,startArea,openCode,loadNatter,runCode,CODE,qH,openQuiz,startEnc,get kc(){return kc},get shd(){return shd},get zone(){return zone},BTASK,heatUp,drawQ,learn,adj,weakQs,score,affW,deErr,noneTip,spawnShrine,spawn,poolType,get done(){return done},ATLAS,openAtlas,openLabor,labTest,get buddy(){return buddy},PETS,petSpawn,petSet,petFeed,petCur,petOffer,petDue,petPic,critP,petRec,foodOf,drop,grab_:grab,flushFilter,get drops(){return drops},get run(){return run},UNIQ,genUnique,gainItem,openKodex,buildCode,viewBuild,end,get fps(){return fpsA},choose,startEnc,deErr,kill,renderChar,newChar,equip,get mins(){return mins},get offer(){return offer},wave:startWave,cleared:waveCleared,lootTrio,offerLoot,gainOf,lootOpt,evSpawn,evBits,EVS,get evt(){return evt},get later(){return later},get lootQ(){return lootQ},get phase(){return phase},get tA(){return tA},get portal(){return portal},castAct,get towers(){return towers},get fields(){return fields},get lure(){return lure},get eproj(){return eproj},applyGems,get later(){return later},get A(){return A},get Z(){return Z},get zone(){return zone},get hz(){return hz},unl,keys,BATK,BOSSKIT,bossAct,ZONES_PER_ACT,fixChar,usePortal,nextStop,grab,
   openMap,closeMap,renderMap,switchWin,get loots(){return loots},get msel(){return msel},startZone:(a,z,short)=>startArea(a,short,undefined,z),openInv,closeInv,renderInv,openKeys,closeKeys,press,kb,kn,ks,TMR,toast,openPick,closePick,pause,openCraft,openTree,paused,bagEquip,SLOTORD,slotOf,uBuf,castFree:()=>{for(const r of RT.act)if(r)r.t=0},toBag,get M(){return M},get locked(){return locked},set locked(v){locked=v},
   /* Für Tests: das offene Fenster schließen */
   closeAll:()=>{({inv:closeInv,tree:closeTree,craft:closeCraft,kodex:closeKodex,labor:closeLabor,map:closeMap,pick:closePick,pause:()=>$('resume').click(),keys:()=>{closeKeys();$('resume').click()},code:()=>{closeCode();state='play'}}[state]||(()=>0))()},
