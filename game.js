@@ -116,7 +116,9 @@ function fixChar(c){c.auto=c.auto||[null,null,null,null];c.act=c.act||[null,null
   delete c.ups;
   /* Aufstieg: c.exam je Akt 1 = bestanden, 0 = offen, -1 = verpasst (offen nach dem nächsten geschafften Gebiet). Alte Stände bekamen 2 Punkte je Prüfung (c.ascE): umrechnen und neu verteilen lassen. */
   if(!c.exam){c.exam={};const n=Math.min(AREAS.length,Math.ceil(Math.max(c.ascE||0,Object.keys(c.asc).length)/2)),B=[...AREAS.keys()],bk=B.filter(a=>(c.bossK||{})[a]);
-    [...bk,...B.filter(a=>!bk.includes(a))].slice(0,n).forEach(a=>c.exam[a]=1);bk.forEach(a=>{if(c.exam[a]===undefined)c.exam[a]=0});if(n)c.ascNew=1;c.asc={}}delete c.ascE;c.ascX=c.ascX||0;
+    [...bk,...B.filter(a=>!bk.includes(a))].slice(0,n).forEach(a=>c.exam[a]=1);bk.forEach(a=>{if(c.exam[a]===undefined)c.exam[a]=0});if(n)c.ascNew=1;c.asc={}}delete c.ascE;
+  /* c.kam: geheime Kammern. n Zettel gefunden, s Stand (0 versteckt, 1 gefunden, 2 Prüfung verpasst, 3 Prüfung offen, 4 geschafft), at Knoten davor, m vergebliche Suchen. Jede geschaffte Kammer gibt einen Aufstiegspunkt (c.ascX). */
+  c.kam=Object.assign({n:[0,0,0],s:[0,0,0],at:[0,0,0],m:[0,0,0]},c.kam);c.ascX=c.kam.s.filter(x=>x===4).length;
   {const ok={};let left=exN(c)+c.ascX;const ws=ASCT.filter(w=>(!w.cls||w.cls===c.cls)&&w.t[0].some(n=>c.asc[n.id])).slice(0,ASCMAX);for(const w of ws)for(const t of w.t){const n=t.find(n=>c.asc[n.id]);if(!n||left<1)break;ok[n.id]=1;left--}c.asc=ok}
   /* c.plan: Reihenfolge der Lernbereiche, mit der gespielt wurde. Hat sie sich geändert, bleiben Aktnummer und Beute, nur die Themenauswahl wird umgerechnet. */
   {const pl=c.plan||(c.lvl>1||c.maxArea>0||c.focus?[0,1,2,3,4,5,6,7,8]:ORD);if(pl.join()!==ORD.join()){const m=i=>AKT[pl[i]];if(c.focus){c.focus.lb=(c.focus.lb||[]).map(m);c.focus.sub=(c.focus.sub||[]).map(k=>{const [i,u]=String(k).split('.');return m(+i)+'.'+u})}if(c.maxArea>0)c.planNew=1}c.plan=ORD.slice()}
@@ -428,7 +430,7 @@ const mix=(a,b,k)=>new T.Color(a).lerp(new T.Color(b),k);
 function buildWorld(ai,L){L=L||{};AX=L.ax||56;AZ=L.az||56;FLAT=L.flat?1:0;const zl=!!L.ax;
   const A_=AREAS[ai];scene.remove(W);W.traverse(o=>{if(o.geometry&&o.geometry!==BOX)o.geometry.dispose()});W=new T.Group();scene.add(W);obs.length=0;emb=[];embP=null;if(mobA!==ai){mobA=ai;for(const k in MOBG){for(const q of MOBG[k].all)q.dispose();delete MOBG[k]}}WB=[];WG=[];HSEED=ai*1.73+.4+(L.seed||0)*.61;
   // Farben: Horizont = Nebel, Himmel oben dunkler, Licht passend zum Gebiet
-  const fogC=mix(A_.fog,0xffffff,.12),hor=mix(fogC,A_.cry,.12),top=mix(A_.fog,0x0a0a24,.62),dark=top.getHSL({}).l<.12;
+  const fogC=L.kam?mix(A_.fog,0x05030c,.72):mix(A_.fog,0xffffff,.12),hor=mix(fogC,A_.cry,.12),top=mix(A_.fog,0x0a0a24,.62),dark=top.getHSL({}).l<.12;
   SKYU.hor.value.copy(hor);SKYU.top.value.copy(top);SKYU.bot.value.copy(mix(A_.fog,0x000000,.35));scene.fog.color.copy(hor);
   hemi.color.copy(mix(hor,0xffffff,.45));hemi.groundColor.copy(mix(A_.g[0],0x000000,.3));RIM.value.copy(mix(mix(A_.cry,0xffffff,.65),0x000000,.55));{const [sat,hell,mob]=LOOK.CALM[LA(ai)]||LOOK.CALM[0];CALM.value.set(sat,hell);MOBK.value=mob}
   stars.material.opacity=dark?.9:.35;sun.color.copy(mix(0xffc48a,A_.cry,.15));
@@ -446,6 +448,8 @@ function buildWorld(ai,L){L=L||{};AX=L.ax||56;AZ=L.az||56;FLAT=L.flat?1:0;const 
   // Kleinkram am Boden, stößt nirgends an
   for(let i=0,n=Math.round((zl?150:210)*(FLAT?.7:1));i<n;i++){const x=rand(-AX,AX),z=rand(-AZ,AZ);if(Math.hypot(x,z)<3||zl&&!FLAT&&Math.abs(x-pathX(z))<1.6||FLAT&&Math.hypot(x,z)<AX*.6)continue;LOOK.deco(LA(ai),wbox,x,ht(x,z),z,A_,R)}
   if(!zl||FLAT)for(let i=0;i<8;i++){const a=i/8*TAU,pr=FLAT?AX-1.5:7,x=Math.cos(a)*pr,z=Math.sin(a)*pr,h=i%3?rand(1.2,2.6):4;wbox(1,h,1,0x8a8278,x,h/2,z);if(h>3){wbox(1.4,.4,1.4,0x9a9286,x,h,z);wbox(.3,.3,.3,A_.cry,x,h+.4,z,1)}obs.push({x,z,r:.75})}
+  /* Geheime Kammer: Säulenring mit leuchtenden Bits, davor ein Lichtkreis am Boden */
+  if(L.kam)for(let i=0;i<16;i++){const a=(i+.5)/16*TAU,x=Math.cos(a)*(AX-5),z=Math.sin(a)*(AZ-5),q={ry:-a};wbox(1.5,.6,1.5,0x3a3448,x,.3,z,0,q);wbox(1,7,1,0x2a2536,x,3.5,z,0,q);wbox(1.5,.5,1.5,0x3a3448,x,7.1,z,0,q);for(let k=0;k<4;k++)wbox(1.08,k%2^i%2?.5:.14,.42,A_.cry,x,1.6+k*1.3,z,1,q);obs.push({x,z,r:.85})}
   if(!FLAT){wbox(2.2,.4,2.2,pick(A_.rock),0,.2,0);wbox(3,.2,3,0x575360,0,.05,0);obs.push({x:0,z:0,r:1.2})}
   // Rand aus Felsen, dahinter ferne Berge
   const rim=[];for(let a=-AX-2;a<=AX+2;a+=2)rim.push([a,-AZ-2],[a,AZ+2]);for(let a=-AZ;a<=AZ;a+=2)rim.push([-AX-2,a],[AX+2,a]);
@@ -561,6 +565,8 @@ function sfx(t){if(!AC)return;const n=AC.currentTime;if(last[t]&&n-last[t]<.04)r
 const ZONES_PER_ACT=5,CODE_ZONE=2,ZNAME=['Eingang','Pfad','Lichtung','Tiefen','Schwelle'],ZDIM=[[20,44],[24,40],[18,48],[26,38],[22,46]],
   SHRN=[1,2,1,2,2],/* Wissensschreine je Gebiet */MINIB=['Der Pförtner','Die Zöllnerin','Der Brückenwart','Die Schrankenwärterin','Der Türsteher'];
 let state='menu',P,run,A=0,Z=0,zone=null,tA=0,phase,done=0,portal=null,enc=null;
+/* In einer geheimen Kammer des Atlas? */
+const kamOn=()=>!!(run&&run.atlas&&run.atlas.ev==='kammer');
 const isArena=()=>Z>=ZONES_PER_ACT&&!(run&&run.atlas);
 const zName=z=>z>=ZONES_PER_ACT?'Boss-Arena':'Gebiet '+(z+1)+' von '+ZONES_PER_ACT+' · '+ZNAME[z%ZNAME.length];
 /* Stärke von Gegnern und Beute: wächst mit Akt und Gebiet, der Atlas liegt darüber */
@@ -735,17 +741,17 @@ const ktxt=s=>s.replace(/\{(\w+)\}/g,(m,a)=>KDEF[a]?kn(a):m);
 function intro(k){if(C.seen[k]||XMAS&&k!=='start')return;C.seen[k]=1;save();const [t,d]=INTRO[k].map(ktxt),open={gems:()=>openInv('play'),tree:()=>openTree('play'),craft:()=>openCraft('play'),labor:()=>openLabor('play')}[k];
   openPick(t,d,open?[{n:'Jetzt ansehen',r:2,f:()=>{closePick();open()}},{n:'Später',f:closePick}]:[{n:'Los geht’s',r:2,f:closePick}])}
 function enterArea(ai,zi=0){if(buddy){rmMate(buddy);buddy=null}mins.forEach(rmMate);mins=[];
-  if(run.start!==ai)run.map=0;clearArea();A=ai;Z=zi;if(keepP()){if(run.statA!==undefined&&run.statA!==ai)for(const k of STATK)run[k]=0;run.statA=ai}bossHint=null;const ar=isArena(),dm=run.atlas?[28,50]:ar?[26,26]:ZDIM[Z%ZDIM.length];
-  buildWorld(ai,{ax:dm[0],az:dm[1],flat:ar,seed:Z+1+(run.atlas?run.atlas.r*3+7:0)});P.x=0;P.z=AZ-5;P.gy=ht(P.x,P.z);P.yaw=0;P.pitch=0;P.lastStand=0;P.reapK=1;P.Q={};P.hp=MX();P.flask=P.flaskMax;tA=0;phase='zone';
+  if(run.start!==ai)run.map=0;clearArea();A=ai;Z=zi;if(keepP()){if(run.statA!==undefined&&run.statA!==ai)for(const k of STATK)run[k]=0;run.statA=ai}bossHint=null;const ar=isArena()||kamOn(),dm=kamOn()?[26,26]:run.atlas?[28,50]:ar?[26,26]:ZDIM[Z%ZDIM.length];
+  buildWorld(ai,{ax:dm[0],az:dm[1],flat:ar,kam:kamOn(),seed:Z+1+(run.atlas?run.atlas.r*3+7:0)});P.x=0;P.z=AZ-5;P.gy=ht(P.x,P.z);P.yaw=0;P.pitch=0;P.lastStand=0;P.reapK=1;P.Q={};P.hp=MX();P.flask=P.flaskMax;tA=0;phase='zone';
   if(keepP()){if(ai>C.maxArea){C.maxArea=ai;C.zone=0}if(ai===C.maxArea&&Z>C.zone)C.zone=Z}save();
   populate();petSpawn();syncMins();
   {let t=1.2;for(const k of ['start','gems','tree','craft','labor'])if(!C.seen[k]&&(k==='start'||!XMAS&&unl(k)&&(k!=='tree'||C.lvl>1))){later.push({t,f:()=>{if(state==='play')intro(k);else C.seen[k]=0}});t+=.3}}
-  banner(run.atlas?run.atlas.name:'Akt '+(ai+1)+' · '+AREAS[ai].n,ar?'Boss-Arena: '+AREAS[ai].boss:zName(Z)+(done?' · '+done+' von '+zone.shr.length+' Schreinen sind schon gereinigt':''))}
+  banner(run.atlas?run.atlas.name:'Akt '+(ai+1)+' · '+AREAS[ai].n,kamOn()?'Hier wartet '+run.atlas.boss:ar?'Boss-Arena: '+AREAS[ai].boss:zName(Z)+(done?' · '+done+' von '+zone.shr.length+' Schreinen sind schon gereinigt':''))}
 const keepP=()=>!!run&&!run.short&&!run.atlas;
 const STATK=['kills','asked','correct','gold'],statN=()=>keepP()?'Akt':'Lauf';
 function keepStat(){if(C&&run&&run.cid===C.id&&run.statA===A&&keepP())C.actS={a:A,kills:run.kills,asked:run.asked,correct:run.correct,gold:run.gold}}
 /* Gebiet füllen: feste Gegnergruppen (sie schlafen, bis du nah kommst), Schreine und der Platz des Wächters. Nichts spawnt nach. */
-function populate(){const at=run.atlas,ev=run.ev||{},ar=isArena(),mods=run.mods||[];zone={heat:0,shr:[],total:0,dead:0,wx:0,wz:ar?-6:-AZ+9,arena:ar};done=0;
+function populate(){const at=run.atlas,ev=run.ev||{},ar=isArena()||kamOn(),mods=run.mods||[];zone={heat:0,shr:[],total:0,dead:0,wx:0,wz:ar?-6:-AZ+9,arena:ar};done=0;
   if(ar)return;
   const pr=keepP()&&C.prog&&C.prog.a===A&&C.prog.z===Z?C.prog.sh:[],codeOk=M.code!==false&&codeTasks().length>0;
   const kinds=Array(at?ev.shr||3:SHRN[Z]||1).fill('quiz');
@@ -799,11 +805,11 @@ function spawn(type,elite=0,boss=false,at,st=0){
   let x,z;if(at){x=at.x+rand(-3,3);z=at.z+rand(-3,3)}else{const a=R()*TAU,d=rand(24,34);x=P.x+Math.cos(a)*d;z=P.z+Math.sin(a)*d}
   x=clamp(x,-AX,AX);z=clamp(z,-AZ,AZ);g.position.set(x,ht(x,z),z);
   const lo=limb(g,0,0,MG.lo,sv);lo.visible=false;scene.add(g);
-  const e0=A===0&&!run.atlas?.75:1,tr=TIER(),mods=run.mods||[],/* Zehn Ausrüstungsplätze: Gegner ab Akt 2 etwas zäher und stärker, gleicht rund die Hälfte aus */gl=1+.18*Math.min(1,tr/3),gd=1+.2*Math.min(1,tr/6),am=e0*gl*(1+tr*.75)*run.atlasK*(mods.includes('zaeh')?1.4:1)*(boss&&run.atlas&&run.atlas.ev==='zitadelle'?2:1),hh=st&&enc?enc.h0:zone.heat,hm=hHp(hh)*am*(boss?(mini?MINIHP():BOSSHP()):elite===2?6:elite===1?2.8:1)*(1+.6*st),big=s>1.3?1.2:1;
+  const e0=A===0&&!run.atlas?.75:1,tr=TIER(),mods=run.mods||[],/* Zehn Ausrüstungsplätze: Gegner ab Akt 2 etwas zäher und stärker, gleicht rund die Hälfte aus */gl=1+.18*Math.min(1,tr/3),gd=1+.2*Math.min(1,tr/6),am=e0*gl*(1+tr*.75)*run.atlasK*(mods.includes('zaeh')?1.4:1)*(boss&&run.atlas&&run.atlas.ev==='zitadelle'?2:1),hh=st&&enc?enc.h0:zone.heat,hm=hHp(hh)*am*(kamOn()&&boss?1.6:1)*(boss?(mini?MINIHP():BOSSHP()):elite===2?6:elite===1?2.8:1)*(1+.6*st),big=s>1.3?1.2:1;
   const e={g,type,D,pm,body,sv,legs:[l1,l2],arms:[a1,a2],hp:D.hp*hm,max:D.hp*hm,spd:D.spd*(elite?1.1:1)*(1+A*.05)*(1+st*.04)*(mods.includes('schnell')?1.2:1),dmg:D.dmg*hDm(hh)*e0*gd*(1+tr*.35)*(1+.2*(run.atlasK-1))*(elite?1.3:1)*(boss?(mini?.75:1.4):1)*(1+.25*st),
     r:.45*s*big,kd:Math.min(s+1.2+Math.max(0,s-1.3)*1.2,2.7+.45*s*big),h:2.2*s,lo,id:++EID,elite,xp:boss?0:D.xp*(elite===2?5:elite===1?2.5:1)*(st?.5:1)*XPK(tr),anim:R()*9,atk:0,hitT:0,slowT:0,bladeT:0,boss,st,dots:[],dotN:0,dotT:0};
   if(elite&&!boss){giveAffixes(e,elite===2?2:1);if(run.mods&&run.mods.includes('feuer')&&!e.aff.includes('brennend')){e.aff.push('brennend');e.fireT=1}}
-  if(boss){e.bt=2.5;e.castT=0;e.ph=0;e.bn=mini?MINIB[Z%MINIB.length]:AREAS[A].boss||'Wächter';$('bossbar').hidden=false;$('bossname').textContent=e.bn}
+  if(boss){e.bt=2.5;e.castT=0;e.ph=0;e.bn=mini?MINIB[Z%MINIB.length]:kamOn()?run.atlas.boss:AREAS[A].boss||'Wächter';$('bossbar').hidden=false;$('bossname').textContent=e.bn}
   enemies.push(e);return e;
 }
 const EAFF={
@@ -914,7 +920,7 @@ const PLR=2.4,PZN=2;let shd=null;
 function pzStart(e){shd={e,n:0,plates:[],why:'',wait:0,last:''};e.immT=1e9;e.castT=4;pzTask();
   if(!C.seen.plate){C.seen.plate=1;openPick(e.bn+' schützt sich','Der Boss ist jetzt unverwundbar. Oben am Bildschirm steht eine Aufgabe, und am Boden leuchten blaue Platten mit Antworten.\n\nStell dich auf die richtige Platte. '+PZN+' richtige Antworten zerbrechen den Schild. Dann ist der Boss kurz betäubt und nimmt 50 % mehr Schaden. Eine falsche Platte kostet 10 % Leben, danach kommt eine neue Aufgabe.',[{n:'Verstanden',r:2,f:closePick}])}}
 function pzClear(){if(shd)for(const p of shd.plates){scene.remove(p.g);p.g.traverse(o=>{if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose()}})}if(shd)shd.plates=[]}
-function pzTask(){let t;do t=BTASK[A]();while(t.q===shd.last);shd.last=t.q;shd.t=t;const cz=zone.wz+4,os=shuffle(t.o),alt=shd.lay=!shd.lay,pos=os.length===3?alt?[[0,-9],[-9,6],[9,6]]:[[0,9],[-9,-6],[9,-6]]:alt?[[-9,-7],[9,-7],[-9,8],[9,8]]:[[0,-10],[-12,0],[12,0],[0,10]]; // abwechselnd zwei Muster, damit neue Platten woanders liegen als die letzten
+function pzTask(){let t;do t=(kamOn()?pick(BTASK):BTASK[A])();while(t.q===shd.last);shd.last=t.q;shd.t=t;const cz=zone.wz+4,os=shuffle(t.o),alt=shd.lay=!shd.lay,pos=os.length===3?alt?[[0,-9],[-9,6],[9,6]]:[[0,9],[-9,-6],[9,-6]]:alt?[[-9,-7],[9,-7],[-9,8],[9,8]]:[[0,-10],[-12,0],[12,0],[0,10]]; // abwechselnd zwei Muster, damit neue Platten woanders liegen als die letzten
   os.forEach((o,i)=>{const q={x:clamp(pos[i][0],-AX+3,AX-3),z:clamp(cz+pos[i][1],-AZ+3,AZ-3)};{const dx=q.x-P.x,dz=q.z-P.z,d=Math.hypot(dx,dz)||1,w=PLR+2.5;if(d<w){q.x=clamp(P.x+dx/d*w,-AX+3,AX-3);q.z=clamp(P.z+dz/d*w,-AZ+3,AZ-3)}}pushOut(q,1.2);const g=new T.Group(),flat=(geo,m,y)=>{const me=new T.Mesh(geo,m);me.rotation.x=-Math.PI/2;me.position.y=y;me.renderOrder=2;g.add(me);return me};
     flat(new T.CircleGeometry(PLR,36),TMAT(0x1f6fb0,.55),.1);const fill=flat(new T.CircleGeometry(PLR,36),TMAT(0x8fe6ff,.75),.12);flat(new T.RingGeometry(PLR-.22,PLR,40),TMAT(0xffffff,.95),.14);
     const lb=label(o,'#ffffff',Math.max(90,o.length*18+36),'#0b2740e6'),ls=lb.scale.clone();lb.position.y=2.5;lb.renderOrder=6;g.add(lb);g.position.set(q.x,ht(q.x,q.z),q.z);scene.add(g);fill.scale.setScalar(.001);
@@ -1297,6 +1303,7 @@ function kill(e){
 function bossDown(e,x,z,lk){$('bossbar').hidden=true;
   /* Ein Gebiet geschafft: Verpasste Aufstiegsprüfungen sind wieder offen */
   {const w=Object.keys(C.exam).filter(a=>C.exam[a]===-1);if(w.length){w.forEach(a=>C.exam[a]=0);later.push({t:3,f:()=>toast('Du darfst wieder zur Aufstiegsprüfung: '+w.map(a=>'Akt '+(+a+1)).join(', ')+' · Talentbaum '+kn('tree')+', „Aufstieg“','#f2c14e')})}}
+  {const w=C.kam.s.map((s,i)=>s===2?i:-1).filter(i=>i>=0);if(w.length){w.forEach(i=>C.kam.s[i]=3);later.push({t:3.4,f:()=>toast('Du darfst wieder zur Meisterprüfung: '+w.map(i=>KAMMER[i].n).join(', ')+' (im Atlas)','#f2c14e')})}}
   for(const m of enemies)if(m.add&&!m.dead){m.dead=true;scene.remove(m.g);puff(chest(m),0x8a8aa0,2,.3)}for(const h of hz)if(h.tele){h.dmg=0;h.t=Math.min(h.t,.05)}
   if(keepP())delete C.prog;
   if(e.boss==='mini'){C.xp+=Math.ceil(nextXp(C.lvl)*.08);queueLoot({t:'Beute des Wächters',L:lootTrio(()=>hRar(R()<.7?1:2)),n:zone.heat>=HEAT2?2:1});
@@ -1305,12 +1312,15 @@ function bossDown(e,x,z,lk){$('bossbar').hidden=true;
   C.xp+=Math.ceil(nextXp(C.lvl)*.5);C.bossK[A]=(C.bossK[A]||0)+1;later.push({t:1.5,f:()=>{run.stone=gainStone(A)}});
   /* Kampagne: Die Fähigkeitswahl kommt gebündelt im Ergebnisbildschirm nach der Aufstiegsprüfung (actDone) */
   const first=!unl('gems');C.unl=C.unl||{};C.unl.gems=1;delete C.bossD;if(keepP())run.gemFirst=first;else if(!XMAS)later.push({t:2,f:()=>offerGem(first)});
-  {const ev=run.atlas&&run.atlas.ev;queueLoot({t:'Beute des Bosses',L:lootTrio(()=>2,ev==='zitadelle'||ATEV[ev]&&ATEV[ev].uniq?3:1),n:ev==='zitadelle'?2:1})}
+  {const ev=run.atlas&&run.atlas.ev;queueLoot({t:'Beute des Bosses',L:lootTrio(()=>2,ev==='zitadelle'||ev==='kammer'||ATEV[ev]&&ATEV[ev].uniq?3:1),n:ev==='zitadelle'||ev==='kammer'?2:1})}
   {const q=R(),ex=x+rand(-2,2),ez=z+rand(-2,2),ns=nextScr();/* Wer den Code-Schrein ausgelassen hat, bekommt die erste Schriftrolle spätestens vom ersten Akt-Boss */if(!hasS('f1')&&!XMAS)drop('scr',ex,ez,'f1');else if(q<.6||!ns)drop('orb',ex,ez,randOrb());else drop('scr',ex,ez,ns)}
   for(let i=0;i<6;i++)drop('gold',x+rand(-2,2),z+rand(-2,2),Math.ceil(8*GK()));
-  if(run.atlas){const nd=run.atlas,ev=ATEV[nd.ev];C.atlas.done[nd.id]=1;
+  if(kamOn()){const i=run.atlas.kam;for(let k=0;k<2;k++)drop('orb',x+rand(-2,2),z+rand(-2,2),randOrb());
+    if(C.kam.s[i]===4){save();banner(e.bn+' ist besiegt','Die Meisterprüfung hast du hier schon geschafft');later.push({t:4,f:()=>{if(state==='play')end('atlas')}})}
+    else{C.kam.s[i]=3;save();spawnShrine('asc',x,z);phase='asc';banner(e.bn+' ist besiegt','Geh zum goldenen Schrein: Dort wartet die Meisterprüfung')}}
+  else if(run.atlas){const nd=run.atlas,ev=ATEV[nd.ev];C.atlas.done[nd.id]=1;run.note=kamDrop(nd.r);
     if(nd.ev==='zitadelle'){for(let i=0;i<3;i++)drop('orb',x+rand(-2,2),z+rand(-2,2),randOrb())}
-    save();banner(nd.name+' gemeistert','Neue Wege auf dem Atlas sind offen');later.push({t:4,f:()=>{if(state==='play')end('atlas')}})}
+    save();banner(nd.name+' gemeistert',run.note?'Der Boss hat einen Zettel verloren: Lies ihn im Atlas':'Neue Wege auf dem Atlas sind offen');later.push({t:4,f:()=>{if(state==='play')end('atlas')}})}
   else if(run.short&&XMAS){banner('Eisbart ist besiegt!','Eure Zahl für die Zahlenwand: '+XMAS_ZAHL);later.push({t:4,f:()=>{if(state!=='dead')end('short')}})}
   else if(run.short){banner('Kurzrunde geschafft!','Gleich kommt die Auswertung');later.push({t:3,f:()=>{if(state==='play')end('short')}})}
   else{if(C.exam[A]===undefined)C.exam[A]=0;spawnShrine('asc',x,z);phase='asc';banner(e.bn+' ist besiegt','Geh zum goldenen Schrein: Dort wartet die Aufstiegsprüfung')}
@@ -2232,7 +2242,7 @@ const AWEGE=()=>ASCT.filter(w=>!w.cls||w.cls===C.cls),aHas=w=>w.t.filter(t=>t.so
 function aCan(w,i,n){if(C.asc[n.id])return 'have';if(w.t[i].some(o=>C.asc[o.id]))return 'swap';if(!aHas(w)&&aBeg()>=ASCMAX)return 'max';if(i>aHas(w))return 'wait';return ascPts()>0?'learn':'none'}
 const exOpen=()=>Object.keys(C.exam).filter(a=>C.exam[a]===0).map(Number);
 function renderAsc(){const ap=ascPts(),W=AWEGE();if(!W.some(w=>w.id===aw))aw=(W.find(w=>aHas(w)&&aHas(w)<4)||W.find(aHas)||W[0]).id;const w=W.find(x=>x.id===aw),nW=aBeg(),full=!aHas(w)&&nW>=ASCMAX,op=exOpen();
-  $('apts').innerHTML=C.ascNew?`<b class="warn">Der Aufstieg ist neu.</b> Jeder Weg hat jetzt vier Stufen. Du hast ${ap} ${ap===1?'Punkt':'Punkte'} zurückbekommen und kannst sie frei verteilen.`:ap?`<b class="warn">${ap===1?'Ein Punkt ist':ap+' Punkte sind'} frei.</b> Such dir links einen Weg aus und klick auf ein Talent mit goldenem Rand.`:op.length?'<b class="warn">Eine Aufstiegsprüfung ist offen.</b> Rechts kannst du sie ablegen und einen Punkt bekommen.':exN(C)?'Alle Punkte sind verteilt. Der nächste Punkt wartet beim nächsten Akt-Boss.':'<b>Du hast noch keinen Punkt.</b> Besiege einen Akt-Boss und beantworte die Frage am goldenen Schrein.';
+  $('apts').innerHTML=C.ascNew?`<b class="warn">Der Aufstieg ist neu.</b> Jeder Weg hat jetzt vier Stufen. Du hast ${ap} ${ap===1?'Punkt':'Punkte'} zurückbekommen und kannst sie frei verteilen.`:ap?`<b class="warn">${ap===1?'Ein Punkt ist':ap+' Punkte sind'} frei.</b> Such dir links einen Weg aus und klick auf ein Talent mit goldenem Rand.`:op.length?'<b class="warn">Eine Aufstiegsprüfung ist offen.</b> Rechts kannst du sie ablegen und einen Punkt bekommen.':exN(C)?'Alle Punkte sind verteilt. '+(exN(C)<AREAS.length?'Der nächste Punkt wartet beim nächsten Akt-Boss.':C.ascX<KAMMER.length?'Weitere Punkte liegen in den geheimen Kammern im Atlas.':'Mehr gibt es nicht: Du hast alle zwölf geholt.'):'<b>Du hast noch keinen Punkt.</b> Besiege einen Akt-Boss und beantworte die Frage am goldenen Schrein.';
   $('awege').innerHTML=`<p class="awn">Wege begonnen: <b>${nW} von ${ASCMAX}</b></p>`+W.map(x=>{const k=aHas(x);return `<button class="aw${x.id===aw?' sel':''}${k?' on':''}${!k&&nW>=ASCMAX?' zu':''}" data-aw="${x.id}" style="--c:${x.col}"><i class="tm">${icoS(x.ic,k?'#17121f':x.col)}</i><span><b>${esc(x.n)}</b>${x.cls?'<em>dein Klassenweg</em>':''}<small>${esc(x.d)}</small></span><u aria-label="${k} von 4 Stufen">${[0,1,2,3].map(i=>`<s${i<k?' class="on"':''}></s>`).join('')}</u></button>`}).join('');
   $('asc').style.setProperty('--c',w.col);
   $('asc').innerHTML=`<div class="ahd"><h4 style="color:${w.col}">${esc(w.n)}</h4><p>${full?`<b class="warn">Du hast schon ${ASCMAX} Wege begonnen.</b> Setz einen davon zurück, wenn du diesen gehen willst.`:'Auf jeder Stufe nimmst du eins von zwei Talenten.'}</p>${aHas(w)?`<button class="mini ghost" data-aback="1" ${C.gold>=RESC()*aHas(w)?'':'disabled'}>${aarm?'Wirklich zurücksetzen?':`Weg zurücksetzen · ${RESC()*aHas(w)} Gold`}</button>`:''}</div>`+
@@ -2241,7 +2251,7 @@ function renderAsc(){const ap=ascPts(),W=AWEGE();if(!W.some(w=>w.id===aw))aw=(W.
   /* Prüfungen: eine je Akt, dazu die Frage selbst */
   if(aq){const {q,ans,mine,a}=aq,ok=mine===q.r;$('aex').innerHTML=`<div class="quiz aqz"><h4>Aufstiegsprüfung · Akt ${a+1}</h4><p>${qH(q.q)}</p>`+(mine===undefined?ans.map((x,i)=>`<button class="tg" data-aans="${i}"><b>${i+1}</b> · ${esc(frm(x))}</button>`).join(''):
       `<ul class="rans">${ans.map(x=>`<li class="${x===q.r?'ok':x===mine?'no':''}">${x===q.r?'✓ ':x===mine?'✗ ':''}${esc(frm(x))}</li>`).join('')}</ul>${q.m?`<div class="merke"><b>Merke</b> ${esc(q.m)}</div>`:''}<p class="aqr">${ok?'<b class="ok">✓ Bestanden: +1 Aufstiegspunkt</b>':'<b class="warn">✗ Noch nicht.</b> Schaff ein weiteres Gebiet, dann bekommst du eine neue Frage.'}</p><button class="mini" data-aqz="1">Weiter</button>`)+'</div>'}
-  else $('aex').innerHTML=`<h4>Aufstiegsprüfungen</h4><p>Jeder Akt hat eine. Bestanden bringt sie einen Punkt.</p><div class="exl">${AREAS.map((x,a)=>{const v=C.exam[a];return v===1?`<div class="ok"><b>Akt ${a+1}</b><span>✔ bestanden</span></div>`:v===0?`<div class="op"><b>Akt ${a+1}</b><button class="mini" data-aex="${a}">Prüfung ablegen</button></div>`:v===-1?`<div><b>Akt ${a+1}</b><span class="warn">nach 1 Gebiet</span></div>`:`<div class="lo"><b>Akt ${a+1}</b><span>nach dem Boss</span></div>`}).join('')}</div>${op.length?'<p class="tl2">Eine Frage, eine Antwort. Schließt du das Fenster vorher, gilt sie als verpasst. Verpasste Prüfungen darfst du beliebig oft wiederholen.</p>':''}`}
+  else $('aex').innerHTML=`<h4>Aufstiegsprüfungen</h4><p>Jeder Akt hat eine. Bestanden bringt sie einen Punkt.</p><div class="exl">${AREAS.map((x,a)=>{const v=C.exam[a];return v===1?`<div class="ok"><b>Akt ${a+1}</b><span>✔ bestanden</span></div>`:v===0?`<div class="op"><b>Akt ${a+1}</b><button class="mini" data-aex="${a}">Prüfung ablegen</button></div>`:v===-1?`<div><b>Akt ${a+1}</b><span class="warn">nach 1 Gebiet</span></div>`:`<div class="lo"><b>Akt ${a+1}</b><span>nach dem Boss</span></div>`}).join('')}${C.atlas.open?`<div class="${C.ascX>=KAMMER.length?'ok':'lo'}"><b>Atlas</b><span>${C.ascX} von ${KAMMER.length} Kammern</span></div>`:''}</div>${op.length?'<p class="tl2">Eine Frage, eine Antwort. Schließt du das Fenster vorher, gilt sie als verpasst. Verpasste Prüfungen darfst du beliebig oft wiederholen.</p>':''}`}
 $('awege').addEventListener('click',e=>{const b=e.target.closest('[data-aw]');if(!b)return;aw=b.dataset.aw;apk=null;aarm=false;sfx('pick');renderTree();$('asc').scrollTop=0});
 $('asc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const w=ASCT.find(x=>x.id===aw);
   if(b.dataset.aback){const k=aHas(w);if(!aarm){aarm=true;return renderTree()}aarm=false;if(C.gold<RESC()*k)return;C.gold-=RESC()*k;for(const n of w.t.flat())delete C.asc[n.id];sfx('gold');save();return renderTree()}
@@ -2395,11 +2405,11 @@ function end(won){state='dead';document.exitPointerLock?.();$('banner').style.op
   /* Wer mehrmals am selben Boss scheitert, bekommt den entspannten Modus direkt angeboten */
   $('easyOn').hidden=!!won||C.easy||!(atBoss&&C.bossD.n>=2||C.deaths>=4);$('easyOn').disabled=false;$('easyOn').textContent='Entspannten Modus einschalten (30 % weniger Schaden)';
   $('again').textContent=won==='atlas'||run.atlas?'Zum Atlas':'Gebiet neu starten';
-  $('dt').textContent=won==='atlas'?'Atlas-Knoten gemeistert: '+run.atlas.name:won==='short'?'Kurzrunde geschafft: '+AREAS[A].n:won?'Der Aschenhain ist befreit':'Diesmal nicht geschafft: '+AREAS[A].n;
+  $('dt').textContent=won==='atlas'?(kamOn()?'Geheime Kammer: ':'Atlas-Knoten gemeistert: ')+run.atlas.name:won==='short'?'Kurzrunde geschafft: '+AREAS[A].n:won?'Der Aschenhain ist befreit':'Diesmal nicht geschafft: '+AREAS[A].n;
   if(XMAS){$('again').hidden=won==='short';$('tochar').hidden=true;$('mentor').style.display=won?'none':'';if(won==='short')$('dt').textContent='Eisbart ist besiegt!'}
   $('mentor').hidden=!!won;if(!won)$('mtext').innerHTML=mentorLines().map(l=>'<p>'+esc(l)+'</p>').join('');
   $('final').innerHTML=[['Akt',(A+1)+' / '+AREAS.length],['Stufe',C.lvl],['Besiegte Gegner in diesem '+statN(),run.kills],['Fragen richtig ('+statN()+')',run.correct+' von '+run.asked],['Gold in diesem '+statN(),run.gold],['Besiegte Gegner gesamt',C.kills||0],['Niederlagen gesamt',C.deaths]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('')+(XMAS&&won==='short'?`<div class="xzahl">„Frostbert wird toben, aber hier ist seine Zahl.“<b>${XMAS_ZAHL}</b>Tragt sie in die Zahlenwand ein.</div>`:'');
-  $('best2').textContent=won==='short'?'Beute, Erfahrung und Merksätze bleiben erhalten.':won?'Alle Akte geschafft. Der Atlas ist jetzt offen: Im Charakterbildschirm wartet eine große Karte mit Events und Endbossen.':'Beute, Fähigkeiten und Stufen bleiben erhalten'+(keepP()&&done?', ebenso '+(done>1?'deine '+done+' gereinigten Schreine':'dein gereinigter Schrein'):'')+'. Du startest am Anfang dieses Gebiets, nicht des ganzen Akts. Eine Niederlage kostet 5 % der Erfahrung für die aktuelle Stufe.';$('dead').hidden=false}
+  $('best2').textContent=won==='atlas'?(kamOn()?C.kam.s[run.atlas.kam]===4?'Diese Kammer ist geschafft. Du kannst jederzeit zurückkommen, um Beute zu holen.':'Schaff ein weiteres Gebiet oder besiege den Boss noch einmal, dann darfst du die Meisterprüfung wiederholen.':run.note?'📜 Du hast einen Zettel gefunden. Er führt zu einer geheimen Kammer. Im Atlas kannst du ihn lesen.':'Beute, Fähigkeiten und Stufen bleiben erhalten.'):won==='short'?'Beute, Erfahrung und Merksätze bleiben erhalten.':won?'Alle Akte geschafft. Der Atlas ist jetzt offen: Im Charakterbildschirm wartet eine große Karte mit Events und Endbossen.':'Beute, Fähigkeiten und Stufen bleiben erhalten'+(keepP()&&done?', ebenso '+(done>1?'deine '+done+' gereinigten Schreine':'dein gereinigter Schrein'):'')+'. Du startest am Anfang dieses Gebiets, nicht des ganzen Akts. Eine Niederlage kostet 5 % der Erfahrung für die aktuelle Stufe.';$('dead').hidden=false}
 
 /* Nach einer Niederlage: Gespräch mit der Archivarin (wie in Hades) */
 $('easyOn').onclick=()=>{C.easy=true;save();$('easyOn').disabled=true;$('easyOn').textContent='✔ Entspannter Modus ist an'};
@@ -2433,6 +2443,48 @@ const ATLAS=(()=>{let sd=4242;const rr=()=>{sd=(sd*1103515245+12345)&0x7fffffff;
   for(let z=0;z<Z;z++)E.push([ring[z+':3'][0],ring[(z+1)%Z+':3'][ring[(z+1)%Z+':3'].length-1]]);
   const NB={};for(const [a,b] of E){(NB[a]=NB[a]||[]).push(b);(NB[b]=NB[b]||[]).push(a)}return {N,E,NB}})();
 function pick_(rr,a){return a[Math.floor(rr()*a.length)]}
+/* ---- Geheime Kammern: Ein Atlas-Boss verliert einen Zettel mit einem Rätsel. Es nennt einen Akt (Sektor) und eine Stufe (Ring). Wer dort auf einem gemeisterten Knoten sucht, findet die Kammer. ---- */
+ATEV.kammer={n:'Geheime Kammer',d:'Ein starker Boss mit Aufgaben aus allen Themenbereichen, danach die Meisterprüfung.',col:'#f2c14e'};
+/* Zufall, der je Figur gleich bleibt: So hat jede Figur eigene Verstecke. */
+const kamRnd=i=>{let h=2166136261^(i*7919);for(const ch of String(C.id||C.name))h=Math.imul(h^ch.charCodeAt(0),16777619);return ()=>{h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return (h>>>0)/4294967296}};
+/* Drei verschiedene Akte, je Kammer einer */
+function kamZ(){const r=kamRnd(9),L=[...Array(AREAS.length).keys()];for(let i=L.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[L[i],L[j]]=[L[j],L[i]]}return L}
+const kamNode=i=>({id:'k'+i,kam:i,z:kamZ()[i],r:[2,3,4][i],ev:'kammer',mods:[],name:KAMMER[i].n,boss:KAMMER[i].boss});
+const kamDrop=r=>{const i=KAMMER.findIndex((k,i)=>!C.kam.n[i]&&r>=k.ab);if(i<0)return 0;C.kam.n[i]=1;return 1};
+const caesar=(t,k)=>t.toUpperCase().replace(/[A-Z]/g,c=>String.fromCharCode((c.charCodeAt(0)-65+k+26)%26+65));
+/* Der Zettel: h Rätsel, t1 Tipp nach der ersten vergeblichen Suche, t2 Lösung nach der dritten */
+function kamNote(i){const z=kamZ()[i],a=AREAS[z],r=KAMMER[i].r,rn=kamRnd(20+i),bin=n=>n.toString(2).padStart(4,'0'),t2=`Akt ${z+1} (${a.n}), Stufe ${r}.`;
+  if(i===0)return {h:`<p>„Meine Kammer liegt hinter</p><pre>Akt    ${bin(z+1)}\nStufe  ${bin(r)}</pre><p>Zähl wie ein Rechner!“</p>`,t1:'Das sind Binärzahlen. Die Stellen zählen von rechts 1, 2, 4 und 8.',t2};
+  if(i===1){const k=3+Math.floor(rn()*7);return {h:`<p>„Nur Eingeweihte lesen das:</p><pre>${caesar(a.n+' Stufe vier',k)}</pre><p>Verschlüsselt habe ich mit Caesar, der Schlüssel ist ${k}.“</p>`,t1:`Caesar mit Schlüssel ${k}: Jeder Buchstabe wurde um ${k} Stellen weitergeschoben. Geh also ${k} zurück: Aus ${caesar('A',k)} wird A, aus ${caesar('E',k)} wird E.`,t2}}
+  const B=['Eule','Fuchs','Motte','Falke'],b=Math.floor(rn()*4),o=n=>AREAS[(z+n)%AREAS.length].n,x=n=>(b+n)%4,rows=[[a.n,6,b],[o(2),3,b],[o(4),6,x(1)],[o(5),5,x(2)],[o(7),2,b],[o(3),4,x(3)]];for(let j=rows.length-1;j>0;j--){const q=Math.floor(rn()*(j+1));[rows[j],rows[q]]=[rows[q],rows[j]]}
+  const tb=(n,H,R)=>`<table><caption>${n}</caption><tr>${H.map(v=>`<th>${v}</th>`).join('')}</tr>${R.map(q=>`<tr>${q.map(v=>`<td>${esc(String(v))}</td>`).join('')}</tr>`).join('')}</table>`;
+  return {h:`<p>„Diese Abfrage liefert genau eine Zeile:</p><pre>SELECT gebiet, stufe\nFROM kammern JOIN boten\n  ON kammern.bote = boten.nr\nWHERE boten.name = '${B[b]}'\n  AND stufe > 4;</pre><div class="ktb">${tb('kammern',['gebiet','stufe','bote'],rows.map(q=>[q[0],q[1],q[2]+1]))}${tb('boten',['nr','name'],B.map((n,j)=>[j+1,n]))}</div><p>Dort findest du mich.“</p>`,
+    t1:`Such zuerst in „boten“ die Nummer von ${B[b]}. Dann nimm in „kammern“ nur Zeilen mit dieser Nummer und mit einer Stufe über 4.`,t2}}
+/* Übersicht im Atlas rechts unten */
+let kopen=-1;
+function kamHtml(){const K=C.kam,n=K.s.filter(s=>s===4).length;
+  return `<div class="kam"><h4>Geheime Kammern: ${n} von ${KAMMER.length}</h4>`+(K.n.some(Boolean)?'':'<p>Drei Kammern stehen nicht auf der Karte. Die Bosse im Atlas tragen Zettel bei sich, die den Weg verraten. Jede Kammer bringt einen Aufstiegspunkt.</p>')+
+    KAMMER.map((k,i)=>{const s=K.s[i],op=kopen===i;if(!K.n[i])return `<div class="kr zu"><b>?</b><span>Zettel bei einem Boss ab Stufe ${k.ab}</span></div>`;
+      if(!s){const N=kamNote(i);return `<div class="kr"><b>📜</b><span>Zettel ${i+1}: ${esc(k.art)}</span><button class="mini${op?' ghost':''}" data-kn="${i}">${op?'Zuklappen':'Lesen'}</button></div>`+(op?`<div class="kz">${N.h}${K.m[i]>=1?`<p class="ktip"><b>Tipp:</b> ${esc(N.t1)}</p>`:''}${K.m[i]>=3?`<p class="ktip"><b>Lösung:</b> ${esc(N.t2)}</p>`:''}<p class="kw">Wähle einen Knoten in diesem Akt und auf dieser Stufe. Ist er gemeistert, kannst du dort suchen.</p></div>`:'')}
+      return `<div class="kr on"><b style="color:${k.col}">◆</b><span>${esc(k.n)}<small>${s===4?'✔ geschafft':s===3?'Meisterprüfung offen':s===2?'Prüfung wieder nach einem Gebiet':'gefunden'}</small></span><button class="mini" data-kg="${i}">Ansehen</button></div>`}).join('')+'</div>'}
+function kamPanel(i){const k=KAMMER[i],s=C.kam.s[i],n=kamNode(i),T=k.L.length?k.L.map(a=>AREAS[a].topic):['alle neun Themenbereiche'];
+  return `<h3 style="color:${k.col}">◆ ${esc(k.n)}</h3><p>Versteckt in Akt ${n.z+1} · ${esc(AREAS[n.z].n)}, Stufe ${k.r}</p><p><b>${esc(k.boss)}</b> ist stärker als die Bosse ringsum. Seine Schild-Aufgaben kommen aus allen Themenbereichen.</p><p><b>Meisterprüfung:</b> fünf Fragen, vier müssen stimmen. ${focusOn()?'Sie kommen aus deiner Themenauswahl.':'Themen: '+esc(T.join(', '))+'.'}</p>`+
+    (s===4?'<p style="color:#7dff7a">✔ Geschafft: +1 Aufstiegspunkt. Du kannst die Kammer weiter besuchen, um Beute zu holen.</p>':s===2?'<p class="warn">Schaff ein beliebiges Gebiet, dann darfst du die Prüfung wiederholen. Oder besiege den Boss noch einmal.</p>':'<p>Belohnung: ein Aufstiegspunkt und zwei Gegenstände deiner Wahl.</p>')+
+    `<div class="row" style="justify-content:flex-start">${s===3?`<button class="mini" data-kex="${i}">Meisterprüfung ablegen</button>`:''}<button class="mini${s===3?' ghost':''}" data-kgo="${i}">Kammer betreten</button></div>`}
+/* Suchen auf einem gemeisterten Knoten */
+function kamSearch(n){const Z_=kamZ(),K=C.kam,op=KAMMER.map((k,i)=>i).filter(i=>K.n[i]&&!K.s[i]),i=op.find(i=>Z_[i]===n.z&&KAMMER[i].r===n.r);
+  if(i!==undefined){K.s[i]=1;K.at[i]=n.id;asel='k'+i;kopen=-1;sfx('lvl');save();renderAtlas();$('amsg').innerHTML='<b style="color:#7dff7a">Gefunden!</b> Hinter einer losen Wand liegt die '+esc(KAMMER[i].n)+'.';return}
+  /* Tipps zählen für den aufgeschlagenen Zettel, sonst für den ältesten offenen */const j=op.includes(kopen)?kopen:op[0];K.m[j]++;kopen=j;sfx('wrong');save();renderAtlas();$('amsg').textContent='Hier ist nichts. '+(K.m[j]>=3?'Auf dem Zettel steht jetzt die Lösung.':'Auf dem Zettel steht jetzt ein Tipp.')}
+/* Meisterprüfung: fünf Fragen aus mehreren Themenbereichen, vier müssen stimmen. Sie zählt schon beim Öffnen als verpasst. */
+function masterStart(i,atl){const k=KAMMER[i],K=C.kam;K.s[i]=2;save();if(!run)run={seenQ:new Set(),wrong:[],asked:0,correct:0};
+  const L=(k.L.length?k.L.slice():shuffle([...Array(AREAS.length).keys()]).slice(0,5)),R_=[];let n=0;const af=shuffle(k.afb);
+  const fin=()=>{$('pick').hidden=true;$('atlas').hidden=!atl;if(atl){state='atlas';asel='k'+i;save();renderAtlas()}else{state='play';save();end('atlas')}};
+  const next=()=>{if(n>=5){const r=R_.filter(Boolean).length,ok=r>=4;if(ok){K.s[i]=4;C.ascX=K.s.filter(x=>x===4).length;sfx('lvl')}save();
+      return openPick(ok?'Meisterprüfung bestanden!':'Noch nicht bestanden',(ok?`${r} von 5 richtig. Du bekommst einen Aufstiegspunkt (Talentbaum, „Aufstieg“).`:`${r} von 5 richtig, vier brauchst du. Schaff ein beliebiges Gebiet oder besiege den Boss noch einmal, dann darfst du es mit neuen Fragen wieder versuchen.`)+'\n\nGeheime Kammern: '+K.s.filter(x=>x===4).length+' von '+KAMMER.length,[{n:'Weiter',r:ok?2:0,f:fin}])}
+    C.qRep=1;/* keine Wiederholungsfragen in der Prüfung */const q=drawQ(af[n],L[n]);n++;run.asked++;const ans=shuffle([q.r,...q.f]);
+    openPick(`Meisterprüfung · Frage ${n} von 5`,q.q,ans.map(a=>({n:frm(a),cls:'ans',f:()=>{const ok=a===q.r;R_.push(ok);learn(q,ok);if(ok){run.correct++;ascRight();sfx('lvl')}else sfx('wrong');save();showResult(ok,q,ans,a,`Bisher ${R_.filter(Boolean).length} von ${n} richtig.`,n<5?'Nächste Frage':'Zum Ergebnis',next)}})));
+    $('pq').innerHTML=`<span class="mdots">${[0,1,2,3,4].map(j=>`<i class="${j<R_.length?R_[j]?'ok':'no':j===n-1?'now':''}"></i>`).join('')}<small>${esc(AREAS[q.ai].topic)}</small></span>`+qH(q.q)+signs(q)};
+  if(atl)$('atlas').hidden=true;next()}
 const aDone=id=>id==='home'||!!C.atlas.done[id],aOpen=id=>!aDone(id)&&ATLAS.NB[id].some(aDone),aSeen=id=>aDone(id)||ATLAS.NB[id].some(aDone);
 let asel=null,aquiz=null;
 function openAtlas(){if(!C.atlas.open&&!C.atlas.free)return;state='atlas';['char','dead'].forEach(i=>$(i).hidden=true);$('atlas').hidden=false;aquiz=null;renderAtlas()}
@@ -2441,12 +2493,14 @@ $('aclose').onclick=closeAtlas;$('atlasBtn').onclick=openAtlas;
 function renderAtlas(){const {N,E}=ATLAS,Z=AREAS.length;
   const zones=AREAS.map((a,z)=>{const a0=(z-.5)/Z*TAU,a1=(z+.5)/Z*TAU,R_=320,c='#'+a.cry.toString(16).padStart(6,'0');
     return `<path d="M0 0 L${Math.sin(a0)*R_} ${-Math.cos(a0)*R_} A${R_} ${R_} 0 0 1 ${Math.sin(a1)*R_} ${-Math.cos(a1)*R_} Z" fill="${c}14" stroke="${c}30"/><text x="${Math.sin(z/Z*TAU)*338}" y="${-Math.cos(z/Z*TAU)*338+5}" text-anchor="${Math.sin(z/Z*TAU)>.3?'start':Math.sin(z/Z*TAU)<-.3?'end':'middle'}" style="fill:${c}">${esc(a.n)}</text>`}).join('');
+  const KD=KAMMER.map((k,i)=>{if(!C.kam.s[i])return '';const n=N[C.kam.at[i]];if(!n)return '';const m=Math.hypot(n.x,n.y)||1,sg=n.r===6?1:-1,a=Math.atan2(n.x,-n.y)+.17*sg,x=Math.sin(a)*m,y=-Math.cos(a)*m;return `<line x1="${n.x}" y1="${n.y}" x2="${x}" y2="${y}" class="on"/><rect x="${x-11}" y="${y-11}" width="22" height="22" transform="rotate(45 ${x} ${y})" data-n="k${i}" tabindex="0" role="button" aria-label="${esc(k.n)}" class="kd${asel==='k'+i?' selc':''}" fill="${C.kam.s[i]===4?k.col:'#1d1629'}" stroke="${k.col}"/>`}).join('');
   const L=E.filter(([a,b])=>aSeen(a)&&aSeen(b)).map(([a,b])=>`<line x1="${N[a].x}" y1="${N[a].y}" x2="${N[b].x}" y2="${N[b].y}" class="${aDone(a)&&aDone(b)?'on':''}"/>`).join('');
   const C_=Object.values(N).filter(n=>aSeen(n.id)||n.ev==='zitadelle').map(n=>{const ev=ATEV[n.ev],col=ev?ev.col:n.z<0?'#f3ecff':'#'+AREAS[n.z].cry.toString(16).padStart(6,'0'),d=aDone(n.id),o=aOpen(n.id),r=n.ev==='zitadelle'?16:ev?12:9;
     return `<circle cx="${n.x}" cy="${n.y}" r="${r}" data-n="${n.id}" tabindex="0" role="button" aria-label="${esc(n.name)}" class="${asel===n.id?'selc':''}${o?' open':''}" fill="${d?col:o?'#3a2e4e':'#1d1629'}" stroke="${col}" ${aSeen(n.id)?'':'opacity=".45"'}/>`}).join('');
-  $('asvg').innerHTML=zones+L+C_;
+  $('asvg').innerHTML=zones+L+KD+C_;
   const nd=Object.keys(C.atlas.done).length,tot=Object.keys(N).length-1;$('ainfo').textContent=nd+' von '+tot+' Knoten gemeistert · Zitadellen: '+Object.keys(C.atlas.done).filter(id=>N[id]&&N[id].ev==='zitadelle').length+' / '+Z;
-  const n=asel&&N[asel];if(!n){$('aside').innerHTML='<p>Wähle einen Knoten neben einem gemeisterten Knoten. Jeder Knoten ist ein größeres Gebiet mit drei Wissensschreinen und einem Boss am Ende. Je weiter außen, desto stärker die Gegner und desto besser die Beute.</p>';return}
+  if(asel&&asel[0]==='k'){$('aside').innerHTML=kamPanel(+asel[1])+'<p id="amsg"></p>'+kamHtml();return}
+  const n=asel&&N[asel];if(!n){$('aside').innerHTML='<p>Wähle einen Knoten neben einem gemeisterten Knoten. Jeder Knoten ist ein größeres Gebiet mit drei Wissensschreinen und einem Boss am Ende. Je weiter außen, desto stärker die Gegner und desto besser die Beute.</p>'+kamHtml();return}
   const ev=ATEV[n.ev],mods=n.mods.concat(n.extra||[]);
   let h=`<h3 style="color:${ev?ev.col:'#'+AREAS[n.z].cry.toString(16).padStart(6,'0')}">${esc(n.name)}</h3><p>${esc(AREAS[n.z].topic)} · Stufe ${n.r} von 6</p>`+(ev?`<p><b>${esc(ev.n)}:</b> ${esc(ev.d)}</p>`:'')+
     `<p><b>Modifikatoren</b>${mods.length?'':': keine'}</p><ul>${mods.map(m=>`<li>${esc(AMOD[m].n)}: ${esc(AMOD[m].d)} <span style="color:var(--gold)">(+${Math.round(AMOD[m].l*100)} % Beute)</span></li>`).join('')}</ul>`;
@@ -2455,9 +2509,13 @@ function renderAtlas(){const {N,E}=ATLAS,Z=AREAS.length;
   else if(aOpen(n.id)||aDone(n.id)){const ex=(n.extra||[]).length;
     h+=`<div class="row" style="justify-content:flex-start"><button class="mini" data-aact="mod" ${ex>=3?'disabled':''}>Modifikator per Frage (${ex}/3)</button><button class="mini" data-aact="go">Betreten</button></div><p style="font-size:13px;opacity:.75">Jeder zusätzliche Modifikator kostet eine richtige Antwort und macht den Knoten schwerer und lohnender.</p>`}
   else h+='<p style="opacity:.75">Noch nicht erreichbar: Meistere zuerst einen Nachbarknoten.</p>';
-  $('aside').innerHTML=h+'<p id="amsg"></p>'}
-$('asvg').addEventListener('click',e=>{const c=e.target.closest('circle');if(!c||aquiz||!aSeen(c.dataset.n))return;asel=c.dataset.n==='home'?null:c.dataset.n;renderAtlas()});
-$('aside').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const n=ATLAS.N[asel];
+  if(!aquiz&&aDone(n.id)&&KAMMER.some((k,i)=>C.kam.n[i]&&!C.kam.s[i]))h+='<div class="row" style="justify-content:flex-start"><button class="mini ghost" data-aact="such">🔍 Hier nach einer Kammer suchen</button></div>';
+  $('aside').innerHTML=h+'<p id="amsg"></p>'+kamHtml()}
+$('asvg').addEventListener('click',e=>{const c=e.target.closest('[data-n]');if(!c||aquiz||c.dataset.n[0]!=='k'&&!aSeen(c.dataset.n))return;asel=c.dataset.n==='home'?null:c.dataset.n;renderAtlas()});
+$('aside').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const n=ATLAS.N[asel],D=b.dataset;
+  if(D.kn!==undefined){kopen=kopen===+D.kn?-1:+D.kn;sfx('pick');return renderAtlas()}if(D.kg!==undefined){if(aquiz)return;asel='k'+D.kg;sfx('pick');return renderAtlas()}
+  if(D.kgo!==undefined){const k=kamNode(+D.kgo);$('atlas').hidden=true;return startArea(k.z,false,k)}if(D.kex!==undefined){if(C.kam.s[+D.kex]===3)masterStart(+D.kex,true);return}
+  if(D.aact==='such')return kamSearch(n);
   if(b.dataset.aact==='go'){$('atlas').hidden=true;startArea(n.z,false,n)}
   else if(b.dataset.aact==='mod'){const q=drawQ(Math.min(3,1+(n.extra||[]).length),n.z);aquiz={q,ans:shuffle([q.r,...q.f])};renderAtlas()}
   else if(b.dataset.aans!==undefined){const ok=aquiz.ans[+b.dataset.aans]===aquiz.q.r,q=aquiz.q;learn(q,ok);aquiz=null;let msg;
@@ -2688,7 +2746,7 @@ function hud(){
   $('area').innerHTML=(run.atlas?`Atlas · <b>${esc(run.atlas.name)}</b>`:`Akt <b>${A+1}</b> ${esc(AREAS[A].n)} · ${isArena()?'Boss-Arena':'Gebiet <b>'+(Z+1)+'</b>/'+ZONES_PER_ACT}`)+(run.mods&&run.mods.length?` <b style="color:#ff6a5e">${run.mods.map(m=>AMOD[m].n).join(', ')}</b>`:'')+(run.map?` <b style="color:#ff6a5e">Karte +${run.map}</b>`:'')+(zone.heat?` <b class="hh">🔥 Gefahr ${zone.heat} · Beute +${pct(hLk(zone.heat))}</b>`:'')+(zone.seg?` <b class="sg">✦ ${SEG[zone.seg][1]}</b>`:'');$('lv').textContent=C.lvl;{const n=unl('tree')?treePts()+ascPts():0,h=$('ptsh');h.hidden=!n;if(n)h.textContent='✦ '+n+(n===1?' Punkt':' Punkte')+' frei · '+kn('tree')}$('kl').textContent=run.kills;$('kln').textContent='Besiegt ('+statN()+')';$('gd').textContent=C.gold;
   if(fewLeft())for(const m of enc.mobs)if(!m.dead&&!m.mark){m.mark=glow(0x5fd0ff,1.4,.95);m.mark.position.y=m.h+1.3;m.g.add(m.mark)}
   $('goal').textContent=enc&&enc.active?`Schrein ${done+1}${enc.stage>1?' · Wagnis '+(enc.stage-1):''}: ${enc.mobs.filter(m=>!m.dead).length} Wächter übrig · Schatz ${enc.gold} Gold`
-    :wegOn()?'Lauf über die Platten · '+TKN.weg:phase==='zone'?(zone.arena?'Der Boss erwacht …':'Folge dem '+(shrines[0]&&shrines[0].kind==='code'?'grünen Lichtstrahl zum Code-Schrein':'blauen Lichtstrahl zum Wissensschrein')+` · Gegner ${zone.dead}/${zone.total}`):phase==='boss'&&bossHint&&tA<bossHint.t?'⚠ '+BATKN[bossHint.k]+': '+BHINT[bossHint.k]:phase==='boss'?(zone.arena?shd?'🛡 Stell dich auf die blaue Platte mit der richtigen Antwort':'Boss: '+AREAS[A].boss+' · weiche den Markierungen am Boden aus':`Besiege den Wächter am Ende des Gebiets (roter Punkt) · Gegner ${zone.dead}/${zone.total}`):phase==='asc'?'Lege am goldenen Schrein die Aufstiegsprüfung ab':'Betritt das Portal';
+    :wegOn()?'Lauf über die Platten · '+TKN.weg:phase==='zone'?(zone.arena?'Der Boss erwacht …':'Folge dem '+(shrines[0]&&shrines[0].kind==='code'?'grünen Lichtstrahl zum Code-Schrein':'blauen Lichtstrahl zum Wissensschrein')+` · Gegner ${zone.dead}/${zone.total}`):phase==='boss'&&bossHint&&tA<bossHint.t?'⚠ '+BATKN[bossHint.k]+': '+BHINT[bossHint.k]:phase==='boss'?(zone.arena?shd?'🛡 Stell dich auf die blaue Platte mit der richtigen Antwort':'Boss: '+(kamOn()?run.atlas.boss:AREAS[A].boss)+' · weiche den Markierungen am Boden aus':`Besiege den Wächter am Ende des Gebiets (roter Punkt) · Gegner ${zone.dead}/${zone.total}`):phase==='asc'?'Lege am goldenen Schrein die '+(kamOn()?'Meisterprüfung':'Aufstiegsprüfung')+' ab':'Betritt das Portal';
   {const h=shd?`<b>🛡 Phase ${shd.e.ph+1} · Schild: ${shd.n} von ${PZN} Aufgaben gelöst</b>${shd.why&&shd.wait>0?`<p class="${shd.why[0]==='✓'?'ok':'no'}">${esc(shd.why)}</p>`:`<p>${esc(shd.t.q)}</p>`}`:wegPan()||evPan();if(h!==hud.p){$('ptask').innerHTML=hud.p=h;$('ptask').hidden=!h;$('ptask').classList.toggle('evp',!shd&&!wegOn());document.body.classList.toggle('weg',wegOn());document.body.classList.toggle('shd',!!h&&!wegOn())}}
   $('goal').classList.toggle('warn',phase==='boss'&&!!bossHint&&tA<bossHint.t);
   /* Die drei Schritte eines Gebiets, damit immer klar ist, was als Nächstes kommt */
@@ -2787,7 +2845,9 @@ function update(dt){
     if(e.thief){evThief(e,dt,d,es);if(e.dead)continue;move=false;e.atk=1}
     if(e.D.ranged&&d<13){move=d>9;if((e.atk-=dt)<=0){e.atk=2.4;const m=new T.Mesh(BOLTG.foe,BVM);m.add(gsp(GE,1.9));m.position.copy(chest(e));m.lookAt(tx,ty+1.2,tz);scene.add(m);e.atkA=.35;
       eproj.push({m,v:new V3(tx,ty+1.2,tz).sub(m.position).normalize().multiplyScalar(10),life:3,dmg:e.dmg})}}
-    if(move&&d>e.kd){p.x+=dx/d*es*dt;p.z+=dz/d*es*dt}
+    if(move&&d>e.kd){p.x+=dx/d*es*dt;p.z+=dz/d*es*dt;
+      /* Bosse und Schrein-Wächter bleiben nicht an Felsen hängen: Wer eine Sekunde lang nicht vorankommt, geht kurz hindurch */if((e.boss||e.st)&&d>e.kd+1&&(e.sT=(e.sT||0)+dt)>1){if(e.sP&&Math.hypot(p.x-e.sP[0],p.z-e.sP[1])<es*.3)e.thru=1.6;e.sP=[p.x,p.z];e.sT=0}}
+    if(e.thru>0)e.thru-=dt;
     /* Akt-Bosse schlagen im Nahkampf seltener und schwächer zu: gefährlich sind ihre angekündigten Angriffe */
     if(!e.D.ranged&&(e.atk-=dt)<=0&&d<e.kd+.35&&(lu||P.y<1.2)&&!(e.boss&&e.boss!=='mini'&&e.castT>0)){const ab=e.boss&&e.boss!=='mini';e.atk=ab?1.6:1;if(lu)spark(new V3(tx,ty+1.2,tz),0xbfd4ff,5,2.5,{life:.3,size:.1});else hurt(e.dmg*(ab?.6:1),e)}
     e.g.rotation.y=e.thief?e.dir:Math.atan2(dx,dz);
@@ -2804,7 +2864,7 @@ function update(dt){
     if(Math.abs(dx)>m||Math.abs(dz)>m)return;const d=Math.hypot(dx,dz);if(d<m&&d>1e-4){const pu=(m-d)/2/d;a.x-=dx*pu;a.z-=dz*pu;b.x+=dx*pu;b.z+=dz*pu}})}
   /* im Sprung fliegt man über Gegner hinweg, statt sie vor sich herzuschieben */if(!P.leap)for(const e of enemies){if(e.dead)continue;const p=e.g.position,dx=p.x-P.x,dz=p.z-P.z,d=Math.hypot(dx,dz);if(d<e.kd){if(d<1e-3){p.x+=e.kd;continue}const k=e.kd/d;p.x=P.x+dx*k;p.z=P.z+dz*k}}
   {let bn=0;const BM=blobs.instanceMatrix.array;const put=(x,y,z,sz)=>{const o=bn*16;BM.fill(0,o,o+16);BM[o]=sz;BM[o+5]=1;BM[o+10]=sz;BM[o+12]=x;BM[o+13]=y+.06;BM[o+14]=z;BM[o+15]=1;bn++};
-    for(const e of enemies){const p=e.g.position;pushOut(p,e.r);p.y=ht(p.x,p.z);if(!e.dead&&bn<SHN-1&&Math.abs(p.x-P.x)<40&&Math.abs(p.z-P.z)<40)put(p.x,p.y,p.z,e.r*3.2)}
+    for(const e of enemies){const p=e.g.position;if(e.thru>0){p.x=clamp(p.x,-AX,AX);p.z=clamp(p.z,-AZ,AZ)}else pushOut(p,e.r);if(e.boss&&FLAT){/* in der Arena nie zwischen die Randfelsen */p.x=clamp(p.x,4.6-AX,AX-4.6);p.z=clamp(p.z,4.6-AZ,AZ-4.6)}p.y=ht(p.x,p.z);if(!e.dead&&bn<SHN-1&&Math.abs(p.x-P.x)<40&&Math.abs(p.z-P.z)<40)put(p.x,p.y,p.z,e.r*3.2)}
     for(const s of scars){s.t-=dt;if(bn<SHN-1&&s.t>0)put(s.x,ht(s.x,s.z)+.01,s.z,s.s*Math.min(1,s.t/s.max*3))}scars=scars.filter(s=>s.t>0);
     if(buddy)put(buddy.g.position.x,buddy.g.position.y,buddy.g.position.z,1.6);blobs.count=bn;blobs.instanceMatrix.needsUpdate=true}
   blades.forEach((b,i)=>{const a=tA*3.2+i/blades.length*TAU;const gr=P.K.blade6?2:1,br=gr>1?3:2.4;b.scale.setScalar(gr);b.position.set(P.x+Math.cos(a)*br,P.gy+1,P.z+Math.sin(a)*br);b.rotation.y=-a;
@@ -2841,7 +2901,7 @@ function update(dt){
     const lt=$('loottip');if(best){const it=best.v;lt.hidden=false;lt.innerHTML=`<b style="color:${RC[it.rar]}">${esc(it.name)}</b> · ${esc(SLOTS[it.slot][0])}<br>`+cmpHtml(cmpTxt(it))+(it.lore?'<br><i>'+esc(it.lore)+'</i>':'')}else lt.hidden=true}
   let touch=null;for(const s of shrines){s.top.rotation.y+=dt*2;s.top.position.y=1.7+Math.sin(tA*3)*.15;if(Math.hypot(P.x-s.x,P.z-s.z)<1.7)touch=s}
   if(portal){portal.ring.rotation.z+=dt*2;if(R()<.6){const a=R()*TAU;spark(new V3(portal.x+Math.cos(a)*1.5,portal.g.position.y+1.9+Math.sin(a)*1.5,portal.z),0xffffff,1,.6,{grav:0,life:.5,size:.1})}portal.age=(portal.age||0)+dt;if(Math.hypot(P.x-portal.x,P.z-portal.z)<1.8&&portal.age>2.5&&!later.length)return usePortal()}
-  if(touch&&!enc){scene.remove(touch.g);shrines.splice(shrines.indexOf(touch),1);hud();return touch.kind==='asc'?openQuiz('asc'):touch.kind==='code'?openCode(touch.x,touch.z,touch.si):startEnc(touch.x,touch.z,touch.si)}
+  if(touch&&!enc){scene.remove(touch.g);shrines.splice(shrines.indexOf(touch),1);hud();return touch.kind==='asc'?kamOn()?masterStart(run.atlas.kam):openQuiz('asc'):touch.kind==='code'?openCode(touch.x,touch.z,touch.si):startEnc(touch.x,touch.z,touch.si)}
   if(C.xp>=nextXp(C.lvl))levelUp();
   if((hudT-=dt)<=0){hudT=.08;hud();radar()}
 }
@@ -2891,7 +2951,7 @@ function frame(now){let dt=Math.min(.05,(now-prev)/1000);prev=now;clock+=dt;
   sky.position.copy(cam.position);stars.position.copy(cam.position);sunDisc.position.copy(cam.position).addScaledVector(SUND,200);
   renderer.render(scene,cam);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-window.__aschenhain={gl:renderer,sc:scene,cam,cm:common,get P(){return P},ASCT,ascRight,explodeAt,chainFrom,get blades(){return blades},get C(){return C},get enc(){return enc},get shrines(){return shrines},get state(){return state},get enemies(){return enemies},QS,TASKS,WEGE,TKN,openTask,wegStep,wegOn,obs,tkKind,tkAll,get tk(){return tk},set tkForce(v){tkForce=v},SKF,RT,startArea,openCode,loadNatter,runCode,CODE,qH,openQuiz,startEnc,get kc(){return kc},get shd(){return shd},get zone(){return zone},BTASK,heatUp,drawQ,learn,adj,weakQs,score,affW,deErr,noneTip,spawnShrine,spawn,poolType,get done(){return done},ATLAS,openAtlas,openLabor,labTest,get buddy(){return buddy},PETS,petSpawn,petSet,petFeed,petCur,petOffer,petDue,petPic,critP,petRec,foodOf,drop,grab_:grab,flushFilter,get drops(){return drops},get run(){return run},UNIQ,genUnique,gainItem,openKodex,buildCode,viewBuild,end,get fps(){return fpsA},choose,startEnc,deErr,kill,renderChar,newChar,equip,get mins(){return mins},get offer(){return offer},wave:startWave,cleared:waveCleared,lootTrio,offerLoot,gainOf,lootOpt,evSpawn,evBits,EVS,get evt(){return evt},get later(){return later},get lootQ(){return lootQ},get phase(){return phase},get tA(){return tA},get portal(){return portal},castAct,get towers(){return towers},get fields(){return fields},get lure(){return lure},get eproj(){return eproj},applyGems,get later(){return later},get A(){return A},get Z(){return Z},get zone(){return zone},get hz(){return hz},unl,keys,BATK,BOSSKIT,bossAct,ZONES_PER_ACT,fixChar,usePortal,nextStop,grab,
+window.__aschenhain={AREAS,kamZ,kamNode,kamNote,kamDrop,kamOn,masterStart,exN,gl:renderer,sc:scene,cam,cm:common,get P(){return P},ASCT,ascRight,explodeAt,chainFrom,get blades(){return blades},get C(){return C},get enc(){return enc},get shrines(){return shrines},get state(){return state},get enemies(){return enemies},QS,TASKS,WEGE,TKN,openTask,wegStep,wegOn,obs,tkKind,tkAll,get tk(){return tk},set tkForce(v){tkForce=v},SKF,RT,startArea,openCode,loadNatter,runCode,CODE,qH,openQuiz,startEnc,get kc(){return kc},get shd(){return shd},get zone(){return zone},BTASK,heatUp,drawQ,learn,adj,weakQs,score,affW,deErr,noneTip,spawnShrine,spawn,poolType,get done(){return done},ATLAS,openAtlas,openLabor,labTest,get buddy(){return buddy},PETS,petSpawn,petSet,petFeed,petCur,petOffer,petDue,petPic,critP,petRec,foodOf,drop,grab_:grab,flushFilter,get drops(){return drops},get run(){return run},UNIQ,genUnique,gainItem,openKodex,buildCode,viewBuild,end,get fps(){return fpsA},choose,startEnc,deErr,kill,renderChar,newChar,equip,get mins(){return mins},get offer(){return offer},wave:startWave,cleared:waveCleared,lootTrio,offerLoot,gainOf,lootOpt,evSpawn,evBits,EVS,get evt(){return evt},get later(){return later},get lootQ(){return lootQ},get phase(){return phase},get tA(){return tA},get portal(){return portal},castAct,get towers(){return towers},get fields(){return fields},get lure(){return lure},get eproj(){return eproj},applyGems,get later(){return later},get A(){return A},get Z(){return Z},get zone(){return zone},get hz(){return hz},unl,keys,BATK,BOSSKIT,bossAct,ZONES_PER_ACT,fixChar,usePortal,nextStop,grab,
   openMap,closeMap,renderMap,switchWin,get loots(){return loots},get msel(){return msel},startZone:(a,z,short)=>startArea(a,short,undefined,z),openInv,closeInv,renderInv,openKeys,closeKeys,press,kb,kn,ks,TMR,toast,openPick,closePick,pause,openCraft,openTree,paused,bagEquip,SLOTORD,slotOf,uBuf,castFree:()=>{for(const r of RT.act)if(r)r.t=0},toBag,get M(){return M},get locked(){return locked},set locked(v){locked=v},
   /* Für Tests: das offene Fenster schließen */
   closeAll:()=>{({inv:closeInv,tree:closeTree,craft:closeCraft,kodex:closeKodex,labor:closeLabor,map:closeMap,pick:closePick,pause:()=>$('resume').click(),keys:()=>{closeKeys();$('resume').click()},code:()=>{closeCode();state='play'}}[state]||(()=>0))()},
