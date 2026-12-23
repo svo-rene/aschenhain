@@ -538,3 +538,8 @@ body.weg #ptask{width:300px;padding:8px 12px}body.weg #ptask u{color:#ffe58a;fon
 .ktb{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:8px}.ktb table{border-collapse:collapse;font-size:13px}.ktb caption{font-weight:700;text-align:left}.ktb td,.ktb th{border:1px solid #b9a67c;padding:2px 7px;text-align:left}
 #aside .ktip{background:#fff3c0;border-left:4px solid #c98a12;padding:6px 8px;border-radius:4px}#aside .kz .kw{font-size:13px;margin:0;opacity:.8}
 .mdots{display:flex;gap:8px;align-items:center;margin-bottom:10px}.mdots i{width:16px;height:16px;border-radius:50%;border:2px solid #8a7aa6}.mdots i.ok{background:#3fae6a;border-color:#7dffb0}.mdots i.no{background:#a83a3a;border-color:#ff8a7a}.mdots i.now{border-color:var(--gold);box-shadow:0 0 8px var(--gold)}.mdots small{margin-left:8px;opacity:.8;font-size:15px}
+/* Wissen im Gelände: Aufgabe oben links, ohne Fenster */
+#ptask .lq{font-size:18px;color:#fff}#ptask .lh{font-size:14px;color:#9fe3ff;margin-top:3px}#ptask .wq{color:#fff;margin-bottom:5px}#ptask small{opacity:.8}
+#ptask .la{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 4px}#ptask .la span{background:#0b2740;border:1px solid #2c6a96;border-radius:5px;padding:1px 8px;font-size:15px;color:#dff3ff}#ptask .la .x{opacity:.45;text-decoration:line-through}
+#area .ad{color:#f2c14e}.tkl small{opacity:.8;font-size:13px;margin-left:6px}
+@media(max-height:560px){#ptask .lq{font-size:13.5px}#ptask .lh{font-size:11.5px}#ptask .la{margin:3px 0 2px}#ptask .la span{font-size:12px;padding:0 6px}}
