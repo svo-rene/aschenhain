@@ -353,6 +353,13 @@ const TASKS=[
  {k:'ord',id:'o820',u:2,afb:2,q:'Ein Sprachmodell schreibt einen Text weiter. Bring die Schritte in die richtige Reihenfolge.',z:['Die Eingabe in Token zerlegen','Für jedes Token im Vokabular die Wahrscheinlichkeit berechnen','Eines der wahrscheinlichen Token auswählen','Das Token an den Text anhängen','Mit dem längeren Text von vorn beginnen'],m:'Ein Sprachmodell erzeugt Text Token für Token und wählt jedes Mal unter den wahrscheinlichen.'},
  {k:'err',id:'e820',u:2,afb:3,q:'Ein KI-Test erkennt Krankheiten: TP = 40, FP = 10, FN = 20, TN = 130. Welche Zeile ist falsch?',z:['Getestete Personen: 40 + 10 + 20 + 130 = 200','Genauigkeit: (40 + 130) / 200 = 0,85','Sensitivität: 40 / (40 + 10) = 0,8','Übersehene kranke Personen: 20'],x:2,r:'Sensitivität: 40 / (40 + 20) ≈ 0,67',f:['Sensitivität: 20 / (40 + 20) ≈ 0,33','Sensitivität: 40 / 200 = 0,2'],m:'Sensitivität = TP / (TP + FN): Wie viele der wirklich Kranken hat der Test gefunden?'}]
 ];
+/* Geheime Kammern im Atlas. r Stufe des Knotens, hinter dem sie liegt, ab: Stufe, ab der ein Boss den Zettel hinterlässt,
+   L: Akte, aus denen die Meisterprüfung Fragen zieht (leer = alle), afb: Schwierigkeit der fünf Fragen. Die Rätsel selbst stehen in game.js (kamNote). */
+const KAMMER=[
+  {n:'Kammer der Bits',boss:'Der Nullwächter',r:2,ab:1,L:[0,1,2,3,4],afb:[1,1,2,2,2],col:'#5ff2e6',art:'Binärzahlen'},
+  {n:'Kammer der Chiffren',boss:'Der Chiffrenmeister',r:4,ab:3,L:[4,5,6,7,8],afb:[1,2,2,2,2],col:'#ff8ab0',art:'Caesar-Chiffre'},
+  {n:'Kammer der Tabellen',boss:'Die Herrin der Tabellen',r:6,ab:5,L:[],afb:[2,2,2,2,3],col:'#f2c14e',art:'SQL-Abfrage'}
+];
 /* Alles in die Reihenfolge von PLAN bringen. ORD: Akt → Lernbereich (Platz in AREAS), AKT: Lernbereich → Akt. AREAS[akt].id behält den Lernbereich. */
 AREAS.forEach((a,i)=>a.id=i);
 const ORD=PLAN.map(l=>AREAS.findIndex(a=>a.lb===l)),AKT=ORD.reduce((r,o,i)=>(r[o]=i,r),[]),byPlan=L=>ORD.map(o=>L[o]);

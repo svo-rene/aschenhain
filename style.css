@@ -524,3 +524,17 @@ body.weg #ptask{width:300px;padding:8px 12px}body.weg #ptask u{color:#ffe58a;fon
 @media(max-height:560px){body.weg #tabh{visibility:hidden}#pick:has(.cards.task) h2{font-size:22px;margin:0 0 2px}#pick:has(.cards.task) #pq{font-size:14px;margin:0 0 6px}.tkm{margin-bottom:6px;font-size:14px}.wmap{max-height:128px}.cards.res .tkl{padding:1px 9px;margin-bottom:2px}}
 /* Fachbegriff hinter dem Namen einer Fähigkeit */
 .wis{color:#9fc8ff;margin-top:4px;font-size:.93em}
+/* Geheime Kammern im Atlas */
+#asvg rect.kd{cursor:pointer;stroke-width:4}#asvg rect.selc{stroke:#fff;stroke-width:6}
+.kam{margin-top:14px;padding-top:12px;border-top:2px solid #ffffff18;display:grid;gap:6px}
+#aside .kam h4{margin:0;color:var(--gold);font-size:18px}
+#aside .kam p{margin:0 0 4px;font-size:14px}
+.kr{display:flex;align-items:center;gap:10px;background:#1d1629;border-radius:8px;padding:7px 10px;font-size:15px;min-height:44px}
+.kr>b{width:20px;text-align:center}.kr>span{flex:1}.kr small{display:block;opacity:.75;font-size:13px}.kr .mini{margin:0;padding:5px 10px;font-size:14px}
+.kr.zu{opacity:.6}
+.kz{background:#efe3c4;color:#2c2116;border-radius:6px;padding:12px 14px}
+#aside .kz p{margin:0 0 8px;font-size:15px}
+.kz pre{margin:0 0 8px;font:600 15px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff8e4;border-radius:4px;padding:8px 10px}
+.ktb{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:8px}.ktb table{border-collapse:collapse;font-size:13px}.ktb caption{font-weight:700;text-align:left}.ktb td,.ktb th{border:1px solid #b9a67c;padding:2px 7px;text-align:left}
+#aside .ktip{background:#fff3c0;border-left:4px solid #c98a12;padding:6px 8px;border-radius:4px}#aside .kz .kw{font-size:13px;margin:0;opacity:.8}
+.mdots{display:flex;gap:8px;align-items:center;margin-bottom:10px}.mdots i{width:16px;height:16px;border-radius:50%;border:2px solid #8a7aa6}.mdots i.ok{background:#3fae6a;border-color:#7dffb0}.mdots i.no{background:#a83a3a;border-color:#ff8a7a}.mdots i.now{border-color:var(--gold);box-shadow:0 0 8px var(--gold)}.mdots small{margin-left:8px;opacity:.8;font-size:15px}
