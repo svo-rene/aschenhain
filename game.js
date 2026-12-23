@@ -13,7 +13,7 @@ const UNL={gems:1,tree:0,craft:1,labor:3},UNLN={gems:'Fähigkeiten',tree:'Talent
 const unl=k=>!!C&&(k==='labor'?!!(C.scr&&C.scr.length):C.maxArea>=UNL[k]||!!(C.unl&&C.unl[k]));
 /* Schriftrollen: schalten Python-Werkzeuge im Labor Stück für Stück frei und erklären sie */
 const SCR=[
- {id:'f1',tr:'filter',n:'Der Beutefilter',c:150,a:['seltenheit'],x:'Eine Funktion bekommt Werte und gibt ein Ergebnis zurück. Dein Beutefilter ist die Funktion behalten(g): Für jeden Gegenstand g, der fällt, ruft das Spiel sie auf. Gibt sie True zurück, bleibt der Gegenstand liegen, bei False wird er sofort zu Gold. Der Filter prüft auch die Karten, die du bei Schreinen und Wächtern zur Wahl bekommst: Was er ablehnt, wird einmal gegen etwas anderes getauscht.\n\nMit g.seltenheit liest du ein Attribut des Gegenstands: "normal", "magisch", "selten" oder "einzigartig". Mit == vergleichst du zwei Werte. if führt die eingerückten Zeilen nur aus, wenn die Bedingung wahr ist. return beendet die Funktion sofort.',
+ {id:'f1',tr:'filter',n:'Der Beutefilter',c:150,a:['seltenheit'],x:'Eine Funktion bekommt Werte und gibt ein Ergebnis zurück. Dein Beutefilter ist die Funktion behalten(g): Für jeden Gegenstand g, der fällt, ruft das Spiel sie auf. Gibt sie True zurück, bleibt der Gegenstand liegen, bei False frisst ihn dein Begleiter, oder er wird zu Gold. Der Filter prüft auch die Karten, die du bei Schreinen und Wächtern zur Wahl bekommst: Was er ablehnt, wird einmal gegen etwas anderes getauscht.\n\nMit g.seltenheit liest du ein Attribut des Gegenstands: "normal", "magisch", "selten" oder "einzigartig". Mit == vergleichst du zwei Werte. if führt die eingerückten Zeilen nur aus, wenn die Bedingung wahr ist. return beendet die Funktion sofort.',
   ex:'def behalten(g):\n    if g.seltenheit == "normal":\n        return False\n    return True\n'},
  {id:'f2',tr:'filter',n:'Wahrheitswerte: g.besser',c:250,a:['besser'],x:'g.besser ist ein Wahrheitswert (bool): True, wenn der Gegenstand besser ist als dein angelegter, sonst False. Bedingungen verknüpfst du mit or (mindestens eine ist wahr), and (beide sind wahr) und not (das Gegenteil). Ein Vergleich wie g.seltenheit == "selten" ist selbst schon ein Wahrheitswert, den du direkt zurückgeben kannst.',
   ex:'def behalten(g):\n    if g.besser:\n        return True\n    return g.seltenheit == "selten" or g.seltenheit == "einzigartig"\n'},
@@ -111,7 +111,7 @@ function fixChar(c){c.auto=c.auto||[null,null,null,null];c.act=c.act||[null,null
   /* Akte: maxArea ist der erreichte Akt, zone das erreichte Gebiet darin. Alte Stände starten in Gebiet 1 ihres Akts. */
   for(const k in c.gear)if(!c.gear[k])delete c.gear[k];[...Object.values(c.gear),...(c.bag||[]),...(c.stock&&c.stock.items||[])].forEach(fixName);c.zone=clamp(parseInt(c.zone)||0,0,ZONES_PER_ACT);if(c.prog&&c.prog.a===undefined)delete c.prog;c.kills=c.kills||0;
   delete c.ups;c.ascE=Math.max(c.ascE||0,Object.keys(c.asc).length);
-  c.py=c.py||{};if(!c.unl)c.unl=c.lvl>1||c.maxArea>0?{gems:1,tree:1,craft:1}:{};c.seen=c.seen||{};return c}
+  c.py=c.py||{};if(!c.pet)c.pet={id:c.py.buddyOn?'golem':null,own:{}};if(!c.unl)c.unl=c.lvl>1||c.maxArea>0?{gems:1,tree:1,craft:1}:{};c.seen=c.seen||{};return c}
 
 /* ================= Menü: Charaktere, Sichern/Laden ================= */
 function qid(t){let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return 'q'+(h>>>0).toString(36)}
@@ -726,7 +726,7 @@ function enterArea(ai,zi=0){if(buddy){rmMate(buddy);buddy=null}mins.forEach(rmMa
   if(run.start!==ai)run.map=0;clearArea();A=ai;Z=zi;if(keepP()){if(run.statA!==undefined&&run.statA!==ai)for(const k of STATK)run[k]=0;run.statA=ai}bossHint=null;const ar=isArena(),dm=run.atlas?[28,50]:ar?[26,26]:ZDIM[Z%ZDIM.length];
   buildWorld(ai,{ax:dm[0],az:dm[1],flat:ar,seed:Z+1+(run.atlas?run.atlas.r*3+7:0)});P.x=0;P.z=AZ-5;P.gy=ht(P.x,P.z);P.yaw=0;P.pitch=0;P.lastStand=0;P.reapK=1;P.hp=MX();P.flask=P.flaskMax;tA=0;phase='zone';
   if(keepP()){if(ai>C.maxArea){C.maxArea=ai;C.zone=0}if(ai===C.maxArea&&Z>C.zone)C.zone=Z}save();
-  populate();if(C.py.buddyOn&&hasS('b1'))makeBuddy();syncMins();
+  populate();petSpawn();syncMins();
   {let t=1.2;for(const k of ['start','gems','tree','craft','labor'])if(!C.seen[k]&&(k==='start'||!XMAS&&unl(k)&&(k!=='tree'||C.lvl>1))){later.push({t,f:()=>{if(state==='play')intro(k);else C.seen[k]=0}});t+=.3}}
   banner(run.atlas?run.atlas.name:'Akt '+(ai+1)+' · '+AREAS[ai].n,ar?'Boss-Arena: '+AREAS[ai].boss:zName(Z)+(done?' · '+done+' von '+zone.shr.length+' Schreinen sind schon gereinigt':''))}
 const keepP=()=>!!run&&!run.short&&!run.atlas;
@@ -829,7 +829,7 @@ function tele(shape,x,z,a,b,delay,dmg,rot){const grp=new T.Group(),E=.3,geo=shap
 function inTele(h){const dx=P.x-h.x,dz=P.z-h.z,d=Math.hypot(dx,dz);if(h.shape==='c')return d<h.a+.3;if(h.shape==='o')return d<h.a+.3&&d>h.b+.2;
   if(h.shape==='k')return d<h.a+.3&&(d<.6||(dx*Math.sin(h.rot)+dz*Math.cos(h.rot))/d>Math.cos(h.b+.05));
   const c=Math.cos(h.rot),s=Math.sin(h.rot),lx=dx*c-dz*s,lz=dx*s+dz*c;return Math.abs(lx)<h.a/2+.3&&Math.abs(lz)<h.b/2+.3}
-function hurtDot(d){if(state!=='play')return;d*=(segOn('schutz')?.75:1)*(1-armRed())*P.taken*easyK();P.hp-=d;if(P.hp<=0){if(P.T.phoenix||P.K.iron3){P.hp=0;P.inv=0;P.blT=1;return hurt(0)}end(false)}}
+function hurtDot(d){if(state!=='play')return;d*=(segOn('schutz')?.75:1)*petDef()*(1-armRed())*P.taken*easyK();P.hp-=d;if(P.hp<=0){if(P.T.phoenix||P.K.iron3){P.hp=0;P.inv=0;P.blT=1;return hurt(0)}end(false)}}
 const easyK=()=>C.easy?Math.max(.4,.7-.02*C.deaths):1;
 /* Leben der Wächter als Vielfaches eines Brockens */
 const MINIHP=()=>A===0&&!run.atlas?3:4.5+.6*A,BOSSHP=()=>run.atlas?34+5*A:A===0?24:A===1?30:34+5*A;
@@ -1063,7 +1063,7 @@ function syncWeapon(){const w=C.gear.weapon;if(!w)return;const sk=WPN[w.wt].sk,a
 /* Voller Rucksack: Das schwächste Teil wird zu Gold. Markierte (★) und einzigartige Gegenstände bleiben immer, notfalls läuft der Rucksack kurz über. */
 function toBag(it){C.bag=C.bag||[];it.nw=1;C.bag.push(it);if(C.bag.length>bagMax()){let w=-1;C.bag.forEach((b,i)=>{if(!b.mk&&!b.uid&&(w<0||score(b)<score(C.bag[w])))w=i});
     if(w<0){toast('Rucksack übervoll ('+C.bag.length+' / '+bagMax()+'): Markiertes und Einzigartiges wird nie eingeschmolzen. Räum im Inventar ('+kn('inv')+') auf.','#ffb35a');return}
-    const [m]=C.bag.splice(w,1),g=Math.round(sellP(m)/2);C.gold+=g;if(run)run.gold+=g;toast('Rucksack voll: '+m.name+' eingeschmolzen, +'+g+' Gold',RC[m.rar])}}
+    const [m]=C.bag.splice(w,1),fd=petHungry()&&petFeed(foodOf(m));if(fd){toast('Rucksack voll: '+m.name+' verfüttert. '+fd,RC[m.rar]);return}const g=Math.round(sellP(m)/2);C.gold+=g;if(run)run.gold+=g;toast('Rucksack voll: '+m.name+' eingeschmolzen, +'+g+' Gold',RC[m.rar])}}
 /* Verkauf bringt rund 30 % des Kaufpreises. Fähigkeiten werden mit jedem Akt teurer. */
 const sellP=it=>Math.round(buyP(it)*.3),gemBuy=g=>Math.round((g.s?12:30)*(1+.3*C.maxArea))*10,gemP=g=>Math.round(gemBuy(g)*.3);
 /* ================= Inventar & Charakter =================
@@ -1090,15 +1090,15 @@ function openInv(from,tab){if(from==='play'&&state!=='play'&&state!=='pause')ret
 function closeInv(){for(const x of [...(C.bag||[]),...C.inv])delete x.nw;$('inv').hidden=true;$('itip').hidden=true;save();if(invFrom==='char'){renderChar();$('char').hidden=false}else{refreshP();state='play';tryLock()}}
 function statRows(){const G=P.G,pc=v=>(v<0?'−':'+')+Math.abs(Math.round(v*100))+' %',rt=RT.auto[0],n1=v=>String(Math.round(v*10)/10).replace('.',','),typ={fire:'Feuerschaden',cold:'Kälteschaden',chain:'Blitz- und Kettenschaden',melee:'Nahkampfschaden',proj:'Geschossschaden',area:'Flächenschaden',dot:'Schaden über Zeit'};
   const at=[['Schaden für alles',pc(DM()*(1+P.inc.all)-1)],...Object.entries(typ).map(([t,n])=>[n,(P.inc[t]||0)+(G['d'+t]||0)/100]).filter(x=>x[1]).map(([n,v])=>[n,pc(v)]),
-    ['Angriffstempo',pc(AS()-1)],...(rt?[[rt.sk.n,n1(rt.m.rate*AS()/rt.sk.cd)+' pro Sekunde']]:[]),['Krit-Chance',Math.round((P.crit+G.crit/100)*100)+' %'],['Krit-Schaden','×'+n1(2+G.critd/100)],['Abklingzeit',pc(CDR()-1)],['Wirkungsbereich',pc(AR()-1)]];
+    ['Angriffstempo',pc(AS()-1)],...(rt?[[rt.sk.n,n1(rt.m.rate*AS()/rt.sk.cd)+' pro Sekunde']]:[]),['Krit-Chance',Math.round(critP()*100)+' %'],['Krit-Schaden','×'+n1(2+G.critd/100+critX())],['Abklingzeit',pc(CDR()-1)],['Wirkungsbereich',pc(AR()-1)]];
   if(P.proj)at.push(['Zusätzliche Geschosse',(P.proj>0?'+':'')+P.proj]);if(P.chain)at.push(['Zusätzliche Kettensprünge','+'+P.chain]);
   const df=[['Leben',Math.ceil(Math.min(P.hp,MX()))+' / '+MX()],['Rüstung',ARM()],['Schutz ('+armWhere()+')','−'+Math.round(armRed()*100)+' % Schaden'],['Regeneration',n1(REG())+' pro Sekunde'],['Heiltränke',P.flaskMax+' Ladungen']];
-  if(P.onKill+G.lpk)df.push(['Leben pro Kill','+'+n1(P.onKill+G.lpk)]);if(Math.abs(P.taken-1)>.001)df.push(['Erlittener Schaden',pc(P.taken-1)]);if(C.easy)df.push(['Entspannter Modus',pc(easyK()-1)+' Schaden']);
+  if(P.onKill+G.lpk)df.push(['Leben pro Kill','+'+n1(P.onKill+G.lpk)]);if(petOn('kroete'))df.push(['Schutz durch Schildkröte','−'+n1(PETV.kroete(petOn('kroete')))+' %']);if(Math.abs(P.taken-1)>.001)df.push(['Erlittener Schaden',pc(P.taken-1)]);if(C.easy)df.push(['Entspannter Modus',pc(easyK()-1)+' Schaden']);
   const so=[['Lauftempo',pc(P.spd*(1+G.spd/100)/6.5-1)],['Gold',C.gold],['Kills gesamt',C.kills||0],['Tode',C.deaths],['Fortschritt','Akt '+(C.maxArea+1)+' · '+(C.zone>=ZONES_PER_ACT?'Boss-Arena':'Gebiet '+(C.zone+1))]];
   return {Angriff:at,Verteidigung:df,Sonstiges:so}}
 function renderInv(){const lager=invFrom==='char',bag=C.bag,need=nextXp(C.lvl),tp=treePts()+ascPts();
-  $('itabs').innerHTML=[['char','Ausrüstung und Fähigkeiten'],...(lager?[['shop','Händler']]:[])].map(([k,n])=>`<button class="mini tab${invTab===k?' on':''}" data-itab="${k}">${n}</button>`).join('')+(unl('craft')?'<button class="mini ghost" data-itab="craft">Werkbank</button>':'');
-  $('igold').innerHTML=`<b>${C.gold}</b> Gold`;$('ichar').hidden=invTab!=='char';$('ishop').hidden=invTab!=='shop';
+  $('itabs').innerHTML=[['char','Ausrüstung und Fähigkeiten'],...(petAny()?[['pet','Begleiter']]:[]),...(lager?[['shop','Händler']]:[])].map(([k,n])=>`<button class="mini tab${invTab===k?' on':''}" data-itab="${k}">${n}</button>`).join('')+(unl('craft')?'<button class="mini ghost" data-itab="craft">Werkbank</button>':'');
+  $('igold').innerHTML=`<b>${C.gold}</b> Gold`;$('ichar').hidden=invTab!=='char';$('ishop').hidden=invTab!=='shop';$('ipet').hidden=invTab!=='pet';$('inv').classList.toggle('two',petAny());$('ifeedall').hidden=true;if(invTab==='pet')renderPets();else feedArm=false;
   if(invTab==='char'){$('ihead').innerHTML=`<b>${esc(C.name)}</b> · ${esc(CLS[C.cls]?CLS[C.cls].n:'')} · Stufe ${C.lvl}${lager?'':' · <b class="gt">'+C.gold+' Gold</b>'}<div class="xpb" title="Erfahrung: ${Math.floor(C.xp)} von ${need}"><i style="width:${clamp(C.xp/need*100,0,100)}%"></i><span>EP ${Math.floor(C.xp)} / ${need}</span></div>`+(tp?`<div class="warn">${tp===1?'1 freier Punkt':tp+' freie Punkte'} im Talentbaum (${esc(kn('tree'))})</div>`:'');
     $('idoll').innerHTML='<div class="fig" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>'+SLOTORD.filter(s=>s!=='ring2'||!hasT('einring')).map(s=>{const it=C.gear[s],on=invSel&&invSel.gear===s,bs=invSel&&invSel.bag!==undefined&&bag[invSel.bag];
       return `<button class="it ds-${s} ${it?'r'+it.rar:'empty'}${on?' sel':''}${invFilter===s?' flt':''}${bs&&bs.slot===s.replace('ring2','ring')&&!equipErr(bs)?' tgt':''}" data-gear="${s}" aria-label="${slotN(s)}: ${it?esc(it.name):'leer'}">${ico(it?icoKey(it):s==='weapon'?'schwert':s==='off'?'schild':s,it?RC[it.rar]:'#5a5068',it?'#b9aecb':'#4a4058')}<small>${s==='ring2'?'2. Ring':s==='ring'&&hasT('einring')?'Ring ×3':SLOTS[s][0]}</small></button>`}).join('');
@@ -1112,7 +1112,7 @@ function renderInv(){const lager=invFrom==='char',bag=C.bag,need=nextXp(C.lvl),t
   const sel=invSel&&(invSel.bag!==undefined?bag[invSel.bag]:C.gear[invSel.gear]);
   const gd=gemDet();if(gd)$('idet').innerHTML=gd;
   else if(sel){const inBag=invSel.bag!==undefined,er=inBag?equipErr(sel):'';
-    $('idet').innerHTML='<div class="row" style="justify-content:flex-start">'+(inBag?`<button class="mini" data-ia="eq" ${er?'disabled title="'+esc(er)+'"':''}>Anlegen</button>`+(lager?`<button class="mini" data-ia="sell">Verkaufen: ${sellP(sel)} Gold</button>`:'')+`<button class="mini ghost" data-ia="scrap" title="Geht überall, bringt aber nur die Hälfte des Verkaufswerts">Zerlegen: ${Math.round(sellP(sel)/2)} Gold</button><button class="mini ghost" data-ia="mark">${sel.mk?'Markierung entfernen':'★ Markieren'}</button>`
+    $('idet').innerHTML='<div class="row" style="justify-content:flex-start">'+(inBag?`<button class="mini" data-ia="eq" ${er?'disabled title="'+esc(er)+'"':''}>Anlegen</button>`+(lager?`<button class="mini" data-ia="sell">Verkaufen: ${sellP(sel)} Gold</button>`:'')+`<button class="mini ghost" data-ia="scrap" title="Geht überall, bringt aber nur die Hälfte des Verkaufswerts">Zerlegen: ${Math.round(sellP(sel)/2)} Gold</button>${petHungry()&&!sel.uid?`<button class="mini${invTab==='pet'?'':' ghost'}" data-ia="feed">${esc(PETS[petCur()].n)} füttern: +${foodOf(sel)}</button>`:''}<button class="mini ghost" data-ia="mark">${sel.mk?'Markierung entfernen':'★ Markieren'}</button>`
       :sel.slot!=='weapon'||hasT('hand')?'<button class="mini ghost" data-ia="off">Ablegen</button>':'<span style="opacity:.7;font-size:14px">Eine Waffe brauchst du immer. Tausche sie gegen eine andere aus dem Rucksack.</span>')+'</div><div class="tt">'+itemHtml(sel,inBag)+'</div>'}
   else $('idet').innerHTML=invSel&&invSel.gear?`<p class="hintp">${slotN(invSel.gear)}: leer. Im Rucksack sind passende Gegenstände hervorgehoben.</p>`:'<p class="hintp">Zieh Ausrüstung, Fähigkeiten und Verstärker auf ihren Platz. Oder: Doppelklick legt an, ein einfacher Klick zeigt Details und passende Plätze. Mit ★ markierte Gegenstände werden nie automatisch eingeschmolzen.</p>';
   {const xs=bag.filter(x=>!x.mk&&!x.uid),sb=$('isellall');sb.hidden=!lager||!xs.length;if(sb.hidden)sellArm=false;sb.classList.toggle('arm',sellArm);
@@ -1123,10 +1123,14 @@ function invAct(a){if(a==='gput'){gemAuto(invSel.gem);return renderInv()}if(a===
   const i=invSel&&invSel.bag,x=i!==undefined?C.bag[i]:null;invMsg='';
   if(a==='eq'&&x){const m=bagEquip(i);invMsg=m;if(m.startsWith('Angelegt'))invSel={gear:Object.keys(C.gear).find(s=>C.gear[s]===x)||x.slot}}
   else if((a==='sell'&&invFrom==='char'||a==='scrap')&&x){const g=a==='sell'?sellP(x):Math.round(sellP(x)/2);C.bag.splice(i,1);C.gold+=g;if(run&&state!=='char')run.gold+=g;invSel=null;invMsg=x.name+(a==='sell'?' verkauft':' zerlegt')+': +'+g+' Gold'}
+  else if(a==='feed'&&x&&!x.uid&&petHungry()){C.bag.splice(i,1);invSel=null;invMsg=petFeed(foodOf(x))}
   else if(a==='mark'&&x)x.mk=x.mk?0:1;
   else if(a==='off'&&invSel&&invSel.gear&&(invSel.gear!=='weapon'||hasT('hand'))){const s=invSel.gear,it=C.gear[s];if(it){if(C.bag.length>=bagMax())invMsg='Der Rucksack ist voll.';else{delete C.gear[s];C.bag.push(it);refreshP();invMsg='Abgelegt: '+it.name}}}
   save();renderInv()}
-$('inv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;if(b.id!=='isellall')sellArm=false;
+$('inv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;if(b.id!=='isellall')sellArm=false;if(b.id!=='ifeedall')feedArm=false;
+  if(d.pet){petSet(petCur()===d.pet?null:d.pet);if(invFrom!=='char')petSpawn();invMsg=petCur()?PETS[petCur()].n+' begleitet dich jetzt.':'Du bist allein unterwegs.';return renderInv()}
+  if(d.petlab){const f=invFrom;closeInv();ltab='buddy';return openLabor(f)}
+  if(b.id==='ifeedall'){if(!feedArm){feedArm=true;invMsg='';return renderInv()}feedArm=false;const xs=C.bag.filter(x=>!x.mk&&!x.uid);C.bag=C.bag.filter(x=>x.mk||x.uid);invSel=null;invMsg=petFeed(xs.reduce((s,x)=>s+foodOf(x),0));save();return renderInv()}
   if(d.itab){if(d.itab==='craft'){const f=invFrom;closeInv();return openCraft(f)}invTab=d.itab;if(invTab==='shop')renderTrader();return renderInv()}
   if(d.bag!==undefined){const i=+d.bag,now=performance.now();/* Doppelklick/Doppeltipp: der Rucksack wird beim ersten Klick neu gezeichnet, deshalb hier selbst erkennen */if(invLast.i===i&&now-invLast.t<450){invLast.i=-1;invSel={bag:i};return invAct('eq')}invLast={i,t:now};invSel=invSel&&invSel.bag===i?null:{bag:i};delete C.bag[i].nw;invMsg='';return renderInv()}
   if(d.gem!==undefined){const i=+d.gem,now=performance.now(),k='g'+i;delete C.inv[i].nw;if(invLast.i===k&&now-invLast.t<450){invLast.i=-1;gemAuto(i);return renderInv()}invLast={i:k,t:now};invSel=invSel&&invSel.gem===i?null:{gem:i};invFilter=invMsg='';return renderInv()}
@@ -1137,7 +1141,7 @@ $('inv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   if(b.id==='isellall'&&invFrom==='char'){/* erst nachfragen; Unikate und Markiertes bleiben */if(!sellArm){sellArm=true;invMsg='';return renderInv()}sellArm=false;let g=0,n=0;C.bag=C.bag.filter(x=>{if(x.mk||x.uid)return true;g+=sellP(x);n++;return false});C.gold+=g;invSel=null;invMsg=n+(n===1?' Gegenstand':' Gegenstände')+' verkauft: +'+g+' Gold';save();return renderInv()}
   if(b.id==='iclose')closeInv()});
 /* Rechtsklick legt an */
-let invLast={i:-1,t:0},sellArm=false;$('iauto').addEventListener('change',()=>{C.autoScrap=$('iauto').checked;save()});$('iwear').addEventListener('change',()=>{C.noAuto=!$('iwear').checked;save()});
+let invLast={i:-1,t:0},sellArm=false;$('iauto').addEventListener('change',()=>{C.autoScrap=$('iauto').checked;save()});$('inv').addEventListener('change',e=>{if(e.target.id==='ipauto'){C.pet.auto=e.target.checked;save()}});$('iwear').addEventListener('change',()=>{C.noAuto=!$('iwear').checked;save()});
 $('inv').addEventListener('contextmenu',e=>{const b=e.target.closest('[data-bag],[data-gem],[data-w]');if(!b)return;e.preventDefault();const d=b.dataset;if(d.bag!==undefined){invSel={bag:+d.bag};return invAct('eq')}if(d.w)gemTake(d.w);else gemAuto(+d.gem);renderInv()});
 /* Ziehen mit der Maus: Ausrüstung auf die Figur, Fähigkeiten und Verstärker auf ihre Plätze und alles auch wieder zurück */
 let pull=null,pulled=false;
@@ -1151,7 +1155,7 @@ addEventListener('pointermove',e=>{if(!pull)return;if($('inv').hidden||!(e.butto
 function pullEnd(){if(pull&&pull.g)pull.g.remove();pull=null}
 addEventListener('pointercancel',pullEnd);
 addEventListener('pointerup',e=>{const p=pull;pullEnd();if(!p||!p.g||$('inv').hidden)return;/* der Klick nach dem Loslassen zählt nicht */pulled=true;setTimeout(()=>pulled=false,0);
-  const el=document.elementFromPoint(e.clientX,e.clientY),t=el&&el.closest('#inv [data-w],#inv [data-gear],#ibag,#istash'),d=p.d;if(!t)return;const w=t.dataset.w,gs=t.dataset.gear;
+  const el=document.elementFromPoint(e.clientX,e.clientY),t=el&&el.closest('#inv [data-w],#inv [data-gear],#ibag,#istash,#inv .pcard.on'),d=p.d;if(!t)return;if(t.dataset.pcard)return d.bag!==undefined?invAct('feed'):renderInv();const w=t.dataset.w,gs=t.dataset.gear;
   if(d.bag!==undefined){if(gs){const x=C.bag[+d.bag];if(x.slot===gs.replace('ring2','ring'))return invAct('eq');invMsg=x.name+' gehört auf den Platz „'+slotN(x.slot)+'“.'}}
   else if(d.gear){if(t.id==='ibag')return invAct('off')}
   else if(d.gem!==undefined){if(w)gemPut(+d.gem,w)}
@@ -1212,7 +1216,7 @@ function applyFx(fx){for(const [k,v] of Object.entries(fx)){if(k.startsWith('inc
   else({life:()=>P.max+=v,lifeMul:()=>P.lifeMul+=v,arm:()=>P.arm+=v,as:()=>P.as*=1+v,cdr:()=>P.cdr*=1-v,spd:()=>P.spd*=1+v,crit:()=>P.crit+=v,regen:()=>P.regen+=v,
     proj:()=>P.proj+=v,pierce:()=>P.pierce+=v,chain:()=>P.chain+=v,area:()=>P.area*=1+v,more:()=>P.dmg*=1+v,taken:()=>P.taken*=1+v,halfHeal:()=>P.healK=.5,kill:()=>P.onKill+=v,
     flask:()=>P.flaskMax+=v,mleech:()=>P.mleech+=v}[k]||(()=>{if(k in P.X)P.X[k]+=v}))()}}
-function damage(e,a,col='#fff'){if(e.dead)return 0;if(e.immT>0){if(R()<.12)dmgNum(chest(e).setY(e.g.position.y+e.h+.2),'immun','#c9c9d6',14);return 0}const crit=R()<P.crit+P.G.crit/100;if(crit)a*=(2+P.G.critd/100+P.X.cA)*(P.U.karazuba?2:1);else if(P.U.karazuba)a*=.7;if(e.armored)a*=.5;if(e.bugT>0)a*=1.2;if(e.stunT>0)a*=1.5;a=gate(e,Math.max(1,Math.round(a)));if(!a)return 0;e.hp-=a;e.hitT=.1;if(crit)spark(chest(e),0xffd23b,5,5,{life:.25,size:.12});
+function damage(e,a,col='#fff'){if(e.dead)return 0;if(e.immT>0){if(R()<.12)dmgNum(chest(e).setY(e.g.position.y+e.h+.2),'immun','#c9c9d6',14);return 0}if(mothNear(e))a*=1+PETV.motte(petOn('motte'))/100;const crit=R()<critP();if(crit)a*=(2+P.G.critd/100+P.X.cA+critX())*(P.U.karazuba?2:1);else if(P.U.karazuba)a*=.7;if(e.armored)a*=.5;if(e.bugT>0)a*=1.2;if(e.stunT>0)a*=1.5;a=gate(e,Math.max(1,Math.round(a)));if(!a)return 0;e.hp-=a;e.hitT=.1;if(crit)spark(chest(e),0xffd23b,5,5,{life:.25,size:.12});
   dmgNum(chest(e).setY(e.g.position.y+e.h+.2),a+(crit?'!':''),crit?'#ffd23b':col);sfx('hit');if(crit)onCrit(e,a);if(e.hp<=0&&!e.dead)kill(e);return a}
 function hit(e,a,col,g){if(e.dead)return;if(P.U.engelbart)a*=e===P.aimE?1.6:.85;if(P.U.rabin)a*=rand(.4,2.6);if(P.U.hopper)e.bugT=3;if(P.U.sparck&&e.elite)a*=1.2;if(P.U.turing&&!e.boss&&R()<.08*P.U.turing)e.stopT=1.5;if(g){if(g.m.luck)e.luck=1;if(g.m.shatter&&e.slowT>0)a*=1+g.m.shatter;if(g.m.chill||g.sk&&g.sk.tags.includes('cold'))e.slowT=Math.max(e.slowT,2)}if(P.K.frost2&&e.slowT>0)a*=1.25;
   if(P.T.fern)a*=Math.hypot(e.g.position.x-P.x,e.g.position.z-P.z)>8?1.7:.75;if(P.T.zehn&&(P.zeN=(P.zeN||0)+1)%10===0){a*=5;burst(chest(e),0xf2c14e,12,4)}
@@ -1266,7 +1270,7 @@ function kill(e){
   const xv=e.xp*xpPen(),n=Math.min(Math.ceil(xv),8);for(let i=0;i<n;i++)drop('xp',x+rand(-.7,.7),z+rand(-.7,.7),xv/n);
   const lk=(segOn('glueck')?1.5:1)*(e.luck?2:1)*(1+.6*run.map)*(P.U.codd?1.4:1)*(run.lootK||1)*hLk(zone.heat);C.bossK=C.bossK||{};
   if(R()<.22*lk*(1+P.X.kA)||e.elite)drop('gold',x+rand(-.5,.5),z+rand(-.5,.5),Math.ceil(rand(1,3)*(1+P.X.kA)*GK()*(e.elite===2?5:e.elite?2.5:1)*lk));
-  if(e.elite===2&&R()<.3*lk||e.elite===1&&R()<.08*lk||e.st&&R()<.02*e.st||R()<.003*lk)drop('orb',x+rand(-.6,.6),z+rand(-.6,.6),randOrb());
+  if(e.elite===2&&R()<.3*lk||e.elite===1&&R()<.08*lk||e.st&&R()<.02*e.st||R()<.003*lk||petOn('fuchs')>=4&&R()<(e.elite===2?.3:e.elite?.08:.003)*lk)drop('orb',x+rand(-.6,.6),z+rand(-.6,.6),randOrb());
   if(e.boss)bossDown(e,x,z,lk);
   else if(e.elite===2){if(R()<.03*lk)drop('item',x,z,genUnique(A));else if(R()<.3*lk)drop('item',x,z,genItem(2));if(R()<.15*lk)drop('gem',x+1,z,randGem(.25))}
   else if(e.elite){if(R()<.1*lk)drop('item',x,z,genItem(hRar(R()<.75?1:2)));if(R()<.04*lk)drop('gem',x+1,z,randGem(.25))}
@@ -1277,7 +1281,7 @@ function bossDown(e,x,z,lk){$('bossbar').hidden=true;for(const m of enemies)if(m
   if(keepP())delete C.prog;
   if(e.boss==='mini'){C.xp+=Math.ceil(nextXp(C.lvl)*.08);queueLoot({t:'Beute des Wächters',L:lootTrio(()=>hRar(R()<.7?1:2)),n:zone.heat>=HEAT2?2:1});
     /* Gefahr zahlt sich beim Wächter sicher aus: ab Stufe HEAT2 darf man zwei Dinge nehmen, dazu gibt es eine Kugel */if(zone.heat>=HEAT2)drop('orb',x+rand(-2,2),z+rand(-2,2),randOrb());for(let i=0;i<3+zone.heat;i++)drop('gold',x+rand(-2,2),z+rand(-2,2),Math.ceil(4*GK()));
-    if(R()<.2*lk)drop('orb',x+rand(-2,2),z+rand(-2,2),randOrb());banner('Der Wächter weicht','Das Portal ist offen');return openPortal()}
+    if(R()<.2*lk)drop('orb',x+rand(-2,2),z+rand(-2,2),randOrb());banner('Der Wächter weicht','Das Portal ist offen');if(petDue())later.push({t:1.6,f:petOffer});return openPortal()}
   C.xp+=Math.ceil(nextXp(C.lvl)*.5);C.bossK[A]=(C.bossK[A]||0)+1;later.push({t:1.5,f:()=>{run.stone=gainStone(A)}});
   /* Kampagne: Die Fähigkeitswahl kommt gebündelt im Ergebnisbildschirm nach der Aufstiegsprüfung (actDone) */
   const first=!unl('gems');C.unl=C.unl||{};C.unl.gems=1;delete C.bossD;if(keepP())run.gemFirst=first;else if(!XMAS)later.push({t:2,f:()=>offerGem(first)});
@@ -1291,9 +1295,9 @@ function bossDown(e,x,z,lk){$('bossbar').hidden=true;for(const m of enemies)if(m
   else if(run.short){banner('Kurzrunde geschafft!','Gleich kommt die Auswertung');later.push({t:3,f:()=>{if(state==='play')end('short')}})}
   else{spawnShrine('asc',x,z);phase='asc';banner(e.bn+' ist besiegt','Geh zum goldenen Schrein: Dort wartet die Aufstiegsprüfung')}
 }
-function hurt(d,by){if(P.inv>0||state!=='play')return;vmBlock=.35;
+function hurt(d,by){if(P.inv>0||state!=='play')return;vmBlock=.35;if(d>0&&petBlock())return;
   if(P.T.schild&&!(P.blT>0)){P.blT=8;P.inv=.5;sfx('pick');spark(new V3(P.x,P.gy+1.2,P.z),0x7ab8ff,24,4,{life:.4,size:.14});ring(P.x,P.z,2,0x7ab8ff,.4,true);return}
-  d*=(segOn('schutz')?.75:1)*(1-armRed())*P.taken*easyK()*(P.pauseT>0?.5:1);if(P.K.iron&&P.hp<MX()*.35)d*=.6;if(P.U.hamilton&&P.hp<MX()*.35)d*=.5;
+  d*=(segOn('schutz')?.75:1)*petDef()*(1-armRed())*P.taken*easyK()*(P.pauseT>0?.5:1);if(P.K.iron&&P.hp<MX()*.35)d*=.6;if(P.U.hamilton&&P.hp<MX()*.35)d*=.5;
   if(P.U.chen)d*=1-Math.min(.2,.04*nearList(P.x,P.z,6).length);
   if(P.T.zaeh)d=Math.min(d,MX()*.15);if(P.U.cerf)(P.dmgQ=P.dmgQ||[]).push({d,t:5});else P.hp-=d;P.inv=.4;onHurt(by);if(P.mkN>=5)toast('Kette gerissen bei '+P.mkN+' Kills','#ff8a7a');P.mkN=0;
   if(P.U.metcalfe&&!(P.metT>0)){P.metT=1;const t=closest(12);if(t)chainFrom(t,4+P.chain,new V3(P.x,P.gy+1.2,P.z),UG.chain,35)}
@@ -1514,7 +1518,7 @@ function lootOpt(c,f){const it=c.it,cur=curOf(it),g=gainOf(it),off=it.slot==='we
   const [k,t]=it.uid?['uq','★ Einzigartig']:wp?['ot','↺ Andere Waffe'+(WPN[it.wt].sk!==WPN[C.gear.weapon.wt].sk?': '+SKILLS[WPN[it.wt].sk].n:'')]:g.o+g.d+g.t<=0?['no',cur?'Schwächer als dein jetziges Teil':'Passt nicht zu deinen Fähigkeiten']:g.t>g.o&&g.t>g.d?['sp','➤ Schneller unterwegs']:g.o>=g.d?['of','⚔ Mehr Schaden']:['df','🛡 Hält mehr aus'];
   return {it,n:it.name,cls:'loot '+RN[it.rar],f:()=>f(c),h:`<span class="li">${ico(icoKey(it),RC[it.rar])}</span><i class="ty">${esc(RARN[it.rar]+' · '+itype(it))}</i><u class="${k}">${esc(t)}</u>${uE(it)?`<p class="ue">★ ${esc(uE(it))}</p>`:''}${uX(it)?`<p class="ux">⚠ ${esc(uX(it))}</p>`:''}<p class="cp">${(cur?cmpTxt(it):Object.entries(istats(it)).map(([k,v])=>'▲ '+affTxt(k,v)).join('  ')).split('  ').map(cmpHtml).join('<br>')}</p>${off?`<p class="ux">⚠ Dazu passt kein ${esc(itype(off))}, du legst also auch „${esc(off.name)}“ ab.</p>`:''}<small>${cur?'statt '+esc(cur.name):'Der Platz ist noch frei'}</small>${c.sw?'<small class="py">🐍 von deinem Beutefilter getauscht</small>':''}`}}
 /* Gewählt heißt getragen. Das alte Teil kommt in den Rucksack. */
-function wear(it){const cur=curOf(it);equip(it);refreshP();sfx('item');lootItem(it,'✔ Angelegt'+(cur?' · '+cur.name+' liegt im Rucksack':''),1);if(it.uid)banner(it.name,it.lore)}
+function wear(it){const cur=curOf(it);equip(it);refreshP();sfx('item');let t=cur?' · '+cur.name+' liegt im Rucksack':'';if(cur&&C.pet.auto&&!cur.uid&&!cur.mk&&petHungry()&&score(cur)<=score(it)){const i=C.bag.indexOf(cur);if(i>=0){C.bag.splice(i,1);t=' · '+cur.name+': '+petFeed(foodOf(cur))}}lootItem(it,'✔ Angelegt'+t,1);if(it.uid)banner(it.name,it.lore)}
 const noGold=L=>Math.max(5,...L.filter(c=>!c.it.uid).map(c=>sellP(c.it)));
 /* Der selbst geschriebene Beutefilter prüft auch die Karten: Was er ablehnt, wird einmal gegen etwas anderes getauscht. */
 function filterCards(L,rar,draw){if(!filterOn())return;const me=offer;L.forEach(c=>{if(c.it.uid||c.chk)return;c.chk=1;fq.push({v:c.it,cb:ok=>{if(ok!==false||state!=='pick'||offer.src!==me.src)return;const o=L.filter(x=>x!==c).map(x=>x.it.slot);
@@ -1758,7 +1762,7 @@ function openPortal(){phase='portal';const f=fwd2(),x=clamp(P.x+f.x*6,-AX+3,AX-3
   later.push({t:3.3,f:()=>banner('Portal geöffnet',!nx?'Der Weg aus dem Aschenhain':stopName(nx))})}
 const stopName=nx=>nx.a!==A?'Weiter in Akt '+(nx.a+1)+': '+AREAS[nx.a].n:nx.z>=ZONES_PER_ACT?'Weiter zur Boss-Arena: '+AREAS[A].boss:'Weiter in '+zName(nx.z);
 /* Beute einsammeln (Aufheben und Portal nutzen dieselbe Logik) */
-function grab(o,quiet){o.got=1;if(o.kind==='xp'){C.xp+=o.v;if(!quiet)sfx('pick')}else if(o.kind==='gold'){C.gold+=o.v;run.gold+=o.v;lootGold(o.v);if(!quiet)sfx('gold')}else if(o.kind==='gem')gainGem(o.v);else if(o.kind==='orb')gainOrb(o.v);else if(o.kind==='scr')gainScr(o.v);else gainItem(o.v)}
+function grab(o,quiet){o.got=1;if(o.kind==='xp'){C.xp+=o.v;if(!quiet)sfx('pick')}else if(o.kind==='gold'){{const l=petOn('fuchs');if(l)o.v=Math.round(o.v*(1+PETV.fuchs(l)/100)+.3)}C.gold+=o.v;run.gold+=o.v;lootGold(o.v);if(!quiet)sfx('gold')}else if(o.kind==='gem')gainGem(o.v);else if(o.kind==='orb')gainOrb(o.v);else if(o.kind==='scr')gainScr(o.v);else gainItem(o.v)}
 /* Durch das Portal: weiter ins nächste Gebiet oder ins Lager (Charakterbildschirm mit Händler) */
 function usePortal(){if(lootQ){const q=lootQ;lootQ=null;return offerLoot(q)}for(const o of drops)if(!o.got)grab(o,1);const nx=nextStop();scene.remove(portal.g);portal=null;
   if(!nx){C.atlas.open=true;save();return end(true)}if(run.short)return enterArea(nx.a,nx.z);save();
@@ -2133,7 +2137,7 @@ $('aside').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
     save();renderAtlas();$('amsg').textContent=msg}});
 
 /* ================= Python-Labor: Beutefilter und Begleiter ================= */
-const PYDOC={filter:'Schreibe behalten(g). Für jeden Gegenstand, der fällt, entscheidet deine Funktion: True bleibt liegen, False wird sofort zu Gold. Auch wenn du dir bei Schreinen und Wächtern etwas aussuchst, hilft dein Filter: Karten, die er ablehnt, werden einmal ausgetauscht.',
+const PYDOC={filter:'Schreibe behalten(g). Für jeden Gegenstand, der fällt, entscheidet deine Funktion: True bleibt liegen, False frisst dein Begleiter (ohne Begleiter: Gold). Auch wenn du dir bei Schreinen und Wächtern etwas aussuchst, hilft dein Filter: Karten, die er ablehnt, werden einmal ausgetauscht.',
 buddy:'Schreibe ziel(gegner). gegner ist eine Liste der Gegner in Reichweite, nach Abstand sortiert. Deine Funktion gibt einen davon zurück, und der Golem schießt auf ihn.'};
 const PYSLOT={weapon:'waffe',off:'nebenhand',helm:'helm',amulet:'amulett',chest:'brust',gloves:'handschuhe',legs:'hose',boots:'stiefel',ring:'ring'},PYRAR=['normal','magisch','selten','einzigartig'],PYAFF={arm:'ruestung',life:'leben',dmg:'schaden',spd:'tempo',regen:'regeneration',crit:'krit',as:'angriffstempo',cdr:'abklingzeit',critd:'kritschaden',aoe:'wirkungsbereich',lpk:'leben_pro_kill',dfire:'feuer',dcold:'kaelte',dchain:'blitz',dmelee:'nahkampf',dproj:'geschoss',darea:'flaeche'};
 const pyS=t=>JSON.stringify(String(t)),pyB=b=>b?'True':'False';
@@ -2159,10 +2163,97 @@ async function flushFilter(){if(fBusy||!fq.length)return;fBusy=true;const batch=
   const {out,err}=await pyRun(src,2000,pyCls('filter').split('\n').length-1);fBusy=false;
   if(err){C.py.filterOn=false;save();toast('Beutefilter ausgeschaltet: '+err,'#ff8a7a');batch.forEach(o=>{if(o.cb)return;o.pending=0;o.m.children.forEach(c=>c.visible=true)});return}
   const res={};for(const l of out.split('\n'))if(l.startsWith(tok+'|')){const [,i,v]=l.split('|');res[i]=v==='True'}
-  let n=0,g=0;batch.forEach((o,i)=>{if(o.cb)return o.cb(res[i]);o.pending=0;if(o.got||!drops.includes(o))return;if(res[i]===false){o.got=1;n++;const gg=3+o.v.rar*6+A*3;g+=gg;C.gold+=gg;run.gold+=gg;burst(o.m.position.clone(),0x8a8278,6,2)}else o.m.children.forEach(c=>c.visible=true)});
-  if(n)toast('Beutefilter: '+n+' verschrottet (+'+g+' Gold)','#c9b89a');if(fq.length)setTimeout(flushFilter,250)}
-/* Begleiter-Golem */
+  let n=0,g=0,fo=0;const hg=petHungry();batch.forEach((o,i)=>{if(o.cb)return o.cb(res[i]);o.pending=0;if(o.got||!drops.includes(o))return;if(res[i]===false){o.got=1;n++;if(hg)fo+=foodOf(o.v);else{const gg=3+o.v.rar*6+A*3;g+=gg;C.gold+=gg;run.gold+=gg}burst(o.m.position.clone(),0x8a8278,6,2)}else o.m.children.forEach(c=>c.visible=true)});
+  if(n)toast(hg?'Beutefilter: '+n+' verfüttert. '+petFeed(fo):'Beutefilter: '+n+' verschrottet (+'+g+' Gold)','#c9b89a');if(fq.length)setTimeout(flushFilter,250)}
+/* ---------- Begleiter ----------
+   Einer kommt mit. Der Golem gehört zum Python-Labor (Schriftrolle b1) und greift das Ziel aus ziel(gegner) an. Die vier Tiere schließen sich in Akt 1 bis 4 nach dem Wächter
+   von Gebiet 4 an, man sucht sich jeweils eins aus. Alle fressen aussortierte Beute und wachsen: ab Stufe 4 und 8 kommt je eine Fähigkeit dazu, und sie werden größer.
+   C.pet={id:aktiver, own:{id:{l:Stufe,f:Futter}}, auto:abgelegte Teile gleich verfüttern} */
 let buddy=null,mins=[];const golK=()=>C.cls==='golem'?1.3:1;
+const PMAX=10,p1=v=>String(Math.round(v*10)/10).replace('.',','),
+  PETV={eule:l=>4+.6*(l-1),kroete:l=>6+.8*(l-1),fuchs:l=>10+3*(l-1),motte:l=>6+.8*(l-1),golem:l=>8*(l-1)},
+  PETS={
+    golem:{n:'Golem',col:0x7dff7a,k:'Kämpft',get:'Kommt mit der Schriftrolle „Der Begleiter-Golem“ (Code-Schrein, Bosse oder Händler).',ab:[l=>'Schießt auf das Ziel, das dein Python-Code auswählt'+(l>1?', mit '+PETV.golem(l)+' % mehr Schaden':''),()=>'Seine Schüsse treffen auch Gegner direkt daneben',()=>'Stampft alle 8 Sekunden auf: Schaden und Verlangsamung um ihn herum']},
+    eule:{n:'Eule',col:0xffd23b,k:'Aura: mehr Krit',ab:[l=>'+'+p1(PETV.eule(l))+' % Krit-Chance',()=>'+20 % Krit-Schaden',()=>'Sturzflug: greift alle 6 Sekunden einen Gegner an']},
+    kroete:{n:'Schildkröte',col:0x6fe08a,k:'Aura: mehr Schutz',ab:[l=>p1(PETV.kroete(l))+' % weniger Schaden',()=>'Heilt dich um 0,5 % deines Lebens pro Sekunde',()=>'Panzer: fängt alle 20 Sekunden einen Treffer ganz ab']},
+    fuchs:{n:'Fuchs',col:0xff9a4a,k:'Sammelt und findet',ab:[l=>'Holt Gold, Erfahrung und Kugeln. +'+PETV.fuchs(l)+' % Gold vom Boden',()=>'Gegner lassen doppelt so oft Kugeln fallen',()=>'Gräbt in jedem Gebiet eine Kugel aus']},
+    motte:{n:'Motte',col:0xc9a8ff,k:'Aura: schwächt Gegner',ab:[l=>'Gegner bis 7 m um dich nehmen '+p1(PETV.motte(l))+' % mehr Schaden',()=>'Gegner in der Aura sind 20 % langsamer',()=>'Flimmern: hält alle 10 Sekunden drei nahe Gegner kurz an']}},
+  PANI=['eule','kroete','fuchs','motte'];
+const petHas=id=>id==='golem'?hasS('b1'):!!C.pet.own[id],petRec=id=>C.pet.own[id]||(C.pet.own[id]={l:1,f:0}),petSt=l=>l>=8?3:l>=4?2:1,petCost=l=>15+10*(l-1),
+  petCur=()=>C&&C.pet&&C.pet.id&&petHas(C.pet.id)?C.pet.id:null;
+/* Stufe des Begleiters, wenn er gerade dabei ist, sonst 0 */
+const petOn=id=>buddy&&buddy.id===id?petRec(id).l:0;
+const critP=()=>{const l=petOn('eule');return P.crit+P.G.crit/100+(l?PETV.eule(l)/100:0)},critX=()=>petOn('eule')>=4?.2:0,petDef=()=>{const l=petOn('kroete');return l?1-PETV.kroete(l)/100:1},
+  mothNear=e=>petOn('motte')>0&&Math.hypot(e.g.position.x-P.x,e.g.position.z-P.z)<7;
+function petBlock(){if(petOn('kroete')<8||buddy.cd>0)return false;buddy.cd=20;P.inv=.5;sfx('pick');ring(P.x,P.z,2.2,0x6fe08a,.5,true);spark(new V3(P.x,P.gy+1.2,P.z),0x6fe08a,24,4,{life:.4,size:.14});toast('Die Schildkröte fängt den Treffer ab','#8dffb0');return true}
+function petSet(id){C.pet.id=id;C.py.buddyOn=id==='golem';save()}
+function petSpawn(){if(buddy){rmMate(buddy);buddy=null}const id=petCur();if(!id)return;const g=petModel(id,petSt(petRec(id).l)),a=g.userData;g.position.set(P.x+1.5,P.gy,P.z+1.5);scene.add(g);
+  buddy=Object.assign(ownMats({g,t:1,dt:0,tgt:null,busy:false,err:0}),{id,a,an:0,cd:id==='kroete'?0:4,dug:0});if(id==='golem')loadNatter().catch(()=>{})}
+/* ---- Fressen und Wachsen ---- */
+const foodOf=it=>it.uid?20:[2,4,8][it.rar]||2,petHungry=()=>{const id=petCur();return id&&petRec(id).l<PMAX?id:null};
+function petFeed(n){const id=petHungry();if(!id)return '';const r=petRec(id),l0=r.l;r.f+=n;while(r.l<PMAX&&r.f>=petCost(r.l)){r.f-=petCost(r.l);r.l++}if(r.l>=PMAX)r.f=0;
+  if(buddy&&buddy.id===id){const p=buddy.g.position.clone();p.y+=1;spark(p,PETS[id].col,14,2.5,{life:.5})}
+  if(r.l>l0){sfx('lvl');const s=petSt(r.l)>petSt(l0),nw=s?PETS[id].ab[petSt(r.l)-1](r.l):PETS[id].ab[0](r.l),t=PETS[id].n+' ist jetzt Stufe '+r.l;if(run&&P&&zone&&state!=='char'){if(s&&buddy)petSpawn();s?banner(t,'Neu: '+nw):toast(t+': '+nw,'#ffe08a')}return t+(s?'. Neu: ':'. ')+nw+'.'}
+  return PETS[id].n+' satt: +'+n+' Futter ('+r.f+' / '+petCost(r.l)+')'}
+/* ---- Neue Tiere: spätestens nach Gebiet 4 in Akt 1 bis 4, für ältere Spielstände beim nächsten Wächter ---- */
+const petDue=()=>keepP()&&!XMAS&&PANI.filter(petHas).length<Math.min(4,A+(Z>=3?1:0));
+function petOffer(){if(state!=='play'||enc||lootQ){later.push({t:.4,f:petOffer});return}if(!petDue())return;const L=PANI.filter(id=>!petHas(id)),first=L.length===4,best=Math.max(1,...Object.values(C.pet.own).map(r=>r.l-2));
+  openPick(first?'Ein Begleiter für dich!':'Noch ein Begleiter schließt sich an',(first?'Hinter dem Wächter warten Tiere, die dir helfen wollen. Eins kommt sofort mit.\n\nEs frisst aussortierte Beute und wächst davon. Füttern und wechseln kannst du im Inventar ('+kn('inv')+') unter „Begleiter“.':'Such dir eins aus. Es kommt gleich mit, wechseln kannst du jederzeit im Inventar ('+kn('inv')+').'),
+    L.map(id=>({n:PETS[id].n,r:2,h:`<img class="pimg" alt="" src="${petPic(id,1)}"><p><b>${esc(PETS[id].k)}</b></p><p>${esc(PETS[id].ab[0](best))}</p>`,f:()=>{C.pet.own[id]={l:best,f:0};petSet(id);petSpawn();sfx('lvl');closePick();toast(PETS[id].n+' begleitet dich','#ffe08a')}})));$('cards').className='cards pets'+(L.length===1?' one':'')}
+/* ---- Aussehen: Klötzchen wie alles andere, Blick nach +z. Mit Stufe 4 kommt Schmuck dazu, mit Stufe 8 Leuchten. ---- */
+function petModel(id,st){const o=new T.Group(),g=new T.Group(),a={w:[],l:[],h:null};o.add(g);o.userData=a;const c=PETS[id].col,B=(w,h,d,col,x,y,z,e,par=g)=>box(w,h,d,col,x,y,z,par,e),
+    part=(x,y,z,L)=>{const q=new T.Group();q.position.set(x,y,z);g.add(q);for(const b of L)B(b[0],b[1],b[2],b[3],b[4],b[5],b[6],b[7],q);return q};
+  if(id==='golem'){B(.7,.8,.5,0x6a7a8a,0,.9,0);B(.5,.45,.45,0x8a9aaa,0,1.55,0);B(.32,.1,.05,c,0,1.6,.24,1);for(const s of [-1,1]){a.w.push(part(.48*s,1.1,0,[[.2,.6,.2,0x5a6a7a,0,-.25,0]]));a.l.push(part(.2*s,.5,0,[[.24,.5,.26,0x4a5a6a,0,-.25,0]]))}
+    if(st>1){B(.34,.2,.62,0x8a9aaa,-.42,1.3,0);B(.34,.2,.62,0x8a9aaa,.42,1.3,0);B(.24,.24,.06,c,0,1,.26,1)}if(st>2){B(.1,.4,.1,c,-.18,1.95,0,1);B(.1,.4,.1,c,.18,1.95,0,1)}}
+  if(id==='eule'){a.fly=1.75;const f=0x8a6a48,f2=0xc9a878;B(.56,.66,.48,f,0,0,0);B(.4,.44,.08,f2,0,-.05,.24);B(.6,.44,.5,f,0,.5,.03);B(.52,.3,.06,f2,0,.5,.28);for(const s of [-1,1]){B(.18,.18,.05,0xfff3c0,.13*s,.54,.32,1);B(.08,.08,.05,0x1a1010,.13*s,.54,.35);B(.12,.2,.1,f,.22*s,.8,.05);B(.1,.08,.16,0xe0a030,.13*s,-.38,.08);a.w.push(part(.28*s,.2,0,[[.62,.1,.4,0x6a4e34,.32*s,0,0],[.3,.08,.3,0x4e3826,.7*s,0,-.02]]))}B(.1,.12,.1,0xe0a030,0,.42,.34);B(.34,.08,.3,0x6a4e34,0,-.25,-.32);
+    if(st>1)B(.6,.08,.54,c,0,.26,.01);if(st>2){B(.2,.2,.06,c,0,.1,.3,1);B(.44,.1,.1,c,0,.78,.2,1)}}
+  if(id==='kroete'){B(1.05,.34,1.15,0x3f7a4a,0,.5,0);B(.8,.26,.88,0x4f9a5c,0,.78,0);B(.46,.16,.5,0x63b56e,0,.98,0);B(1.1,.12,1.2,0xc9b478,0,.3,0);a.h=part(0,.5,.62,[[.4,.38,.42,0x9ac47a,0,.08,.16],[.09,.1,.05,0x14140f,-.12,.14,.38],[.09,.1,.05,0x14140f,.12,.14,.38]]);for(const [x,z] of [[-.42,.4],[.42,-.4],[.42,.4],[-.42,-.4]])a.l.push(part(x,.28,z,[[.26,.3,.28,0x8ab56c,0,-.12,0]]));B(.14,.12,.24,0x8ab56c,0,.36,-.68);
+    if(st>1)for(const [x,z] of [[-.28,-.3],[.28,-.3],[-.28,.3],[.28,.3]])B(.2,.14,.2,0xf2c14e,x,.94,z);if(st>2){B(.24,.12,.24,c,0,1.1,0,1);B(1.08,.06,1.18,c,0,.4,0,1)}}
+  if(id==='fuchs'){const f=0xe0702a,w=0xf6ead8;B(.46,.44,.92,f,0,.62,0);B(.34,.14,.8,w,0,.43,.02);a.h=part(0,.86,.52,[[.48,.42,.4,f,0,.06,.1],[.24,.18,.24,w,0,-.04,.38],[.09,.08,.05,0x1a1010,0,.02,.5],[.08,.1,.04,0x1a1010,-.13,.14,.31],[.08,.1,.04,0x1a1010,.13,.14,.31],[.14,.22,.1,f,-.17,.36,.04],[.14,.22,.1,f,.17,.36,.04],[.07,.12,.05,0x3a1f14,-.17,.36,.1],[.07,.12,.05,0x3a1f14,.17,.36,.1]]);for(const [x,z] of [[-.15,.34],[.15,-.34],[.15,.34],[-.15,-.34]])a.l.push(part(x,.42,z,[[.13,.42,.14,0x3a1f14,0,-.2,0]]));a.t=part(0,.72,-.46,[[.24,.24,.5,f,0,.06,-.2],[.2,.2,.22,w,0,.1,-.52]]);
+    if(st>1){B(.52,.12,.16,0x2f7ad0,0,.74,.36);B(.12,.14,.08,0xf2c14e,0,.62,.5)}if(st>2){B(.2,.16,.12,c,0,.12,-.68,1,a.t);B(.48,.06,.5,c,0,.86,-.1,1)}}
+  if(id==='motte'){a.fly=1.6;const f=0xb8a8d0;B(.26,.28,.7,0x7a6a98,0,0,0);B(.32,.32,.24,0xe8def5,0,.05,.32);B(.1,.12,.05,0x1a1010,-.09,.08,.45);B(.1,.12,.05,0x1a1010,.09,.08,.45);for(const s of [-1,1]){B(.05,.3,.05,0x5a4a78,.09*s,.33,.4);B(.12,.07,.07,0xe8def5,.12*s,.48,.43);a.w.push(part(.12*s,.1,0,[[.66,.06,.52,f,.36*s,0,.14],[.48,.06,.36,0x9486b4,.28*s,0,-.26],[.18,.07,.18,c,.42*s,.01,.16,1]]))}
+    if(st>1){B(.3,.1,.1,0xf2c14e,0,.0,.1);B(.3,.1,.1,0xf2c14e,0,0,-.18)}if(st>2){B(.2,.2,.3,c,0,0,-.45,1);for(const [i,s] of [[0,-1],[1,1]])B(.6,.08,.08,c,.36*s,.02,-.42,1,a.w[i])}}
+  if(st>2){const l=glow(c,2.6,.35);l.position.y=a.fly?0:.7;g.add(l)}const k=[0,.85,1.05,1.3][st];o.scale.setScalar(k);a.k=k;a.g=g;return o}
+/* Bild für Karten und Inventar: einmal in eine eigene kleine Szene gezeichnet und gemerkt */
+const PPIC={};
+function petPic(id,st){const k=id+st;if(PPIC[k])return PPIC[k];const n=220,sc=new T.Scene(),o=petModel(id,st),rt=new T.WebGLRenderTarget(n,n),cm=new T.PerspectiveCamera(30,1,.1,50),lt=new T.DirectionalLight(0xffffff,.62),fl=o.userData.fly;
+  sc.add(new T.HemisphereLight(0xffffff,0x6a5a7a,.42));lt.position.set(3,5,6);sc.add(lt);o.rotation.y=-.55;o.scale.setScalar([0,.98,1.1,1.22][st]*(id==='golem'?.8:id==='fuchs'?1.15:1));sc.add(o);cm.position.set(0,fl?1:1.9,4.3);cm.lookAt(0,fl?.12:id==='golem'?.86:.58,0);
+  const a0=renderer.getClearAlpha(),c0=renderer.getClearColor(new T.Color()).clone(),sh=renderer.shadowMap.enabled;for(const [i,w] of o.userData.w.entries())if(fl)w.rotation.z=(i?1:-1)*.35;renderer.setClearColor(0,0);renderer.setRenderTarget(rt);renderer.clear();renderer.render(sc,cm);const px=new Uint8Array(n*n*4);renderer.readRenderTargetPixels(rt,0,0,n,n,px);renderer.setRenderTarget(null);renderer.setClearColor(c0,a0);rt.dispose();
+  const cv=document.createElement('canvas');cv.width=cv.height=n;const x=cv.getContext('2d'),im=x.createImageData(n,n);for(let r=0;r<n;r++)im.data.set(px.subarray((n-1-r)*n*4,(n-r)*n*4),r*n*4);for(let i=0;i<im.data.length;i+=4)for(let j=0;j<3;j++)im.data[i+j]=Math.min(255,im.data[i+j]*1.12);x.putImageData(im,0,0);return PPIC[k]=cv.toDataURL()}
+/* ---- Fenster im Inventar ---- */
+function renderPets(){const cur=petCur(),hg=petHungry();$('ipet').innerHTML='<p class="hintp">Einer begleitet dich. Er frisst aussortierte Beute: Klick rechts ein Teil an und dann auf „Füttern“, oder zieh es auf sein Bild.</p>'+Object.entries(PETS).sort((a,b)=>(cur===b[0])-(cur===a[0])||petHas(b[0])-petHas(a[0])).map(([id,D])=>{const has=petHas(id),r=has?petRec(id):{l:1,f:0},on=cur===id,st=petSt(r.l);
+    return `<div class="pcard${on?' on':''}${has?'':' lock'}" data-pcard="${id}"><img class="pimg" alt="" src="${petPic(id,st)}"><div><h4>${esc(D.n)} <small>${has?'Stufe '+r.l+(r.l>=PMAX?' (ausgewachsen)':''):'🔒'}</small></h4><p class="pk">${esc(D.k)}</p>`+
+      (has?(r.l<PMAX?`<div class="xpb" title="Futter bis zur nächsten Stufe"><i style="width:${r.f/petCost(r.l)*100}%"></i><span>Futter ${r.f} / ${petCost(r.l)}</span></div>`:'')+'<ul>'+D.ab.map((f,i)=>`<li class="${st>i?'':'no'}">${st>i?'':'🔒 Stufe '+[0,4,8][i]+': '}${esc(f(r.l))}</li>`).join('')+'</ul>':`<p>${esc(D.get||'Schließt sich dir nach dem Wächter von Gebiet 4 an, in Akt 1 bis 4 je ein Tier deiner Wahl.')}</p>`)+
+      `</div>${has?`<div class="pb"><button class="mini${on?' ghost':''}" data-pet="${id}">${on?'Zu Hause lassen':'Mitnehmen'}</button>${id==='golem'?'<button class="mini ghost" data-petlab="1">Python-Code</button>':''}</div>`:''}</div>`}).join('')+
+    `<label class="opt"><input type="checkbox" id="ipauto"${C.pet.auto?' checked':''}> Schwächere Teile, die ich bei der Beute-Wahl ablege, gleich verfüttern</label>`;
+  const xs=C.bag.filter(x=>!x.mk&&!x.uid),b=$('ifeedall');b.hidden=!hg||!xs.length;if(b.hidden)feedArm=false;b.classList.toggle('arm',feedArm);b.textContent=feedArm?'Wirklich '+xs.length+(xs.length===1?' Teil':' Teile')+' für '+xs.reduce((s,x)=>s+foodOf(x),0)+' Futter verfüttern?':'Alles ohne ★ verfüttern';b.title='★ markierte und einzigartige Gegenstände bleiben im Rucksack.'}
+let feedArm=false;const petAny=()=>Object.keys(PETS).some(petHas);
+/* ---- Im Spiel ---- */
+function updBuddy(dt){const b=buddy,p=b.g.position,a=b.a,id=b.id,L=petRec(id).l,f=fwd2();b.an+=dt;b.cd-=dt;
+  /* Platz links vorn, wo man ihn sieht. Fuchs und Eule verlassen ihn für Beute und Sturzflug. */
+  let hx=P.x+f.z*2.8+f.x*5,hz_=P.z-f.x*2.8+f.z*5,sp=P.spd*1.5,go=null;
+  if(id==='fuchs'){if(!(b.sn>0)||!b.fd||b.fd.got){b.sn=.25;b.fd=null;let bd=1e9;for(const o of drops){if(o.got||o.kind==='item'||o.pending)continue;const q=o.m.position;if(Math.hypot(q.x-P.x,q.z-P.z)>15)continue;const d=Math.hypot(q.x-p.x,q.z-p.z);if(d<bd){bd=d;b.fd=o}}}b.sn-=dt;if(b.fd)go=b.fd.m.position}
+  if(id==='eule'&&b.dive){if(b.dive.dead||(b.diveT-=dt)<=0)b.dive=null;else go=b.dive.g.position}
+  if(go){hx=go.x;hz_=go.z;sp=Math.max(13,P.spd*2)}
+  const d=Math.hypot(hx-p.x,hz_-p.z),mv=d>.3;if(mv){const s=Math.min(d*(go?9:4),sp)*dt;p.x+=(hx-p.x)/d*s;p.z+=(hz_-p.z)/d*s}if(Math.hypot(P.x-p.x,P.z-p.z)>19){p.x=P.x+f.z*2.8;p.z=P.z-f.x*2.8}
+  p.y=ht(p.x,p.z)+(a.fly?(b.dive?.9:a.fly)+Math.sin(b.an*2.4)*.13:0);fadeNear(b,dt);
+  const w=mv&&d>.6;for(const [i,q] of a.w.entries())q.rotation[a.fly?'z':'x']=a.fly?(i?1:-1)*(Math.sin(b.an*(id==='motte'?16:b.dive?14:7))*.6+.1):w?Math.sin(b.an*9)*(i?.6:-.6):0;for(const [i,q] of a.l.entries())q.rotation.x=w?Math.sin(b.an*(id==='kroete'?9:13)+(i%4<2?0:Math.PI))*.6:0;
+  if(a.t)a.t.rotation.y=Math.sin(b.an*5)*.35;if(a.h)a.h.rotation.x=Math.sin(b.an*1.7)*.08;
+  let look=go||(w?{x:hx,z:hz_}:null);
+  if(id==='golem')look=petGolem(b,dt,L)||look;
+  else if(id==='eule'){if(b.dive&&d<1.2){const e=b.dive;b.dive=null;sfx('slash');spark(chest(e),0xffd23b,14,5,{life:.3});damage(e,45*DM()*LV()*(1+P.inc.all),'#ffd23b')}else if(L>=8&&b.cd<=0){const e=targets(1,15)[0];if(e){b.cd=6;b.dive=e;b.diveT=2}else b.cd=.5}}
+  else if(id==='fuchs'){if(b.fd&&d<.9){grab(b.fd,1);sfx(b.fd.kind==='gold'?'gold':'pick');b.fd=null}if(L>=8&&!zone.dug&&!zone.arena&&zone.dead>=8&&!b.fd){zone.dug=1;for(let i=0;i<3;i++)debris(p.clone(),0x6a4a30,6,3);drop('orb',p.x,p.z,randOrb());toast('Der Fuchs hat eine Kugel ausgegraben!','#ffb35a')}}
+  else if(id==='motte'){if(R()<.25){const q=R()*TAU;spark(new V3(P.x+Math.cos(q)*7,ht(P.x+Math.cos(q)*7,P.z+Math.sin(q)*7)+.4,P.z+Math.sin(q)*7),0xc9a8ff,1,.4,{grav:-.6,life:.7,size:.1})}
+    if(L>=8&&b.cd<=0){const N=nearList(P.x,P.z,7).filter(e=>!e.dead&&!e.boss&&!e.sleep).slice(0,3);if(N.length){b.cd=10;for(const e of N){e.stopT=Math.max(e.stopT||0,1.6);beam(p.clone(),chest(e),0xc9a8ff);burst(chest(e),0xc9a8ff,8,2)}}else b.cd=.5}}
+  else if(id==='kroete'&&L>=4&&P.hp>0&&P.hp<MX()&&!P.U.cerf)P.hp=Math.min(MX(),P.hp+MX()*.005*P.healK*dt);
+  if(look&&(Math.abs(look.x-p.x)+Math.abs(look.z-p.z)>.2)){const y=Math.atan2(look.x-p.x,look.z-p.z);b.g.rotation.y+=Math.atan2(Math.sin(y-b.g.rotation.y),Math.cos(y-b.g.rotation.y))*Math.min(1,dt*10)}}
+/* Der Golem fragt jede Sekunde den Python-Code nach einem Ziel. Ohne Python (kein Netz, Fehler im Code) nimmt er den nächsten Gegner. */
+function petGolem(b,dt,L){const p=b.g.position;if(b.tgt&&(b.tgt.dead||Math.hypot(b.tgt.g.position.x-p.x,b.tgt.g.position.z-p.z)>22))b.tgt=null;
+  if((b.dt-=dt)<=0&&!b.busy&&NAT){b.dt=1;buddyThink()}
+  const t=b.tgt||(b.err||!NAT?targets(1,18)[0]:null),D=DM()*LV()*(1+P.inc.all)*golK()*(1+PETV.golem(L)/100);
+  if((b.t-=dt)<=0&&t){b.t=.75;const c=chest(t);beam(new V3(p.x,p.y+1.6*b.a.k,p.z),c,0x7dff7a);burst(c,0x7dff7a,3,2);if(L>=4)for(const e of nearList(t.g.position.x,t.g.position.z,3))if(e!==t&&!e.dead&&Math.hypot(e.g.position.x-t.g.position.x,e.g.position.z-t.g.position.z)<3){spark(chest(e),0x7dff7a,2,2,{life:.25,size:.1});damage(e,4*D,'#9dff8a')}damage(t,10*D,'#9dff8a')}
+  if(L>=8&&b.cd<=0){const N=nearList(p.x,p.z,5).filter(e=>!e.dead&&Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z)<5);if(N.length){b.cd=8;ring(p.x,p.z,5,0x7dff7a,.5,true);debris(p.clone(),0x5a6a7a,10,5);sfx('nova');for(const e of N){e.slowT=Math.max(e.slowT,2);damage(e,25*D,'#9dff8a')}}else b.cd=.5}
+  return t?t.g.position:null}
 /* Begleiter bekommen eigenes, durchscheinendes Material: Stehen sie nah vor der Kamera, werden sie fast unsichtbar und verdecken das Ziel nicht. */
 function ownMats(b){const ms={};b.g.traverse(o=>{if(!o.isMesh)return;const k=o.material.color.getHex()+(o.material.isMeshBasicMaterial?'e':'');o.material=ms[k]||(ms[k]=o.material.isMeshBasicMaterial?new T.MeshBasicMaterial({color:o.material.color,toneMapped:false,transparent:true}):new T.MeshLambertMaterial({color:o.material.color,transparent:true}))});b.ms=Object.values(ms);b.op=1;return b}
 function fadeNear(b,dt){const p=b.g.position,dx=p.x-P.x,dz=p.z-P.z,d=Math.hypot(dx,dz)||1,f=fwd2(),front=(dx*f.x+dz*f.z)/d>.25,to=front&&d<5?clamp((d-1.3)/3.7,.1,1):1;
@@ -2176,14 +2267,6 @@ function updMin(b,k,dt){const p=b.g.position,f=fwd2(),s=k%2?-1:1,hx=P.x-f.z*3.6*
   let t=null,bd=16;for(const e of nearList(p.x,p.z,16)){if(e.dead)continue;const dd=Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z);if(dd<bd){bd=dd;t=e}}
   if(t)b.g.rotation.y=Math.atan2(t.g.position.x-p.x,t.g.position.z-p.z);
   if((b.t-=dt)<=0&&t){b.t=.9;beam(new V3(p.x,p.y+1.7,p.z),chest(t),0xffb35a);damage(t,9*DM()*LV()*(1+P.inc.all)*golK(),'#ffcf8a')}}
-function makeBuddy(){const g=new T.Group();box(.7,.8,.5,0x6a7a8a,0,.9,0,g);box(.5,.45,.45,0x8a9aaa,0,1.55,0,g);box(.32,.1,.05,0x7dff7a,0,1.6,.24,g,1);box(.2,.55,.2,0x5a6a7a,-.48,.85,0,g);box(.2,.55,.2,0x5a6a7a,.48,.85,0,g);
-  g.position.set(P.x+1.5,P.gy,P.z+1.5);scene.add(g);buddy=ownMats({g,t:1,dt:0,tgt:null,busy:false,err:0});loadNatter().catch(()=>{})}
-function updBuddy(dt){const b=buddy,p=b.g.position,f=fwd2(),hx=P.x-f.z*1.6-f.x*1.2,hz_=P.z+f.x*1.6-f.z*1.2,d=Math.hypot(hx-p.x,hz_-p.z);
-  if(d>.3){const sp=Math.min(d*3,P.spd*1.3)*dt;p.x+=(hx-p.x)/d*sp;p.z+=(hz_-p.z)/d*sp}if(d>14){p.x=hx;p.z=hz_}p.y=ht(p.x,p.z);fadeNear(b,dt);
-  if(b.tgt&&(b.tgt.dead||Math.hypot(b.tgt.g.position.x-p.x,b.tgt.g.position.z-p.z)>22))b.tgt=null;
-  if((b.dt-=dt)<=0&&!b.busy&&NAT){b.dt=1;buddyThink()}
-  const t=b.tgt||(b.err?targets(1,18)[0]:null);if(t)b.g.rotation.y=Math.atan2(t.g.position.x-p.x,t.g.position.z-p.z);
-  if((b.t-=dt)<=0&&t){b.t=.75;const from=new V3(p.x,p.y+1.6,p.z);beam(from,chest(t),0x7dff7a);burst(chest(t),0x7dff7a,3,2);damage(t,10*DM()*LV()*(1+P.inc.all)*golK(),'#9dff8a')}}
 async function buddyThink(){const b=buddy,p=b.g.position;const list=enemies.filter(e=>!e.dead).map(e=>[Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z),e]).filter(a=>a[0]<20).sort((a,c)=>a[0]-c[0]).slice(0,12);
   if(!list.length){b.tgt=null;return}b.busy=true;const tok='§B'+Math.random().toString(36).slice(2,7);
   const src=pyCls('buddy')+(C.py.buddy||defCode('buddy'))+'\n\n__L = ['+list.map(([d,e],i)=>`Gegner(${i}, ${Math.round(d*10)/10}, ${Math.ceil(e.hp)}, ${Math.ceil(e.max)}, ${pyB(e.elite)}, ${pyB(e.boss)}, ${pyS(e.type)})`).join(', ')+']\n__z = ziel(__L)\nprint("'+tok+'", __z.nr if isinstance(__z, Gegner) else -1, sep="|")\n';
@@ -2194,7 +2277,7 @@ let laborFrom='play',ltab='filter';
 function openLabor(from){if(from==='play'&&state!=='play'&&state!=='pause')return;if(locked_('labor'))return;laborFrom=from;if(ltab!=='scr'&&!hasS(ltab==='filter'?'f1':'b1'))ltab=hasS('f1')?'filter':hasS('b1')?'buddy':'scr';if(from!=='char'){state='labor';document.exitPointerLock?.()}
   ['char','pause'].forEach(i=>$(i).hidden=true);$('labor').hidden=false;loadNatter().catch(()=>{});renderLabor()}
 const keepLed=()=>{if(ltab!=='scr'&&!$('led').hidden)C.py[ltab]=$('led').value};
-function closeLabor(){keepLed();$('labor').hidden=true;save();if(laborFrom==='char'){renderChar();$('char').hidden=false}else{if(C.py.buddyOn&&!buddy)makeBuddy();if(!C.py.buddyOn&&buddy){rmMate(buddy);buddy=null}state='play';tryLock()}}
+function closeLabor(){keepLed();$('labor').hidden=true;save();if(laborFrom==='char'){renderChar();$('char').hidden=false}else{if(petCur()!==(buddy&&buddy.id))petSpawn();state='play';tryLock()}}
 function scrHtml(){const p=s=>s.split('\n\n').map(x=>'<p>'+esc(x)+'</p>').join('');
   return '<p>Jede Schriftrolle schaltet ein Python-Werkzeug frei und erklärt es. Du findest sie als Beute bei Wächtern oder kaufst sie beim Händler.</p>'+
     [['filter','Beutefilter'],['buddy','Begleiter-Golem']].map(([tr,h])=>'<h3>'+h+'</h3>'+SCR.filter(s=>s.tr===tr).map(s=>hasS(s.id)?
@@ -2212,8 +2295,8 @@ $('ldoc').addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(
 $('ltabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;keepLed();ltab=b.dataset.t;renderLabor()});
 $('lclose').onclick=closeLabor;$('laborBtn').onclick=()=>openLabor('char');
 $('lreset').onclick=()=>{$('led').value=defCode(ltab);gut($('led'))};
-$('lon').onclick=async()=>{C.py[ltab]=$('led').value;const k=ltab==='filter'?'filterOn':'buddyOn';if(C.py[k]){C.py[k]=false;save();renderLabor();return}
-  const ok=await labTest();if(ok){C.py[k]=true;save();renderLabor();$('lout').insertAdjacentHTML('afterbegin','<p style="color:#7dff7a">Eingeschaltet.</p>')}};
+$('lon').onclick=async()=>{C.py[ltab]=$('led').value;const k=ltab==='filter'?'filterOn':'buddyOn';if(C.py[k]){C.py[k]=false;if(k==='buddyOn'&&C.pet.id==='golem')C.pet.id=null;save();renderLabor();return}
+  const ok=await labTest();if(ok){C.py[k]=true;const old=k==='buddyOn'?petCur():null;if(k==='buddyOn')petSet('golem');save();renderLabor();$('lout').insertAdjacentHTML('afterbegin','<p style="color:#7dff7a">Eingeschaltet.'+(old&&old!=='golem'?' Der Golem begleitet dich jetzt statt '+PETS[old].n+'. Wechseln kannst du im Inventar.':'')+'</p>')}};
 $('ltest').onclick=()=>{C.py[ltab]=$('led').value;labTest()};
 async function labTest(){const lo=$('lout');lo.innerHTML='<p>Python läuft …</p>';let N;try{N=await loadNatter()}catch(e){lo.innerHTML='<p class="minus">Python konnte nicht geladen werden (kein Internet?).</p>';return false}
   const code=$('led').value,tok='§L'+Math.random().toString(36).slice(2,7);
@@ -2360,7 +2443,7 @@ function update(dt){
   if(shd){pzTick(dt);if(state!=='play')return hud()}
   if(evt){evTick(dt);if(state!=='play')return hud()}
   // Gegner
-  for(const e of enemies){if(e.dead)continue;const p=e.g.position,dx=P.x-p.x,dz=P.z-p.z,d=Math.hypot(dx,dz)||1,es=e.spd*(e.slowT>0?.4:1);let move=true;
+  for(const e of enemies){if(e.dead)continue;const p=e.g.position,dx=P.x-p.x,dz=P.z-p.z,d=Math.hypot(dx,dz)||1,es=e.spd*(e.slowT>0?.4:1)*(d<7&&petOn('motte')>=4?.8:1);let move=true;
     if(e.sleep){if(d<13||e.hp<e.max){for(const m of enemies)if(m.pk===e.pk)m.sleep=0}else{e.slowT-=dt;continue}}
     if(e.aff){if(e.fireT!==undefined&&(e.fireT-=dt)<=0){e.fireT=1.1;hazard(p.x,p.z,1.5,4,e.dmg*.9,0xff5a1a)}
       if(e.aff.includes('frostig')&&d<4)P.chill=.3;
@@ -2478,7 +2561,7 @@ function frame(now){let dt=Math.min(.05,(now-prev)/1000);prev=now;clock+=dt;
   sky.position.copy(cam.position);stars.position.copy(cam.position);sunDisc.position.copy(cam.position).addScaledVector(SUND,200);
   renderer.render(scene,cam);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-window.__aschenhain={gl:renderer,sc:scene,cam,cm:common,get P(){return P},get C(){return C},get enc(){return enc},get shrines(){return shrines},get state(){return state},get enemies(){return enemies},QS,SKF,RT,startArea,openCode,loadNatter,runCode,CODE,qH,openQuiz,startEnc,get kc(){return kc},get shd(){return shd},get zone(){return zone},BTASK,heatUp,drawQ,learn,adj,weakQs,score,affW,deErr,noneTip,spawnShrine,spawn,poolType,get done(){return done},ATLAS,openAtlas,openLabor,labTest,get buddy(){return buddy},flushFilter,get drops(){return drops},get run(){return run},UNIQ,genUnique,gainItem,openKodex,buildCode,viewBuild,end,get fps(){return fpsA},choose,startEnc,deErr,kill,renderChar,newChar,equip,get mins(){return mins},get offer(){return offer},wave:startWave,cleared:waveCleared,lootTrio,offerLoot,gainOf,lootOpt,evSpawn,evBits,EVS,get evt(){return evt},get later(){return later},get lootQ(){return lootQ},get phase(){return phase},get tA(){return tA},get portal(){return portal},castAct,get towers(){return towers},get later(){return later},get A(){return A},get Z(){return Z},get zone(){return zone},get hz(){return hz},unl,keys,BATK,BOSSKIT,bossAct,ZONES_PER_ACT,fixChar,usePortal,nextStop,grab,
+window.__aschenhain={gl:renderer,sc:scene,cam,cm:common,get P(){return P},get C(){return C},get enc(){return enc},get shrines(){return shrines},get state(){return state},get enemies(){return enemies},QS,SKF,RT,startArea,openCode,loadNatter,runCode,CODE,qH,openQuiz,startEnc,get kc(){return kc},get shd(){return shd},get zone(){return zone},BTASK,heatUp,drawQ,learn,adj,weakQs,score,affW,deErr,noneTip,spawnShrine,spawn,poolType,get done(){return done},ATLAS,openAtlas,openLabor,labTest,get buddy(){return buddy},PETS,petSpawn,petSet,petFeed,petCur,petOffer,petDue,petPic,critP,petRec,foodOf,drop,grab_:grab,flushFilter,get drops(){return drops},get run(){return run},UNIQ,genUnique,gainItem,openKodex,buildCode,viewBuild,end,get fps(){return fpsA},choose,startEnc,deErr,kill,renderChar,newChar,equip,get mins(){return mins},get offer(){return offer},wave:startWave,cleared:waveCleared,lootTrio,offerLoot,gainOf,lootOpt,evSpawn,evBits,EVS,get evt(){return evt},get later(){return later},get lootQ(){return lootQ},get phase(){return phase},get tA(){return tA},get portal(){return portal},castAct,get towers(){return towers},get later(){return later},get A(){return A},get Z(){return Z},get zone(){return zone},get hz(){return hz},unl,keys,BATK,BOSSKIT,bossAct,ZONES_PER_ACT,fixChar,usePortal,nextStop,grab,
   openMap,closeMap,renderMap,switchWin,get loots(){return loots},get msel(){return msel},startZone:(a,z,short)=>startArea(a,short,undefined,z),openInv,closeInv,renderInv,openKeys,closeKeys,press,kb,kn,ks,TMR,toast,openPick,closePick,pause,openCraft,openTree,paused,bagEquip,SLOTORD,slotOf,uBuf,castFree:()=>{for(const r of RT.act)if(r)r.t=0},toBag,get M(){return M},get locked(){return locked},set locked(v){locked=v},
   /* Für Tests: das offene Fenster schließen */
   closeAll:()=>{({inv:closeInv,tree:closeTree,craft:closeCraft,kodex:closeKodex,labor:closeLabor,map:closeMap,pick:closePick,pause:()=>$('resume').click(),keys:()=>{closeKeys();$('resume').click()},code:()=>{closeCode();state='play'}}[state]||(()=>0))()},
