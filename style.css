@@ -492,3 +492,19 @@ body.shd #toast{top:27%}
 @media(max-height:560px){.cards.pets .pimg{width:72px;height:72px}.cards.pets .card p{font-size:12.5px;margin:0}}
 body.nav #inv.two .whead{display:flex}body.nav #inv.two #igold,body.nav #inv.two #iclose,body.nav #inv.two [data-itab=craft]{display:none}
 .pcard.lock{grid-template-columns:52px minmax(0,1fr);padding:5px 12px}.pcard.lock .pimg{width:52px;height:52px}.cards.pets .card{justify-content:flex-start}
+/* Schreine zum Anfassen */
+.cards.task{display:block;width:min(980px,100%)}.cards.task.res{display:grid;width:min(760px,100%)}
+.tkw{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.tkw h4{margin:0 0 8px;font:600 15px system-ui,sans-serif;color:#cfc6de;text-align:left}.tkw>div{min-width:0}
+.tkl{display:flex;align-items:flex-start;gap:9px;width:100%;box-sizing:border-box;min-height:0;margin:0 0 6px;padding:8px 12px;border:2px solid #ffffff26;border-bottom-width:3px;border-radius:8px;background:#1d1629;color:#f3eefb;font:500 16px/1.35 system-ui,sans-serif;text-align:left}
+.tkl span{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}.tkl.code span{font:500 15.5px/1.4 ui-monospace,Consolas,monospace}.tkl b{flex:none;width:18px;text-align:center}.card.tkl kbd{float:none;order:2;margin:0;flex:none;align-self:center}.card.tkl:hover{transform:none;border-color:#5fd0ff;background:#251c34}
+.tkl.ok{border-color:#3fe0b0;background:#123a2a}.tkl.ok b{color:#8dffc4}.tkl.no{border-color:#ff8a7a;background:#43201f}.tkl.no b{color:#ffb3a6}.tkl.set{border-color:#5fd0ff80;background:#142536}.tkl.leer{border-style:dashed;background:none;color:#ffffff50;justify-content:center;min-height:42px;align-items:center;border-bottom-width:2px}
+.card.tkl.go{justify-content:center;border-color:var(--gold);color:var(--gold);font-weight:700;font-size:18px;margin-top:8px}.card.tkl.go span{flex:none}.tkh{font-size:15px;opacity:.85;text-align:left;margin:0 0 8px}
+.tkm{margin:0 auto 12px;max-width:none;text-align:center;font-weight:600;color:#ffcf8a}.tkm.ok{color:#8dffc4}
+.tke{width:min(680px,100%);margin:0 auto}.cards.zwei{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.cards.zwei .tkm{grid-column:1/-1}.cards.res .tkl{margin-bottom:4px;padding:5px 12px;border-width:1px}
+.tkwg{display:flex;gap:18px;align-items:center;width:100%}.tkwg p{flex:1;margin:0;text-align:left;font-size:17px}.tkwg .wmap{width:300px;flex:none}
+.wmap{display:block;width:100%;max-height:250px;margin:4px auto 0}.wmap line{stroke:#9fe3ff90;stroke-width:2.5}.wmap line.on{stroke:#b79bff;stroke-width:6}.wmap path{fill:#9fe3ff}.wmap path.on{fill:#b79bff}.wmap rect{fill:#0b1622}.wmap rect.n{fill:#16324a;stroke:#fff;stroke-width:1.5}.wmap rect.n.on{fill:#5b3fd0}.wmap rect.n.cur{fill:#12805f;stroke:#8dffc4;stroke-width:3}.wmap .f,.wmap .f2{stroke:#f2c14e!important}.wmap .f2{fill:none;stroke-width:1.5}
+.wmap text{fill:#fff;font:700 13px system-ui,sans-serif;text-anchor:middle}.wmap text.e{fill:#ffe58a;font-size:13px}.wmap .me{fill:#ff5a4a;stroke:#fff;stroke-width:1.5}
+body.weg #ptask{width:300px;padding:8px 12px}body.weg #ptask u{color:#ffe58a;font-size:21px;text-decoration-thickness:3px;text-underline-offset:3px}
+@media(max-width:700px){.tkw,.cards.zwei{grid-template-columns:1fr;gap:10px}.tkwg{flex-direction:column}}
+@media(max-height:560px){.tkl{padding:4px 9px;margin-bottom:4px;font-size:14px}.tkl.code span{font-size:13px}.tkl.leer{min-height:30px}.tkw h4{margin-bottom:4px;font-size:13px}.tkwg .wmap{width:200px}.wmap{max-height:150px}body.weg #ptask{width:230px;padding:4px 8px}}
+@media(max-height:560px){body.weg #tabh{visibility:hidden}#pick:has(.cards.task) h2{font-size:22px;margin:0 0 2px}#pick:has(.cards.task) #pq{font-size:14px;margin:0 0 6px}.tkm{margin-bottom:6px;font-size:14px}.wmap{max-height:128px}.cards.res .tkl{padding:1px 9px;margin-bottom:2px}}
