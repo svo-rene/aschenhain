@@ -127,7 +127,7 @@
   },
   {
    "q": "Wofür ist im MVC-Muster das Model zuständig?",
-   "r": "Für die Logik des Programms",
+   "r": "Für die Daten und die Logik des Programms",
    "f": [
     "Für die Darstellung auf dem Bildschirm",
     "Für die Steuerung des Ablaufs",
@@ -136,7 +136,7 @@
    "afb": 1,
    "u": 1,
    "thema": "Entwurf: UML, Vererbung, MVC",
-   "m": "MVC trennt Logik (Model), Darstellung (View) und Ablaufsteuerung (Controller). So lassen sich Teile austauschen, z. B. die Konsole gegen eine Oberfläche."
+   "m": "MVC trennt Daten und Logik (Model), Darstellung (View) und Ablaufsteuerung (Controller). So lassen sich Teile austauschen, z. B. die Konsole gegen eine Oberfläche."
   },
   {
    "q": "Gegeben ist class Hund(Tier):. Welche Aussage trifft zu?",

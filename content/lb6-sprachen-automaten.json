@@ -750,7 +750,7 @@
    "m": "BEZEICHNER(summe), ZUWEISUNG, BEZEICHNER(summe), PLUS, ZAHL(42), SEMIKOLON. Leerzeichen trennen nur und erzeugen kein Token."
   },
   {
-   "q": "Welche Phase des Compilers meldet den Fehler in preis = (3 + 4 ?",
+   "q": "In dieser Zeile fehlt etwas. Welche Phase des Compilers meldet den Fehler?\npreis = (3 + 4",
    "r": "Die syntaktische Analyse (Parser)",
    "f": [
     "Die lexikalische Analyse (Scanner)",
