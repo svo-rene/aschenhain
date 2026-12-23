@@ -48,7 +48,7 @@ const HUETER=[
 
 
 /* Skill-Gems. auto: feuert von selbst, sonst aktiv auf Q/E/R/Rechtsklick.
-   tags bestimmen, welche Support-Gems passen. minus = Nachteil des Skills. */
+   tags bestimmen, welche Support-Gems passen. minus = Nachteil des Skills. w = was der Name in der Informatik bedeutet. */
 const SKILLS={
   arcane:{n:'Arkane Pfeile',ab:'AP',auto:1,col:'#c58bff',cd:.6,tags:['proj','bolt'],d:'Zielsuchende Geschosse auf die nächsten Gegner.'},
   fireball:{n:'Feuerball',ab:'FB',auto:1,col:'#ff8a2a',cd:1.4,tags:['proj','area','fire'],d:'Explodierende Kugel auf den nächsten Gegner.',minus:'Feuert langsam.'},
@@ -57,16 +57,26 @@ const SKILLS={
   xbow:{n:'Armbrustbolzen',ab:'AB',auto:1,wpn:1,col:'#e0c890',cd:1.15,tags:['proj','bolt'],d:'Harter Bolzen, der zwei Gegner durchschlägt. Kommt von der Armbrust.',minus:'Feuert seltener.'},
   slash:{n:'Schwerthieb',ab:'SH',auto:1,col:'#e8e8ff',cd:.8,tags:['melee','area'],d:'Breiter Hieb vor dir, hoher Schaden.',minus:'Trifft nur, was direkt vor dir steht.'},
   nova:{n:'Frostnova',ab:'FN',col:'#9fe3ff',cd:7,tags:['area','cold'],d:'Eisring um dich: Schaden, verlangsamt, stößt zurück.'},
-  whirl:{n:'Endlosschleife',ab:'ES',col:'#e8e8ff',cd:8,tags:['melee','area'],noEcho:1,d:'3 Sekunden lang wirbelst du und triffst alles um dich.',minus:'Du bist dabei 30 % langsamer.'},
+  whirl:{n:'Endlosschleife',ab:'ES',col:'#e8e8ff',cd:8,tags:['melee','area'],noEcho:1,d:'3 Sekunden lang wirbelst du und triffst alles um dich.',minus:'Du bist dabei 30 % langsamer.',w:'Eine Endlosschleife hört nie von selbst auf, weil ihre Bedingung immer wahr bleibt.'},
   meteor:{n:'Meteor',ab:'ME',col:'#ff5a3a',cd:9,tags:['area','fire'],d:'Ein Meteor schlägt dort ein, wo du hinsiehst. Riesiger Schaden.',minus:'Schlägt erst nach 1,5 Sekunden ein.'},
   aura:{n:'Glutmantel',ab:'GM',col:'#ff8a2a',cd:1,tags:['area','fire','dot'],toggle:1,noEcho:1,d:'An/aus: Feueraura verbrennt alle Gegner um dich.',minus:'Kostet 2 % deines Lebens pro Sekunde.'},
-  drain:{n:'Datenleck',ab:'DL',col:'#b07bff',cd:5,tags:['dot','proj'],d:'Zapft 3 Gegner an: Schaden über 4 Sekunden, die Hälfte davon heilt dich.',minus:'Wirkt nur langsam.'},
+  drain:{n:'Datenleck',ab:'DL',col:'#b07bff',cd:5,tags:['dot','proj'],d:'Zapft 3 Gegner an: Schaden über 4 Sekunden, die Hälfte davon heilt dich.',minus:'Wirkt nur langsam.',w:'Bei einem Datenleck kommen vertrauliche Daten an Unbefugte.'},
   rain:{n:'Pfeilregen',ab:'PR',col:'#9dff8a',cd:7,tags:['area','proj'],d:'2 Sekunden lang regnen Pfeile dorthin, wo du hinsiehst.',minus:'Wenig Schaden pro Pfeil.'},
   ice:{n:'Eislanze',ab:'EL',auto:1,col:'#7ad8ff',cd:.72,tags:['proj','bolt','cold'],d:'Ein Eissplitter fliegt zum nächsten Gegner und verlangsamt ihn.',minus:'Etwas weniger Schaden als andere Geschosse.'},
   wave:{n:'Druckwelle',ab:'DW',col:'#e8e8ff',cd:6,tags:['area'],d:'Ein breiter Stoß vor dir: Schaden und stößt Gegner weit zurück.',minus:'Wirkt nur nach vorn.'},
   pause:{n:'Kurze Pause',ab:'KP',col:'#9dff8a',cd:14,tags:[],noEcho:1,d:'Heilt dich sofort um 25 % und halbiert 3 Sekunden lang den Schaden, den du erleidest.',minus:'Lange Abklingzeit, macht keinen Schaden.'},
   tower:{n:'Server-Turm',ab:'ST',col:'#3fe0b0',cd:12,tags:['proj','bolt'],noEcho:1,d:'Stellt 8 Sekunden lang einen Turm auf, der auf nahe Gegner schießt. Mehr Geschosse = mehr Ziele.',minus:'Bleibt an seinem Platz stehen.'},
-  orb:{n:'Kugelblitz',ab:'KU',col:'#7ad8ff',cd:6,tags:['chain','area'],d:'Eine Kugel schwebt vorwärts und schockt Gegner in der Nähe.',minus:'Sehr langsam.'}
+  orb:{n:'Kugelblitz',ab:'KU',col:'#7ad8ff',cd:6,tags:['chain','area'],d:'Eine Kugel schwebt vorwärts und schockt Gegner in der Nähe.',minus:'Sehr langsam.'},
+  ping:{n:'Ping',ab:'PI',auto:1,col:'#ffd27a',cd:1.5,tags:['melee','area'],d:'Eine Welle um dich trifft alle Gegner in deiner Nähe, auch hinter dir.',minus:'Kurze Reichweite.',w:'Mit ping prüfst du, ob ein anderer Rechner im Netz antwortet.'},
+  wurm:{n:'Wurm',ab:'WU',auto:1,col:'#c6ff4a',cd:1.6,tags:['proj','bolt','dot'],d:'Vergiftet einen Gegner 4 Sekunden lang. Stirbt er dabei, springt der Wurm auf zwei weitere über.',minus:'Wirkt nur langsam.',w:'Ein Wurm ist Schadsoftware, die sich selbst von Rechner zu Rechner verbreitet.'},
+  wolke:{n:'Virenwolke',ab:'VW',col:'#c6ff4a',cd:8,tags:['area','dot'],d:'Eine Giftwolke dort, wo du hinsiehst, 6 Sekunden lang. Jeder Gegner, der darin stirbt, macht sie größer.',minus:'Bleibt an ihrem Platz.',w:'Ein Virus hängt sich an andere Programme und vermehrt sich, wenn sie gestartet werden.'},
+  falle:{n:'Haltepunkt',ab:'HP',col:'#8fd0ff',cd:3.5,tags:['chain','area'],noEcho:1,d:'Legt eine Falle dorthin, wo du hinsiehst. Wer drauftritt, löst einen Kettenblitz aus, und alle daneben erstarren 2 Sekunden. Höchstens 3 Fallen.',minus:'Wirkt erst, wenn jemand drauftritt. Bosse werden nur langsamer.',w:'An einem Haltepunkt (Breakpoint) bleibt ein Programm stehen, damit man den Fehler suchen kann.'},
+  kreis:{n:'Ladestation',ab:'LS',col:'#7dffb0',cd:14,tags:['area'],noEcho:1,d:'Ein Kreis an deinem Platz, 7 Sekunden lang: Er heilt dich um 4 % deines Lebens pro Sekunde und schadet allen Gegnern darin.',minus:'Heilt nur, solange du darin stehst.'},
+  klon:{n:'Spiegelbild',ab:'SB',col:'#a8c8ff',cd:13,tags:['area'],noEcho:1,d:'Lässt ein Abbild von dir zurück. 5 Sekunden lang greifen nahe Gegner das Abbild an, danach zerplatzt es.',minus:'Bosse fallen nicht darauf herein.',w:'Ein Honeypot ist ein Köder-Rechner, der Angreifer vom echten System ablenkt.'},
+  wand:{n:'Firewall',ab:'FW',col:'#ff8a2a',cd:9,tags:['area','fire','dot'],d:'Eine Feuerwand quer vor dir, 5 Sekunden lang. Sie verbrennt, wer hindurchläuft, und fängt feindliche Geschosse ab.',minus:'Bleibt an ihrem Platz.',w:'Eine Firewall lässt nur erlaubte Datenpakete durch.'},
+  sprung:{n:'Sprungbefehl',ab:'SP',col:'#ffb35a',cd:7,tags:['melee','area'],noEcho:1,d:'Du springst dorthin, wo du hinsiehst (höchstens 11 Meter weit). Die Landung trifft alle um dich und betäubt sie kurz.',minus:'Du landest mitten unter den Gegnern.',w:'Mit einem Sprungbefehl macht der Prozessor an einer anderen Stelle im Programm weiter.'},
+  funk:{n:'Broadcast',ab:'BC',col:'#c58bff',cd:6,tags:['proj','bolt'],d:'12 Geschosse fliegen gleichzeitig in alle Richtungen.',minus:'Einen einzelnen Gegner treffen nur wenige davon.',w:'Ein Broadcast geht an alle Geräte im Netz.'},
+  korb:{n:'Papierkorb',ab:'PK',col:'#b07bff',cd:10,tags:['area'],d:'Zieht 2 Sekunden lang alle Gegner zu einem Punkt, dann wird er geleert: großer Schaden in der Mitte.',minus:'Bosse lassen sich nicht ziehen.',w:'Was im Papierkorb liegt, ist erst nach dem Leeren weg.'}
 };
 const TAGN={proj:'Geschoss',bolt:'Pfeil-Geschoss',area:'Fläche',fire:'Feuer',cold:'Kälte',chain:'Kette',melee:'Nahkampf',dot:'Schaden über Zeit'};
 /* Support-Gems: mod wird auf den Skill angewendet (dmg/rate/area multiplizieren, Rest addieren). tag: passt nur zu Skills mit einem dieser Tags. */
