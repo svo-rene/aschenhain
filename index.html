@@ -20,6 +20,7 @@
     <div id="goal"></div>
     <div id="steps"></div>
     <div id="bossbar" hidden><i></i><span id="bossname"></span></div>
+    <div id="bossbar2" class="bb2" hidden><i></i><span id="bossname2"></span></div>
     <div id="ptask" hidden></div>
   </div>
   <div id="loottip" hidden></div>
@@ -171,16 +172,11 @@
   </div>
 </div>
 
-<div class="ov center" id="atlas" hidden>
-  <div class="wide">
-    <h2>Atlas</h2>
-    <p id="ainfo" style="font-size:15px"></p>
-    <div class="treewrap">
-      <div class="treebox"><svg id="asvg" viewBox="-470 -360 940 720" role="img" aria-label="Atlas"></svg></div>
-      <div class="tside" id="aside"></div>
-    </div>
-    <div class="row"><button id="aclose">Zurück</button></div>
-  </div>
+<div class="ov" id="atlas" hidden>
+  <div id="amap"><canvas id="acv"></canvas><svg id="asvg" role="group" aria-label="Atlas-Karte"></svg></div>
+  <div class="atop"><h2>Atlas</h2><p id="ainfo"></p></div>
+  <div class="tside" id="aside"></div>
+  <div class="abot"><button id="aclose">Zurück</button><button class="mini ghost" id="aza">Ganze Karte</button><button class="mini ghost azb" id="azm" aria-label="Verkleinern">−</button><button class="mini ghost azb" id="azp" aria-label="Vergrößern">+</button><div id="aleg"></div></div>
 </div>
 
 <div class="ov center" id="labor" hidden>
@@ -262,6 +258,7 @@
 <script src="data.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="look.js"></script>
+<script src="atlas.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

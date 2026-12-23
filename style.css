@@ -141,10 +141,6 @@ label.opt{display:flex;gap:8px;align-items:flex-start;font-size:15px;margin:8px 
 #khints p{margin:4px 0;background:#2a2238;border-radius:6px;padding:6px 10px}
 details.build{background:#1d1629;border-radius:8px;padding:8px 12px;margin:10px 0}details.build summary{cursor:pointer;font-weight:600}
 #bcode{min-height:54px;margin-top:8px}#bview h4{margin:8px 0 4px;color:var(--gold)}#bview p,#bview li{font-size:14px;margin:3px 0}#bview ul{margin:2px 0 6px 18px;padding:0}
-#asvg{display:block;width:100%;height:auto;max-height:76vh}
-#asvg line{stroke:#ffffff30;stroke-width:3}#asvg line.on{stroke:#f2c14e;stroke-width:4}
-#asvg circle{cursor:pointer;stroke-width:3}#asvg circle.open{stroke-dasharray:4 3;stroke-width:4}#asvg circle.selc{stroke:#fff;stroke-width:6}
-#asvg text{font:700 17px "AHNum","Pixelify Sans",sans-serif;pointer-events:none}
 #aside ul{margin:4px 0 8px 18px;padding:0;font-size:14px}#aside p{font-size:15px}
 #ldoc{font-size:15px}#led{width:100%;box-sizing:border-box;min-height:190px;height:30vh;resize:vertical;font:15px/1.45 ui-monospace,Consolas,monospace;tab-size:4;background:#0b0812;color:#e9fbe9;border:2px solid #ffffff25;border-radius:8px;padding:10px}
 #lout{font-size:14px;max-height:26vh;overflow:auto}#lout ul{margin:4px 0 4px 18px;padding:0}#lout pre{background:#0b0812;padding:6px 10px;border-radius:6px;white-space:pre-wrap}
@@ -525,7 +521,6 @@ body.weg #ptask{width:300px;padding:8px 12px}body.weg #ptask u{color:#ffe58a;fon
 /* Fachbegriff hinter dem Namen einer Fähigkeit */
 .wis{color:#9fc8ff;margin-top:4px;font-size:.93em}
 /* Geheime Kammern im Atlas */
-#asvg rect.kd{cursor:pointer;stroke-width:4}#asvg rect.selc{stroke:#fff;stroke-width:6}
 .kam{margin-top:14px;padding-top:12px;border-top:2px solid #ffffff18;display:grid;gap:6px}
 #aside .kam h4{margin:0;color:var(--gold);font-size:18px}
 #aside .kam p{margin:0 0 4px;font-size:14px}
@@ -543,3 +538,38 @@ body.weg #ptask{width:300px;padding:8px 12px}body.weg #ptask u{color:#ffe58a;fon
 #ptask .la{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 4px}#ptask .la span{background:#0b2740;border:1px solid #2c6a96;border-radius:5px;padding:1px 8px;font-size:15px;color:#dff3ff}#ptask .la .x{opacity:.45;text-decoration:line-through}
 #area .ad{color:#f2c14e}.tkl small{opacity:.8;font-size:13px;margin-left:6px}
 @media(max-height:560px){#ptask .lq{font-size:13.5px}#ptask .lh{font-size:11.5px}#ptask .la{margin:3px 0 2px}#ptask .la span{font-size:12px;padding:0 6px}}
+/* Zweiter Lebensbalken (Tabulara) */
+.bb2{position:relative;width:min(520px,100%);height:20px;margin-top:3px;background:#000a;border:2px solid #5fb0ff;border-radius:4px;overflow:hidden;box-sizing:content-box}.bb2[hidden]{display:none}.bb2 i{position:absolute;inset:0;background:linear-gradient(#5fb0ff,#2a62b8);transform-origin:left}.bb2 span{position:relative;display:block;text-align:center;font:700 13px/18px "AHNum","Pixelify Sans",sans-serif;text-shadow:0 1px 0 #000}@media(max-height:560px){.bb2{height:14px}.bb2 span{line-height:12px;font-size:11px}}
+/* Aufgabenfeld im Bosskampf nur so breit wie nötig, damit der Boss frei bleibt */
+body.shd #ptask{width:fit-content;min-width:min(330px,100%);max-width:min(560px,100%)}
+/* ================= Atlas: große Karte über den ganzen Bildschirm ================= */
+#atlas{display:block;padding:0;overflow:hidden;overflow:clip;background:#2b2440}
+#atlas[hidden]{display:none}
+#amap{position:absolute;inset:0;cursor:grab;touch-action:none;user-select:none;overflow:hidden;overflow:clip}
+#amap.zieh,#amap.zieh *{cursor:grabbing}
+#amap::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 160px 30px #0d0916cc}
+#acv,#asvg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.atop{position:absolute;left:18px;top:12px;pointer-events:none;text-shadow:0 2px 6px #000,0 0 14px #000}
+.atop h2{margin:0;font-size:32px}.atop p{margin:0;font-size:15px}
+#atlas #aside{position:absolute;right:14px;top:14px;width:min(350px,38vw);max-height:calc(100vh - 28px);background:#151020ee;border:1px solid #ffffff26;border-radius:12px;padding:14px 16px;box-shadow:0 8px 30px #000a}
+#aside h3{margin:0 0 4px}#aside p{margin:6px 0}#aside .ahint{font-size:13px;opacity:.75}
+.abot{position:absolute;left:14px;bottom:14px;right:min(390px,calc(38vw + 30px));display:flex;align-items:center;gap:8px;flex-wrap:wrap;pointer-events:none}
+.abot button{pointer-events:auto;margin:0}.abot .ghost{background:#151020e6}.abot .azb{min-width:44px;font-size:20px;line-height:1}
+#aleg{display:flex;flex-wrap:wrap;gap:4px 14px;background:#151020d9;border-radius:8px;padding:6px 12px;font-size:14px}
+#aleg span{display:flex;align-items:center;gap:6px;white-space:nowrap}#aleg img{height:26px;image-rendering:pixelated}
+#asvg image{image-rendering:pixelated}
+.an{cursor:pointer;outline:none}.an>g,.al>g{transform:scale(var(--as,1))}
+.an text{font:600 15px "AHNum","Pixelify Sans",sans-serif;text-anchor:middle;fill:#fff;stroke:#0d0916;stroke-width:4px;paint-order:stroke;opacity:0;pointer-events:none}
+.an.open text,.an.sel text,.an.zi text,.an:hover text,.an:focus-visible text{opacity:1}.fern .an:not(.sel):not(:hover):not(:focus-visible) text{opacity:0}
+.ab{stroke-width:3}.ar{fill:none;stroke:none;stroke-width:3}
+.an.done .ab{stroke-width:4}.an.open .ar{stroke:#fff;stroke-dasharray:7 5;animation:apuls 1.6s ease-in-out infinite}.an.zu .ab{stroke-opacity:.6}
+.an:hover .ar,.an:focus-visible .ar{stroke:#fff;stroke-dasharray:none}.an.sel .ar{stroke:#fff;stroke-width:5;stroke-dasharray:none;animation:none;filter:drop-shadow(0 0 6px #fff)}
+.an.zi text{fill:#ffb0a4;font-size:16px}
+@keyframes apuls{50%{stroke-opacity:.25}}
+.beam{fill:url(#abeam);opacity:.8;pointer-events:none;animation:abeam 3.2s ease-in-out infinite}@keyframes abeam{50%{opacity:.45}}
+.ah circle{fill:#2f8f5a;stroke:#0d0916;stroke-width:2}.ah path{fill:none;stroke:#fff;stroke-width:2.6}
+.aw0,.aw{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}.aw0{stroke:#0d0916b0;stroke-width:7}.aw{stroke:#ffffff55;stroke-width:3;stroke-dasharray:2 8}.aw.of{stroke:#fff;stroke-dasharray:3 8}.aw.on{stroke:#f2c14e;stroke-width:4;stroke-dasharray:none}
+.al{pointer-events:none}.al text{font:700 25px "AHNum","Pixelify Sans",sans-serif;text-anchor:middle;letter-spacing:3px;stroke:#0d0916;stroke-width:5px;paint-order:stroke}.fern .al{opacity:.92}.fern .al .as{display:none}.fern .al>g{transform:scale(calc(var(--as,1)*.95))}.al .as{font-size:14px;letter-spacing:.5px;fill:#e8e0f4}
+@media(prefers-reduced-motion:reduce){.an .ar,.beam{animation:none!important}}
+@media(max-width:760px){#atlas #aside{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:40vh;padding:10px 12px}.abot{right:8px;left:8px;top:58px;bottom:auto}#aleg{display:none}.atop{top:6px;left:12px}.atop h2{font-size:24px;display:inline}}
+@media(max-height:560px){#aleg{display:none}.atop h2{font-size:24px}}
