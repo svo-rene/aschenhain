@@ -32,7 +32,7 @@ function padStart(L){const q=PADSTART[PAD.st];if(q)for(const s of q.split(',')){
 function padMove(dx,dy){const L=padList(),cur=PAD.el;if(!L.length)return;if(!cur||!L.includes(cur))return padFocus(padStart(L));
   const a=padBox(cur),cs=padScroller(cur),ax=a.left+a.width/2,ay=a.top+a.height/2;let best=null,bd=1e9,fern=null,fd=1e9;
   for(const e of L){if(e===cur)continue;const b=padBox(e),x=b.left+b.width/2,y=b.top+b.height/2,along=(x-ax)*dx+(y-ay)*dy;if(along<4)continue;
-    const es=padScroller(e);if(es&&es!==cs){const s=es.getBoundingClientRect();if(y<s.top-2||y>s.bottom+2)continue}
+    const es=padScroller(e);if(es&&es!==cs&&!es.contains(cur)){const s=es.getBoundingClientRect();if(y<s.top-2||y>s.bottom+2)continue}
     const gap=Math.max(0,dx?dx>0?b.left-a.right:a.left-b.right:dy>0?b.top-a.bottom:a.top-b.bottom),side=dx?Math.max(0,b.top-a.bottom,a.top-b.bottom):Math.max(0,b.left-a.right,a.left-b.right),off=dx?Math.abs(y-ay):Math.abs(x-ax);
     const d=gap+side*2+off*.35+along*.05;/* Was weit seitlich liegt, zählt nur, wenn es sonst nichts gibt */if(side>gap*2+(dx?30:60)){if(d<fd){fd=d;fern=e}continue}
     if(d<bd){bd=d;best=e}}
