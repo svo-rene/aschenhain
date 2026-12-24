@@ -157,73 +157,82 @@ const SUPS={
   luck:{n:'Glücksbringer',p:'Besiegte Gegner lassen mehr Beute fallen',m:'−25 % Schaden',mod:{luck:1,dmg:.75}}
 };
 
-/* Talentbaum: Jeder Talentpunkt ist eine Wahl aus fünf Talenten, danach kommt die nächste Wahl.
-   Die fünf Spalten sind in jeder Wahl dieselben Spielstile, damit immer etwas Passendes dabei ist.
+/* Talentbaum: Jeder Talentpunkt ist eine Wahl aus sechs Talenten, danach kommt die nächste Wahl.
+   Die sechs Spalten sind in jeder Wahl dieselben Spielstile, damit immer etwas Passendes dabei ist.
    Ein Kapitel hat vier kleine Wahlen (TROWS, drei Fassungen im Wechsel) und eine große (TBIG), die die Spielregeln ändert.
    fx: Werte siehe applyFx, eigene Wirkungen mit Text siehe XF in game.js. */
 const LANES=[
   {k:'n',n:'Nahkampf',ic:'melee',col:'#ffb0a0'},{k:'g',n:'Geschosse',ic:'proj',col:'#9dff8a'},{k:'m',n:'Magie',ic:'fire',col:'#c58bff'},
-  {k:'v',n:'Verteidigung',ic:'arm',col:'#7ab8ff'},{k:'a',n:'Für alle',ic:'dmg',col:'#f2c14e'}];
+  {k:'v',n:'Verteidigung',ic:'arm',col:'#7ab8ff'},{k:'u',n:'Auren und Hilfe',ic:'aura',col:'#ff9ad8'},{k:'a',n:'Für alle',ic:'dmg',col:'#f2c14e'}];
 const TCHAP=['Anfang','Übung','Können','Stärke','Erfahrung','Meisterschaft','Ruhm','Legende','Vollendung'];
 const TROWS=[
-  {w:'Angriff',q:'Was soll zusätzlich angreifen?',n:['Kreisende Klinge',{klinge:1}],g:['Spitze Pfeile',{pierce:1}],m:['Zauberfunken',{funk:2}],v:['Trinkflasche',{flask:1}],a:['Sternschnuppe',{stern:1}]},
-  {w:'Sieg',q:'Was passiert, wenn du einen Gegner besiegst?',n:['Schwung',{kS:.1}],g:['Querschläger',{kG:.25}],m:['Knalleffekt',{kM:.2}],v:['Lebensfunke',{kV:.02}],a:['Taschendieb',{kA:.3}]},
-  {w:'Schutz',q:'Wie bleibst du am Leben?',n:['Kraft schöpfen',{hheal:1}],g:['Klebepfeile',{gslow:1}],m:['Heilzauber',{aheal:8}],v:['Dickes Fell',{life:35,arm:15}],a:['Gute Besserung',{regen:2}]},
-  {w:'Ausweichen',q:'Was passiert, wenn du ausweichst?',n:['Rempler',{dN:1}],g:['Abschiedsgruß',{dG:4}],m:['Frostspur',{dM:1}],v:['Luft holen',{dV:.04}],a:['Leichtfüßig',{dA:.12}]},
-  {w:'Ausbau',q:'Was soll größer werden?',n:['Langer Arm',{rng:.7}],g:['Ein Geschoss mehr',{proj:1}],m:['Gewitter',{blitz:2}],v:['Großes Herz',{life:45}],a:['Treffsicher',{crit:.05,'inc.all':.06}]},
-  {w:'Volltreffer',q:'Was passiert bei einem kritischen Treffer?',n:['Nachhall',{cN:.5,crit:.02}],g:['Doppelschuss',{cG:.25,crit:.02}],m:['Geistesblitz',{cM:.2,crit:.02}],v:['Aufatmen',{cV:.01,crit:.02}],a:['Wucht',{cA:.4,crit:.02}]},
-  {w:'Tempo',q:'Was soll schneller gehen?',n:['Schneller Hieb',{as:.12}],g:['Schnellfeuer',{as:.12}],m:['Klarer Kopf',{cdr:.1}],v:['Rückzug',{spd:.08,regen:1}],a:['Rückenwind',{as:.06,spd:.05}]},
-  {w:'Treffer',q:'Was passiert, wenn dich jemand trifft?',n:['Jetzt erst recht',{tN:.25}],g:['Rückstoß',{tG:1}],m:['Frostschock',{tM:1}],v:['Zähe Haut',{taken:-.07}],a:['Reflexe',{tA:.3}]},
-  {w:'Dauer',q:'Was soll länger wirken?',n:['Nachschlag',{nach:.15}],g:['Virenpfeile',{virus:.15}],m:['Langer Atem',{dauer:.25}],v:['Kräutertee',{trank:.2}],a:['Hartnäckig',{'inc.dot':.25}]},
-  {w:'Bremse',q:'Wie hältst du Gegner auf?',n:['Wuchtiger Hieb',{wucht:.08}],g:['Festgenagelt',{nagel:.08}],m:['Kälteschauer',{kalt:2}],v:['Zäher Boden',{zaehb:3}],a:['Fallensteller',{legt:1}]},
-  {w:'Gruppe',q:'Was hilft gegen viele Gegner auf einmal?',n:['Durchzug',{durch:.12}],g:['Streuschuss',{streu:.15}],m:['Weite Kreise',{area:.1}],v:['Eingekesselt',{kessel:.03}],a:['Dominoeffekt',{domino:.2}]},
-  {w:'Reserve',q:'Was passiert, wenn dein Leben unter die Hälfte fällt?',n:['Zähne zusammen',{rN:.2}],g:['Abstand gewinnen',{rG:.15}],m:['Notstrom',{rM:.25}],v:['Zweite Luft',{rV:.01}],a:['Ruhig bleiben',{rA:.1}]}];
+  {w:'Angriff',q:'Was soll zusätzlich angreifen?',n:['Kreisende Klinge',{klinge:1}],g:['Spitze Pfeile',{pierce:1}],m:['Zauberfunken',{funk:2}],v:['Trinkflasche',{flask:1}],u:['Ausstrahlung',{puls:1}],a:['Sternschnuppe',{stern:1}]},
+  {w:'Sieg',q:'Was passiert, wenn du einen Gegner besiegst?',n:['Schwung',{kS:.1}],g:['Querschläger',{kG:.25}],m:['Knalleffekt',{kM:.2}],v:['Lebensfunke',{kV:.02}],u:['Aufladen',{kL:1}],a:['Taschendieb',{kA:.3}]},
+  {w:'Schutz',q:'Wie bleibst du am Leben?',n:['Kraft schöpfen',{hheal:1}],g:['Klebepfeile',{gslow:1}],m:['Heilzauber',{aheal:8}],v:['Dickes Fell',{life:35,arm:15}],u:['Geborgen',{auS:.03}],a:['Gute Besserung',{regen:2}]},
+  {w:'Ausweichen',q:'Was passiert, wenn du ausweichst?',n:['Rempler',{dN:1}],g:['Abschiedsgruß',{dG:4}],m:['Frostspur',{dM:1}],v:['Luft holen',{dV:.04}],u:['Druckwelle',{dP:1}],a:['Leichtfüßig',{dA:.12}]},
+  {w:'Ausbau',q:'Was soll größer werden?',n:['Langer Arm',{rng:.7}],g:['Ein Geschoss mehr',{proj:1}],m:['Gewitter',{blitz:2}],v:['Großes Herz',{life:45}],u:['Volle Leistung',{auK:.12}],a:['Treffsicher',{crit:.05,'inc.all':.06}]},
+  {w:'Volltreffer',q:'Was passiert bei einem kritischen Treffer?',n:['Nachhall',{cN:.5,crit:.02}],g:['Doppelschuss',{cG:.25,crit:.02}],m:['Geistesblitz',{cM:.2,crit:.02}],v:['Aufatmen',{cV:.01,crit:.02}],u:['Funkenschlag',{cL:1,crit:.02}],a:['Wucht',{cA:.4,crit:.02}]},
+  {w:'Tempo',q:'Was soll schneller gehen?',n:['Schneller Hieb',{as:.12}],g:['Schnellfeuer',{as:.12}],m:['Klarer Kopf',{cdr:.1}],v:['Rückzug',{spd:.08,regen:1}],u:['Gleichtakt',{auT:.04}],a:['Rückenwind',{as:.06,spd:.05}]},
+  {w:'Treffer',q:'Was passiert, wenn dich jemand trifft?',n:['Jetzt erst recht',{tN:.25}],g:['Rückstoß',{tG:1}],m:['Frostschock',{tM:1}],v:['Zähe Haut',{taken:-.07}],u:['Blitzableiter',{tL:4}],a:['Reflexe',{tA:.3}]},
+  {w:'Dauer',q:'Was soll länger wirken?',n:['Nachschlag',{nach:.15}],g:['Virenpfeile',{virus:.15}],m:['Langer Atem',{dauer:.25}],v:['Kräutertee',{trank:.2}],u:['Nachleuchten',{uD:.25}],a:['Hartnäckig',{'inc.dot':.25}]},
+  {w:'Bremse',q:'Wie hältst du Gegner auf?',n:['Wuchtiger Hieb',{wucht:.08}],g:['Festgenagelt',{nagel:.08}],m:['Kälteschauer',{kalt:2}],v:['Zäher Boden',{zaehb:3}],u:['Störfeld',{auN:.04}],a:['Fallensteller',{legt:1}]},
+  {w:'Gruppe',q:'Was hilft gegen viele Gegner auf einmal?',n:['Durchzug',{durch:.12}],g:['Streuschuss',{streu:.15}],m:['Weite Kreise',{area:.1}],v:['Eingekesselt',{kessel:.03}],u:['Weites Feld',{auA:.12}],a:['Dominoeffekt',{domino:.2}]},
+  {w:'Reserve',q:'Was passiert, wenn dein Leben unter die Hälfte fällt?',n:['Zähne zusammen',{rN:.2}],g:['Abstand gewinnen',{rG:.15}],m:['Notstrom',{rM:.25}],v:['Zweite Luft',{rV:.01}],u:['Notprogramm',{rU:.3}],a:['Ruhig bleiben',{rA:.1}]}];
 /* p: Wirkung, x: Nachteil, fit: worauf es wirkt (Art der Fähigkeit, act = aktive, auto = Auto-Angriffe), ic: Symbol */
 const TBIG=[
-  {n:{id:'rund',n:'Wirbelklinge',ic:'area',p:'Deine Schwerthiebe treffen alles um dich herum, nicht nur vor dir.',fit:['#slash']},
+  {n:{id:'rund',n:'Wirbelklinge',ic:'area',p:'Deine Schwerthiebe und die Zählschleife treffen alles um dich herum, nicht nur vor dir.',fit:['#slash','#serie']},
    g:{id:'salve',n:'Salve',ic:'proj',p:'Du schießt immer auf zwei Ziele mehr (halber Schaden).',fx:{proj:2},fit:['proj']},
    m:{id:'geduld',n:'Ruhige Hand',ic:'cdr',p:'Aktive Fähigkeiten sind 35 % schneller wieder bereit.',x:'Auto-Angriffe sind 25 % langsamer.',fx:{cdr:.35,as:-.25},fit:['act']},
    v:{id:'schild',n:'Schutzblase',ic:'arm',p:'Alle 8 Sekunden fängt eine Blase einen Treffer komplett ab.'},
+   u:{id:'schwarm',n:'Satellitenschwarm',ic:'proj',p:'Zwei kleine Satelliten begleiten dich und schießen von selbst. Jede eingesetzte Aura macht sie 25 % schneller.'},
    a:{id:'leicht',n:'Leichtes Gepäck',ic:'spd',p:'Du läufst 20 % schneller und kannst doppelt so oft ausweichen.',x:'Du kannst keinen Brustpanzer tragen.',fx:{spd:.2}}},
-  {n:{id:'wurf',n:'Klingenwurf',ic:'melee',p:'Jeder dritte Nahkampf-Auto-Angriff schleudert eine Klinge, die alles durchbohrt.',fit:['mauto']},
+  {n:{id:'wurf',n:'Klingenwurf',ic:'melee',p:'Jeder dritte Nahkampfangriff schleudert eine Klinge, die alles durchbohrt.',fit:['melee']},
    g:{id:'prall',n:'Abpraller',ic:'bolt',p:'Deine Geschosse springen nach einem Treffer zu zwei weiteren Gegnern (halber Schaden).',fit:['bolt']},
    m:{id:'ladung',n:'Überladung',ic:'as',p:'Nach jeder aktiven Fähigkeit greifst du 4 Sekunden lang doppelt so schnell an.',fit:['auto']},
    v:{id:'dornen',n:'Stachelhaut',ic:'arm',p:'Wer dich schlägt, bekommt selbst kräftig Schaden ab und fliegt zurück.'},
+   u:{id:'pulsar',n:'Pulsar',ic:'aura',p:'Alle 4 Sekunden geht eine Druckwelle von dir aus und hält Gegner kurz fest. Jede eingesetzte Aura macht sie stärker.',fit:['aura']},
    a:{id:'einring',n:'Ein Ring',ic:'stone',p:'Alle Werte deines Rings zählen dreifach, und sein legendärer Effekt wirkt doppelt.',x:'Du kannst nur noch einen Ring tragen statt zwei.'}},
   {n:{id:'rausch',n:'Kampfrausch',ic:'as',p:'Jeder besiegte Gegner macht dich 5 Sekunden lang 6 % schneller im Angriff, bis zu 10-mal übereinander.'},
    g:{id:'scharf',n:'Scharfschütze',ic:'crit',p:'Jeder Schuss macht 150 % mehr Schaden und durchbohrt alles.',x:'Du schießt nur halb so schnell.',fit:['pauto']},
    m:{id:'zeit',n:'Zeitstopp',ic:'cdr',p:'Jede aktive Fähigkeit hält alle Gegner in deiner Nähe 1,5 Sekunden lang an.',fit:['act']},
    v:{id:'rettung',n:'Rettender Sprung',ic:'regen',p:'Ausweichen heilt 8 % deines Lebens und macht dich eine ganze Sekunde unverwundbar.'},
+   u:{id:'vorber',n:'Gute Vorbereitung',ic:'dmg',p:'Nach jeder Unterstützungs-Fähigkeit machst du 8 Sekunden lang 50 % mehr Schaden.',fit:['hilfe']},
    a:{id:'golem',n:'Steinfreund',ic:'arm',p:'Ein Steingolem zieht mit dir und kämpft an deiner Seite.'}},
   {n:{id:'wut',n:'Trotzkopf',ic:'dmg',p:'Je weniger Leben du hast, desto härter triffst du: bis zu 120 % mehr Schaden.'},
    g:{id:'pilot',n:'Autopilot',ic:'as',p:'Deine Auto-Angriffe sind doppelt so schnell und reichen 50 % weiter.',x:'Du kannst keine aktiven Fähigkeiten benutzen. Auren wirken weiter.',fit:['auto']},
    m:{id:'hand',n:'Bloße Hände',ic:'fire',p:'Ohne Waffe machen deine aktiven Fähigkeiten 300 % mehr Schaden.',x:'Du musst deine Waffe ablegen und verlierst ihren Auto-Angriff.',fit:['act']},
    v:{id:'fels',n:'Fels',ic:'arm',p:'Du hast 50 % mehr Leben und erleidest 40 % weniger Schaden.',x:'Du kannst nicht mehr ausweichen.',fx:{lifeMul:.5,taken:-.4}},
+   u:{id:'zen',n:'Ruhe bewahren',ic:'aura',p:'Drückst du 4 Sekunden lang keine Fähigkeit, wirken deine Auren doppelt so stark, bis du wieder eine drückst.',fit:['aura']},
    a:{id:'gold',n:'Reich ist stark',ic:'dmg',p:'Je 100 Gold in deinem Beutel machst du 3 % mehr Schaden, höchstens 60 %.'}},
-  {n:{id:'beben',n:'Erdbeben',ic:'area',p:'Jeder vierte Nahkampf-Auto-Angriff lässt die Erde beben: Schaden rundherum, und alle taumeln.',fit:['mauto']},
+  {n:{id:'beben',n:'Erdbeben',ic:'area',p:'Jeder vierte Nahkampfangriff lässt die Erde beben: Schaden rundherum, und alle taumeln.',fit:['melee']},
    g:{id:'split',n:'Splitterschuss',ic:'area',p:'Von Geschossen besiegte Gegner zerspringen in vier Splitter, die weiterfliegen.',fit:['proj']},
    m:{id:'echo',n:'Doppelzauber',ic:'fire',p:'Deine aktiven Angriffszauber wirken zweimal hintereinander.',x:'Alle aktiven Fähigkeiten laden 30 % langsamer.',fit:['echo']},
    v:{id:'panzer',n:'Angriff ist Rüstung',ic:'arm',p:'Je 10 Rüstung machst du 4 % mehr Schaden, höchstens 100 %.'},
+   u:{id:'ueber',n:'Überheilung',ic:'life',p:'Was dich über dein volles Leben hinaus heilt, wird zu einem Schild. Es fängt bis zu 35 % deines Lebens ab.'},
    a:{id:'dash2',n:'Doppelsprung',ic:'spd',p:'Du kannst zweimal direkt hintereinander ausweichen.'}},
   {n:{id:'doppel',n:'Doppelschwung',ic:'melee',p:'Deine Nahkampf-Auto-Angriffe schlagen zweimal zu.',x:'Du kannst keinen Schild tragen.',fit:['mauto']},
    g:{id:'rundum',n:'Rundumfeuer',ic:'area',p:'Jeder fünfte Schuss feuert zehn Geschosse in alle Richtungen.',fit:['pauto']},
    m:{id:'ernte',n:'Zeitgewinn',ic:'cdr',p:'Jeder besiegte Gegner verkürzt alle Abklingzeiten um eine halbe Sekunde.',fit:['act']},
    v:{id:'vampir',n:'Energiezapfer',ic:'life',p:'4 % deines gesamten Schadens heilen dich.',x:'Heiltränke wirken nicht mehr.'},
+   u:{id:'entlad',n:'Entladung',ic:'bolt',p:'Jeder besiegte Gegner gibt dir eine Ladung. Bei 10 Ladungen entlädst du dich: Eine große Explosion trifft alle um dich, und du heilst 10 % deines Lebens.'},
    a:{id:'zehn',n:'Aller guten Dinge sind zehn',ic:'crit',p:'Jeder zehnte Treffer macht fünffachen Schaden.'}},
   {n:{id:'henker',n:'Schlussstrich',ic:'melee',p:'Gegner unter 25 % Leben sind beim nächsten Nahkampftreffer sofort besiegt (Bosse nicht).',fit:['melee']},
    g:{id:'fern',n:'Abstand halten',ic:'proj',p:'70 % mehr Schaden an Gegnern, die weiter als 8 Meter weg sind.',x:'25 % weniger Schaden an nahen Gegnern.'},
    m:{id:'blut',n:'Auf Pump',ic:'life',p:'Aktive Fähigkeiten sind doppelt so schnell wieder bereit.',x:'Jede kostet dich 6 % deines Lebens.',fit:['act']},
    v:{id:'zaeh',n:'Unzerstörbar',ic:'arm',p:'Kein Treffer nimmt dir mehr als 15 % deines Lebens.'},
+   u:{id:'einzig',n:'Einzelstück',ic:'aura',p:'Hast du genau eine Aura eingesetzt, wirkt sie zweieinhalbmal so stark.',fit:['aura']},
    a:{id:'dreimal',n:'Noch mal, bitte',ic:'as',p:'Jeder dritte Auto-Angriff löst sofort ein zweites Mal aus.',fit:['auto']}},
   {n:{id:'riese',n:'Riese',ic:'melee',p:'Deine Nahkampf-Auto-Angriffe reichen doppelt so weit, und Nahkampf macht 50 % mehr Schaden.',x:'Du läufst 15 % langsamer.',fx:{'inc.melee':.5,spd:-.15},fit:['melee']},
    g:{id:'bumerang',n:'Bumerang',ic:'proj',p:'Deine Geschosse kehren zu dir zurück und treffen dabei noch einmal (halber Schaden).',fit:['bolt']},
-   m:{id:'erz',n:'Erzmagie',ic:'fire',p:'Jede eingesetzte aktive Fähigkeit macht alle aktiven Fähigkeiten 30 % stärker.',fit:['act']},
+   m:{id:'erz',n:'Erzmagie',ic:'fire',p:'Jede eingesetzte aktive Fähigkeit macht alle aktiven Fähigkeiten 30 % stärker. Auren zählen nicht mit.',fit:['act']},
    v:{id:'phoenix',n:'Phönix',ic:'regen',p:'Einmal pro Gebiet stehst du mit vollem Leben wieder auf, und eine Explosion fegt alles weg.'},
+   u:{id:'frei',n:'Freie Plätze',ic:'aura',p:'Auren dürfen auch auf Auto-Plätzen liegen. So kannst du bis zu sieben Auren tragen oder deine vier Tasten frei halten.',fit:['aura']},
    a:{id:'glas',n:'Glaskanone',ic:'dmg',p:'Du machst doppelten Schaden.',x:'Du hast nur halb so viel Leben.',fx:{more:1}}},
   {n:{id:'walze',n:'Dampfwalze',ic:'spd',p:'Beim Ausweichen und beim Sprungbefehl überrollst du alle Gegner auf deinem Weg: viel Schaden, und sie taumeln.'},
    g:{id:'schleuder',n:'Virenschleuder',ic:'dot',p:'Deine Geschosse infizieren jeden, den sie treffen. Besiegst du ihn, springt der Virus auf zwei Gegner daneben über.',fit:['proj']},
    m:{id:'bauherr',n:'Großbaustelle',ic:'area',p:'Wolken, Wände, Fallen, Kreise, Spiegelbilder und Türme bleiben doppelt so lange und sind 25 % größer. Du darfst sechs Fallen legen statt drei.',fit:['feld']},
    v:{id:'zuflucht',n:'Zuflucht',ic:'regen',p:'Fällt dein Leben unter die Hälfte, entsteht unter dir eine Ladestation. Sie heilt dich und schadet Gegnern (alle 15 Sekunden).'},
+   u:{id:'sonne',n:'Kleine Sonne',ic:'fire',p:'Alle 12 Sekunden geht über dir für 4 Sekunden eine Sonne auf. Sie verbrennt alle Gegner im Umkreis von 10 Metern und heilt dich.'},
    a:{id:'bunt',n:'Bunte Mischung',ic:'dmg',p:'Setzt du drei verschiedene aktive Fähigkeiten innerhalb von 8 Sekunden ein, machst du 8 Sekunden lang 80 % mehr Schaden.',fit:['act']}}];
 
 /* Aufstieg: Jeder Weg hat vier Stufen mit je zwei Talenten, auf jeder Stufe nimmt man eins. Die vierte Stufe verändert das Spiel.
