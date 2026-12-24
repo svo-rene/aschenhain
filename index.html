@@ -2,7 +2,15 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17121f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Aschenhain">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>Aschenhain</title>
 <meta name="claude:search" content="A first-person auto-shooter in the style of an action RPG, with blocky voxel graphics and a learning campaign through computer-science topics. Saved characters collect skill gems and support gems with sockets, gear and gold; auto-attacks fire on their own while active skills with drawbacks sit on keys. Knowledge shrines ask quiz questions and reward waves of guardians with loot, push-your-luck style.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -72,7 +80,7 @@
       <div class="row" style="justify-content:flex-start;margin-top:8px"><button class="mini" id="imp">Text laden</button></div>
       <small id="impm"></small>
     </details>
-    <small>Prototyp · mit Maus und Tastatur oder mit Controller</small>
+    <small>Prototyp · mit Maus und Tastatur, mit Controller oder auf dem Handy im Querformat</small>
   </div>
 </div>
 
@@ -245,6 +253,7 @@
     <div class="whead"><h2>Tastenbelegung</h2><button id="kbclose">Fertig</button></div>
     <p id="kbmsg" aria-live="polite"></p>
     <div id="kblist"></div>
+    <div id="kbtou" hidden></div>
     <div id="kbpad"></div>
     <div class="row" style="justify-content:flex-start"><button class="ghost mini" id="kbreset">Standard wiederherstellen</button></div>
   </div>
@@ -262,6 +271,7 @@
 <script src="look.js"></script>
 <script src="atlas.js"></script>
 <script src="pad.js"></script>
+<script src="touch.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
