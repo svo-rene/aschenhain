@@ -62,37 +62,68 @@ const HUETER=[
 
 
 /* Skill-Gems. auto: feuert von selbst, sonst aktiv auf Q/E/R/Rechtsklick.
+   t ist die Art (siehe ART), r die Rolle (siehe ROLLE). nd:1 trifft keine Gegner, pw:1 ist eine Aura ohne eigenen Schaden. aura:1 wirkt von selbst, solange sie auf einem Tasten-Platz liegt.
    tags bestimmen, welche Support-Gems passen. minus = Nachteil des Skills. w = was der Name in der Informatik bedeutet. */
+const ROLLE={f:{n:'Viele Gegner',ic:'💥',col:'#ff9a4a'},e:{n:'Ein starker Gegner',ic:'🎯',col:'#ffd23b'},s:{n:'Schutz und Heilung',ic:'💚',col:'#7dffb0'},k:{n:'Gegner bremsen',ic:'🧊',col:'#9fe3ff'},b:{n:'Macht dich stärker',ic:'💪',col:'#ffb0e0'},a:{n:'Aura',ic:'✺',col:'#c9a8ff'}};
+/* Art einer Fähigkeit (Feld t) */
+const ART={n:{n:'Nahkampf',ic:'⚔️',pl:'Nahkampf'},g:{n:'Fernangriff',ic:'🏹',pl:'Fernangriffen'},m:{n:'Zauber',ic:'✨',pl:'Zaubern'},u:{n:'Unterstützung',ic:'🤝',pl:'Unterstützung'},a:{n:'Aura',ic:'✺',pl:'Auren'}};
 const SKILLS={
-  arcane:{n:'Arkane Pfeile',ab:'AP',auto:1,col:'#c58bff',cd:.6,tags:['proj','bolt'],d:'Zielsuchende Geschosse auf die nächsten Gegner.'},
-  fireball:{n:'Feuerball',ab:'FB',auto:1,col:'#ff8a2a',cd:1.4,tags:['proj','area','fire'],d:'Explodierende Kugel auf den nächsten Gegner.',minus:'Feuert langsam.'},
-  chainl:{n:'Kettenblitz',ab:'KB',auto:1,col:'#bfe6ff',cd:1.6,tags:['chain'],d:'Blitz, der von Gegner zu Gegner springt.'},
-  arrow:{n:'Pfeilschuss',ab:'PS',auto:1,wpn:1,col:'#9dff8a',cd:.55,tags:['proj','bolt'],d:'Schneller Pfeil, der einen Gegner durchschlägt. Kommt vom Bogen.'},
-  xbow:{n:'Armbrustbolzen',ab:'AB',auto:1,wpn:1,col:'#e0c890',cd:1.15,tags:['proj','bolt'],d:'Harter Bolzen, der zwei Gegner durchschlägt. Kommt von der Armbrust.',minus:'Feuert seltener.'},
-  slash:{n:'Schwerthieb',ab:'SH',auto:1,col:'#e8e8ff',cd:.8,tags:['melee','area'],d:'Breiter Hieb vor dir, hoher Schaden.',minus:'Trifft nur, was direkt vor dir steht.'},
-  nova:{n:'Frostnova',ab:'FN',col:'#9fe3ff',cd:7,tags:['area','cold'],d:'Eisring um dich: Schaden, verlangsamt, stößt zurück.'},
-  whirl:{n:'Endlosschleife',ab:'ES',col:'#e8e8ff',cd:8,tags:['melee','area'],noEcho:1,d:'3 Sekunden lang wirbelst du und triffst alles um dich.',minus:'Du bist dabei 30 % langsamer.',w:'Eine Endlosschleife hört nie von selbst auf, weil ihre Bedingung immer wahr bleibt.'},
-  meteor:{n:'Meteor',ab:'ME',col:'#ff5a3a',cd:9,tags:['area','fire'],d:'Ein Meteor schlägt dort ein, wo du hinsiehst. Riesiger Schaden.',minus:'Schlägt erst nach 1,5 Sekunden ein.'},
-  aura:{n:'Glutmantel',ab:'GM',col:'#ff8a2a',cd:1,tags:['area','fire','dot'],toggle:1,noEcho:1,d:'An/aus: Eine Feueraura schadet allen Gegnern um dich.',minus:'Kostet 2 % deines Lebens pro Sekunde.'},
-  drain:{n:'Datenleck',ab:'DL',col:'#b07bff',cd:5,tags:['dot','proj'],d:'Zapft 3 Gegner an: Schaden über 4 Sekunden, die Hälfte davon heilt dich.',minus:'Wirkt nur langsam.',w:'Bei einem Datenleck kommen vertrauliche Daten an Unbefugte.'},
-  rain:{n:'Pfeilregen',ab:'PR',col:'#9dff8a',cd:7,tags:['area','proj'],d:'2 Sekunden lang regnen Pfeile dorthin, wo du hinsiehst.',minus:'Wenig Schaden pro Pfeil.'},
-  ice:{n:'Eislanze',ab:'EL',auto:1,col:'#7ad8ff',cd:.72,tags:['proj','bolt','cold'],d:'Ein Eissplitter fliegt zum nächsten Gegner und verlangsamt ihn.',minus:'Etwas weniger Schaden als andere Geschosse.'},
-  wave:{n:'Druckwelle',ab:'DW',col:'#e8e8ff',cd:6,tags:['area'],d:'Ein breiter Stoß vor dir: Schaden und stößt Gegner weit zurück.',minus:'Wirkt nur nach vorn.'},
-  pause:{n:'Kurze Pause',ab:'KP',col:'#9dff8a',cd:14,tags:[],noEcho:1,d:'Heilt dich sofort um 25 % und halbiert 3 Sekunden lang den Schaden, den du erleidest.',minus:'Lange Abklingzeit, macht keinen Schaden.'},
-  tower:{n:'Server-Turm',ab:'ST',col:'#3fe0b0',cd:12,tags:['proj','bolt'],noEcho:1,d:'Stellt 8 Sekunden lang einen Turm auf, der auf nahe Gegner schießt. Mehr Geschosse = mehr Ziele.',minus:'Bleibt an seinem Platz stehen.'},
-  orb:{n:'Kugelblitz',ab:'KU',col:'#7ad8ff',cd:6,tags:['chain','area'],d:'Eine Kugel schwebt vorwärts und schockt Gegner in der Nähe.',minus:'Sehr langsam.'},
-  ping:{n:'Ping',ab:'PI',auto:1,col:'#ffd27a',cd:1.5,tags:['melee','area'],d:'Eine Welle um dich trifft alle Gegner in deiner Nähe, auch hinter dir.',minus:'Kurze Reichweite.',w:'Mit ping prüfst du, ob ein anderer Rechner im Netz antwortet.'},
-  wurm:{n:'Wurm',ab:'WU',auto:1,col:'#c6ff4a',cd:1.6,tags:['proj','bolt','dot'],d:'Infiziert einen Gegner: Er erleidet 4 Sekunden lang Schaden. Besiegst du ihn dabei, springt der Wurm auf zwei weitere über.',minus:'Wirkt nur langsam.',w:'Ein Wurm ist Schadsoftware, die sich selbst von Rechner zu Rechner verbreitet.'},
-  wolke:{n:'Virenwolke',ab:'VW',col:'#c6ff4a',cd:8,tags:['area','dot'],d:'Eine Virenwolke dort, wo du hinsiehst, 6 Sekunden lang. Jeder Gegner, den du darin besiegst, macht sie größer.',minus:'Bleibt an ihrem Platz.',w:'Ein Virus hängt sich an andere Programme und vermehrt sich, wenn sie gestartet werden.'},
-  falle:{n:'Haltepunkt',ab:'HP',col:'#8fd0ff',cd:3.5,tags:['chain','area'],noEcho:1,d:'Legt eine Falle dorthin, wo du hinsiehst. Wer drauftritt, löst einen Kettenblitz aus, und alle daneben erstarren 2 Sekunden. Höchstens 3 Fallen.',minus:'Wirkt erst, wenn jemand drauftritt. Bosse werden nur langsamer.',w:'An einem Haltepunkt (Breakpoint) bleibt ein Programm stehen, damit man den Fehler suchen kann.'},
-  kreis:{n:'Ladestation',ab:'LS',col:'#7dffb0',cd:14,tags:['area'],noEcho:1,d:'Ein Kreis an deinem Platz, 7 Sekunden lang: Er heilt dich um 4 % deines Lebens pro Sekunde und schadet allen Gegnern darin.',minus:'Heilt nur, solange du darin stehst.'},
-  klon:{n:'Spiegelbild',ab:'SB',col:'#a8c8ff',cd:13,tags:['area'],noEcho:1,d:'Lässt ein Abbild von dir zurück. 5 Sekunden lang greifen nahe Gegner das Abbild an, danach zerplatzt es.',minus:'Bosse fallen nicht darauf herein.',w:'Ein Honeypot ist ein Köder-Rechner, der Angreifer vom echten System ablenkt.'},
-  wand:{n:'Firewall',ab:'FW',col:'#ff8a2a',cd:9,tags:['area','fire','dot'],d:'Eine Feuerwand quer vor dir, 5 Sekunden lang. Sie schadet allen, die hindurchlaufen, und fängt feindliche Geschosse ab.',minus:'Bleibt an ihrem Platz.',w:'Eine Firewall lässt nur erlaubte Datenpakete durch.'},
-  sprung:{n:'Sprungbefehl',ab:'SP',col:'#ffb35a',cd:7,tags:['melee','area'],noEcho:1,d:'Du springst dorthin, wo du hinsiehst (höchstens 11 Meter weit). Die Landung trifft alle um dich und betäubt sie kurz.',minus:'Du landest mitten unter den Gegnern.',w:'Mit einem Sprungbefehl macht der Prozessor an einer anderen Stelle im Programm weiter.'},
-  funk:{n:'Broadcast',ab:'BC',col:'#c58bff',cd:6,tags:['proj','bolt'],d:'12 Geschosse fliegen gleichzeitig in alle Richtungen.',minus:'Einen einzelnen Gegner treffen nur wenige davon.',w:'Ein Broadcast geht an alle Geräte im Netz.'},
-  korb:{n:'Papierkorb',ab:'PK',col:'#b07bff',cd:10,tags:['area'],d:'Zieht 2 Sekunden lang alle Gegner zu einem Punkt, dann wird er geleert: großer Schaden in der Mitte.',minus:'Bosse lassen sich nicht ziehen.',w:'Was im Papierkorb liegt, ist erst nach dem Leeren weg.'}
+  arcane:{t:'m',r:'e',n:'Arkane Pfeile',ab:'AP',auto:1,col:'#c58bff',cd:.6,tags:['proj','bolt'],d:'Zielsuchende Geschosse auf die nächsten Gegner.'},
+  fireball:{t:'m',r:'f',n:'Feuerball',ab:'FB',auto:1,col:'#ff8a2a',cd:1.4,tags:['proj','area','fire'],d:'Explodierende Kugel auf den nächsten Gegner.',minus:'Feuert langsam.'},
+  chainl:{t:'m',r:'f',n:'Kettenblitz',ab:'KB',auto:1,col:'#bfe6ff',cd:1.6,tags:['chain'],d:'Blitz, der von Gegner zu Gegner springt.'},
+  arrow:{t:'g',r:'e',n:'Pfeilschuss',ab:'PS',auto:1,wpn:1,col:'#9dff8a',cd:.55,tags:['proj','bolt'],d:'Schneller Pfeil, der einen Gegner durchschlägt. Kommt vom Bogen.'},
+  xbow:{t:'g',r:'e',n:'Armbrustbolzen',ab:'AB',auto:1,wpn:1,col:'#e0c890',cd:1.15,tags:['proj','bolt'],d:'Harter Bolzen, der zwei Gegner durchschlägt. Kommt von der Armbrust.',minus:'Feuert seltener.'},
+  slash:{t:'n',r:'f',n:'Schwerthieb',ab:'SH',auto:1,col:'#e8e8ff',cd:.8,tags:['melee','area'],d:'Breiter Hieb vor dir, hoher Schaden.',minus:'Trifft nur, was direkt vor dir steht.'},
+  nova:{t:'m',r:'k',n:'Frostnova',ab:'FN',col:'#9fe3ff',cd:7,tags:['area','cold'],d:'Eisring um dich: Schaden, verlangsamt, stößt zurück.'},
+  whirl:{t:'n',r:'f',n:'Endlosschleife',ab:'ES',col:'#e8e8ff',cd:8,tags:['melee','area'],noEcho:1,d:'3 Sekunden lang wirbelst du und triffst alles um dich.',minus:'Du bist dabei 30 % langsamer.',w:'Eine Endlosschleife hört nie von selbst auf, weil ihre Bedingung immer wahr bleibt.'},
+  meteor:{t:'m',r:'f',n:'Meteor',ab:'ME',col:'#ff5a3a',cd:9,tags:['area','fire'],d:'Ein Meteor schlägt dort ein, wo du hinsiehst. Riesiger Schaden.',minus:'Schlägt erst nach 1,5 Sekunden ein.'},
+  aura:{t:'a',r:'a',z:'für viele Gegner',aura:1,n:'Glutmantel',ab:'GM',col:'#ff8a2a',cd:1,tags:['area','fire','dot','aura'],toggle:1,noEcho:1,d:'Ein Feuerkreis um dich schadet allen Gegnern in deiner Nähe.',minus:'Kurze Reichweite.'},
+  drain:{t:'u',r:'s',n:'Datenleck',ab:'DL',col:'#b07bff',cd:5,tags:['dot','proj'],d:'Zapft 3 Gegner an: Schaden über 4 Sekunden, die Hälfte davon heilt dich.',minus:'Wirkt nur langsam.',w:'Bei einem Datenleck kommen vertrauliche Daten an Unbefugte.'},
+  rain:{t:'m',r:'f',n:'Pfeilregen',ab:'PR',col:'#9dff8a',cd:7,tags:['area','proj'],d:'2 Sekunden lang regnen Pfeile dorthin, wo du hinsiehst.',minus:'Wenig Schaden pro Pfeil.'},
+  ice:{t:'m',r:'e',n:'Eislanze',ab:'EL',auto:1,col:'#7ad8ff',cd:.72,tags:['proj','bolt','cold'],d:'Ein Eissplitter fliegt zum nächsten Gegner und verlangsamt ihn.',minus:'Etwas weniger Schaden als andere Geschosse.'},
+  wave:{t:'m',r:'k',n:'Druckwelle',ab:'DW',col:'#e8e8ff',cd:6,tags:['area'],d:'Ein breiter Stoß vor dir: Schaden und stößt Gegner weit zurück.',minus:'Wirkt nur nach vorn.'},
+  pause:{t:'u',r:'s',nd:1,n:'Kurze Pause',ab:'KP',col:'#9dff8a',cd:14,tags:[],noEcho:1,d:'Heilt dich sofort um 25 % und halbiert 3 Sekunden lang den Schaden, den du erleidest.',minus:'Lange Abklingzeit, macht keinen Schaden.'},
+  tower:{t:'u',r:'e',n:'Server-Turm',ab:'ST',col:'#3fe0b0',cd:12,tags:['proj','bolt'],noEcho:1,d:'Stellt 8 Sekunden lang einen Turm auf, der auf nahe Gegner schießt. Mehr Geschosse = mehr Ziele.',minus:'Bleibt an seinem Platz stehen.'},
+  orb:{t:'m',r:'f',n:'Kugelblitz',ab:'KU',col:'#7ad8ff',cd:6,tags:['chain','area'],d:'Eine Kugel schwebt vorwärts und schockt Gegner in der Nähe.',minus:'Sehr langsam.'},
+  ping:{t:'n',r:'f',n:'Ping',ab:'PI',auto:1,col:'#ffd27a',cd:1.5,tags:['melee','area'],d:'Eine Welle um dich trifft alle Gegner in deiner Nähe, auch hinter dir.',minus:'Kurze Reichweite.',w:'Mit ping prüfst du, ob ein anderer Rechner im Netz antwortet.'},
+  wurm:{t:'m',r:'e',n:'Wurm',ab:'WU',auto:1,col:'#c6ff4a',cd:1.6,tags:['proj','bolt','dot'],d:'Infiziert einen Gegner: Er erleidet 4 Sekunden lang Schaden. Besiegst du ihn dabei, springt der Wurm auf zwei weitere über.',minus:'Wirkt nur langsam.',w:'Ein Wurm ist Schadsoftware, die sich selbst von Rechner zu Rechner verbreitet.'},
+  wolke:{t:'m',r:'f',n:'Virenwolke',ab:'VW',col:'#c6ff4a',cd:8,tags:['area','dot'],d:'Eine Virenwolke dort, wo du hinsiehst, 6 Sekunden lang. Jeder Gegner, den du darin besiegst, macht sie größer.',minus:'Bleibt an ihrem Platz.',w:'Ein Virus hängt sich an andere Programme und vermehrt sich, wenn sie gestartet werden.'},
+  falle:{t:'m',r:'k',n:'Haltepunkt',ab:'HP',col:'#8fd0ff',cd:3.5,tags:['chain','area'],noEcho:1,d:'Legt eine Falle dorthin, wo du hinsiehst. Wer drauftritt, löst einen Kettenblitz aus, und alle daneben erstarren 2 Sekunden. Höchstens 3 Fallen.',minus:'Wirkt erst, wenn jemand drauftritt. Bosse werden nur langsamer.',w:'An einem Haltepunkt (Breakpoint) bleibt ein Programm stehen, damit man den Fehler suchen kann.'},
+  kreis:{t:'u',r:'s',n:'Ladestation',ab:'LS',col:'#7dffb0',cd:14,tags:['area'],noEcho:1,d:'Ein Kreis an deinem Platz, 7 Sekunden lang: Er heilt dich um 4 % deines Lebens pro Sekunde und schadet allen Gegnern darin.',minus:'Heilt nur, solange du darin stehst.'},
+  klon:{t:'u',r:'k',n:'Spiegelbild',ab:'SB',col:'#a8c8ff',cd:13,tags:['area'],noEcho:1,d:'Lässt ein Abbild von dir zurück. 5 Sekunden lang greifen nahe Gegner das Abbild an, danach zerplatzt es.',minus:'Bosse fallen nicht darauf herein.',w:'Ein Honeypot ist ein Köder-Rechner, der Angreifer vom echten System ablenkt.'},
+  wand:{t:'m',r:'f',n:'Firewall',ab:'FW',col:'#ff8a2a',cd:9,tags:['area','fire','dot'],d:'Eine Feuerwand quer vor dir, 5 Sekunden lang. Sie schadet allen, die hindurchlaufen, und fängt feindliche Geschosse ab.',minus:'Bleibt an ihrem Platz.',w:'Eine Firewall lässt nur erlaubte Datenpakete durch.'},
+  sprung:{t:'n',r:'f',n:'Sprungbefehl',ab:'SP',col:'#ffb35a',cd:7,tags:['melee','area'],noEcho:1,d:'Du springst dorthin, wo du hinsiehst (höchstens 11 Meter weit). Die Landung trifft alle um dich und betäubt sie kurz.',minus:'Du landest mitten unter den Gegnern.',w:'Mit einem Sprungbefehl macht der Prozessor an einer anderen Stelle im Programm weiter.'},
+  funk:{t:'g',r:'f',n:'Broadcast',ab:'BC',col:'#c58bff',cd:6,tags:['proj','bolt'],d:'12 Geschosse fliegen gleichzeitig in alle Richtungen.',minus:'Einen einzelnen Gegner treffen nur wenige davon.',w:'Ein Broadcast geht an alle Geräte im Netz.'},
+  korb:{t:'m',r:'f',n:'Papierkorb',ab:'PK',col:'#b07bff',cd:10,tags:['area'],d:'Zieht 2 Sekunden lang alle Gegner zu einem Punkt, dann wird er geleert: großer Schaden in der Mitte.',minus:'Bosse lassen sich nicht ziehen.',w:'Was im Papierkorb liegt, ist erst nach dem Leeren weg.'},
+  /* Viele Gegner */
+  flut:{t:'m',r:'f',n:'Paketflut',ab:'PF',col:'#5ad8ff',cd:8,tags:['area'],d:'Eine breite Welle rollt 18 Meter nach vorn. Sie trifft alles auf ihrem Weg und schiebt es vor sich her.',minus:'Wirkt nur nach vorn.',w:'Bei einem DDoS-Angriff überfluten sehr viele Rechner einen Server mit Datenpaketen, bis er nicht mehr antwortet.'},
+  spannung:{t:'m',r:'f',n:'Überspannung',ab:'ÜS',col:'#bfe6ff',cd:11,tags:['chain','area'],noEcho:1,d:'4 Sekunden lang schlagen Blitze in die Gegner um dich ein. Jeder Blitz trifft auch, wer daneben steht.',minus:'Die Blitze suchen sich ihr Ziel selbst.',w:'Eine Überspannung kann Geräte beschädigen. Davor schützt eine Steckdosenleiste mit Überspannungsschutz.'},
+  /* Ein starker Gegner */
+  speer:{t:'m',r:'e',n:'Direktzugriff',ab:'DZ',col:'#ffd23b',cd:6,tags:['proj'],d:'Ein Lichtspeer fällt vom Himmel auf einen Gegner. Riesiger Schaden, er verfehlt nie.',minus:'Trifft nur einen Gegner.',w:'Beim Direktzugriff springt ein Programm ohne Umweg zu einer Stelle, zum Beispiel mit liste[7].'},
+  strahl:{t:'m',r:'e',n:'Glasfaser',ab:'GF',col:'#8fffe0',cd:9,tags:['proj','fire'],noEcho:1,d:'3 Sekunden lang verbindet dich ein Lichtstrahl mit einem Gegner. Je länger er denselben Gegner trifft, desto stärker wird er.',minus:'Beginnt schwach.',w:'In einer Glasfaser reisen Daten als Lichtimpulse, sehr schnell und sehr weit.'},
+  zaehler:{t:'m',r:'e',n:'Countdown',ab:'CD',col:'#ff6ad0',cd:10,tags:['dot'],noEcho:1,d:'Hängt einem Gegner einen Zähler an: 4, 3, 2, 1, 0. Bei 0 bekommt er die Hälfte von allem, was er bis dahin erlitten hat, noch einmal.',minus:'Lohnt sich nur, wenn du währenddessen weiter angreifst.',w:'Eine Zählschleife kann auch rückwärts laufen: for i in range(4, -1, -1).'},
+  brute:{t:'g',r:'e',n:'Brute Force',ab:'BF',auto:1,col:'#ff5a8a',cd:.36,tags:['proj','bolt'],d:'Viele kleine Geschosse auf denselben Gegner. Jeder Treffer in Folge macht 10 % mehr Schaden, bis zu +150 %.',minus:'Bei jedem neuen Ziel beginnt es von vorn.',w:'Brute Force heißt: einfach alle Möglichkeiten durchprobieren, zum Beispiel alle Passwörter.'},
+/* Nahkampf */
+  hieb:{t:'n',r:'e',n:'Binäre Suche',ab:'BS',col:'#ffd08a',cd:5,tags:['melee'],d:'Ein wuchtiger Schlag auf einen Gegner direkt vor dir. Hat er noch mehr als die Hälfte seines Lebens, trifft der Schlag doppelt so hart.',minus:'Du musst nah heran.',w:'Die binäre Suche halbiert bei jedem Schritt den Bereich, in dem das Gesuchte noch liegen kann.'},
+  stapel:{t:'n',r:'f',n:'Stapelüberlauf',ab:'SÜ',col:'#ff9a5a',cd:8,tags:['melee','area'],d:'Du schlägst auf den Boden. Drei Erschütterungen laufen nacheinander nach vorn, jede größer als die davor. Getroffene bleiben kurz stehen.',minus:'Bosse bleiben nicht stehen.',w:'Ruft sich eine Funktion immer wieder selbst auf und hört nie auf, wird der Aufrufstapel zu voll: ein Stapelüberlauf.'},
+  serie:{t:'n',r:'f',n:'Zählschleife',ab:'ZS',col:'#cfe0ff',cd:7,tags:['melee','area'],noEcho:1,d:'Fünf schnelle Hiebe hintereinander auf alle Gegner vor dir. Der letzte trifft dreimal so hart.',minus:'Kurze Reichweite.',w:'Eine Zählschleife wiederholt etwas mit fester Anzahl: for i in range(5).'},
+  /* Fernangriffe */
+  unicast:{t:'g',r:'e',n:'Unicast',ab:'UC',col:'#d9ffc8',cd:5,tags:['proj','bolt'],d:'Ein schwerer Schuss genau auf das, worauf du zielst. Je weiter der Gegner weg ist, desto härter trifft er, bis zum Doppelten.',minus:'Aus der Nähe schwach.',w:'Bei Unicast geht eine Nachricht an genau einen Empfänger.'},
+  multicast:{t:'g',r:'f',n:'Multicast',ab:'MC',col:'#a8e87a',cd:6,tags:['proj','bolt'],d:'Ein Fächer aus 9 Pfeilen, die durch alle Gegner hindurchfliegen.',minus:'Trifft nur, was vor dir steht.',w:'Bei Multicast geht eine Nachricht an eine ausgewählte Gruppe von Empfängern.'},
+  strom:{t:'g',r:'e',n:'Datenstrom',ab:'DS',col:'#7ad8ff',cd:9,tags:['proj','bolt'],noEcho:1,d:'3 Sekunden Dauerfeuer auf den Gegner, auf den du zielst. Du kannst dabei laufen.',minus:'Jeder Schuss einzeln ist schwach.',w:'Bei einem Datenstrom kommen Daten laufend an und werden sofort verarbeitet, zum Beispiel beim Video-Streaming.'},
+  /* Unterstützung */
+  puffer:{t:'u',r:'s',nd:1,n:'Puffer',ab:'PU',col:'#8ac8ff',cd:14,tags:[],noEcho:1,d:'Ein Schild fängt Schaden ab, bis zu 30 % deines Lebens. Es hält 8 Sekunden.',minus:'Macht keinen Schaden.',w:'Ein Puffer nimmt Daten kurz auf, damit nichts verloren geht, wenn zu viel auf einmal kommt.'},
+  turbo:{t:'u',r:'b',nd:1,n:'Turbo-Modus',ab:'TM',col:'#ffb0e0',cd:14,tags:[],noEcho:1,d:'6 Sekunden lang machst du 35 % mehr Schaden und läufst 25 % schneller.',minus:'Macht selbst keinen Schaden.',w:'Im Turbo-Modus taktet ein Prozessor kurz höher, solange er nicht zu heiß wird.'},
+  marke:{t:'u',r:'b',nd:1,n:'Debugger',ab:'DB',col:'#ff8a8a',cd:10,tags:['area'],noEcho:1,d:'Markiert alle Gegner dort, wo du hinsiehst. 6 Sekunden lang erleiden sie 25 % mehr Schaden.',minus:'Macht selbst keinen Schaden.',w:'Mit einem Debugger sieht man einem Programm Schritt für Schritt zu und findet so den Fehler.'},
+  /* Auren wirken von selbst. Ohne aurK gelten nur Verstärker für Auren */
+  satellit:{t:'a',r:'a',z:'für einen starken Gegner',aura:1,toggle:1,noEcho:1,n:'Satellit',ab:'SA',col:'#ffd23b',cd:1,tags:['chain','aura'],d:'Ein Satellit kreist über dir und schießt auf den stärksten Gegner in deiner Nähe.',minus:'Trifft immer nur einen Gegner.',w:'Satelliten übertragen Daten dorthin, wo keine Kabel liegen, zum Beispiel auf Schiffe.'},
+  takt:{t:'a',r:'a',z:'schnellere Auto-Angriffe',aura:1,toggle:1,noEcho:1,n:'Übertaktung',ab:'ÜT',col:'#ff8a5a',cd:1,tags:['aura'],pw:25,d:'Deine Auto-Angriffe sind 25 % schneller.',minus:'Macht selbst keinen Schaden.',w:'Beim Übertakten läuft ein Prozessor schneller, als der Hersteller es vorsieht. Er wird dabei heißer.'},
+  cache:{t:'a',r:'a',z:'schnellere Zauber',aura:1,toggle:1,noEcho:1,n:'Cache',ab:'CA',col:'#c58bff',cd:1,tags:['aura'],pw:30,d:'Deine Fähigkeiten auf den Tasten laden 30 % schneller.',minus:'Bringt nichts, wenn du nur Auren benutzt.',w:'Im Cache liegt bereit, was oft gebraucht wird. So muss der Prozessor nicht auf den langsameren Arbeitsspeicher warten.'},
+  kuehl:{t:'a',r:'a',z:'bremst Gegner',aura:1,toggle:1,noEcho:1,n:'Kühlsystem',ab:'KS',col:'#9fe3ff',cd:1,tags:['area','aura'],pw:12,d:'Gegner im Umkreis von 7 Metern sind 25 % langsamer und erleiden 12 % mehr Schaden.',minus:'Macht selbst keinen Schaden.',w:'Prozessoren werden heiß. Ohne Kühlung schalten sie einen Gang zurück, damit sie nicht kaputtgehen.'},
+  backup:{t:'a',r:'a',z:'Heilung',aura:1,toggle:1,noEcho:1,n:'Backup',ab:'BU',col:'#7dffb0',cd:1,tags:['aura'],pw:1.5,d:'Du bekommst jede Sekunde 1,5 % deines Lebens zurück.',minus:'Macht keinen Schaden.',w:'Ein Backup ist eine Sicherungskopie. Geht etwas verloren, stellt man es daraus wieder her.'},
+  viren:{t:'a',r:'a',z:'Schutz',aura:1,toggle:1,noEcho:1,n:'Virenschutz',ab:'VS',col:'#7ab8ff',cd:1,tags:['aura'],pw:12,d:'Du erleidest 12 % weniger Schaden. Alle 12 Sekunden wird ein Treffer ganz abgewehrt.',minus:'Macht keinen Schaden.',w:'Ein Virenschutz vergleicht Dateien mit bekannter Schadsoftware und sperrt sie, bevor sie startet.'}
 };
-const TAGN={proj:'Geschoss',bolt:'Pfeil-Geschoss',area:'Fläche',fire:'Feuer',cold:'Kälte',chain:'Kette',melee:'Nahkampf',dot:'Schaden über Zeit'};
+const TAGN={proj:'Geschoss',bolt:'Pfeil-Geschoss',area:'Fläche',fire:'Feuer',cold:'Kälte',chain:'Kette',melee:'Nahkampf',dot:'Schaden über Zeit',aura:'Aura'};
 /* Support-Gems: mod wird auf den Skill angewendet (dmg/rate/area multiplizieren, Rest addieren). tag: passt nur zu Skills mit einem dieser Tags. */
 const SUPS={
   multi:{n:'Mehr Geschosse',tag:'proj',p:'+2 Geschosse oder Ziele',m:'−25 % Schaden',mod:{proj:2,dmg:.75}},
@@ -112,6 +143,17 @@ const SUPS={
   wdh:{n:'Wiederholung',p:'Wird ein zweites Mal ausgelöst, ohne langsamer zu werden',m:'−35 % Schaden',mod:{echo:1,dmg:.65}},
   bohr:{n:'Bohrkopf',tag:'bolt',p:'Durchbohrt 6 weitere Gegner',m:'−25 % Schaden',mod:{pierce:6,dmg:.75}},
   hilfe:{n:'Erste Hilfe',p:'10 % des Schadens heilt dich',m:'−35 % Schaden',mod:{leech:.1,dmg:.65}},
+  /* all, lern, swung ändern die Stärke: Schaden, Heilung, Schild, Bonus und Auren. hart, reg, lauf, weh wirken auf die Figur. */
+  kraftw:{n:'Kraftwerk',p:'Wirkt 35 % stärker',m:'Du erleidest 5 % mehr Schaden',mod:{all:.35,weh:.05}},
+  lern:{n:'Lernkurve',p:'Wirkt 12 % stärker für jede Frage, die du in diesem Gebiet richtig beantwortest (bis 60 %)',m:'Beginnt 10 % schwächer',mod:{lern:.12,all:-.1}},
+  schwung:{n:'Schwung',p:'Nach jedem Sieg über einen Gegner wirkt die Fähigkeit 5 Sekunden lang 45 % stärker',m:'Sonst 10 % schwächer',mod:{swung:.55,all:-.1}},
+  schutzs:{n:'Schutzschicht',p:'Du erleidest 7 % weniger Schaden, solange die Fähigkeit eingesetzt ist (zählt höchstens dreimal)',m:'Wirkt 10 % schwächer',mod:{hart:.07,all:-.1}},
+  spar:{n:'Ladegerät',p:'Du bekommst jede Sekunde 0,6 % deines Lebens zurück, solange die Fähigkeit eingesetzt ist (zählt höchstens dreimal)',m:'Wirkt 10 % schwächer',mod:{reg:.006,all:-.1}},
+  leicht:{n:'Leichtbau',p:'Du läufst 7 % schneller, solange die Fähigkeit eingesetzt ist (zählt höchstens dreimal)',m:'Wirkt 10 % schwächer',mod:{lauf:.07,all:-.1}},
+  boss:{n:'Bossjäger',p:'+45 % Schaden gegen Bosse und besondere Gegner',m:'−10 % Schaden gegen alle anderen',mod:{boss:.45}},
+  streu:{n:'Streuung',p:'Jeder Treffer trifft auch einen Gegner daneben, mit 40 % des Schadens',m:'−15 % Schaden',mod:{streu:.4,dmg:.85}},
+  feld:{n:'Verstärkerfeld',tag:'aura',p:'Die Aura wirkt 40 % stärker',m:'Kostet dich 1 % deines Lebens pro Sekunde',mod:{aur:.4,cost:.01}},
+  verbund:{n:'Verbund',tag:'aura',p:'Die Aura wirkt für jede andere eingesetzte Aura 20 % stärker',m:'Als einzige Aura wirkt sie 10 % schwächer',mod:{verb:.2}},
   luck:{n:'Glücksbringer',p:'Besiegte Gegner lassen mehr Beute fallen',m:'−25 % Schaden',mod:{luck:1,dmg:.75}}
 };
 
@@ -154,7 +196,7 @@ const TBIG=[
    v:{id:'rettung',n:'Rettender Sprung',ic:'regen',p:'Ausweichen heilt 8 % deines Lebens und macht dich eine ganze Sekunde unverwundbar.'},
    a:{id:'golem',n:'Steinfreund',ic:'arm',p:'Ein Steingolem zieht mit dir und kämpft an deiner Seite.'}},
   {n:{id:'wut',n:'Trotzkopf',ic:'dmg',p:'Je weniger Leben du hast, desto härter triffst du: bis zu 120 % mehr Schaden.'},
-   g:{id:'pilot',n:'Autopilot',ic:'as',p:'Deine Auto-Angriffe sind doppelt so schnell und reichen 50 % weiter.',x:'Du kannst keine aktiven Fähigkeiten benutzen.',fit:['auto']},
+   g:{id:'pilot',n:'Autopilot',ic:'as',p:'Deine Auto-Angriffe sind doppelt so schnell und reichen 50 % weiter.',x:'Du kannst keine aktiven Fähigkeiten benutzen. Auren wirken weiter.',fit:['auto']},
    m:{id:'hand',n:'Bloße Hände',ic:'fire',p:'Ohne Waffe machen deine aktiven Fähigkeiten 300 % mehr Schaden.',x:'Du musst deine Waffe ablegen und verlierst ihren Auto-Angriff.',fit:['act']},
    v:{id:'fels',n:'Fels',ic:'arm',p:'Du hast 50 % mehr Leben und erleidest 40 % weniger Schaden.',x:'Du kannst nicht mehr ausweichen.',fx:{lifeMul:.5,taken:-.4}},
    a:{id:'gold',n:'Reich ist stark',ic:'dmg',p:'Je 100 Gold in deinem Beutel machst du 3 % mehr Schaden, höchstens 60 %.'}},
