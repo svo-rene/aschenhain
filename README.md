@@ -45,9 +45,11 @@ Standard: WASD laufen · Maus zielen · Q/E/R/rechte Maustaste Fähigkeiten · S
 
 Alle Tasten sind frei belegbar (Startbildschirm oder Pause-Menü → „Tastenbelegung“), auch auf Maustasten und das Mausrad. Die Belegung wird im Browser gespeichert und wandert mit dem JSON-Export mit.
 
+**Controller:** anschließen, eine Taste drücken, fertig (Xbox, PlayStation, Nintendo und andere mit Standardbelegung). Linker Stick läuft, rechter schaut, die vier Schultertasten lösen die vier Fähigkeiten aus, A springt, B weicht aus, X trinkt, Y öffnet das Inventar, das Steuerkreuz Karte, Talente, Werkbank und Kodex. In Fenstern wandert ein goldener Rahmen von Knopf zu Knopf. Alle Anzeigen wechseln auf die Namen des erkannten Controllers und zurück, sobald Maus oder Tastatur benutzt werden. Tempo beim Umsehen, umgekehrtes Hoch/Runter und Vibration stehen unter „Tastenbelegung“. Nur Code schreiben und Namen eingeben geht weiter mit der Tastatur. Der Code steht in `pad.js`.
+
 ## Technik
 
-Reines HTML/JavaScript ohne Build-Schritt: `index.html`, `style.css`, `data.js` (Gebiete, Fragen, Skills, Code-Aufgaben), `look.js` (Baupläne für Gegner und Landschaft aus Blöcken), `atlas.js` (zeichnet die große Atlas-Karte: Gelände, Nebel, Symbole), `game.js`.
+Reines HTML/JavaScript ohne Build-Schritt: `index.html`, `style.css`, `data.js` (Gebiete, Fragen, Skills, Code-Aufgaben), `look.js` (Baupläne für Gegner und Landschaft aus Blöcken), `pad.js` (Controller), `atlas.js` (zeichnet die große Atlas-Karte: Gelände, Nebel, Symbole), `game.js`.
 Alle Blöcke eines Körperteils werden zu einem Modell verschmolzen und von gleichen Gegnern geteilt. Mehr Blöcke in `look.js` kosten deshalb kaum Leistung.
 Three.js r128 und Natter werden von CDNs geladen. Spielstände liegen im `localStorage` des Browsers.
 

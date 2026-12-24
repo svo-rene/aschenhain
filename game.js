@@ -74,7 +74,7 @@ function keyName(c){if(!c)return '–';let m;const L=M.klab&&M.klab[c]||LAY[c];
   return (m=/^Key(.)$/.exec(c))?L||m[1]:(m=/^Digit(.)$/.exec(c))?m[1]:(m=/^Numpad(\d)$/.exec(c))?'Num '+m[1]:KNAME[c]||L||c}
 const keyShort=c=>{if(!c)return '–';let m;return KSHORT[c]||((m=/^Numpad(\d)$/.exec(c))?'N'+m[1]:keyName(c).replace(/^Num /,'N').slice(0,4))};
 /* Anzeige der ersten Taste einer Aktion: lang (Texte) und kurz (Leiste) */
-const kn=a=>{const c=kb(a).find(Boolean);return c?keyName(c):'nicht belegt'},ks=a=>keyShort(kb(a).find(Boolean));
+const kn=a=>{const q=padLabel(a);if(q)return q;const c=kb(a).find(Boolean);return c?keyName(c):'nicht belegt'},ks=a=>PAD.on&&a==='labor'?'':padShort(a)||keyShort(kb(a).find(Boolean));
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>M);
 let C=null;
@@ -504,7 +504,7 @@ const FLASH=[0,1,2].map(()=>{const l=new T.PointLight(0xffffff,0,14,2);scene.add
 function flash(p,col,i=2.5,life=.25,dist=14){const f=FLASH.reduce((a,b)=>a.t<b.t?a:b);f.l.position.set(p.x,p.y+.5,p.z);f.l.color.setHex(col);f.l.distance=dist;f.i=i;f.t=f.max=life}
 function puff(p,col,size,life=.3,op=1){const s=glow(col,size*.4,op);s.position.copy(p);addFx(s,life,(o,k)=>{o.scale.setScalar(size*(1.15-k*.75));o.material.opacity=op*k},'mat')}
 let shake=0,hstop=0;
-const addShake=a=>{shake=Math.min(.6,shake+a*(M.shake===false?0:1))};
+const addShake=a=>{padBuzz(a);shake=Math.min(.6,shake+a*(M.shake===false?0:1))};
 
 /* ---------- Stab in der Hand, Skill-Effekte am Spieler ---------- */
 /* Waffe in der Hand: Modell je Waffenart, Animationen für Angriff, Zaubern, Spannen und Blocken */
@@ -1899,7 +1899,7 @@ function castAct(i){const rt=RT.act[i];if(!rt||state!=='play'||rt.t>0)return;if(
   if(rt.sk.aura){toast(rt.sk.n+' ist eine Aura und wirkt von selbst.',rt.sk.col);return}
   if(P.U.thompson&&!rt.one){toast('Dein Einzweck-Amulett erlaubt nur '+RT.act.find(r=>r&&r.one).sk.n+'.','#ffb35a');return}
   if(fire(rt,true)){rt.cdMax=rt.sk.cd*CDR()/rt.m.rate*(P.T.echo?1.3:1)*(P.T.blut?.5:1)*(rt.one?.5:1);rt.t=rt.cdMax;onCast(rt);if(P.U.wilkes&&R()<.3*P.U.wilkes){rt.t=.3;toast('Aus dem Zwischenspeicher: sofort wieder bereit','#7ad8ff')}}}
-function dash(){if(P.K.grav8&&P.y>.25&&!P.leap&&!(P.Q.komT>0))return komet();if(P.T.fels){toast('Ein Fels weicht nicht aus.','#ffb35a');return}if(DASH.t>0&&!(P.T.dash2&&DASH.x))return;vmBlock=.45;DASH.x=DASH.t>0?0:1;DASH.t=DASH.m=3*CDR()*(P.U.dijkstra?.6:1)*(P.T.leicht?.5:1)*Math.pow(1-.12,P.X.dA/.12);const f=(held('fwd')?1:0)-(held('back')?1:0),r=(held('right')?1:0)-(held('left')?1:0);let mx=-Math.sin(P.yaw),mz=-Math.cos(P.yaw);
+function dash(){if(P.K.grav8&&P.y>.25&&!P.leap&&!(P.Q.komT>0))return komet();if(P.T.fels){toast('Ein Fels weicht nicht aus.','#ffb35a');return}if(DASH.t>0&&!(P.T.dash2&&DASH.x))return;vmBlock=.45;DASH.x=DASH.t>0?0:1;DASH.t=DASH.m=3*CDR()*(P.U.dijkstra?.6:1)*(P.T.leicht?.5:1)*Math.pow(1-.12,P.X.dA/.12);const f=laufF(),r=laufR();let mx=-Math.sin(P.yaw),mz=-Math.cos(P.yaw);
   if(f||r){mx=-Math.sin(P.yaw)*f+Math.cos(P.yaw)*r;mz=-Math.cos(P.yaw)*f-Math.sin(P.yaw)*r}
   const l=Math.hypot(mx,mz);P.dx=mx/l*42;P.dz=mz/l*42;P.dashT=.17;P.inv=.35;onDash();sfx('dash');spark(new V3(P.x,P.gy+.25,P.z),0xc58bff,16,3,{grav:0,life:.35,size:.1});
   if(P.K.blade3){for(const e of enemies)if(Math.hypot(e.g.position.x-P.x,e.g.position.z-P.z)<3.5+e.r)hit(e,dmgOf({m:DEFG.m,sk:{tags:['melee','area']}},40),'#fff',null);ring(P.x,P.z,3.5,0xe8e8ff,.3,true)}}
@@ -2863,7 +2863,9 @@ addEventListener('keydown',e=>{if(state!=='craft'&&!(craftFrom==='char'&&!$('cra
 
 /* ================= Eingabe ================= */
 const keys={};let locked=false,lockOk=false,drag=false;const sens=.0022;
-const held=a=>kb(a).some(c=>c&&keys[c]);
+const held=a=>!!PAD.held[a]||kb(a).some(c=>c&&keys[c]);
+/* Laufrichtung −1 … 1 von Tasten oder linkem Stick */
+const laufF=()=>(held('fwd')?1:0)-(held('back')?1:0)-PAD.my,laufR=()=>(held('right')?1:0)-(held('left')?1:0)+PAD.mx;
 /* Fenster mit eigener Taste: dieselbe Taste oder Esc schließt sie wieder */
 const WIN={inv:[()=>openInv('play'),()=>closeInv()],tree:[()=>openTree('play'),()=>closeTree()],craft:[()=>openCraft('play'),()=>closeCraft()],kodex:[()=>openKodex('play'),()=>closeKodex()],labor:[()=>openLabor('play'),()=>closeLabor()],map:[()=>openMap(),()=>closeMap()]};
 /* Leiste über jedem Fenster im laufenden Spiel: zeigt „Pausiert“ und wechselt direkt zwischen den Fenstern */
@@ -2875,8 +2877,9 @@ function renderNav(){const on=!!WIN[state];$('wnav').hidden=!on;document.body.cl
 $('wtabs').addEventListener('click',e=>{const b=e.target.closest('[data-win]');if(b)switchWin(b.dataset.win)});
 $('wback').onclick=()=>{if(WIN[state])WIN[state][1]()};
 /* Eine Taste, Maustaste oder das Mausrad wurde gedrückt. Gibt true zurück, wenn das Spiel etwas damit gemacht hat. */
+function aktion(a){if(a.startsWith('act'))castAct(+a[3]);else if(a==='dash')dash();else if(a==='flask')flask();else if(a==='pause')pause();else if(WIN[a])WIN[a][0]();else return false;return true}
 function press(c){const a=actOf(c);
-  if(state==='play'){if(a.startsWith('act'))castAct(+a[3]);else if(a==='dash')dash();else if(a==='flask')flask();else if(a==='pause'||c==='Escape'&&!locked)pause();else if(WIN[a])WIN[a][0]();else return !!a;return true}
+  if(state==='play')return aktion(c==='Escape'&&!locked?'pause':a)||!!a;
   if(state==='pause'&&a==='pause'){$('resume').click();return true}
   if(state==='keys'&&c==='Escape'){closeKeys();return true}
   if(WIN[state]&&(a===state||c==='Escape')&&!(state==='labor'&&a===state)){WIN[state][1]();return true}
@@ -2899,8 +2902,8 @@ addEventListener('contextmenu',e=>{if(state==='play'||rebind||e.target===canvas)
 /* ---------- Fenster „Tastenbelegung“ (Pause-Menü und Startbildschirm) ---------- */
 let rebind=null,kconf=null,keysFrom='menu',eatClick=0;
 const KWARN=c=>/^(Control|Alt|Meta|OS)/.test(c)?'Achtung: Strg, Alt und die Windows-Taste lösen zusammen mit anderen Tasten Browser-Kürzel aus (Strg+W schließt zum Beispiel den Tab). Das kann das Spiel nicht verhindern.':/^F([1-9]|1[0-2])$/.test(c)?'Achtung: Funktionstasten nutzt oft auch der Browser (F5 lädt neu, F11 Vollbild). Manche lassen sich nicht abfangen.':'';
-function openKeys(from){keysFrom=from;rebind=kconf=null;if(from==='play'){state='keys';document.exitPointerLock?.()}['pause','menu'].forEach(i=>$(i).hidden=true);$('keysov').hidden=false;renderKeys()}
-function closeKeys(){rebind=kconf=null;$('keysov').hidden=true;save();if(keysFrom==='play'){renderBar();pause()}else{renderMenu();$('menu').hidden=false}}
+function openKeys(from){keysFrom=from;rebind=kconf=null;if(from==='play'){state='keys';document.exitPointerLock?.()}['pause','menu'].forEach(i=>$(i).hidden=true);$('keysov').hidden=false;renderKeys();renderPad()}
+function closeKeys(){$('kbpad').innerHTML='';rebind=kconf=null;$('keysov').hidden=true;save();if(keysFrom==='play'){renderBar();pause()}else{renderMenu();$('menu').hidden=false}}
 function renderKeys(msg){$('kbmsg').innerHTML=rebind?`<b>Drücke eine Taste, eine Maustaste oder dreh das Mausrad</b> für „${esc(ACTN[rebind.a])}“. Esc bricht ab, Entf leert das Feld.`
     :kconf?`<b>${esc(keyName(kconf.c))}</b> gehört schon zu „${esc(ACTN[kconf.o])}“. <button class="mini" id="kbswap">Tauschen</button> <button class="mini ghost" id="kbno">Abbrechen</button>`
     :esc(msg||'Klick auf ein Feld und drück dann die neue Taste. Jede Aktion kann zwei Tasten haben. Gespeichert wird für alle Charaktere in diesem Browser.');
@@ -2923,8 +2926,21 @@ addEventListener('mousedown',e=>{if(!rebind)return;e.preventDefault();e.stopImme
 addEventListener('click',e=>{if(performance.now()-eatClick<400){eatClick=0;e.preventDefault();e.stopImmediatePropagation()}},true);
 addEventListener('auxclick',e=>{if(performance.now()-eatClick<400||state==='play'){e.preventDefault();e.stopImmediatePropagation()}},true);
 addEventListener('wheel',e=>{if(!rebind)return;e.preventDefault();e.stopImmediatePropagation();bindKey(e.deltaY<0?'WheelUp':'WheelDown')},{capture:true,passive:false});
+/* ---------- Controller (pad.js) ---------- */
+PAD.api={state:()=>state,win:()=>!!WIN[state],opt:()=>M.pad,act:aktion,aim:()=>aimEnemy(),say:s=>toast(s,'#8affc8'),pan:(x,y)=>{const b=acT||acam;acT=null;acam={...b,x:b.x+x/b.k,y:b.y+y/b.k};aClamp();aDraw()},node:id=>{const n=ATLAS.N[id];if(n)aGo(n.mx,n.my)},
+  back:()=>{if(state==='atlas')$('aclose').click();else if(state==='char')$('back').click();else if(state==='pause')$('resume').click();else press('Escape')},
+  /* Schultertasten: im laufenden Spiel zwischen den Fenstern, im Lager zwischen den Reitern eines Fensters */
+  tab:d=>{const L=[...document.querySelectorAll('#wtabs .wt')].filter(b=>b.offsetWidth);if(!WIN[state]||!L.length)return;const i=L.findIndex(b=>b.classList.contains('on'));L[(i+d+L.length)%L.length].click()},
+  lost:()=>{if(state==='play')pause();toast('Der Controller ist nicht mehr verbunden.','#ffb35a')},
+  sw:on=>{$('wback').querySelector('small').textContent=on?padN(1):'Esc';renderKeyHelp();if(C&&!$('hud').hidden){renderBar();hud()}renderNav();if(state==='keys')renderKeys()}};
+function padHelp(){const n=i=>`<kbd>${esc(padN(i))}</kbd>`,k=s=>`<kbd>${s}</kbd>`;return [['Laufen',k('linker Stick')],['Umsehen',k('rechter Stick')],['Fähigkeiten einsetzen',[6,4,5,7].map(n).join(' ')],['Springen',n(0)],['Ausweichen',n(1)],['Heiltrank',n(2)],['Inventar',n(3)],['Karte',n(12)+' '+n(8)],['Talente',n(15)],['Werkbank',n(13)],['Kodex',n(14)],['Pause',n(9)]].map(([a,b])=>`<div class="w"><span>${a}</span><span>${b}</span></div>`).join('')}
+/* Einstellungen im Fenster „Tastenbelegung“ */
+function renderPad(){const o=padOpt();$('kbpad').innerHTML=`<h3>Controller</h3><p>${PAD.gp?'Erkannt. ':'Schließ einen Controller an und drück eine Taste, dann übernimmt er. '}In Fenstern wählst du mit dem linken Stick oder dem Steuerkreuz aus.</p><div class="keys">${padHelp()}</div>
+  <label class="opt">Umsehen: <select id="pspd" aria-label="Tempo beim Umsehen"><option value="0.65">langsam</option><option value="1">normal</option><option value="1.45">schnell</option></select></label>
+  <label class="opt"><input type="checkbox" id="pinvy"${o.inv?' checked':''}> Hoch und runter beim Umsehen vertauschen</label><label class="opt"><input type="checkbox" id="pbuzz"${o.buzz?' checked':''}> Vibration</label>`;$('pspd').value=String(o.s)}
+$('kbpad').addEventListener('change',()=>{M.pad={s:+$('pspd').value,inv:$('pinvy').checked?1:0,buzz:$('pbuzz').checked?1:0};save()});
 /* Tastenhilfe auf dem Startbildschirm, immer mit der aktuellen Belegung */
-function renderKeyHelp(){const k=a=>'<kbd>'+esc(kn(a))+'</kbd>';const row=(n,...a)=>`<div${a.length>1?' class="w"':''}><span>${n}</span><span>${a.join(' ')}</span></div>`;
+function renderKeyHelp(){if(PAD.on){$('keyhelp').innerHTML=padHelp();return}const k=a=>'<kbd>'+esc(kn(a))+'</kbd>';const row=(n,...a)=>`<div${a.length>1?' class="w"':''}><span>${n}</span><span>${a.join(' ')}</span></div>`;
   $('keyhelp').innerHTML=row('Laufen',k('fwd'),k('left'),k('back'),k('right'))+row('Fähigkeiten einsetzen',k('act0'),k('act1'),k('act2'),k('act3'))+row('Umsehen','<kbd>Maus</kbd>')+row('Springen',k('jump'))+row('Ausweichen',k('dash'))+row('Heiltrank',k('flask'))+
     row('Inventar und Fähigkeiten',k('inv'))+row('Weltkarte',k('map'))+row('Talentbaum',k('tree'))+row('Werkbank',k('craft'))+row('Kodex',k('kodex'))+row('Python-Labor',k('labor'))+row('Pause','<kbd>Esc</kbd>',k('pause'))}
 function tryLock(){if(noLock)return;try{const p=canvas.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
@@ -3382,9 +3398,10 @@ function uniqTick(dt,moving){P.metT-=dt;aimM.visible=false;
 function update(dt){
   tA+=dt;if((saveT+=dt)>10){saveT=0;save()}
   if(held('lookL'))P.yaw+=2.4*dt;if(held('lookR'))P.yaw-=2.4*dt;if(held('lookU'))P.pitch=Math.min(1.45,P.pitch+1.5*dt);if(held('lookD'))P.pitch=Math.max(-1.45,P.pitch-1.5*dt);
-  const f=(held('fwd')?1:0)-(held('back')?1:0),r=(held('right')?1:0)-(held('left')?1:0);
+  if(PAD.lx||PAD.ly){P.yaw-=PAD.lx*dt;P.pitch=clamp(P.pitch-PAD.ly*dt,-1.45,1.45)}
+  const f=laufF(),r=laufR();
   const mx=-Math.sin(P.yaw)*f+Math.cos(P.yaw)*r,mz=-Math.cos(P.yaw)*f-Math.sin(P.yaw)*r,ml=Math.hypot(mx,mz),sp=P.spd*(segOn('eile')?1.2:1)*(1+P.G.spd/100)*(P.swT>0?1+P.X.kS:1)*(P.X.rG&&low()?1+P.X.rG:1)*(P.whirlT>0?.7:1)*(P.tuT>0?1.25:1)*(1+P.X.auT*nAu()/2)*(1+(P.SG?P.SG.lauf:0))*(P.Q.vsp>0?1.4:1)*(P.chill>0?.6:1);P.chill-=dt;
-  if(P.leap)leapTick(dt);else if(P.dashT>0){P.dashT-=dt;P.x+=P.dx*dt;P.z+=P.dz*dt}else if(ml>0){P.x+=mx/ml*sp*dt;P.z+=mz/ml*sp*dt;P.bob+=dt*11}
+  if(P.leap)leapTick(dt);else if(P.dashT>0){P.dashT-=dt;P.x+=P.dx*dt;P.z+=P.dz*dt}else if(ml>0){const v=sp*Math.min(1,ml)/ml*dt;P.x+=mx*v;P.z+=mz*v;P.bob+=dt*11*Math.min(1,ml)}
   weJump();if(!P.leap){const y0=P.y;P.vy-=22*dt;P.y=Math.max(0,P.y+P.vy*dt);if(y0>0&&P.y<=0)weLand();pushOut(P,.45)}P.gy=ht(P.x,P.z);const sk=shake*shake;shake=Math.max(0,shake-dt*2.2);
   cam.position.set(P.x+(R()-.5)*sk,P.gy+1.6+P.y+Math.sin(P.bob)*.05+(R()-.5)*sk*.8,P.z+(R()-.5)*sk);cam.rotation.set(P.pitch+(R()-.5)*sk*.05,P.yaw,0);cam.updateMatrixWorld();updView();
   P.hp=Math.min(MX(),P.hp+REG()*dt);P.inv-=dt;DASH.t-=dt;FL.t-=dt;
@@ -3534,7 +3551,7 @@ function xmasStart(){AREAS[0].boss='Eisbart (Frostberts Gehilfe)';document.body.
     o.remove();openChar(id);startArea(0,true)};$('xcls').appendChild(b)}}
 hot?.ready?hot.ready(boot):boot(hot?.data);
 let prev=performance.now(),clock=0,fpsA=60,adT=0;const SUND=sun.position.clone().normalize();
-function frame(now){let dt=Math.min(.05,(now-prev)/1000);prev=now;clock+=dt;
+function frame(now){let dt=Math.min(.05,(now-prev)/1000);prev=now;clock+=dt;padTick(dt);
   /* Auflösung passt sich an: unter ~45 Bildern pro Sekunde wird sie gesenkt, sonst langsam wieder erhöht */
   fpsA+=(1/Math.max(dt,.001)-fpsA)*.05;if((adT+=dt)>1.5){adT=0;const top=gfxHi()?PRMAX:Math.min(1,PRMAX);
     if(fpsA<44&&PR>top*.6){PR=Math.max(top*.6,PR-.15);renderer.setPixelRatio(PR);resize()}else if(fpsA>57&&PR<top){PR=Math.min(top,PR+.1);renderer.setPixelRatio(PR);resize()}}
@@ -3548,7 +3565,7 @@ function frame(now){let dt=Math.min(.05,(now-prev)/1000);prev=now;clock+=dt;
   sky.position.copy(cam.position);stars.position.copy(cam.position);sunDisc.position.copy(cam.position).addScaledVector(SUND,200);
   renderer.render(scene,cam);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-window.__aschenhain={bolt,get bots(){return bots},get lochs(){return lochs},weLand,komet,weUndo,ladung,nAu,hilfK,auP,heal,onKill,talOf,fitOf,tRec,myLane,gemErr,gearFix,fits,fitWhy,stk,allK,pickSup,pickSk,offerGem,get raid(){return raid},openAtlas,aGo,aAll,get acam(){return acam},sqlFrage,RAID,REKF,rekOpt,raidOn,ATLAS,boom,roar,set AC(v){AC=v},BSIG,BATKN,BHINT,BORD,POSE,BSND,ATKC,inTele,tone,set pzForce(v){pzForce=v},SAM,kurzQ,liveOn,liveStart,adV,adEval,bossHelp,AREAS,kamZ,kamNode,kamNote,kamDrop,kamOn,masterStart,exN,gl:renderer,sc:scene,cam,cm:common,get P(){return P},ASCT,ascRight,explodeAt,chainFrom,get blades(){return blades},get C(){return C},get enc(){return enc},get shrines(){return shrines},get state(){return state},get enemies(){return enemies},QS,TASKS,WEGE,TKN,openTask,wegStep,wegOn,obs,tkKind,tkAll,get tk(){return tk},set tkForce(v){tkForce=v},SKF,RT,startArea,openCode,loadNatter,runCode,CODE,qH,openQuiz,startEnc,get kc(){return kc},get shd(){return shd},get zone(){return zone},BTASK,heatUp,drawQ,learn,adj,weakQs,score,affW,deErr,noneTip,spawnShrine,spawn,poolType,get done(){return done},ATLAS,openAtlas,openLabor,labTest,get buddy(){return buddy},PETS,petSpawn,petSet,petFeed,petCur,petOffer,petDue,petPic,critP,petRec,foodOf,drop,grab_:grab,flushFilter,get drops(){return drops},get run(){return run},UNIQ,genUnique,gainItem,openKodex,buildCode,viewBuild,end,get fps(){return fpsA},choose,startEnc,deErr,kill,renderChar,newChar,equip,get mins(){return mins},get offer(){return offer},wave:startWave,cleared:waveCleared,lootTrio,offerLoot,gainOf,lootOpt,evSpawn,evBits,EVS,get evt(){return evt},get later(){return later},get lootQ(){return lootQ},get phase(){return phase},get tA(){return tA},get portal(){return portal},castAct,get towers(){return towers},get fields(){return fields},get lure(){return lure},get eproj(){return eproj},applyGems,get later(){return later},get A(){return A},get Z(){return Z},get zone(){return zone},get hz(){return hz},unl,keys,BATK,BOSSKIT,bossAct,ZONES_PER_ACT,fixChar,usePortal,nextStop,grab,
+window.__aschenhain={PAD,padTick,bolt,get bots(){return bots},get lochs(){return lochs},weLand,komet,weUndo,ladung,nAu,hilfK,auP,heal,onKill,talOf,fitOf,tRec,myLane,gemErr,gearFix,fits,fitWhy,stk,allK,pickSup,pickSk,offerGem,get raid(){return raid},openAtlas,aGo,aAll,get acam(){return acam},sqlFrage,RAID,REKF,rekOpt,raidOn,ATLAS,boom,roar,set AC(v){AC=v},BSIG,BATKN,BHINT,BORD,POSE,BSND,ATKC,inTele,tone,set pzForce(v){pzForce=v},SAM,kurzQ,liveOn,liveStart,adV,adEval,bossHelp,AREAS,kamZ,kamNode,kamNote,kamDrop,kamOn,masterStart,exN,gl:renderer,sc:scene,cam,cm:common,get P(){return P},ASCT,ascRight,explodeAt,chainFrom,get blades(){return blades},get C(){return C},get enc(){return enc},get shrines(){return shrines},get state(){return state},get enemies(){return enemies},QS,TASKS,WEGE,TKN,openTask,wegStep,wegOn,obs,tkKind,tkAll,get tk(){return tk},set tkForce(v){tkForce=v},SKF,RT,startArea,openCode,loadNatter,runCode,CODE,qH,openQuiz,startEnc,get kc(){return kc},get shd(){return shd},get zone(){return zone},BTASK,heatUp,drawQ,learn,adj,weakQs,score,affW,deErr,noneTip,spawnShrine,spawn,poolType,get done(){return done},ATLAS,openAtlas,openLabor,labTest,get buddy(){return buddy},PETS,petSpawn,petSet,petFeed,petCur,petOffer,petDue,petPic,critP,petRec,foodOf,drop,grab_:grab,flushFilter,get drops(){return drops},get run(){return run},UNIQ,genUnique,gainItem,openKodex,buildCode,viewBuild,end,get fps(){return fpsA},choose,startEnc,deErr,kill,renderChar,newChar,equip,get mins(){return mins},get offer(){return offer},wave:startWave,cleared:waveCleared,lootTrio,offerLoot,gainOf,lootOpt,evSpawn,evBits,EVS,get evt(){return evt},get later(){return later},get lootQ(){return lootQ},get phase(){return phase},get tA(){return tA},get portal(){return portal},castAct,get towers(){return towers},get fields(){return fields},get lure(){return lure},get eproj(){return eproj},applyGems,get later(){return later},get A(){return A},get Z(){return Z},get zone(){return zone},get hz(){return hz},unl,keys,BATK,BOSSKIT,bossAct,ZONES_PER_ACT,fixChar,usePortal,nextStop,grab,
   openMap,closeMap,renderMap,switchWin,get loots(){return loots},get msel(){return msel},startZone:(a,z,short)=>startArea(a,short,undefined,z),openInv,closeInv,renderInv,openKeys,closeKeys,press,kb,kn,ks,TMR,toast,openPick,closePick,pause,openCraft,openTree,paused,bagEquip,SLOTORD,slotOf,uBuf,castFree:()=>{for(const r of RT.act)if(r)r.t=0},toBag,get M(){return M},get locked(){return locked},set locked(v){locked=v},
   /* Für Tests: das offene Fenster schließen */
   closeAll:()=>{({inv:closeInv,tree:closeTree,craft:closeCraft,kodex:closeKodex,labor:closeLabor,map:closeMap,pick:closePick,pause:()=>$('resume').click(),keys:()=>{closeKeys();$('resume').click()},code:()=>{closeCode();state='play'}}[state]||(()=>0))()},

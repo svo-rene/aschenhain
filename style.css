@@ -585,3 +585,12 @@ body.shd #ptask{width:fit-content;min-width:min(330px,100%);max-width:min(560px,
 #hp.sch{outline:2px solid #8ac8ff;box-shadow:0 0 10px #8ac8ff}
 
 /* Zeitreise: Die Zeit steht still */body.zeit #c{filter:saturate(.35) contrast(1.08) brightness(1.05)}
+
+/* Controller: goldener Auswahlrahmen und Tastenhilfe am unteren Rand */
+#pring{position:fixed;left:0;top:0;z-index:70;pointer-events:none;border:3px solid #ffd76a;border-radius:12px;box-shadow:0 0 0 2px #120d1a,0 0 16px #ffcf4ab0;transition:transform .08s,width .08s,height .08s}
+#phelp{position:fixed;right:10px;bottom:8px;z-index:71;pointer-events:none;background:#0b0812ee;border:1px solid #ffd76a88;border-radius:20px;padding:5px 14px;font:14px/1.5 system-ui,sans-serif;color:#f3ecff}
+#phelp b{display:inline-block;min-width:22px;text-align:center;padding:0 6px;border-radius:11px;background:#ffd76a;color:#1a0f0d;font-size:13px}#phelp i{display:inline-block;width:14px}#pring[hidden],#phelp[hidden]{display:none}
+body.pad,body.pad *{cursor:none!important}body.pad #hint{display:none}body.pad :focus,body.pad :focus-visible{outline:none}
+#kbpad{border-top:1px solid #4a4058;margin-top:14px;text-align:left}#kbpad h3{margin:12px 0 4px}#kbpad p{font-size:15px;margin:0 0 8px}#kbpad select{font-size:15px}
+@media(prefers-reduced-motion:reduce){#pring{transition:none}}
+kbd:empty{display:none}
