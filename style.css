@@ -216,7 +216,7 @@ body.ovl #loottip,body.ovl #banner,body.ovl #toast,body.ovl #dn,body.ovl #hint,b
 @media (prefers-reduced-motion:reduce){#tpts b.hot{animation:none}}
 #tres{font-size:13px;opacity:.7;white-space:nowrap}.lockl{font-size:13px;opacity:.6;white-space:nowrap}.mini.tab.hot{box-shadow:0 0 0 2px var(--gold)}
 .tbody{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:12px;margin-top:8px;text-align:left}.tbody[hidden],#apane[hidden]{display:none}
-.tside{max-height:calc(100vh - 96px);overflow:auto}
+.tside{max-height:calc(var(--vh,100vh) - 96px);overflow:auto}
 .tdet{margin:6px 0 0;padding:4px 10px;background:#1d1629;border-radius:8px}.tdet summary{font:600 14px system-ui,sans-serif;min-height:0;padding:3px 0}.tdet p{font-size:13.5px;margin:4px 0 6px}
 #apane{margin-top:10px;text-align:left}#apts{font-size:15px;max-width:none}
 @media(max-width:700px){.tbody{grid-template-columns:1fr}}
@@ -264,7 +264,7 @@ body.ovl #loottip,body.ovl #banner,body.ovl #toast,body.ovl #dn,body.ovl #hint,b
 details.focus{margin:12px 0}details.focus>summary{font:600 16px system-ui,sans-serif}details.focus>summary small{display:inline;margin:0 0 0 6px;font-weight:400}
 /* Inventar: Fenster mit fester Höhe. Auswählen, Anlegen und Ablegen verschieben nichts mehr. */
 #inv{align-items:start}
-#inv .panel.win{height:min(700px,calc(100vh - 32px));display:flex;flex-direction:column}
+#inv .panel.win{height:min(700px,calc(var(--vh,100vh) - 32px));display:flex;flex-direction:column}
 #inv .invcols{flex:1;min-height:0;align-items:stretch;grid-template-rows:minmax(0,1fr)}
 #ileft{min-height:0;overflow:auto;padding-right:4px}
 #iright{min-height:0;display:flex;flex-direction:column}
@@ -286,7 +286,7 @@ details.focus{margin:12px 0}details.focus>summary{font:600 16px system-ui,sans-s
 @media(max-width:760px){#inv .panel.win{height:auto}#iright #idet{flex:none;overflow:visible}}
 @media(max-height:660px){#ibag{max-height:112px;grid-template-columns:repeat(auto-fill,44px)}#ibag .it{width:44px;height:44px;padding:4px}#icur .it{width:38px;height:38px}}
 /* Talentbaum: Fenster füllt den Bildschirm */
-#tree .panel.twin{height:calc(100vh - 16px);display:flex;flex-direction:column}
+#tree .panel.twin{height:calc(var(--vh,100vh) - 16px);display:flex;flex-direction:column}
 #tree .tside{max-height:none;min-height:0;overflow-y:auto}
 /* Aufstieg: Wege, Stufen, Prüfungen */
 #tree #apane{flex:1;min-height:0;display:flex;flex-direction:column}#tree #apane[hidden]{display:none}#apts{margin:0 0 8px;line-height:1.4}
@@ -319,7 +319,7 @@ label.opt input{flex:none}
 
 /* --- Weltkarte --- */
 #wmap{display:grid;gap:8px}
-#wsvg{display:block;width:min(100%,calc((100vh - 190px)*1.6667));height:auto;margin:0 auto;background:#1b3148;border:3px solid #0b0812;border-radius:10px;outline:2px solid #4a4058;user-select:none}
+#wsvg{display:block;width:min(100%,calc((var(--vh,100vh) - 190px)*1.6667));height:auto;margin:0 auto;background:#1b3148;border:3px solid #0b0812;border-radius:10px;outline:2px solid #4a4058;user-select:none}
 #wsvg text{font:700 16px "AHNum","Pixelify Sans",system-ui,sans-serif;text-anchor:middle;fill:#fff;pointer-events:none}
 #wsvg path{fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .mr0{stroke:#0b0812b0;stroke-width:13}.mr1{stroke:#8d8398;stroke-width:6;stroke-dasharray:2 11}.mr2{stroke:#f2d79a;stroke-width:7}
@@ -337,8 +337,8 @@ label.opt input{flex:none}
 #mgo{min-width:190px}
 .mzs{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .mzb{font:600 14px system-ui,sans-serif;min-height:36px;padding:4px 8px;background:#251c34;color:var(--ink);border:2px solid #ffffff25;border-radius:7px}.mzb.on{border-color:var(--gold);background:#3a2a10}.mzb.done{color:#a9f0cb}.mzb b{color:var(--gold)}
-#mapov .panel.win{width:min(1120px,max(760px,calc((100vh - 306px)*1.6667 + 40px)),100%)}#mapov .whead{margin-bottom:8px}#mapov .whead h2{font-size:28px}
-#mapov #wsvg{width:min(100%,calc((100vh - 306px)*1.6667))}
+#mapov .panel.win{width:min(1120px,max(760px,calc((var(--vh,100vh) - 306px)*1.6667 + 40px)),100%)}#mapov .whead{margin-bottom:8px}#mapov .whead h2{font-size:28px}
+#mapov #wsvg{width:min(100%,calc((var(--vh,100vh) - 306px)*1.6667))}
 @media(max-width:640px){#mdet{grid-template-columns:1fr}.mzs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:1150px){.mzb{font-size:12.5px;padding:3px 4px}#mdet h4{font-size:17px}#mdet p{font-size:14px}#mgo{min-width:150px;font-size:17px;padding:8px 14px}}
 /* Lager: links schmal die Knöpfe, rechts groß die Karte */
@@ -353,7 +353,7 @@ label.opt input{flex:none}
 .wt{flex:none;font:600 14px system-ui,sans-serif;min-height:40px;padding:4px 11px;background:none;color:#cfc4de;border:0;border-radius:8px 8px 0 0}.wt:hover{background:#2a2038}.wt.on{background:#3a2f4d;color:#fff;box-shadow:inset 0 -3px 0 var(--gold)}
 .wt kbd{min-width:22px;padding:0 5px;font-size:12px}.wt em{font-style:normal;background:var(--gold);color:#1a0f0d;border-radius:9px;padding:0 6px;font-size:12px}
 #wback{flex:none;min-height:36px;padding:4px 12px;white-space:nowrap}#wback small{display:inline;margin:0;opacity:.7}
-body.nav .ov,body.nav #tree{padding-top:58px}body.nav #inv .panel.win{height:min(700px,calc(100vh - 74px))}body.nav #tree .panel.twin{height:calc(100vh - 66px)}
+body.nav .ov,body.nav #tree{padding-top:58px}body.nav #inv .panel.win{height:min(700px,calc(var(--vh,100vh) - 74px))}body.nav #tree .panel.twin{height:calc(var(--vh,100vh) - 66px)}
 body.nav #hud{visibility:hidden}
 @media(max-width:1150px){.wp{display:none}#wnav{gap:6px;padding:0 6px}.wt{padding:4px 8px;font-size:13px}}
 @media(max-width:900px){.wt kbd{display:none}.wt{padding:4px 8px}}
@@ -415,7 +415,7 @@ body.ovl #lootside{visibility:hidden}
 .quiz .qc,.kx .qc{margin-left:0;font-size:13px}
 #kex{margin:0 0 8px;padding:6px 12px;background:#1d1629;border-left:4px solid #3fe0b0;border-radius:6px;overflow-x:auto;font:14px/1.5 ui-monospace,Consolas,monospace}#kex b{display:block;font-family:inherit;font-size:13px;color:#3fe0b0}#kex span{display:block;white-space:pre}#kex i{font-style:normal;color:#f2c14e}
 .codebox h2{font-size:28px}
-#code{padding-top:6px;padding-bottom:6px}.codebox{box-sizing:border-box;max-height:calc(100vh - 12px);overflow:auto}#ka{max-width:none}
+#code{padding-top:6px;padding-bottom:6px}.codebox{box-sizing:border-box;max-height:calc(var(--vh,100vh) - 12px);overflow:auto}#ka{max-width:none}
 /* Ausrüstung mit zehn Plätzen: links Hände, Mitte Körper, rechts Schmuck */
 .ds-helm{left:92px;top:6px}.ds-chest{left:92px;top:80px}.ds-legs{left:92px;top:154px}.ds-boots{left:92px;top:228px}
 .ds-gloves{left:10px;top:6px}.ds-weapon{left:10px;top:80px}.ds-ring{left:10px;top:154px}
@@ -553,7 +553,7 @@ body.shd #ptask{width:fit-content;min-width:min(330px,100%);max-width:min(560px,
 #acv,#asvg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .atop{position:absolute;left:18px;top:12px;pointer-events:none;text-shadow:0 2px 6px #000,0 0 14px #000}
 .atop h2{margin:0;font-size:32px}.atop p{margin:0;font-size:15px}
-#atlas #aside{position:absolute;right:14px;top:14px;width:min(350px,38vw);max-height:calc(100vh - 28px);background:#151020ee;border:1px solid #ffffff26;border-radius:12px;padding:14px 16px;box-shadow:0 8px 30px #000a}
+#atlas #aside{position:absolute;right:14px;top:14px;width:min(350px,38vw);max-height:calc(var(--vh,100vh) - 28px);background:#151020ee;border:1px solid #ffffff26;border-radius:12px;padding:14px 16px;box-shadow:0 8px 30px #000a}
 #aside h3{margin:0 0 4px}#aside p{margin:6px 0}#aside .ahint{font-size:13px;opacity:.75}
 .abot{position:absolute;left:14px;bottom:14px;right:min(390px,calc(38vw + 30px));display:flex;align-items:center;gap:8px;flex-wrap:wrap;pointer-events:none}
 .abot button{pointer-events:auto;margin:0}.abot .ghost{background:#151020e6}.abot .azb{min-width:44px;font-size:20px;line-height:1}
@@ -598,3 +598,69 @@ kbd:empty{display:none}
 .pzr{display:flex;gap:18px;align-items:center;justify-content:space-between}.pzr p{flex:1 1 auto}.pzb{flex:none;height:auto;max-width:44%}.pzb text{font:700 13px ui-monospace,Consolas,monospace;fill:#fff;text-anchor:middle}.pzb .k{fill:#ffe58a;stroke:#0b1622;stroke-width:4px;paint-order:stroke;stroke-linejoin:round}body.shd #ptask:has(.pzr){max-width:min(680px,100%)}
 #ptask .pzc p{margin:0}#ptask .pzc{margin:4px 0 8px}
 @media(max-height:560px){#ptask .pzc{columns:2;column-gap:14px;margin:2px 0 4px}#ptask .pzc p{break-inside:avoid;font-size:10px;line-height:1.3}body.shd #ptask:has(.pzc){max-width:min(660px,100%)}.pzr{gap:10px}.pzb{max-height:84px;width:auto}}
+/* ---------- Handy: Joysticks und Knöpfe (touch.js) ---------- */
+#touch,#dreh{display:none}
+body.touch{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--k:1;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+body.touch.tgr{--k:1.16}
+body.touch input,body.touch textarea,body.touch select{-webkit-user-select:text;user-select:text;font-size:16px}
+body.touch button,body.touch summary,body.touch label{touch-action:manipulation}
+body.touch #c,body.touch #touch,body.touch .sk{touch-action:none}
+body.touch #touch:not([hidden]){display:block;position:fixed;inset:0;z-index:12;pointer-events:none}
+body.touch.ovl #touch{display:none!important}
+.tst{position:absolute;width:112px;height:112px;border-radius:50%;background:radial-gradient(#ffffff14,#ffffff08 60%,#ffffff1c);border:2px solid #ffffff45;opacity:.75;pointer-events:auto;touch-action:none}
+.tst i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffffffb0,#c9b6ff70);border:2px solid #ffffff90;box-shadow:0 2px 8px #0008}
+.tst.an{opacity:1;border-color:#f2c14eb0}
+#tl{left:calc(30px + var(--sl));bottom:26px}
+#tr{right:calc(20px + var(--sr));bottom:18px}
+body.touch #tl{pointer-events:none}
+/* Mitte des rechten Joysticks: 76 px von rechts, 74 px von unten. Knöpfe in zwei Bögen darum, Winkel --w, Abstand --d */
+body.touch #skills .sk:not(.small),#tj{--g:calc(50px*var(--k));position:fixed;width:var(--g);height:var(--g);border-radius:50%;right:calc(76px + var(--sr) - var(--g)/2 - cos(var(--w))*var(--d)*var(--k));bottom:calc(74px - var(--g)/2 + sin(var(--w))*var(--d)*var(--k));pointer-events:auto;touch-action:none}
+body.touch #skq0{--w:91deg;--d:96px}body.touch #skq1{--w:123deg;--d:96px}body.touch #skq2{--w:155deg;--d:96px}body.touch #skd{--w:187deg;--d:96px}
+body.touch #skq3{--w:107deg;--d:152px}#tj{--w:171deg;--d:152px}body.touch #skf{--w:139deg;--d:152px}
+#tj{background:#120d1acc;border:2px solid #ffffff60;color:#fff;font-size:24px;padding:0;line-height:1}
+body.touch #skd{border-color:#c9a8ff}body.touch #skf{border-color:#ff8a7a90}
+body.touch .sk b{left:0;right:0;text-align:center;font-size:11px;opacity:.85}body.touch .sk em{right:0;left:0;text-align:center;bottom:1px}
+body.touch .sk[title="leer"]{opacity:.35}
+.tdr{filter:brightness(1.6);transform:scale(.93)}
+/* Leisten: Auto-Fähigkeiten und Leben in der Mitte */
+/* ohne transform, sonst lägen die runden Knöpfe relativ zur Leiste statt zum Bildschirm */
+body.touch #bottom{--bw:min(330px,calc(100vw - 446px - var(--sl) - var(--sr)));width:var(--bw);left:calc(50% - 50px - var(--bw)/2);transform:none;bottom:8px;gap:4px}
+body.touch.ovl #bottom,body.touch.ovl #radar,body.touch.ovl #topw{visibility:hidden}
+body.touch #skills{gap:5px}body.touch #skills .sep{display:none}body.touch #skills .sk.small{width:34px;height:34px;border-radius:6px}body.touch .sk.small svg{width:20px;height:20px}body.touch .sk.small b{display:none}
+body.touch #tabh,body.touch .wt kbd,body.touch #wback small,body.touch #hint{display:none!important}
+#tm{position:absolute;top:8px;right:calc(114px + var(--sr));display:flex;gap:6px;pointer-events:auto}
+#tm button{width:44px;height:40px;padding:0;font-size:20px;line-height:1;border-radius:10px;background:#120d1acc;border:1px solid #ffffff50;position:relative}
+#tm svg{width:24px;height:24px;display:block;margin:auto}#tm .neu::after{content:"";position:absolute;right:-3px;top:-3px;width:12px;height:12px;border-radius:50%;background:var(--gold);border:2px solid #120d1a}
+body.touch #radar{width:98px;height:98px;top:6px;right:calc(8px + var(--sr))}
+body.touch #topw{top:6px;left:calc(12px + var(--sl));right:calc(270px + var(--sr))}
+body.touch #top{font-size:13px;gap:1px 12px}body.touch #goal{font-size:13px}body.touch #steps{font-size:11.5px}
+
+body.touch #lootside{top:112px;right:calc(8px + var(--sr));width:200px}
+body.touch #toast{font-size:15px}body.touch #banner h2{font-size:28px}
+body.touch .ov{padding-left:calc(12px + var(--sl));padding-right:calc(12px + var(--sr));touch-action:pan-x pan-y}
+body.touch #wnav{padding-left:calc(8px + var(--sl));padding-right:calc(8px + var(--sr))}
+@media(orientation:portrait){body.touch #dreh{display:grid;place-items:center;position:fixed;inset:0;z-index:999;background:#120d1a;text-align:center;padding:24px}#dreh p{max-width:280px;margin:auto}#dreh .dh{transform-origin:60px 54px;animation:dreh 2.4s ease-in-out infinite}}
+@keyframes dreh{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
+@media(prefers-reduced-motion:reduce){#dreh .dh{animation:none!important;transform:rotate(90deg)}}
+/* Fenster auf dem Handy: alles etwas kleiner, dafür passt mehr auf den Schirm (--z setzt touch.js nach der Höhe) */
+body.touch .ov:not(#atlas)>*{zoom:var(--z,1);--vh:calc(var(--vh0,100vh)/var(--z,1))}
+body.touch .ov:not(#atlas){padding-top:8px;padding-bottom:8px}body.touch.nav .ov:not(#atlas),body.touch.nav #tree{padding-top:50px}
+body.touch #wnav{height:44px}body.touch #wtabs{overflow-x:auto;flex-wrap:nowrap}body.touch .wt{white-space:nowrap}
+body.touch .ov h2{font-size:26px;margin:0 0 6px}body.touch #menu h1{font-size:44px;margin:0 0 6px}
+body.touch .mcols{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr)}body.touch .mcols{gap:0 26px}
+body.touch #char .ccols{grid-template-columns:minmax(300px,390px) minmax(0,1fr);gap:4px 20px}
+body.touch #mapov .panel.win{width:100%}body.touch #mapov #wmap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}body.touch #mapov #wsvg{width:min(100%,calc((var(--vh) - 142px)*1.6667))}body.touch #mapov #mdet{grid-template-columns:1fr;margin:0}
+body.touch #inv .invcols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}body.touch.nav #inv .panel.win{height:calc(var(--vh) - 74px)}
+body.touch #kblist,body.touch #kbmsg,body.touch #kbpad,body.touch #kbreset{display:none}
+body.touch #top span:has(#kl){display:none}
+body.touch .card>kbd,body.touch .card .key{display:none}
+/* Inventar: Details gleich unter dem Rucksack statt als Schwebetext unter dem Finger */
+body.touch #itip{display:none}
+body.touch #iright{overflow-y:auto}body.touch #iright>*{order:2}body.touch #iright>.ibar,body.touch #iright>#ibag{order:0}
+body.touch #iright #idet{order:1;flex:none;overflow:visible;min-height:0;background:#0b0812b0;border:1px solid #4a4058;border-radius:8px;padding:8px 10px;margin:6px 0}body.touch #idet:has(>.hintp){display:none}
+body.touch #ibag{max-height:none}
+body.touch #mapov .mzs{grid-template-columns:repeat(3,minmax(0,1fr))}
+body.touch #pick:has(.cards.task){--z:.94}
+body.touch #ptsh{display:none}
+body.touch #atlas #aside{left:auto;right:calc(8px + var(--sr));top:8px;bottom:auto;width:min(320px,42vw);max-height:calc(var(--vh,100vh) - 16px);padding:10px 12px;font-size:14px;line-height:1.35}body.touch .atop{left:calc(10px + var(--sl))}
+body.touch #ibag .empty{display:none}body.touch #ibag{min-height:46px}

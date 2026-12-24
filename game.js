@@ -74,7 +74,7 @@ function keyName(c){if(!c)return '–';let m;const L=M.klab&&M.klab[c]||LAY[c];
   return (m=/^Key(.)$/.exec(c))?L||m[1]:(m=/^Digit(.)$/.exec(c))?m[1]:(m=/^Numpad(\d)$/.exec(c))?'Num '+m[1]:KNAME[c]||L||c}
 const keyShort=c=>{if(!c)return '–';let m;return KSHORT[c]||((m=/^Numpad(\d)$/.exec(c))?'N'+m[1]:keyName(c).replace(/^Num /,'N').slice(0,4))};
 /* Anzeige der ersten Taste einer Aktion: lang (Texte) und kurz (Leiste) */
-const kn=a=>{const q=padLabel(a);if(q)return q;const c=kb(a).find(Boolean);return c?keyName(c):'nicht belegt'},ks=a=>PAD.on&&a==='labor'?'':padShort(a)||keyShort(kb(a).find(Boolean));
+const kn=a=>{const q=padLabel(a);if(q)return q;if(TOU.on&&TOUN[a])return TOUN[a];const c=kb(a).find(Boolean);return c?keyName(c):'nicht belegt'},ks=a=>PAD.on&&a==='labor'?'':TOU.on&&!PAD.on?TOUK[a]||'':padShort(a)||keyShort(kb(a).find(Boolean));
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>M);
 let C=null;
@@ -136,7 +136,7 @@ function renderMenu(){
   $('chars').innerHTML=cs.length?cs.map(c=>`<div><span><b>${esc(c.name)}</b>${c.cls&&CLS[c.cls]?' · '+CLS[c.cls].n:''} · Stufe ${c.lvl} · Akt ${c.maxArea+1} (${esc(AREAS[Math.min(c.maxArea,AREAS.length-1)].n)}), ${(c.zone||0)>=ZONES_PER_ACT?'Boss-Arena':'Gebiet '+((c.zone||0)+1)}</span><span class="row">
     <button class="mini" data-play="${esc(c.id)}">Spielen</button><button class="mini ghost" data-del="${esc(c.id)}">${delArm===c.id?'Wirklich löschen?':'Löschen'}</button></span></div>`).join('')
     :'<div><span>Noch kein Charakter. Gib unten einen Namen ein.</span></div>';
-  $('codeOn').checked=M.code!==false;$('gfxLow').checked=M.gfx==='low';$('shakeOff').checked=M.shake===false;$('sndOff').checked=M.snd===false;if($('nn').value!==M.draft)$('nn').value=M.draft||'';
+  $('codeOn').checked=codeAn();$('gfxLow').checked=!gfxHi();$('shakeOff').checked=M.shake===false;$('sndOff').checked=M.snd===false;if($('nn').value!==M.draft)$('nn').value=M.draft||'';
   renderCls();renderKeyHelp();
 }
 $('chars').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -302,7 +302,7 @@ function renderMap(){const sh=mapShort(),live=mapFrom==='play',here=live&&!run.a
     h+=`<g class="mz${can?'':' lock'}${dn?' done':''}${hr?' here':''}${s?' sel':''}${b?' boss':''}" data-ma="${p.a}" data-mz="${p.z}" ${can?'tabindex="0"':''} role="button" aria-label="Akt ${p.a+1}, ${zShort(p.z)}${can?dn?', geschafft':'':', gesperrt'}"><title>Akt ${p.a+1} · ${zShort(p.z)}${can?dn?' · geschafft':'':' · gesperrt'}</title><circle class="mh" cx="${p.x}" cy="${p.y}" r="22"/>${s?`<circle class="ms" cx="${p.x}" cy="${p.y}" r="${r+6}"/>`:''}<circle class="mc" cx="${p.x}" cy="${p.y}" r="${r}"/><text x="${p.x}" y="${p.y+(b?7:6)}">${b?'★':dn?'✓':p.z+1}</text>${b&&!sh&&(C.exam[p.a]===0||C.exam[p.a]===-1)?`<g class="mex${C.exam[p.a]?' wt':''}"><title>Aufstiegsprüfung ${C.exam[p.a]?'nach dem nächsten Gebiet wieder offen':'offen'}</title><circle cx="${p.x+17}" cy="${p.y-15}" r="11"/><text x="${p.x+17}" y="${p.y-9}">!</text></g>`:''}</g>`}
   if(here&&!sh){const p=mapPt(here.a,here.z),t=live?'Du bist hier':'Hier geht es weiter',w=t.length*8+16,x=clamp(p.x,w/2+6,994-w/2);h+=`<g class="mpin"><path d="M${p.x} ${p.y+20}l-8 11h16z"/><rect x="${x-w/2}" y="${p.y+31}" width="${w}" height="22" rx="5"/><text x="${x}" y="${p.y+47}">${t}</text></g>`}
   $('wsvg').innerHTML=h;renderMapDet(here)}
-function renderMapDet(here){const {a,z}=msel,ar=AREAS[a],sh=mapShort(),live=mapFrom==='play',can=mapCan(a,z),isH=here&&here.a===a&&here.z===z,b=z===ZONES_PER_ACT,code=z===CODE_ZONE&&M.code!==false,n=SHRN[z]+(z===CODE_ZONE&&!code?1:0),bl=mapBlock();
+function renderMapDet(here){const {a,z}=msel,ar=AREAS[a],sh=mapShort(),live=mapFrom==='play',can=mapCan(a,z),isH=here&&here.a===a&&here.z===z,b=z===ZONES_PER_ACT,code=z===CODE_ZONE&&codeAn(),n=SHRN[z]+(z===CODE_ZONE&&!code?1:0),bl=mapBlock();
   const chips=[...Array(ZONES_PER_ACT+1).keys()].map(k=>`<button class="mzb${k===z?' on':''}${mapDone(a,k)&&!sh?' done':''}" data-mz="${k}" data-ma="${a}" ${mapCan(a,k)?'':'disabled'}>${k<ZONES_PER_ACT?`<b>${k+1}</b> ${ZNAME[k]}`:'<b>★</b> Boss'}${mapCan(a,k)?mapDone(a,k)&&!sh?' ✓':'':' 🔒'}</button>`).join('');
   const info=sh?'Kurzrunde: Gebiet 1, Gebiet 3 mit Code-Schrein, dann der Boss „'+ar.boss+'“. Danach kommt die Auswertung.':
     !can?(a===C.maxArea?'Noch gesperrt. Schaffe zuerst '+(z===C.zone+1?'':'die Gebiete davor, als Nächstes ')+zShort(C.zone)+'.':'Noch gesperrt. Besiege zuerst den Boss von Akt '+a+': '+AREAS[a-1].boss+'.'):
@@ -331,7 +331,8 @@ const renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high
 const PRMAX=Math.min(devicePixelRatio,1.5);let PR=PRMAX;renderer.setPixelRatio(PR);
 renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
-const gfxHi=()=>M.gfx!=='low';
+/* Handys starten mit schneller Grafik und ohne Code-Schreine, beides lässt sich einschalten */
+const gfxHi=()=>M.gfx?M.gfx!=='low':!TOU.on,codeAn=()=>M.code===undefined?!TOU.on:M.code!==false,prTop=()=>gfxHi()?PRMAX:Math.min(TOU.on?1.3:1,PRMAX);
 const scene=new T.Scene();
 scene.fog=new T.Fog(0x3a2c4a,14,72);
 const cam=new T.PerspectiveCamera(78,1,.05,260);cam.rotation.order='YXZ';scene.add(cam);
@@ -476,7 +477,7 @@ function buildWorld(ai,L){L=L||{};AX=L.ax||56;AZ=L.az||56;FLAT=L.flat?1:0;const 
     const eg=new T.BufferGeometry();eg.setAttribute('position',new T.BufferAttribute(a,3));embP=new T.Points(eg,new T.PointsMaterial({map:GLOWT,color:A_.cry,size:.5,blending:T.AdditiveBlending,transparent:true,depthWrite:false,toneMapped:false,opacity:.9}));embP.frustumCulled=false;W.add(embP)}
   renderer.shadowMap.needsUpdate=true;
 }
-function applyGfx(){const hi=gfxHi();renderer.shadowMap.enabled=hi;grass.visible=hi;PR=hi?PRMAX:Math.min(1,PRMAX);renderer.setPixelRatio(PR);if(typeof resize==='function')resize();
+function applyGfx(){const hi=gfxHi();renderer.shadowMap.enabled=hi;grass.visible=hi;PR=prTop();renderer.setPixelRatio(PR);if(typeof resize==='function')resize();
   scene.fog.near=hi?14:10;scene.fog.far=hi?72:56;scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)});renderer.shadowMap.needsUpdate=true}
 
 /* ---------- Partikel: zwei Instanz-Pools (Leuchtfunken + Brocken) ---------- */
@@ -786,7 +787,7 @@ function keepStat(){if(C&&run&&run.cid===C.id&&run.statA===A&&keepP())C.actS={a:
 /* Gebiet füllen: feste Gegnergruppen (sie schlafen, bis du nah kommst), Schreine und der Platz des Wächters. Nichts spawnt nach. */
 function populate(){const at=run.atlas,ev=run.ev||{},ar=arOn(),mods=run.mods||[];zone={heat:0,shr:[],total:0,dead:0,wx:0,wz:ar?-6:-AZ+9,arena:ar};done=0;zone.st={d:0,tt:0,n:0};
   if(ar)return;
-  const pr=keepP()&&C.prog&&C.prog.a===A&&C.prog.z===Z?C.prog.sh:[],codeOk=M.code!==false&&codeTasks().length>0;
+  const pr=keepP()&&C.prog&&C.prog.a===A&&C.prog.z===Z?C.prog.sh:[],codeOk=codeAn()&&codeTasks().length>0;
   const kinds=Array(at?ev.shr||3:SHRN[Z]||1).fill('quiz');
   if(at)(ev.code||[]).forEach(i=>{if(codeOk)kinds[i]='code'});else if(Z===CODE_ZONE)kinds.push(codeOk?'code':'quiz');
   kinds.forEach((kind,i)=>{const z=AZ-15-(i+1)*(2*AZ-34)/(kinds.length+1),x=(i%2?-1:1)*rand(4,AX-7),s={kind,x,z,done:pr[i]?1:0,fails:0};
@@ -1101,7 +1102,7 @@ const CRG={};function crackG(sh,a,b,w){const key=[sh,a.toFixed(1),(b||0).toFixed
   if(sh==='c')for(let i=0;i<7;i++)zig(0,0,i/7*TAU+rand(-.2,.2),a*.95,3);else if(sh==='o')for(let i=0;i<14;i++){const r=i/14*TAU;zig(Math.sin(r)*b,Math.cos(r)*b,r,Math.min(6,a-b),3)}else if(sh==='k')for(let i=-2;i<3;i++)zig(0,0,i/2*b*.85,a*.95,6);else{zig(0,-b/2,0,b,Math.max(3,Math.round(b/3)));zig(a*.2,-b/2,0,b*.7,Math.max(2,Math.round(b/4)))}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P_,3));g.setIndex(I);return CRG[key]=g}
 /* Brocken, die aus dem Boden brechen und wieder versinken */
-let SPN=0;function spikes(L,col){const n=M.gfx==='low'?2:1,g=new T.Group(),st=mat(AREAS[A].rock[0]),gl=mat(col,1);/* nichts direkt vor der Kamera */L=L.filter(([x,z],i)=>i%n===0&&Math.hypot(x-P.x,z-P.z)>3.2).slice(0,Math.max(0,110-SPN));if(!L.length)return;for(const [i,[x,z,hh]] of L.entries()){const s=rand(.35,.6),m=new T.Mesh(BOX,i%3?st:gl);m.scale.set(s,hh,s);m.position.set(x,ht(x,z)+hh*.3,z);m.rotation.set(rand(-.35,.35),R()*3,rand(-.35,.35));g.add(m)}
+let SPN=0;function spikes(L,col){const n=gfxHi()?1:2,g=new T.Group(),st=mat(AREAS[A].rock[0]),gl=mat(col,1);/* nichts direkt vor der Kamera */L=L.filter(([x,z],i)=>i%n===0&&Math.hypot(x-P.x,z-P.z)>3.2).slice(0,Math.max(0,110-SPN));if(!L.length)return;for(const [i,[x,z,hh]] of L.entries()){const s=rand(.35,.6),m=new T.Mesh(BOX,i%3?st:gl);m.scale.set(s,hh,s);m.position.set(x,ht(x,z)+hh*.3,z);m.rotation.set(rand(-.35,.35),R()*3,rand(-.35,.35));g.add(m)}
   SPN+=L.length;addFx(g,.95,(o,k)=>{const t=1-k;o.position.y=t<.1?-1.8*(1-t/.1):t>.55?-2.2*((t-.55)/.45):0},true);later.push({t:.9,f:()=>SPN-=L.length})}
 function bossHit(h){const col=atkC(h.k),low=!FLAT,W=(lx,lz)=>[h.x+lx*Math.cos(h.rot)+lz*Math.sin(h.rot),h.z-lx*Math.sin(h.rot)+lz*Math.cos(h.rot)],L=[];
   for(const [w,cc,op,y] of [[.34,0x0a0608,.75,.05],[.13,col,.95,.07]]){const m=new T.Mesh(crackG(h.shape,h.a,h.b,w),TMAT(cc,op));m.material.depthTest=!low;m.renderOrder=1;m.position.set(h.x,ht(h.x,h.z)+y,h.z);m.rotation.y=h.rot;addFx(m,2.2,(o,k)=>{o.material.opacity=op*Math.min(1,k*1.6)},'geo')}
@@ -2381,7 +2382,7 @@ $('cards').addEventListener('click',e=>{const b=e.target.closest('.card');if(b)c
 function levelUp(){C.xp-=nextXp(C.lvl);C.lvl++;sfx('lvl');{const q=new V3(P.x,P.gy+.2,P.z);spark(q,0xf2c14e,40,1.2,{up:7,grav:2,life:1,size:.14});flash(q,0xf2c14e,3,.5)}save();
   if(C.lvl===10)syncMins();
   if(AUTO_UNLOCK.includes(C.lvl)){applyGems();toast('Stufe '+C.lvl+'! +1 Talentpunkt ('+kn('tree')+') und '+(unl('gems')?'neuer Auto-Platz frei ('+kn('inv')+')':'ein zweiter Auto-Platz, nutzbar '+lockTxt('gems')),'#3fe0b0')}
-  else toast('Stufe '+C.lvl+'! Neue Talent-Wahl: '+tWahl(C.tal.length)[0]+' · Taste '+kn('tree'),'#f2c14e');if(!C.seen.tree)soon('tree')}
+  else toast('Stufe '+C.lvl+'! Neue Talent-Wahl: '+tWahl(C.tal.length)[0]+' · '+kn('tree'),'#f2c14e');if(!C.seen.tree)soon('tree')}
 /* Fähigkeiten zur Wahl: jede mit einer anderen Rolle, damit für jeden Spielstil etwas dabei ist */
 function pickSk(n){const own=owned(),L=shuffle(GEMSK().filter(k=>!own.includes(k))),out=[],G_=shuffle(n>2?['f','e',R()<.6?'a':pick(['s','b'])]:R()<.4?[pick(['f','e']),pick(['a','s','b'])]:shuffle(['f','e','s','k','b','a']).slice(0,2)),
   /* bei der ersten Wahl passt eine Karte sicher zur eigenen Waffe */W=L.some(k=>SKILLS[k].t==='n')&&RT.auto[0]&&RT.auto[0].sk.tags.includes('melee')?'n':'g',at=()=>out.map(k=>SKILLS[k].t);
@@ -3214,23 +3215,32 @@ addEventListener('click',e=>{if(performance.now()-eatClick<400){eatClick=0;e.pre
 addEventListener('auxclick',e=>{if(performance.now()-eatClick<400||state==='play'){e.preventDefault();e.stopImmediatePropagation()}},true);
 addEventListener('wheel',e=>{if(!rebind)return;e.preventDefault();e.stopImmediatePropagation();bindKey(e.deltaY<0?'WheelUp':'WheelDown')},{capture:true,passive:false});
 /* ---------- Controller (pad.js) ---------- */
-PAD.api={state:()=>state,win:()=>!!WIN[state],opt:()=>M.pad,act:aktion,aim:()=>aimEnemy(),say:s=>toast(s,'#8affc8'),pan:(x,y)=>{const b=acT||acam;acT=null;acam={...b,x:b.x+x/b.k,y:b.y+y/b.k};aClamp();aDraw()},node:id=>{const n=ATLAS.N[id];if(n)aGo(n.mx,n.my)},
+PAD.api={topt:()=>M.touch,blick,ziel:zielhilfe,state:()=>state,win:()=>!!WIN[state],opt:()=>M.pad,act:aktion,aim:()=>aimEnemy(),say:s=>toast(s,'#8affc8'),pan:(x,y)=>{const b=acT||acam;acT=null;acam={...b,x:b.x+x/b.k,y:b.y+y/b.k};aClamp();aDraw()},node:id=>{const n=ATLAS.N[id];if(n)aGo(n.mx,n.my)},
   back:()=>{if(state==='atlas')$('aclose').click();else if(state==='char')$('back').click();else if(state==='pause')$('resume').click();else press('Escape')},
   /* Schultertasten: im laufenden Spiel zwischen den Fenstern, im Lager zwischen den Reitern eines Fensters */
   tab:d=>{const L=[...document.querySelectorAll('#wtabs .wt')].filter(b=>b.offsetWidth);if(!WIN[state]||!L.length)return;const i=L.findIndex(b=>b.classList.contains('on'));L[(i+d+L.length)%L.length].click()},
   lost:()=>{if(state==='play')pause();toast('Der Controller ist nicht mehr verbunden.','#ffb35a')},
   sw:on=>{$('wback').querySelector('small').textContent=on?padN(1):'Esc';renderKeyHelp();if(C&&!$('hud').hidden){renderBar();hud()}renderNav();if(state==='keys')renderKeys()}};
+/* Finger: Blick um einen Winkel drehen */
+function blick(a,b){P.yaw-=a;P.pitch=clamp(P.pitch-b,-1.45,1.45)}
+/* Zielhilfe fürs Handy: sanft zum nächsten Gegner im Blickfeld drehen */
+function zielhilfe(dt){let b=null,bd=17;for(const e of enemies){if(e.dead||e.sleep||e.tarn||e.nt)continue;const x=e.g.position.x-P.x,z=e.g.position.z-P.z,d=Math.hypot(x,z);if(d>bd||d<.6)continue;let w=Math.atan2(-x,-z)-P.yaw;w=Math.atan2(Math.sin(w),Math.cos(w));if(Math.abs(w)>.85)continue;bd=d;b=[w,Math.atan2(e.g.position.y+e.h*.55+(e.hop||0)*.5-cam.position.y,d)-P.pitch]}
+  if(b){const q=(v,m)=>Math.abs(v)<.03?0:clamp(v*3.2,-m,m)*dt;P.yaw+=q(b[0],1.7);P.pitch=clamp(P.pitch+q(b[1],.9),-1.45,1.45)}}
 function padHelp(){const n=i=>`<kbd>${esc(padN(i))}</kbd>`,k=s=>`<kbd>${s}</kbd>`;return [['Laufen',k('linker Stick')],['Umsehen',k('rechter Stick')],['Fähigkeiten einsetzen',[6,4,5,7].map(n).join(' ')],['Springen',n(0)],['Ausweichen',n(1)],['Heiltrank',n(2)],['Inventar',n(3)],['Karte',n(12)+' '+n(8)],['Talente',n(15)],['Werkbank',n(13)],['Kodex',n(14)],['Pause',n(9)]].map(([a,b])=>`<div class="w"><span>${a}</span><span>${b}</span></div>`).join('')}
+function renderTou(){const o=touOpt();document.body.classList.toggle('tgr',o.gr>1);$('kbtou').hidden=!TOU.on;$('keysov').querySelector('h2').textContent=TOU.on?'Steuerung':'Tastenbelegung';$('kbtou').innerHTML=`<div class="keys">${touHelp()}</div>
+  <label class="opt">Umsehen: <select id="tspd" aria-label="Tempo beim Umsehen"><option value="0.65">langsam</option><option value="1">normal</option><option value="1.45">schnell</option></select></label>
+  <label class="opt"><input type="checkbox" id="thilf"${o.hilf?' checked':''}> Zielhilfe: Der Blick dreht sich sanft zum nächsten Gegner</label><label class="opt"><input type="checkbox" id="tgr"${o.gr>1?' checked':''}> Größere Knöpfe</label>`;$('tspd').value=String(o.s)}
+$('kbtou').addEventListener('change',()=>{M.touch={s:+$('tspd').value,hilf:$('thilf').checked?1:0,gr:$('tgr').checked?1.16:1};save();document.body.classList.toggle('tgr',M.touch.gr>1)});
 /* Einstellungen im Fenster „Tastenbelegung“ */
-function renderPad(){const o=padOpt();$('kbpad').innerHTML=`<h3>Controller</h3><p>${PAD.gp?'Erkannt. ':'Schließ einen Controller an und drück eine Taste, dann übernimmt er. '}In Fenstern wählst du mit dem linken Stick oder dem Steuerkreuz aus.</p><div class="keys">${padHelp()}</div>
+function renderPad(){renderTou();const o=padOpt();$('kbpad').innerHTML=`<h3>Controller</h3><p>${PAD.gp?'Erkannt. ':'Schließ einen Controller an und drück eine Taste, dann übernimmt er. '}In Fenstern wählst du mit dem linken Stick oder dem Steuerkreuz aus.</p><div class="keys">${padHelp()}</div>
   <label class="opt">Umsehen: <select id="pspd" aria-label="Tempo beim Umsehen"><option value="0.65">langsam</option><option value="1">normal</option><option value="1.45">schnell</option></select></label>
   <label class="opt"><input type="checkbox" id="pinvy"${o.inv?' checked':''}> Hoch und runter beim Umsehen vertauschen</label><label class="opt"><input type="checkbox" id="pbuzz"${o.buzz?' checked':''}> Vibration</label>`;$('pspd').value=String(o.s)}
 $('kbpad').addEventListener('change',()=>{M.pad={s:+$('pspd').value,inv:$('pinvy').checked?1:0,buzz:$('pbuzz').checked?1:0};save()});
 /* Tastenhilfe auf dem Startbildschirm, immer mit der aktuellen Belegung */
-function renderKeyHelp(){if(PAD.on){$('keyhelp').innerHTML=padHelp();return}const k=a=>'<kbd>'+esc(kn(a))+'</kbd>';const row=(n,...a)=>`<div${a.length>1?' class="w"':''}><span>${n}</span><span>${a.join(' ')}</span></div>`;
+function renderKeyHelp(){$('mkeys').textContent=TOU.on?'⚙ Steuerung einstellen':'⌨ Tastenbelegung ändern';$('pkeys').textContent=TOU.on?'Steuerung':'Tasten';if(TOU.on&&!PAD.on){$('keyhelp').innerHTML=touHelp();return}if(PAD.on){$('keyhelp').innerHTML=padHelp();return}const k=a=>'<kbd>'+esc(kn(a))+'</kbd>';const row=(n,...a)=>`<div${a.length>1?' class="w"':''}><span>${n}</span><span>${a.join(' ')}</span></div>`;
   $('keyhelp').innerHTML=row('Laufen',k('fwd'),k('left'),k('back'),k('right'))+row('Fähigkeiten einsetzen',k('act0'),k('act1'),k('act2'),k('act3'))+row('Umsehen','<kbd>Maus</kbd>')+row('Springen',k('jump'))+row('Ausweichen',k('dash'))+row('Heiltrank',k('flask'))+
     row('Inventar und Fähigkeiten',k('inv'))+row('Weltkarte',k('map'))+row('Talentbaum',k('tree'))+row('Werkbank',k('craft'))+row('Kodex',k('kodex'))+row('Python-Labor',k('labor'))+row('Pause','<kbd>Esc</kbd>',k('pause'))}
-function tryLock(){if(noLock)return;try{const p=canvas.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+function tryLock(){if(noLock||TOU.on)return;try{const p=canvas.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 function pause(){state='pause';document.exitPointerLock?.();$('pmap').hidden=XMAS;for(const [b,k,n] of [['ptree','tree','Talente'],['pcraft','craft','Werkbank'],['plabor','labor','Labor']]){const ok=unl(k);$(b).disabled=!ok;$(b).textContent=(ok?'':'🔒 ')+n;$(b).title=ok?'':UNLN[k]+' gibt es '+lockTxt(k)+'.'}$('pause').hidden=false}
 $('pmap').onclick=()=>openMap();$('pinv').onclick=()=>{$('pause').hidden=true;state='play';openInv('play')};$('pkeys').onclick=()=>openKeys('play');$('mkeys').onclick=()=>openKeys('menu');
 function toMenu(){state='menu';clearArea();['dead','pause','pick','char','tree','craft','code','kodex','atlas','labor','mapov'].forEach(i=>$(i).hidden=true);$('hud').hidden=true;C=null;renderMenu();$('menu').hidden=false;document.exitPointerLock?.()}
@@ -3824,7 +3834,7 @@ function common(dt,clock){
 }
 
 /* ================= Schleife ================= */
-function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+function resize(){const w=innerWidth,h=innerHeight;document.documentElement.style.setProperty('--vh',h+'px');renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 buildWorld(0);
 const boot=d=>{if(d&&d.chars)Object.assign(M,d);delete M.custom;delete M.only;applyGfx();renderMenu();if(XMAS)xmasStart()};
@@ -3840,9 +3850,9 @@ function xmasStart(){AREAS[0].boss='Eisbart (Frostberts Gehilfe)';document.body.
     o.remove();openChar(id);startArea(0,true)};$('xcls').appendChild(b)}}
 hot?.ready?hot.ready(boot):boot(hot?.data);
 let prev=performance.now(),clock=0,fpsA=60,adT=0;const SUND=sun.position.clone().normalize();
-function frame(now){let dt=Math.min(.05,(now-prev)/1000);prev=now;clock+=dt;padTick(dt);
+function frame(now){let dt=Math.min(.05,(now-prev)/1000);prev=now;clock+=dt;padTick(dt);touchTick(dt);
   /* Auflösung passt sich an: unter ~45 Bildern pro Sekunde wird sie gesenkt, sonst langsam wieder erhöht */
-  fpsA+=(1/Math.max(dt,.001)-fpsA)*.05;if((adT+=dt)>1.5){adT=0;const top=gfxHi()?PRMAX:Math.min(1,PRMAX);
+  fpsA+=(1/Math.max(dt,.001)-fpsA)*.05;if((adT+=dt)>1.5){adT=0;const top=prTop();
     if(fpsA<44&&PR>top*.6){PR=Math.max(top*.6,PR-.15);renderer.setPixelRatio(PR);resize()}else if(fpsA>57&&PR<top){PR=Math.min(top,PR+.1);renderer.setPixelRatio(PR);resize()}}
   const ps=paused();if(ps+state!==frame.ps){frame.ps=ps+state;document.body.classList.toggle('ovl',ps);$('pausetag').hidden=!ps||state==='pause'||!!WIN[state];renderNav()}
   if(!ps)for(const k in TMR)if((TMR[k].t-=dt)<=0){const f=TMR[k].f;delete TMR[k];f()}
