@@ -594,3 +594,7 @@ body.pad,body.pad *{cursor:none!important}body.pad #hint{display:none}body.pad :
 #kbpad{border-top:1px solid #4a4058;margin-top:14px;text-align:left}#kbpad h3{margin:12px 0 4px}#kbpad p{font-size:15px;margin:0 0 8px}#kbpad select{font-size:15px}
 @media(prefers-reduced-motion:reduce){#pring{transition:none}}
 kbd:empty{display:none}
+/* Zeichnung neben der Aufgabe (Schaltung, Baum, Netz, Automat) */
+.pzr{display:flex;gap:18px;align-items:center;justify-content:space-between}.pzr p{flex:1 1 auto}.pzb{flex:none;height:auto;max-width:44%}.pzb text{font:700 13px ui-monospace,Consolas,monospace;fill:#fff;text-anchor:middle}.pzb .k{fill:#ffe58a;stroke:#0b1622;stroke-width:4px;paint-order:stroke;stroke-linejoin:round}body.shd #ptask:has(.pzr){max-width:min(680px,100%)}
+#ptask .pzc p{margin:0}#ptask .pzc{margin:4px 0 8px}
+@media(max-height:560px){#ptask .pzc{columns:2;column-gap:14px;margin:2px 0 4px}#ptask .pzc p{break-inside:avoid;font-size:10px;line-height:1.3}body.shd #ptask:has(.pzc){max-width:min(660px,100%)}.pzr{gap:10px}.pzb{max-height:84px;width:auto}}
