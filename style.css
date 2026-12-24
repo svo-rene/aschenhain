@@ -313,10 +313,6 @@ details.focus{margin:12px 0}details.focus>summary{font:600 16px system-ui,sans-s
 @media(max-width:820px){#tree #apane{overflow-y:auto;display:block}.agrid,.agrid:has(.aqz){display:block}#awege{flex-direction:row;flex-wrap:wrap}.aw{flex:1 1 170px}.awn{flex:1 1 100%}#asc,#aex{margin-top:10px}.ast{grid-template-columns:1fr}.anr{flex-direction:row;gap:8px;justify-content:flex-start}}
 label.opt input{flex:none}
 
-/* Weihnachts-Escape (?welt=frostbert) */
-#xmas .panel{max-width:640px}#xmas p{margin:.5em 0;line-height:1.45}
-.xzahl{grid-column:1/-1;text-align:center;font-size:1.05em}.xzahl b{display:block;font-size:3.2em;color:#9fdcff;margin:.15em 0}
-
 /* --- Weltkarte --- */
 #wmap{display:grid;gap:8px}
 #wsvg{display:block;width:min(100%,calc((var(--vh,100vh) - 190px)*1.6667));height:auto;margin:0 auto;background:#1b3148;border:3px solid #0b0812;border-radius:10px;outline:2px solid #4a4058;user-select:none}

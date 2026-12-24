@@ -98,7 +98,6 @@ function mob(type,area,v,o={}){
   if(o.elite&&!o.boss){const y=hy+(type==='hexer'?.34:.22);b(.6,.09,.6,eye,0,y,0,{g:.9});for(const [x,z] of [[-.25,.25],[.25,.25],[-.25,-.25],[.25,-.25],[0,.27]])b(.1,.24,.1,eye,x,y+.15,z,{g:.9});sh(.12,.36,.12,eye,0,.2,-.05,{g:.7,rz:.45});
     if(o.elite===2)b(bw+.1,1.2,.06,0x7a1a2a,0,1.08,-.42*(brute?1.2:1),{rx:.14}),b(bw+.14,.1,.07,0xffd23b,0,.5,-.52*(brute?1.2:1),{g:.6})}
   if(o.boss)boss(o,area,B,A,L,T,b,hold,eye);
-  if(o.xmas)for(const l of [B,...L,...A])for(const q of l)if(!(q[7]&&q[7].g)&&q[3]!==0xff8a2a)q[3]=mx(q[3],0xf4faff,.78);
   return {B,L,A,s:sx}}
 /* Besondere Gegnerart je Akt: eigene Umrisse statt der üblichen Figur. sei: linke oder rechte Klammer. Gelenke: Beine (±0,2 | 0,8), Arme (±s | 1,6) */
 function art(type,area,sei,o){const T=TH[area]||TH[0],B=[],L=[[],[]],A=[[],[]],b=(...a)=>B.push(a),D=o.D,g=T.g,eye=o.eye,sk=D.skin,cl=D.body;let s=.7;
@@ -116,7 +115,6 @@ function art(type,area,sei,o){const T=TH[area]||TH[0],B=[],L=[[],[]],A=[[],[]],b
 /* Bosse: jeder Akt-Boss ist an seinem Aufbau zu erkennen */
 function boss(o,a,B,A,L,T,b,hold,eye){
   const G=T.g,arc=(n,r,y,z,w,c,f,t0=0,t1=Math.PI*2)=>{for(let i=0;i<n;i++){const q=t0+(t1-t0)*(i/(t1-t0>6?n:n-1));b(w,w*1.7,w,c,Math.cos(q)*r,y+Math.sin(q)*r,z,{g:f,rz:q})}};
-  if(o.xmas){b(.12,.12,.55,0xff8a2a,0,1.94,.55);b(.9,.08,.9,0x1a1a22,0,2.24,.02);b(.6,.5,.6,0x1a1a22,0,2.5,.02);b(.64,.12,.64,0xc83a3a,0,2.32,.02);for(const y of [1.5,1.25,1])b(.12,.12,.08,0x1a1a22,0,y,.38);return}
   if(o.boss==='mini'){b(.66,.2,.62,0x2a3a6a,0,2.22,.04);b(.7,.05,.3,0x1a1a24,0,2.13,.42);b(.18,.16,.06,G,0,2.24,.37,{g:1});hold(.1,.1,2.3,0x5a3a22,0,-.72,.3);hold(.1,.5,.45,0xc9ced8,0,-.6,1.3);hold(.09,.09,.4,0xe8ecf4,0,-.72,1.62);b(.86,.95,.06,0x2a3a6a,0,1.15,-.4,{rx:.1});for(let i=0;i<3;i++)b(.05,.2,.05,0xd8b04a,-.42+i*.09,.68,.36,{rz:(i-1)*.25});return}
   if(a===0){for(const s of [-1,1]){b(.16,.7,.14,G,s*.85,2.2,0,{g:.9});b(.6,.16,.14,G,s*.85,2.2,0,{g:.9});b(.46,.3,.5,0x1f4a3a,s*.7,1.72,0)}b(.8,.6,.1,0x1f4a3a,0,1.35,.34);for(const [x,y,w,h] of [[-.25,1.4,.05,.4],[.25,1.4,.05,.4],[0,1.58,.5,.05],[0,1.22,.5,.05],[0,1.4,.16,.16]])b(w,h,.05,G,x,y,.4,{g:1});b(.62,.24,.6,0x2f6a52,0,2.24,.05);for(const x of [-.2,0,.2])b(.05,.3,.05,0xd8b04a,x,2.46,.05)}
   if(a===1){arc(22,1.15,1.65,-.5,.17,G,.85);arc(16,.78,1.65,-.5,.11,0xd8782a,0);b(.3,.34,.2,G,1.15,1.65,-.5,{g:1,rz:.78});b(.62,.2,.6,0x8a3a1a,0,2.22,.05);for(const s of [-1,1])b(.12,.5,.12,0xffc86a,s*.3,2.46,.05,{rz:-s*.6})}
