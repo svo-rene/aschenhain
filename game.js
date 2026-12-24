@@ -78,25 +78,6 @@ const kn=a=>{const q=padLabel(a);if(q)return q;if(TOU.on&&TOUN[a])return TOUN[a]
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>M);
 let C=null;
-/* Weihnachts-Escape: ?welt=frostbert spielt Gebiet 1, Gebiet 2 und die Boss-Arena von Akt 1.
-   Der Boss ist Eisbart, Frostberts Gehilfe, und verrät besiegt die Zahl für die Zahlenwand (LK 12 über ?lk=12). */
-const XQ=new URLSearchParams(location.search),XMAS=XQ.get('welt')==='frostbert',XMAS_ZAHL=XQ.get('lk')==='12'?12:4;
-/* Fragenmix fürs Escape (Stand Dez. 2026). KI nur Grundlagen aus 10.0–10.3 (Sprachmodelle, Begriff KI, Lernarten,
-   wissensbasiert, Test-/Trainingsdaten, Overfitting). LK 11: KI + Projektmanagement 11.1–11.3, etwas Algorithmen, wenig Logik.
-   LK 12 (lk=12): kein Projektmanagement, keine Softwareentwicklung, keine vertiefte KI; KI-Grundlagen + alle übrigen Lernbereiche.
-   Gewichte je Topf, innerhalb eines Topfs erst ungesehene Fragen. */
-const XMAS_KI=['Wie nennt man KI, die auf bestimmte','Was berechnet ein Sprachmodell','Was ist eine Halluzination','Was ist ein Token',
-  'Was kennzeichnet wissensbasierte KI','Bei welchem Lernverfahren lernt das Modell','Welches Lernverfahren findet Gruppen','Ein Agent lernt durch Ausprobieren',
-  'Wozu dienen Testdaten','Trainingsgenauigkeit 99 %','Regeln: R1','Ein Team testet sein Modell mit denselben Daten',
-  'Ein Sprachmodell nennt selbstsicher','Ein Chatbot der Schulbibliothek'];
-function xmasPots(){/* a: Lernbereich in der festen Reihenfolge aus data.js */const t=(a,f)=>(QS[AKT[a]]||[]).filter(f),ki=t(8,q=>XMAS_KI.some(k=>q.q.startsWith(k)));
-  if(XMAS_ZAHL===12)return[[.16,ki],[.105,t(0,q=>q.afb<=2)],[.105,t(1,q=>q.afb<=2)],[.105,t(2,q=>q.afb<=2)],[.105,t(3,q=>q.u<=1&&q.afb<=2)],
-    [.105,t(4,q=>q.afb<=2)],[.105,t(5,q=>q.afb<=2)],[.105,t(6,q=>q.afb<=2)],[.105,t(7,q=>q.u<=1&&q.afb<=2)]];
-  return[[.35,ki],[.30,t(8,q=>q.u===0)],[.25,t(1,q=>q.u<=2&&q.afb===1)],[.10,t(0,q=>q.u===1&&q.afb===1)]]}
-function xmasQ(){const pots=xmasPots().filter(p=>p[1].length);
-  if(!pots.length)return null;const seen=run&&run.seenQ||new Set();let r=R()*pots.reduce((a,p)=>a+p[0],0),pot=pots[0][1];
-  for(const p of pots){if((r-=p[0])<=0){pot=p[1];break}}
-  const un=pot.filter(q=>!seen.has(q.id)),q=pick(un.length?un:pot);seen.add(q.id);C.qLast=C.qLast||{};C.qN=C.qN||0;C.qLast[q.id]=++C.qN;return q}
 function newChar(name,cls='ritter'){const id='c'+Date.now().toString(36)+Math.floor(R()*1e4),K=CLS[cls],gear={weapon:genItem(0,0,'weapon',K.w)};if(K.o)gear.off=genItem(0,0,'off',K.o);
   M.chars[id]=fixChar({id,name,cls,gear,auto:[{id:WPN[K.w].sk,sup:[null],wpn:1},null,null,null],act:[{id:'nova',sup:[null]},null,null,null],inv:[{s:WPN[K.w].sk==='slash'?'brut':'multi'}],orbs:{aug:1,map:1}});
   save();return id}
@@ -320,7 +301,7 @@ $('wmap').addEventListener('click',e=>{if(e.target.closest('#mgo'))return mapGo(
 $('wsvg').addEventListener('dblclick',e=>{if(mapFrom==='char'&&e.target.closest('[data-mz]'))mapGo()});
 $('wsvg').addEventListener('keydown',e=>{const b=e.target.closest('[data-mz]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();mapPick(+b.dataset.ma,+b.dataset.mz);$('mgo').focus()}});
 /* Karte im laufenden Spiel */
-function openMap(from){if(XMAS||state!=='play'&&state!=='pause')return;mapFrom='play';mapArm=false;state='map';document.exitPointerLock?.();$('pause').hidden=true;$('mapslot').appendChild($('wmap'));$('mapov').hidden=false;
+function openMap(from){if(state!=='play'&&state!=='pause')return;mapFrom='play';mapArm=false;state='map';document.exitPointerLock?.();$('pause').hidden=true;$('mapslot').appendChild($('wmap'));$('mapov').hidden=false;
   msel=run.atlas?{a:C.maxArea,z:C.zone}:{a:A,z:Z};renderMap()}
 function closeMap(){$('mapov').hidden=true;state='play';tryLock()}
 $('mclose').onclick=closeMap;
@@ -580,9 +561,9 @@ const kamOn=()=>!!(run&&run.atlas&&run.atlas.ev==='kammer');
 /* ---------- Die Gegner passen sich an: C.ad von −3 (Hilfe) bis 6, ab Akt 5 bis 10 (stark) ----------
    Nach jedem Gebiet zählt, wie viel Schaden man abbekommen hat und wie lange normale Gegner standen. Jede Niederlage senkt den Wert sofort.
    Nach Niederlagen gegen einen Boss wird dieser zusätzlich etwas schwächer. In der Kurzrunde ist beides aus. */
-const adV=()=>C&&run&&!run.short&&!XMAS?C.ad||0:0,adHp=(v=adV())=>v>0?1.28**v:1+.08*v,adDm=(v=adV())=>v>0?1+.1*v:1+.12*v,adLk=()=>1+.08*Math.max(0,adV());
+const adV=()=>C&&run&&!run.short?C.ad||0:0,adHp=(v=adV())=>v>0?1.28**v:1+.08*v,adDm=(v=adV())=>v>0?1+.1*v:1+.12*v,adLk=()=>1+.08*Math.max(0,adV());
 const bZ=()=>raidOn()?'r':Z,bossHelp=()=>!run||run.short||run.atlas&&!raidOn()||!C.bossD||C.bossD.a!==A||C.bossD.z!==bZ()?0:Math.min(3,C.bossD.n);
-function adEval(){if(!run||run.short||XMAS||!zone.st)return;const s=zone.st,v=C.ad||0,tt=s.n>=8?s.tt/s.n:null;let d=0;
+function adEval(){if(!run||run.short||!zone.st)return;const s=zone.st,v=C.ad||0,tt=s.n>=8?s.tt/s.n:null;let d=0;
   if(C.adL!==A+':'+Z){if(tt===null)d=s.d<.6?1:s.d>3?-1:0;else d=s.d<.5&&tt<.6?2:s.d<1.2&&tt<1.5?1:s.d>3||tt>4.5?-1:0}
   C.adL='';/* Wer gerade viele Fragen verpasst, bekommt nicht auch noch stärkere Gegner. In Akt 1 steigt es höchstens auf 2. */if(adj()<0)d=Math.min(d,0);C.ad=clamp(v+d,-3,A>3||run.atlas?10:Math.max(v,A?6:2));if(C.ad>v&&C.ad>0)later.push({t:4.6,f:()=>toast('💪 Stark gespielt! Die Gegner werden zäher, dafür gibt es '+Math.round(C.ad*8)+' % mehr Gold und Erfahrung.','#f2c14e')})}
 /* Zitadellen mit eigenem Atlas-Boss: gleich in die Arena, ohne Schreine davor */
@@ -727,7 +708,7 @@ const focusLbs=(ai=A)=>focusOn()?[...new Set([...(C.focus.lb||[]),...(C.focus.su
 const focusQs=(ai=A)=>focusOn()?QS.flatMap((a,i)=>(C.focus.lb||[]).includes(i)?a:a.filter(q=>(C.focus.sub||[]).includes(i+'.'+q.u))):(QS[ai]||[]);
 /* Die Stufe wird nie von selbst schwerer: Erst kommen alle Fragen der Stufe einmal (im Lauf noch nicht gesehene), ab ★★ danach ungesehene leichtere,
    dann wiederholen sich die Fragen der Stufe, die am längsten nicht dran waren. Schwerere Stufen gibt es nur, wenn die Auswahl gar keine leichteren enthält. */
-function drawQ(afb,ai=A,wag,flt){if(XMAS){const q=xmasQ();if(q)return q}C.qLast=C.qLast||{};C.qN=C.qN||0;
+function drawQ(afb,ai=A,wag,flt){C.qLast=C.qLast||{};C.qN=C.qN||0;
   const rq=againQ(afb,ai,wag,flt);if(rq)return rq;
   let base=focusQs(ai);if(flt&&base.some(flt))base=base.filter(flt);/* Einstieg: Die ersten Fragen in Akt 1 kommen aus dem Alltag (e:1 in data.js) */if(ai===0&&!focusOn()&&C.qN<4&&!wag&&base.some(q=>q.e&&C.qLast[q.id]===undefined))base=base.filter(q=>q.e);
   const lv=k=>base.filter(q=>!q.afb||q.afb===k),seen=run&&run.seenQ||new Set(),un=a=>a.filter(q=>!seen.has(q.id));
@@ -758,7 +739,7 @@ function learn(q,ok){const a=adj();q.rep=0;C.hist=(C.hist||[]).concat(ok?1:0).sl
 const merke=q=>q.m?'\n\nMerke: '+q.m:'';
 function startArea(ai,short,node,zi){
   try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}
-  buildP();const old=run;campMsg='';run={start:ai,cid:C.id,kills:0,asked:0,correct:0,gold:0,map:C.mapLvl[ai]||0,wrong:[],seenQ:new Set(),short:!!short&&!node,seq:short&&!node?(XMAS?[0,1,ZONES_PER_ACT]:[0,CODE_ZONE,ZONES_PER_ACT]):null,atlasK:1,lootK:1};
+  buildP();const old=run;campMsg='';run={start:ai,cid:C.id,kills:0,asked:0,correct:0,gold:0,map:C.mapLvl[ai]||0,wrong:[],seenQ:new Set(),short:!!short&&!node,seq:short&&!node?[0,CODE_ZONE,ZONES_PER_ACT]:null,atlasK:1,lootK:1};
   /* Kills, Fragen und Gold zählen für den ganzen Akt und überstehen Niederlage und Lagerbesuch. Schon gestellte Fragen bleiben gemerkt, damit sie sich nicht häufen. */
   if(!node&&!short&&C.actS&&C.actS.a===ai)for(const k of STATK)run[k]=C.actS[k]||0;
   if(old&&old.cid===C.id&&!old.atlas&&!node){run.seenQ=old.seenQ;run.wrong=old.wrong.slice(-6)}
@@ -772,14 +753,14 @@ const INTRO={
   labor:['Neu: Python-Labor (Taste {labor})','Deine erste Schriftrolle! Im Python-Labor programmierst du dein Spiel selbst, zum Beispiel einen Beutefilter oder einen Begleiter-Golem. Jede Schriftrolle schaltet ein neues Python-Werkzeug frei und erklärt es. Was noch gesperrt ist, kann dein Code noch nicht benutzen.'],
   craft:['Neu: Werkbank (Taste {craft})','Kugeln verändern Ausrüstung, Fähigkeiten und Karten. Bevor eine Kugel wirkt, beantwortest du eine Frage. Ist die Antwort falsch, ist die Kugel verbraucht.']};
 const ktxt=s=>s.replace(/\{(\w+)\}/g,(m,a)=>KDEF[a]?kn(a):m);
-function intro(k){if(C.seen[k]||XMAS&&k!=='start')return;C.seen[k]=1;save();const [t,d]=INTRO[k].map(ktxt),open={gems:()=>openInv('play'),tree:()=>openTree('play'),craft:()=>openCraft('play'),labor:()=>openLabor('play')}[k];
+function intro(k){if(C.seen[k])return;C.seen[k]=1;save();const [t,d]=INTRO[k].map(ktxt),open={gems:()=>openInv('play'),tree:()=>openTree('play'),craft:()=>openCraft('play'),labor:()=>openLabor('play')}[k];
   openPick(t,d,open?[{n:'Jetzt ansehen',r:2,f:()=>{closePick();open()}},{n:'Später',f:closePick}]:[{n:'Los geht’s',r:2,f:closePick}])}
 function enterArea(ai,zi=0){if(buddy){rmMate(buddy);buddy=null}mins.forEach(rmMate);mins=[];
   if(run.start!==ai)run.map=0;clearArea();A=ai;Z=zi;if(keepP()){if(run.statA!==undefined&&run.statA!==ai)for(const k of STATK)run[k]=0;run.statA=ai}bossHint=null;const ar=arOn(),dm=kamOn()||raidOn()?[26,26]:run.atlas?[28,50]:ar?[26,26]:ZDIM[Z%ZDIM.length];
   buildWorld(ai,{ax:dm[0],az:dm[1],flat:ar,kam:kamOn()||raidOn(),seed:Z+1+(run.atlas?run.atlas.r*3+7:0)});P.x=0;P.z=AZ-5;P.gy=ht(P.x,P.z);P.yaw=0;P.pitch=0;P.lastStand=0;P.reapK=1;P.Q={};P.hp=MX();P.flask=P.flaskMax;tA=0;phase='zone';
   if(keepP()){if(ai>C.maxArea){C.maxArea=ai;C.zone=0}if(ai===C.maxArea&&Z>C.zone)C.zone=Z}save();
   populate();petSpawn();syncMins();
-  {let t=1.2;for(const k of ['start','gems','tree','craft','labor'])if(!C.seen[k]&&(k==='start'||!XMAS&&unl(k)&&(k!=='tree'||C.lvl>1))){later.push({t,f:()=>{if(state==='play')intro(k);else C.seen[k]=0}});t+=.3}}
+  {let t=1.2;for(const k of ['start','gems','tree','craft','labor'])if(!C.seen[k]&&(k==='start'||unl(k)&&(k!=='tree'||C.lvl>1))){later.push({t,f:()=>{if(state==='play')intro(k);else C.seen[k]=0}});t+=.3}}
   banner(run.atlas?run.atlas.name:'Akt '+(ai+1)+' · '+AREAS[ai].n,kamOn()||raidOn()?'Hier wartet '+bossNm():ar?'Boss-Arena: '+AREAS[ai].boss:zName(Z)+(done?' · '+done+' von '+zone.shr.length+' Schreinen sind schon gereinigt':''))}
 const keepP=()=>!!run&&!run.short&&!run.atlas;
 const STATK=['kills','asked','correct','gold'],statN=()=>keepP()?'Akt':'Lauf';
@@ -800,7 +781,7 @@ function populate(){const at=run.atlas,ev=run.ev||{},ar=arOn(),mods=run.mods||[]
     for(let j=0;j<n;j++){const e=spawn(R()<.7?ty:poolType(),j?0:el,false,{x,z});e.sleep=1;e.pk=i;e.zn=1;zone.total++}}
   artPlatz(at);
   /* Ereignis: im allerersten Gebiet noch keins, damit man in Ruhe ankommt */
-  zone.evd=keepP()&&C.prog&&C.prog.a===A&&C.prog.z===Z&&C.prog.ev?1:0;if(!XMAS&&!zone.evd&&(A||Z||at))evSpawn(at?pick(EVS):EVS[(Z+A*2)%EVS.length])}
+  zone.evd=keepP()&&C.prog&&C.prog.a===A&&C.prog.z===Z&&C.prog.ev?1:0;if(!zone.evd&&(A||Z||at))evSpawn(at?pick(EVS):EVS[(Z+A*2)%EVS.length])}
 function saveProg(si=-1){if(keepP())C.prog={a:A,z:Z,sh:zone.shr.map((s,i)=>s.done||i===si?1:0),ev:zone.evd?1:0}}
 function shrineDone(si){const S=zone.shr[si];if(S&&!S.done){S.done=1;done++}saveProg();save()}
 /* Anforderungsbereich der ersten Frage: Akt 1 bleibt bei ★, später steigt er von Gebiet zu Gebiet */
@@ -837,7 +818,7 @@ const TYPES={
   stapler:{hp:72,spd:2,dmg:10,xp:4,s:1,skin:0x4f7ab0,body:0x5a3a7a,leg:0x5a3a7a,eye:0xffe86a,arms:0,art:1}
 };
 /* Modelle je Art, Akt, Variante und Augenfarbe. Alle gleichen Gegner teilen sich eines, jeder besteht nur aus fünf Teilen (Körper, Arme, Beine). */
-function mobGeo(type,v,ec,elite,boss){const xm=XMAS&&boss==='act',k=[type,v,ec,elite,boss||'',xm].join();if(MOBG[k])return MOBG[k];const D=TYPES[type],m=(D.art?LOOK.art:LOOK.mob)(type,LA(A),v,{D,eye:ec,elite,boss,xmas:xm}),cs=Math.cos(D.arms),sn=Math.sin(D.arms),mg=l=>mergeBoxes(l,true,true,elite===2?0xc87a10:elite===1?0x2a5ae0:0x08060c);
+function mobGeo(type,v,ec,elite,boss){const k=[type,v,ec,elite,boss||''].join();if(MOBG[k])return MOBG[k];const D=TYPES[type],m=(D.art?LOOK.art:LOOK.mob)(type,LA(A),v,{D,eye:ec,elite,boss}),cs=Math.cos(D.arms),sn=Math.sin(D.arms),mg=l=>mergeBoxes(l,true,true,elite===2?0xc87a10:elite===1?0x2a5ae0:0x08060c);
   /* Fernansicht: dasselbe Aussehen in einem Stück, ohne die kleinsten Teile */
   const big=q=>q[7]&&q[7].g||Math.max(q[0],q[1],q[2])>.28&&q[0]*q[1]*q[2]>.006,at=(l,x,y,rot)=>l.filter(big).map(q=>[q[0],q[1],q[2],q[3],q[4]+x,y+(rot?q[5]*cs-q[6]*sn:q[5]),rot?q[5]*sn+q[6]*cs:q[6],rot?{...q[7],rx:(q[7]&&q[7].rx||0)+D.arms}:q[7]]);
   const o={B:mg(m.B),L:m.L.map(mg),A:m.A.map(mg),s:m.s,lo:mg([...m.B.filter(big),...at(m.L[0],-.2,.8),...at(m.L[1],.2,.8),...at(m.A[0],-m.s,1.6,1),...at(m.A[1],m.s,1.6,1)])};o.all=[o.B,...o.L,...o.A,o.lo];return MOBG[k]=o}
@@ -952,7 +933,7 @@ function spawnArt(k,at,sei=0){spV=sei;const e=spawn(k,0,false,at);spV=null;e.art
 /* Beim ersten Treffen steht die Regel auf dem Bildschirm */
 function artNeu(e,d){if(d>(e.tarn?9:13)||bannerOn||C.seen['a_'+e.type])return;/* Der Köder verrät sich erst, wenn er offen ist */if(e.tarn)return;C.seen['a_'+e.type]=1;save();const a=ARTN[e.type];banner('Neu: '+a.n,a.d);after('banner',6.5,()=>{$('banner').style.opacity=0;bannerOn=0})}
 /* Je Gebiet drei bis fünf, im allerersten noch keine. Im Atlas kommen andere Arten dazu */
-function artPlatz(at){if(XMAS||!A&&!Z&&!at)return;const n=(A?3:2)+(Z>2?1:0)+(at?1:0);
+function artPlatz(at){if(!A&&!Z&&!at)return;const n=(A?3:2)+(Z>2?1:0)+(at?1:0);
   for(let i=0;i<n;i++){const k=at&&i>1?pick(GART):GART[A],o={x:rand(-(AX-5),AX-5),z:AZ-20-(i+.5)*(2*AZ-36)/n+rand(-3,3)};for(const s of zone.shr)if(Math.hypot(s.x-o.x,s.z-o.z)<8)o.x=clamp(o.x+(o.x>s.x?8:-8),-(AX-4),AX-4);pushOut(o,1.4);
     const L=k==='klammerling'?[spawnArt(k,o,0),spawnArt(k,{x:o.x+2,z:o.z},1)]:[spawnArt(k,o)];if(L[1]){L[0].par=L[1];L[1].par=L[0]}
     /* Gruppe: wacht mit den anderen in der Nähe auf */
@@ -1136,7 +1117,7 @@ const MINIKIT=['kegel','nova','ring','wellen','kegel'];
 const bossKit=e=>e.boss==='mini'?['stampf','spalt'].concat(A>0||Z>=2||run.atlas?[MINIKIT[Z%MINIKIT.length]]:[]):BOSSKIT[A].slice(0,e.ph+1).flat();
 function bossAct(e,force){/* s streckt die Vorwarnzeiten: die ersten beiden Akte sind gemächlicher */const s=run.atlas?1:A===0?1.35:A===1?1.15:1,kit=bossKit(e);let c=kit.filter(k=>k!==e.lastK);if(!c.length)c=kit;
   /* Wer weit weg steht, wird öfter gezielt angegriffen. Sonst wären Akt-Bosse für Fernkämpfer harmlos. */
-  const far=Math.hypot(P.x-e.g.position.x,P.z-e.g.position.z)>9,aim=(raid&&(c=c.filter(k=>k!=='ruf')),c).filter(k=>AIMED.includes(k)),sig=e.boss==='act'&&!XMAS&&!shd&&(e.sigN=(e.sigN??2)-1)<0;
+  const far=Math.hypot(P.x-e.g.position.x,P.z-e.g.position.z)>9,aim=(raid&&(c=c.filter(k=>k!=='ruf')),c).filter(k=>AIMED.includes(k)),sig=e.boss==='act'&&!shd&&(e.sigN=(e.sigN??2)-1)<0;
   let k=force||(sig?raid&&(raid.sg=!raid.sg)?raid.R.atk:BSIG[A]:shd?pick(['stampf','spalt']):pick(far&&aim.length&&R()<.6?aim:c));if(sig&&!force)e.sigN=3;if(k==='ruf'&&enemies.filter(m=>m.add&&!m.dead).length>=6)k='stampf';
   const n0=hz.length,cs=e.cast={k,t:0,hits:[]};e.lastK=k;curAtk=k;e.hx=null;const ct=BATK[k](e,s);curAtk='';
   cs.hits=e.hx||[...new Set(hz.slice(n0).map(h=>+h.t.toFixed(2)))].sort((a,b)=>a-b);if(!cs.hits.length)cs.hits=[.75];
@@ -1882,9 +1863,9 @@ function bossDown(e,x,z,lk){$('bossbar').hidden=true;raidEnd();adEval();
     if(R()<.2*lk)drop('orb',x+rand(-2,2),z+rand(-2,2),randOrb());banner('Der Wächter weicht','Das Portal ist offen');if(petDue())later.push({t:1.6,f:petOffer});return openPortal()}
   C.xp+=Math.ceil(nextXp(C.lvl)*.5);C.bossK[A]=(C.bossK[A]||0)+1;later.push({t:1.5,f:()=>{run.stone=gainStone(A)}});
   /* Kampagne: Die Fähigkeitswahl kommt gebündelt im Ergebnisbildschirm nach der Aufstiegsprüfung (actDone) */
-  const first=!unl('gems');C.unl=C.unl||{};C.unl.gems=1;delete C.bossD;if(keepP())run.gemFirst=first;else if(!XMAS)later.push({t:2,f:()=>offerGem(first)});
+  const first=!unl('gems');C.unl=C.unl||{};C.unl.gems=1;delete C.bossD;if(keepP())run.gemFirst=first;else later.push({t:2,f:()=>offerGem(first)});
   {const ev=run.atlas&&run.atlas.ev;queueLoot({t:'Beute des Bosses',L:lootTrio(()=>2,ev==='zitadelle'||ev==='kammer'||ATEV[ev]&&ATEV[ev].uniq?3:1),n:ev==='zitadelle'||ev==='kammer'?2:1})}
-  {const q=R(),ex=x+rand(-2,2),ez=z+rand(-2,2),ns=nextScr();/* Wer den Code-Schrein ausgelassen hat, bekommt die erste Schriftrolle spätestens vom ersten Akt-Boss */if(!hasS('f1')&&!XMAS)drop('scr',ex,ez,'f1');else if(q<.6||!ns)drop('orb',ex,ez,randOrb());else drop('scr',ex,ez,ns)}
+  {const q=R(),ex=x+rand(-2,2),ez=z+rand(-2,2),ns=nextScr();/* Wer den Code-Schrein ausgelassen hat, bekommt die erste Schriftrolle spätestens vom ersten Akt-Boss */if(!hasS('f1'))drop('scr',ex,ez,'f1');else if(q<.6||!ns)drop('orb',ex,ez,randOrb());else drop('scr',ex,ez,ns)}
   for(let i=0;i<6;i++)drop('gold',x+rand(-2,2),z+rand(-2,2),Math.ceil(8*GK()));
   if(kamOn()){const i=run.atlas.kam;for(let k=0;k<2;k++)drop('orb',x+rand(-2,2),z+rand(-2,2),randOrb());
     if(C.kam.s[i]===4){save();banner(e.bn+' ist besiegt','Die Meisterprüfung hast du hier schon geschafft');later.push({t:4,f:()=>{if(state==='play')end('atlas')}})}
@@ -1892,7 +1873,6 @@ function bossDown(e,x,z,lk){$('bossbar').hidden=true;raidEnd();adEval();
   else if(run.atlas){const nd=run.atlas,ev=ATEV[nd.ev];C.atlas.done[nd.id]=1;run.note=kamDrop(nd.r);
     if(nd.ev==='zitadelle'){for(let i=0;i<3;i++)drop('orb',x+rand(-2,2),z+rand(-2,2),randOrb())}
     save();banner(nd.name+' gemeistert',run.note?'Der Boss hat einen Zettel verloren: Lies ihn im Atlas':'Neue Wege auf dem Atlas sind offen');later.push({t:4,f:()=>{if(state==='play')end('atlas')}})}
-  else if(run.short&&XMAS){banner('Eisbart ist besiegt!','Eure Zahl für die Zahlenwand: '+XMAS_ZAHL);later.push({t:4,f:()=>{if(state!=='dead')end('short')}})}
   else if(run.short){banner('Kurzrunde geschafft!','Gleich kommt die Auswertung');later.push({t:3,f:()=>{if(state==='play')end('short')}})}
   else{if(C.exam[A]===undefined)C.exam[A]=0;spawnShrine('asc',x,z);phase='asc';banner(e.bn+' ist besiegt','Geh zum goldenen Schrein: Dort wartet die Aufstiegsprüfung')}
 }
@@ -2445,7 +2425,7 @@ let tk=null,tkForce=null;/* tkForce: nur für Tests, '' = immer Fragen */
 const tkIn=(i,u)=>focusOn()?(C.focus.lb||[]).includes(i)||(C.focus.sub||[]).includes(i+'.'+u):i===A,
   tkAll=k=>k==='plat'?(focusQs().filter(kurzQ).length>3?[1]:[]):k==='sam'?SAM.flatMap((L,i)=>L.filter(t=>tkIn(i,t.u))):k==='weg'?WEGE.filter(w=>tkIn(AKT[w.lb],w.u)):TASKS.flatMap((L,i)=>L.filter(t=>t.k===k&&tkIn(i,t.u)));
 /* Welche Art ist dran? Der allererste Schrein stellt immer eine Frage. Gibt es zum Thema keinen Weg, kommt etwas zum Ordnen oder Suchen. */
-function tkKind(S){if(XMAS||S.fails>=2)return '';if(tkForce!==null)return tkForce;if(S.tk!==undefined)return S.tk;if(!C.qN)return '';C.tkN=C.tkN||0;{const q=A||run.atlas?TKSEQ2:TKSEQ;var k=q[C.tkN++%q.length]}if((k==='sam'||k==='weg')&&!tkAll(k).length&&tkAll('plat').length)k='plat';
+function tkKind(S){if(S.fails>=2)return '';if(tkForce!==null)return tkForce;if(S.tk!==undefined)return S.tk;if(!C.qN)return '';C.tkN=C.tkN||0;{const q=A||run.atlas?TKSEQ2:TKSEQ;var k=q[C.tkN++%q.length]}if((k==='sam'||k==='weg')&&!tkAll(k).length&&tkAll('plat').length)k='plat';
   if(k&&!tkAll(k).length)k=['err','ord'].find(j=>j!==k&&tkAll(j).length&&(k!=='weg'||j===(C.tkN%4===3?'err':'ord')))||['ord','err'].find(j=>tkAll(j).length)||'';return S.tk=k}
 /* C.tk[id]=[gewusst, zuletzt]: erst Verpatztes, dann Neues der passenden Stufe, dann das, was am längsten nicht dran war */
 function tkDraw(k,afb,not){const all=tkAll(k),M=C.tk=C.tk||{},le=all.filter(t=>t.afb<=afb&&t.id!==not),L=le.length?le:all.filter(t=>t.id!==not).length?all.filter(t=>t.id!==not):all,
@@ -3157,7 +3137,7 @@ const laufF=()=>(held('fwd')?1:0)-(held('back')?1:0)-PAD.my,laufR=()=>(held('rig
 /* Fenster mit eigener Taste: dieselbe Taste oder Esc schließt sie wieder */
 const WIN={inv:[()=>openInv('play'),()=>closeInv()],tree:[()=>openTree('play'),()=>closeTree()],craft:[()=>openCraft('play'),()=>closeCraft()],kodex:[()=>openKodex('play'),()=>closeKodex()],labor:[()=>openLabor('play'),()=>closeLabor()],map:[()=>openMap(),()=>closeMap()]};
 /* Leiste über jedem Fenster im laufenden Spiel: zeigt „Pausiert“ und wechselt direkt zwischen den Fenstern */
-const NAVW=[['inv','Inventar'],['map','Karte'],['tree','Talente'],['craft','Werkbank'],['labor','Python-Labor'],['kodex','Kodex']],navOk=k=>k==='map'?!XMAS:UNL[k]===undefined||unl(k);
+const NAVW=[['inv','Inventar'],['map','Karte'],['tree','Talente'],['craft','Werkbank'],['labor','Python-Labor'],['kodex','Kodex']],navOk=k=>k==='map'||UNL[k]===undefined||unl(k);
 let noLock=false;
 function switchWin(k){if(!WIN[state]||!WIN[k]||k===state||!navOk(k)||state==='craft'&&cquiz)return false;noLock=true;try{WIN[state][1]();WIN[k][0]()}finally{noLock=false}return true}
 function renderNav(){const on=!!WIN[state];$('wnav').hidden=!on;document.body.classList.toggle('nav',on);if(!on)return;
@@ -3241,7 +3221,7 @@ function renderKeyHelp(){$('mkeys').textContent=TOU.on?'⚙ Steuerung einstellen
   $('keyhelp').innerHTML=row('Laufen',k('fwd'),k('left'),k('back'),k('right'))+row('Fähigkeiten einsetzen',k('act0'),k('act1'),k('act2'),k('act3'))+row('Umsehen','<kbd>Maus</kbd>')+row('Springen',k('jump'))+row('Ausweichen',k('dash'))+row('Heiltrank',k('flask'))+
     row('Inventar und Fähigkeiten',k('inv'))+row('Weltkarte',k('map'))+row('Talentbaum',k('tree'))+row('Werkbank',k('craft'))+row('Kodex',k('kodex'))+row('Python-Labor',k('labor'))+row('Pause','<kbd>Esc</kbd>',k('pause'))}
 function tryLock(){if(noLock||TOU.on)return;try{const p=canvas.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
-function pause(){state='pause';document.exitPointerLock?.();$('pmap').hidden=XMAS;for(const [b,k,n] of [['ptree','tree','Talente'],['pcraft','craft','Werkbank'],['plabor','labor','Labor']]){const ok=unl(k);$(b).disabled=!ok;$(b).textContent=(ok?'':'🔒 ')+n;$(b).title=ok?'':UNLN[k]+' gibt es '+lockTxt(k)+'.'}$('pause').hidden=false}
+function pause(){state='pause';document.exitPointerLock?.();for(const [b,k,n] of [['ptree','tree','Talente'],['pcraft','craft','Werkbank'],['plabor','labor','Labor']]){const ok=unl(k);$(b).disabled=!ok;$(b).textContent=(ok?'':'🔒 ')+n;$(b).title=ok?'':UNLN[k]+' gibt es '+lockTxt(k)+'.'}$('pause').hidden=false}
 $('pmap').onclick=()=>openMap();$('pinv').onclick=()=>{$('pause').hidden=true;state='play';openInv('play')};$('pkeys').onclick=()=>openKeys('play');$('mkeys').onclick=()=>openKeys('menu');
 function toMenu(){state='menu';clearArea();['dead','pause','pick','char','tree','craft','code','kodex','atlas','labor','mapov'].forEach(i=>$(i).hidden=true);$('hud').hidden=true;C=null;renderMenu();$('menu').hidden=false;document.exitPointerLock?.()}
 $('again').onclick=()=>{if(run&&run.atlas){$('dead').hidden=true;clearArea();openAtlas()}else startArea(A,run&&run.short,undefined,Z)};
@@ -3259,9 +3239,8 @@ function end(won){state='dead';document.exitPointerLock?.();$('banner').style.op
   $('easyOn').hidden=!!won||C.easy||!(atBoss&&C.bossD.n>=2||C.deaths>=4);$('easyOn').disabled=false;$('easyOn').textContent='Entspannten Modus einschalten (30 % weniger Schaden)';
   $('again').textContent=won==='atlas'||run.atlas?'Zum Atlas':'Gebiet neu starten';
   $('dt').textContent=won==='atlas'?(kamOn()?'Geheime Kammer: ':'Atlas-Ort gemeistert: ')+run.atlas.name:won==='short'?'Kurzrunde geschafft: '+AREAS[A].n:won?'Der Aschenhain ist befreit':'Diesmal nicht geschafft: '+AREAS[A].n;
-  if(XMAS){$('again').hidden=won==='short';$('tochar').hidden=true;$('mentor').style.display=won?'none':'';if(won==='short')$('dt').textContent='Eisbart ist besiegt!'}
   $('mentor').hidden=!!won;if(!won)$('mtext').innerHTML=mentorLines().map(l=>'<p>'+esc(l)+'</p>').join('');
-  $('final').innerHTML=[['Akt',(A+1)+' / '+AREAS.length],['Stufe',C.lvl],['Besiegte Gegner in diesem '+statN(),run.kills],['Fragen richtig ('+statN()+')',run.correct+' von '+run.asked],['Gold in diesem '+statN(),run.gold],['Besiegte Gegner gesamt',C.kills||0],['Niederlagen gesamt',C.deaths]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('')+(XMAS&&won==='short'?`<div class="xzahl">„Frostbert wird toben, aber hier ist seine Zahl.“<b>${XMAS_ZAHL}</b>Tragt sie in die Zahlenwand ein.</div>`:'');
+  $('final').innerHTML=[['Akt',(A+1)+' / '+AREAS.length],['Stufe',C.lvl],['Besiegte Gegner in diesem '+statN(),run.kills],['Fragen richtig ('+statN()+')',run.correct+' von '+run.asked],['Gold in diesem '+statN(),run.gold],['Besiegte Gegner gesamt',C.kills||0],['Niederlagen gesamt',C.deaths]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
   $('best2').textContent=won==='atlas'?(kamOn()?C.kam.s[run.atlas.kam]===4?'Diese Kammer ist geschafft. Du kannst jederzeit zurückkommen, um Beute zu holen.':'Schaff ein weiteres Gebiet oder besiege den Boss noch einmal, dann darfst du die Meisterprüfung wiederholen.':run.note?'📜 Du hast einen Zettel gefunden. Er führt zu einer geheimen Kammer. Im Atlas kannst du ihn lesen.':'Beute, Fähigkeiten und Stufen bleiben erhalten.'):won==='short'?'Beute, Erfahrung und Merksätze bleiben erhalten.':won?'Alle Akte geschafft. Der Atlas ist jetzt offen: Im Charakterbildschirm wartet eine große Karte mit Events und Endbossen.':'Beute, Fähigkeiten und Stufen bleiben erhalten'+(keepP()&&done?', ebenso '+(done>1?'deine '+done+' gereinigten Schreine':'dein gereinigter Schrein'):'')+'. Du startest am Anfang dieses Gebiets, nicht des ganzen Akts. Eine Niederlage kostet 5 % der Erfahrung für die aktuelle Stufe.';$('dead').hidden=false}
 
 /* Nach einer Niederlage: Gespräch mit der Archivarin (wie in Hades) */
@@ -3491,7 +3470,7 @@ function petFeed(n){const id=petHungry();if(!id)return '';const r=petRec(id),l0=
   if(r.l>l0){sfx('lvl');const s=petSt(r.l)>petSt(l0),nw=s?PETS[id].ab[petSt(r.l)-1](r.l):PETS[id].ab[0](r.l),t=PETS[id].n+' ist jetzt Stufe '+r.l;if(run&&P&&zone&&state!=='char'){if(s&&buddy)petSpawn();s?banner(t,'Neu: '+nw):toast(t+': '+nw,'#ffe08a')}return t+(s?'. Neu: ':'. ')+nw+'.'}
   return PETS[id].n+' satt: +'+n+' Futter ('+r.f+' / '+petCost(r.l)+')'}
 /* ---- Neue Tiere: spätestens nach Gebiet 4 in Akt 1 bis 4, für ältere Spielstände beim nächsten Wächter ---- */
-const petDue=()=>keepP()&&!XMAS&&PANI.filter(petHas).length<Math.min(4,A+(Z>=3?1:0));
+const petDue=()=>keepP()&&PANI.filter(petHas).length<Math.min(4,A+(Z>=3?1:0));
 function petOffer(){if(state!=='play'||enc||lootQ){later.push({t:.4,f:petOffer});return}if(!petDue())return;const L=PANI.filter(id=>!petHas(id)),first=L.length===4,best=Math.max(1,...Object.values(C.pet.own).map(r=>r.l-2));
   openPick(first?'Ein Begleiter für dich!':'Noch ein Begleiter schließt sich an',(first?'Hinter dem Wächter warten Tiere, die dir helfen wollen. Eins kommt sofort mit.\n\nEs frisst aussortierte Beute und wächst davon. Füttern und wechseln kannst du im Inventar ('+kn('inv')+') unter „Begleiter“.':'Such dir eins aus. Es kommt gleich mit, wechseln kannst du jederzeit im Inventar ('+kn('inv')+').'),
     L.map(id=>({n:PETS[id].n,r:2,h:`<img class="pimg" alt="" src="${petPic(id,1)}"><p><b>${esc(PETS[id].k)}</b></p><p>${esc(PETS[id].ab[0](best))}</p>`,f:()=>{C.pet.own[id]={l:best,f:0};petSet(id);petSpawn();sfx('lvl');closePick();toast(PETS[id].n+' begleitet dich','#ffe08a')}})));$('cards').className='cards pets'+(L.length===1?' one':'')}
@@ -3748,7 +3727,7 @@ function update(dt){
     if(e.lbl&&!e.boss)e.lbl.visible=d>6;if(e.stopT>0){e.stopT-=dt;move=false;e.atk=Math.max(e.atk,.3)}if(e.bugT>0)e.bugT-=dt;
     if(e.boss){const hp=e.hp/e.max,ph=e.boss==='mini'?0:hp>.66?0:hp>.33?1:2;if(!raid)$('bossbar').firstElementChild.style.transform=`scaleX(${Math.max(0,hp)})`;
       if(e.immT>0)e.immT-=dt;
-      if(ph>e.ph){e.ph=ph;bossStop(e);e.castT=1.3;e.bt=.3;e.immT=1.3;e.forceK=pick(BOSSKIT[A][ph]);e.cast={k:'phase',t:0,hits:[],end:.9};bossAura(e);roar();spikes([...Array(12).keys()].map(i=>[p.x+Math.sin(i/12*TAU)*4,p.z+Math.cos(i/12*TAU)*4,2]),AREAS[A].cry);if(XMAS)banner(e.bn+' · Phase '+(ph+1),ph===1?'Neue Angriffe kommen dazu':'Letzte Phase: schneller und mit allen Angriffen');ring(p.x,p.z,10,0xff6a5e,.6,true);flash(chest(e),0xff6a5e,3,.5);addShake(.25);sfx('nova');if(raid)raidPh(e);else if(!XMAS)pzStart(e)}if(e.stunT>0)e.stunT-=dt;
+      if(ph>e.ph){e.ph=ph;bossStop(e);e.castT=1.3;e.bt=.3;e.immT=1.3;e.forceK=pick(BOSSKIT[A][ph]);e.cast={k:'phase',t:0,hits:[],end:.9};bossAura(e);roar();spikes([...Array(12).keys()].map(i=>[p.x+Math.sin(i/12*TAU)*4,p.z+Math.cos(i/12*TAU)*4,2]),AREAS[A].cry);ring(p.x,p.z,10,0xff6a5e,.6,true);flash(chest(e),0xff6a5e,3,.5);addShake(.25);sfx('nova');if(raid)raidPh(e);else pzStart(e)}if(e.stunT>0)e.stunT-=dt;
       if(e.rush){const k=Math.min(1,dt/Math.max(dt,e.rush.t));p.x+=(e.rush.x-p.x)*k;p.z+=(e.rush.z-p.z)*k;if((e.rush.t-=dt)<=0)e.rush=null;move=false}
       if(e.castT>0){e.castT-=dt;move=false}else if((e.bt-=dt*(shd?.35:raid&&raid.e===e&&e.immT>1e6?.5:1))<=0){bossAct(e,shd?null:e.forceK);if(!shd)e.forceK=null}if(shd&&shd.e===e)move=false}
     if(e.thief){evThief(e,dt,d,es);if(e.dead)continue;move=false;e.atk=1}
@@ -3837,17 +3816,7 @@ function common(dt,clock){
 function resize(){const w=innerWidth,h=innerHeight;document.documentElement.style.setProperty('--vh',h+'px');renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 buildWorld(0);
-const boot=d=>{if(d&&d.chars)Object.assign(M,d);delete M.custom;delete M.only;applyGfx();renderMenu();if(XMAS)xmasStart()};
-function xmasStart(){AREAS[0].boss='Eisbart (Frostberts Gehilfe)';document.body.classList.add('xmas');
-  const o=document.createElement('div');o.className='ov center';o.id='xmas';
-  o.innerHTML=`<div class="panel"><h2>❄ Frostberts Eiswache</h2><p>Der Eiskobold <b>Frostbert</b> hat den Weihnachtsmann eingesperrt. Den Weg bewacht sein Schneemann-Gehilfe <b>Eisbart</b>. Wer ihn besiegt, erfährt eine Zahl für die Zahlenwand.</p>
-  <p><b>So geht’s:</b> Lauft durch zwei Gebiete. Folgt dem blauen Lichtstrahl zu den Wissensschreinen und beantwortet die Fragen. Nach jedem Gebiet kommt ein Wächter, danach ein Portal. In der Arena wartet Eisbart. Weicht den pinken Flächen am Boden aus.</p>
-  <p>Steuerung: W A S D laufen, Maus schauen, Shift ausweichen, F Heiltrank. Angegriffen wird von selbst. Wer verliert, startet nur das aktuelle Gebiet neu.</p>
-  <p><b>Wählt eure Figur:</b></p><div class="row" id="xcls"></div></div>`;
-  document.body.appendChild(o);$('menu').hidden=true;
-  for(const k of Object.keys(CLS)){const b=document.createElement('button');b.textContent=CLS[k].n;b.onclick=()=>{
-    let id=Object.keys(M.chars).find(i=>M.chars[i].name==='Weihnachtswichtel'&&M.chars[i].cls===k);if(!id)id=newChar('Weihnachtswichtel',k);
-    o.remove();openChar(id);startArea(0,true)};$('xcls').appendChild(b)}}
+const boot=d=>{if(d&&d.chars)Object.assign(M,d);delete M.custom;delete M.only;applyGfx();renderMenu()};
 hot?.ready?hot.ready(boot):boot(hot?.data);
 let prev=performance.now(),clock=0,fpsA=60,adT=0;const SUND=sun.position.clone().normalize();
 function frame(now){let dt=Math.min(.05,(now-prev)/1000);prev=now;clock+=dt;padTick(dt);touchTick(dt);
