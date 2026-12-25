@@ -10,7 +10,9 @@ const AUTO_UNLOCK=[1,5,12,20];
 const nextXp=l=>Math.floor(5+l*l*1.6+l*4);
 /* Systeme werden nach und nach freigeschaltet (Aktnummer ab 0) */
 const UNL={gems:1,tree:0,craft:1,labor:3},UNLN={gems:'Fähigkeiten',tree:'Talentbaum',craft:'Werkbank',labor:'Python-Labor'};
-const unl=k=>!!C&&(k==='labor'?!!(C.scr&&C.scr.length):C.maxArea>=UNL[k]||!!(C.unl&&C.unl[k]));
+/* Klassenstufe ohne Informatik (grund in klasse1.js): kein Python, keine Bits, alle Aufgaben aus der eigenen Auswahl */
+const grund=()=>!!(C&&C.focus&&(STUFEN[C.focus.st]||{}).grund);
+const unl=k=>!!C&&(k==='labor'?!grund()&&!!(C.scr&&C.scr.length):C.maxArea>=UNL[k]||!!(C.unl&&C.unl[k]));
 /* Schriftrollen: schalten Python-Werkzeuge im Labor Stück für Stück frei und erklären sie */
 const SCR=[
  {id:'f1',tr:'filter',n:'Der Beutefilter',c:150,a:['seltenheit'],x:'Eine Funktion bekommt Werte und gibt ein Ergebnis zurück. Dein Beutefilter ist die Funktion behalten(g): Für jeden Gegenstand g, der fällt, ruft das Spiel sie auf. Gibt sie True zurück, bleibt der Gegenstand liegen, bei False frisst ihn dein Begleiter, oder er wird zu Gold. Der Filter prüft auch die Karten, die du bei Schreinen und Wächtern zur Wahl bekommst: Was er ablehnt, wird einmal gegen etwas anderes getauscht.\n\nMit g.seltenheit liest du ein Attribut des Gegenstands: "normal", "magisch", "selten" oder "einzigartig". Mit == vergleichst du zwei Werte. if führt die eingerückten Zeilen nur aus, wenn die Bedingung wahr ist. return beendet die Funktion sofort.',
@@ -29,7 +31,7 @@ const SCR=[
   ex:'def ziel(gegner):\n    for g in gegner:\n        if g.typ == "hexer":\n            return g\n    for g in gegner:\n        if g.elite or g.boss:\n            return g\n    return gegner[0]\n'}];
 const SCRI=Object.fromEntries(SCR.map(s=>[s.id,s])),hasS=id=>!!(C&&C.scr&&C.scr.includes(id));
 const nextOf=tr=>SCR.find(s=>s.tr===tr&&!hasS(s.id));
-function nextScr(){const c=['filter','buddy'].map(nextOf).filter(Boolean);return c.length?pick(c).id:null}
+function nextScr(){if(grund())return null;const c=['filter','buddy'].map(nextOf).filter(Boolean);return c.length?pick(c).id:null}
 
 /* Waffen: Die Hauptwaffe bringt die erste Auto-Attacke mit. h:2 = zweihändig, q:1 = mit Köcher */
 const WPN={schwert:{n:'Schwert',sk:'slash',h:1,nm:['Eisenschwert','Glutklinge','Bitschneide']},
@@ -102,23 +104,23 @@ function fixChar(c){c.auto=c.auto||[null,null,null,null];c.act=c.act||[null,null
   c.kam=Object.assign({n:[0,0,0],s:[0,0,0],at:[0,0,0],m:[0,0,0]},c.kam);c.ascX=c.kam.s.filter(x=>x===4).length;
   {const ok={};let left=exN(c)+c.ascX;const ws=ASCT.filter(w=>(!w.cls||w.cls===c.cls)&&w.t[0].some(n=>c.asc[n.id])).slice(0,ASCMAX);for(const w of ws)for(const t of w.t){const n=t.find(n=>c.asc[n.id]);if(!n||left<1)break;ok[n.id]=1;left--}c.asc=ok}
   /* c.plan: Reihenfolge der Lernbereiche, mit der gespielt wurde. Hat sie sich geändert, bleiben Aktnummer und Beute, nur die Themenauswahl wird umgerechnet. */
-  {const pl=c.plan||(c.lvl>1||c.maxArea>0||c.focus?[0,1,2,3,4,5,6,7,8]:ORD);if(pl.join()!==ORD.join()){const m=i=>AKT[pl[i]];if(c.focus){c.focus.lb=(c.focus.lb||[]).map(m);c.focus.sub=(c.focus.sub||[]).map(k=>{const [i,u]=String(k).split('.');return m(+i)+'.'+u})}if(c.maxArea>0)c.planNew=1}c.plan=ORD.slice()}
+  {const pl=c.plan||(c.lvl>1||c.maxArea>0||c.focus?[0,1,2,3,4,5,6,7,8]:ORD);if(pl.join()!==ORD.join()){const m=i=>i<AREAS.length?AKT[pl[i]]:i;if(c.focus){c.focus.lb=(c.focus.lb||[]).map(m);c.focus.sub=(c.focus.sub||[]).map(k=>{const [i,u]=String(k).split('.');return m(+i)+'.'+u})}if(c.maxArea>0)c.planNew=1}c.plan=ORD.slice()}
   c.py=c.py||{};for(const k in c.py)if(typeof c.py[k]==='string')c.py[k]=c.py[k].replace(/leben_pro_kill/g,'leben_pro_sieg').replace(/(["'])zombie\1/g,'$1schlurfer$1').replace(/(["'])skel\1/g,'$1klapper$1');if(!c.pet)c.pet={id:c.py.buddyOn?'golem':null,own:{}};if(!c.unl)c.unl=c.lvl>1||c.maxArea>0?{gems:1,tree:1,craft:1}:{};c.seen=c.seen||{};return c}
 
 /* ================= Menü: Charaktere, Sichern/Laden ================= */
 function qid(t){let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return 'q'+(h>>>0).toString(36)}
 const toQ=(x,ai)=>Array.isArray(x)?{q:x[0],r:x[1],f:x.slice(2),afb:0,m:'',id:qid(x[0]),ai}:Object.assign(x,{id:x.id||qid(x.q),ai});
-for(let i=0;i<AREAS.length;i++)QS[i]=(QS[i]||[]).map(x=>toQ(x,i));
+for(let i=0;i<QS.length;i++)QS[i]=(QS[i]||[]).map(x=>toQ(x,i));
 const QBYID={};QS.forEach(a=>a.forEach(q=>QBYID[q.id]=q));
 
 let delArm=null;
 function renderMenu(){
   const cs=Object.values(M.chars);
-  $('chars').innerHTML=cs.length?cs.map(c=>`<div><span><b>${esc(c.name)}</b>${c.cls&&CLS[c.cls]?' · '+CLS[c.cls].n:''} · Stufe ${c.lvl} · Akt ${c.maxArea+1} (${esc(AREAS[Math.min(c.maxArea,AREAS.length-1)].n)}), ${(c.zone||0)>=ZONES_PER_ACT?'Boss-Arena':'Gebiet '+((c.zone||0)+1)}</span><span class="row">
+  $('chars').innerHTML=cs.length?cs.map(c=>`<div><span><b>${esc(c.name)}</b>${c.cls&&CLS[c.cls]?' · '+CLS[c.cls].n:''} · ${esc((STUFEN[c.focus&&c.focus.st]||STUFEN[0]).k)} · Stufe ${c.lvl} · Akt ${c.maxArea+1} (${esc(AREAS[Math.min(c.maxArea,AREAS.length-1)].n)}), ${(c.zone||0)>=ZONES_PER_ACT?'Boss-Arena':'Gebiet '+((c.zone||0)+1)}</span><span class="row">
     <button class="mini" data-play="${esc(c.id)}">Spielen</button><button class="mini ghost" data-del="${esc(c.id)}">${delArm===c.id?'Wirklich löschen?':'Löschen'}</button></span></div>`).join('')
-    :'<div><span>Noch kein Charakter. Gib unten einen Namen ein.</span></div>';
+    :'<div><span>Noch kein Charakter. Wähle unten deine Klassenstufe.</span></div>';
   $('codeOn').checked=codeAn();$('gfxLow').checked=!gfxHi();$('shakeOff').checked=M.shake===false;$('sndOff').checked=M.snd===false;if($('nn').value!==M.draft)$('nn').value=M.draft||'';
-  renderCls();renderKeyHelp();
+  renderNeu();renderKeyHelp();
 }
 $('chars').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.play){delArm=null;openChar(b.dataset.play)}
@@ -126,7 +128,24 @@ $('chars').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 let selCls='ritter';
 function renderCls(){$('clsp').innerHTML=Object.entries(CLS).map(([k,c])=>`<button class="clsb${selCls===k?' on':''}" data-cls="${k}"><b>${esc(c.n)}</b><span>${esc(c.d)}</span></button>`).join('')}
 $('clsp').addEventListener('click',e=>{const b=e.target.closest('[data-cls]');if(b){selCls=b.dataset.cls;renderCls()}});
-$('mk').onclick=()=>{const n=$('nn').value.trim()||'Held';const id=newChar(n,selCls);M.draft='';$('nn').value='';save();openChar(id)};
+/* Neuer Charakter in drei Schritten: Klassenstufe, Lernbereich, Figur. NEU.w: gewählte Einträge aus neuL() */
+const NEU={s:1,st:-1,w:new Set()},STUFO=STUFEN.map((_,i)=>i).sort((a,b)=>STUFEN[a].o-STUFEN[b].o);
+/* Lernbereiche der Stufe. Hat sie nur einen, stehen seine Unterthemen zur Wahl. */
+const neuL=()=>{const L=STUFEN[NEU.st].lb;return L.length>1?L.map(i=>({lb:i,n:lbName(i)})):SUBS[L[0]].map((n,u)=>({sub:L[0]+'.'+u,n}))};
+function neuGo(s){if(s>1&&NEU.st<0)return;NEU.s=s;renderNeu();const b=s===3?$('nn'):$('neu').querySelector('.npane:not([hidden]) button');if(b&&!TOU.on)b.focus({preventScroll:true})}
+function renderNeu(){const S=STUFEN[NEU.st],s=NEU.s;
+  $('nsteps').innerHTML=[['Klassenstufe',S&&s>1?S.k:''],['Lernbereich',S&&s>2?(NEU.w.size?NEU.w.size===1?neuL()[[...NEU.w][0]].n:NEU.w.size+' gewählt':'alle'):''],['Figur','']].map(([n,v],i)=>`<button class="nst${i+1===s?' on':''}" data-ns="${i+1}" ${i+1>s?'disabled':''} ${i+1===s?'aria-current="step"':''}><i>${i+1<s?'✓':i+1}</i><span>${n}${v?`<small>${esc(v)}</small>`:''}</span></button>`).join('');
+  [1,2,3].forEach(i=>$('np'+i).hidden=i!==s);
+  if(s===1)$('np1').innerHTML='<p class="nq">In welcher Klasse bist du?</p><div class="nstufen">'+STUFO.map(i=>`<button class="clsb gr${NEU.st===i?' on':''}" data-nst="${i}"><b>${esc(STUFEN[i].k)}</b><em>${esc(STUFEN[i].f)}</em><span>${esc(STUFEN[i].d)}</span></button>`).join('')+'</div>';
+  if(s===2){const L=neuL(),al=!NEU.w.size,one=S.lb.length<2;$('np2').innerHTML=`<p class="nq">${one?esc(lbName(S.lb[0])):'Was möchtest du üben?'}</p><div class="nlb"><button class="clsb al${al?' on':''}" data-nlb="alle" aria-pressed="${al}"><b>${one?'Alles zusammen':'Alle Lernbereiche'}</b><span>${one?'Leicht beginnen, dann schwerer':'In jedem Akt ist ein anderer dran'}</span></button>`+
+    L.map((l,i)=>`<button class="clsb${NEU.w.has(i)?' on':''}" data-nlb="${i}" aria-pressed="${NEU.w.has(i)}"><b>${esc(l.n)}</b></button>`).join('')+`</div><div class="nend"><small>${one?'':'Du kannst mehrere wählen. '}Im Lager lässt sich das jederzeit ändern.</small><button class="mini" id="nw">Weiter</button></div>`}
+  if(s===3)renderCls()}
+$('neu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.ns)return neuGo(+d.ns);if(b.id==='nw')return neuGo(3);
+  if(d.nst){if(NEU.st!==+d.nst){NEU.st=+d.nst;NEU.w.clear()}return neuGo(2)}
+  if(d.nlb){const i=d.nlb;if(i==='alle')NEU.w.clear();else NEU.w.has(+i)?NEU.w.delete(+i):NEU.w.add(+i);if(NEU.w.size===neuL().length)NEU.w.clear();renderNeu();$('np2').querySelector(`[data-nlb="${i}"]`).focus({preventScroll:true})}});
+$('mk').onclick=()=>{const n=$('nn').value.trim()||'Held',id=newChar(n,selCls),c=M.chars[id];
+  if(NEU.st>=0){const W=[...NEU.w].map(i=>neuL()[i]);c.focus={st:NEU.st,lb:W.filter(l=>l.lb!==undefined).map(l=>l.lb).sort((a,b)=>a-b),sub:W.filter(l=>l.sub).map(l=>l.sub)};if(STUFEN[NEU.st].grund)c.easy=true}NEU.s=1;NEU.st=-1;NEU.w.clear();M.draft='';$('nn').value='';save();openChar(id)};
 $('nn').addEventListener('input',()=>{M.draft=$('nn').value;save()});
 $('nn').addEventListener('keydown',e=>{if(e.key==='Enter')$('mk').click()});
 $('codeOn').addEventListener('change',()=>{M.code=$('codeOn').checked;save()});
@@ -153,22 +172,20 @@ function openChar(id){C=fixChar(M.chars[id]);for(const n of Object.values(ATLAS.
   mapFrom='char';mapArm=false;msel={a:C.maxArea,z:C.zone};$('campmap').appendChild($('wmap'));
   if(hasT('einring')&&C.gear.ring2){/* Alte Stände: Aus „Zweiter Ring“ wurde „Ein Ring“ */gearFix();toast('Neu: Jeder hat jetzt zwei Ringplätze. Dein Talent heißt nun „Ein Ring“ und verdreifacht dafür die Werte eines Rings.','#f2c14e')}
   if(!scene.fog)buildWorld(0);renderChar()}
-function renderChar(){
+function renderChar(){const F=fixFocus(),ST=STUFEN[F.st],GR=grund();
   $('cn').textContent=C.name;
   const tp=treePts(),ap=ascPts(),orbN=Object.values(C.orbs).reduce((a,b)=>a+b,0);
-  $('cinfo').innerHTML=esc(`${CLS[C.cls]?CLS[C.cls].n+' · ':''}Stufe ${C.lvl} · ${C.gold} Gold · ${orbN} Kugeln · ${C.deaths} ${C.deaths===1?'Niederlage':'Niederlagen'} · Kodex ${Object.keys(C.kodex).length} / ${QS.flat().filter(q=>q.m).length}`+(C.easy?` · entspannt: ${Math.round((1-easyK())*100)} % weniger Schaden`:''))+(tp&&unl('tree')?` · <b class="warn">${tp} ${tp===1?'freier Talentpunkt':'freie Talentpunkte'}</b>`:'')+(ap?` · <b class="warn">${ap} ${ap===1?'freier Aufstiegspunkt':'freie Aufstiegspunkte'}</b>`:'');
+  $('cinfo').innerHTML=esc(`${CLS[C.cls]?CLS[C.cls].n+' · ':''}Stufe ${C.lvl} · ${C.gold} Gold · ${orbN} Kugeln · ${C.deaths} ${C.deaths===1?'Niederlage':'Niederlagen'} · Kodex ${stQs().filter(q=>q.m&&C.kodex[q.id]).length} / ${stQs().filter(q=>q.m).length}`+(C.easy?` · entspannt: ${Math.round((1-easyK())*100)} % weniger Schaden`:''))+(tp&&unl('tree')?` · <b class="warn">${tp} ${tp===1?'freier Talentpunkt':'freie Talentpunkte'}</b>`:'')+(ap?` · <b class="warn">${ap} ${ap===1?'freier Aufstiegspunkt':'freie Aufstiegspunkte'}</b>`:'');
   if(C.planNew){campMsg='Die Gebiete haben eine neue Reihenfolge. Du bleibst in Akt '+(C.maxArea+1)+', alles Gesammelte behältst du. Verpasste Themen kannst du über die Karte nachholen.';C.planNew=0;save()}$('cnote').hidden=!campMsg;$('cnote').textContent=campMsg;
-  $('atlasBtn').hidden=!C.atlas.open;$('short').checked=!!M.short;$('easy').checked=!!C.easy;const F=fixFocus(),ST=STUFEN[F.st];
-  /* Klassenstufe: bei nur einer Stufe reicht Text, die Auswahlliste erscheint erst mit mehreren Einträgen in STUFEN */
-  $('focusStufe').hidden=STUFEN.length<2;$('focusStufeT').textContent=STUFEN.length<2?ST.n:'Klassenstufe: ';
-  $('focusStufe').innerHTML=STUFEN.map((s,i)=>`<option value="${i}">${esc(s.n)}</option>`).join('');$('focusStufe').value=F.st;
+  $('atlasBtn').hidden=!C.atlas.open;$('short').checked=!!M.short;$('easy').checked=!!C.easy;
+  $('focusStufe').innerHTML=STUFO.map(i=>`<option value="${i}">${esc(STUFEN[i].n)}</option>`).join('');$('focusStufe').value=F.st;$('focusHilf').hidden=GR;$('laborBtn').hidden=GR;$('shortCode').hidden=GR;
   $('focusLb').innerHTML=ST.lb.map(i=>{const all=F.lb.includes(i),n=SUBS[i].filter((_,u)=>F.sub.includes(i+'.'+u)).length;
-    return `<div class="flb${all||n?' on':''}"><label><input type="checkbox" data-flb="${i}" ${all?'checked':''}> <b>${esc(AREAS[i].topic)}</b> <small>${QS[i].length} Fragen${n?' · '+n+' von '+SUBS[i].length+' Unterthemen':''}</small></label><details data-fd="${i}" ${focOpen.has(i)||n?'open':''}><summary>Unterthemen</summary>`+
+    return `<div class="flb${all||n?' on':''}"><label><input type="checkbox" data-flb="${i}" ${all?'checked':''}> <b>${esc(lbName(i))}</b> <small>${QS[i].length} Fragen${n?' · '+n+' von '+SUBS[i].length+' Unterthemen':''}</small></label><details data-fd="${i}" ${focOpen.has(i)||n||GR?'open':''}><summary>Unterthemen</summary>`+
       SUBS[i].map((s,u)=>`<label><input type="checkbox" data-fsub="${i}.${u}" ${all||F.sub.includes(i+'.'+u)?'checked':''}> ${esc(s)} <small>${QS[i].filter(q=>q.u===u).length}</small></label>`).join('')+'</details></div>'}).join('');
-  const fn=focusOn()?focusQs().length:0;$('focusInfo').innerHTML=!fn?'Keine Auswahl: Die Fragen kommen aus dem <b>Thema des jeweiligen Akts</b>.':`<b>${fn} Fragen gewählt.</b> Sie kommen in jedem Akt, auch an den Code-Schreinen zählt deine Auswahl.`+(fn<60?` <span class="warn">Nur ${fn} Fragen gewählt – Wiederholungen möglich.</span>`:'');
-  $('focusClr').hidden=!fn;const sh=!!M.short;
-  {const nm=[...F.lb.map(i=>AREAS[i].topic),...F.sub.filter(k=>!F.lb.includes(+k.split('.')[0])).map(k=>SUBS[k.split('.')[0]][k.split('.')[1]])];
-    $('focusSum').innerHTML='Themenbereiche: '+(fn?`<b>${esc(nm.slice(0,2).join(', '))}${nm.length>2?' und '+(nm.length-2)+' weitere':''}</b> <small>${fn} Fragen</small>`:'<b>alle</b> <small>je Akt einer · hier auswählen</small>')}
+  const fn=focusOn()?focusQs().length:0;$('focusInfo').innerHTML=!fn?'Keine Auswahl: Die Fragen kommen aus dem <b>Thema des jeweiligen Akts</b>.':`<b>${fn} Fragen gewählt.</b> Sie kommen in jedem Akt${GR?'.':', auch an den Code-Schreinen zählt deine Auswahl.'}`+(fn<60&&!GR?` <span class="warn">Nur ${fn} Fragen gewählt – Wiederholungen möglich.</span>`:'');
+  $('focusClr').hidden=!fn||GR;const sh=!!M.short;
+  {const nm=[...F.lb.map(lbName),...F.sub.filter(k=>!F.lb.includes(+k.split('.')[0])).map(k=>SUBS[k.split('.')[0]][k.split('.')[1]])];
+    $('focusSum').innerHTML='<b>'+esc(ST.k)+'</b> · '+(fn?`<b>${esc(nm.slice(0,2).join(', '))}${nm.length>2?' und '+(nm.length-2)+' weitere':''}</b> <small>${fn} Fragen</small>`:'alle Lernbereiche <small>je Akt einer · hier ändern</small>')}
   $('goOn').innerHTML=`Weiterspielen: Akt ${C.maxArea+1} · ${esc(AREAS[C.maxArea].n)} · ${C.zone>=ZONES_PER_ACT?'Boss-Arena':'Gebiet '+(C.zone+1)}`;
   renderMap();
   for(const [b,k] of [['treeBtn','tree'],['craftBtn','craft'],['laborBtn','labor']]){$(b).disabled=!unl(k);$(b).title='';$(b).innerHTML=esc(UNLN[k])+(unl(k)?'':' <small>🔒 '+lockTxt(k)+'</small>')}
@@ -201,8 +218,6 @@ function restock(){const a=C.maxArea+(C.zone||0)/(ZONES_PER_ACT+1),own=owned(),f
 /* Preisfaktor: in den ersten beiden Akten ist Ware günstiger, weil dort noch wenig Gold fällt */
 const PK=()=>C.maxArea<1?3:C.maxArea<2?4.5:6,buyP=it=>Math.max(40,Math.round(Math.round((6+it.rar*14+(it.uid?80:0))*(it.sc||1))*PK()/5)*5);
 const rrCost=()=>(30+30*C.maxArea)*(1+(C.stock&&C.stock.rr||0)),UPC=()=>200*(C.maxArea+1);
-/* Klassenstufen für das gezielte Üben: lb = Aktnummern ab 0. Weitere Stufen lassen sich hier ergänzen. */
-const STUFEN=[{n:'Jahrgangsstufe 11/12 · Leistungskurs Informatik',lb:[0,1,2,3,4,5,6,7,8]}];
 const SKIC={ice:'🧊',wave:'💨',pause:'☕',tower:'🗼',arcane:'✦',fireball:'🔥',chainl:'⚡',arrow:'➶',xbow:'➹',slash:'⚔',nova:'❄',whirl:'🌀',meteor:'☄',aura:'♨',drain:'💧',rain:'☔',orb:'🔮',ping:'🏓',wurm:'🐛',wolke:'🦠',falle:'🛑',kreis:'🔋',klon:'👥',wand:'🧱',sprung:'🦘',funk:'📡',korb:'🗑️',flut:'🌊',spannung:'🌩️',speer:'🔱',strahl:'🔦',zaehler:'⏱️',brute:'🔨',satellit:'🛰️',takt:'⏫',cache:'📥',kuehl:'🌬️',backup:'💾',viren:'🛡️',hieb:'✂️',stapel:'🥞',serie:'🔢',unicast:'🎯',multicast:'🏹',strom:'🚿',puffer:'🧱',turbo:'🚀',marke:'🔎'};
 const wHint=x=>{if(x.slot==='weapon'&&C.gear.weapon&&x.wt!==C.gear.weapon.wt)return '<br><small style="color:#ffb35a">⚠ Andere Waffenart: Anlegen ändert deinen Auto-Angriff zu „'+esc(SKILLS[WPN[x.wt].sk].n)+'“.</small>';
   if(equipErr(x))return '<br><small style="color:#ffb35a">⚠ '+esc(equipErr(x))+'</small>';return ''};
@@ -278,18 +293,18 @@ function renderMap(){const sh=mapShort(),live=mapFrom==='play',here=live&&!run.a
   const upto=all.filter(p=>p.a<C.maxArea||p.a===C.maxArea&&p.z<=C.zone);
   let h=`<image href="${mapTerrain(sh?AREAS.length:C.maxArea)}" width="1000" height="600" preserveAspectRatio="none" style="image-rendering:pixelated"/><path class="mr0" d="${mapPath(all)}"/><path class="mr1" d="${mapPath(all)}"/>`+(upto.length>1?`<path class="mr2" d="${mapPath(upto)}"/>`:'');
   AREAS.forEach((a,i)=>{const [cx,cy]=MAPC[i],lock=!sh&&i>C.maxArea,w=Math.max(a.n.length*11+74,a.topic.length*7.4+24);
-    h+=`<g class="ml${lock?' lock':''}${msel.a===i?' sel':''}" data-ma="${i}"><rect x="${cx-w/2}" y="${cy-72}" width="${w}" height="42" rx="6"/><text x="${cx}" y="${cy-54}" class="mn">${lock?'🔒 ':''}Akt ${i+1} · ${esc(a.n)}</text><text x="${cx}" y="${cy-37}" class="mt">${esc(a.topic)}</text>${C.mapLvl[i]?`<text x="${cx+w/2+4}" y="${cy-48}" class="mk">+${C.mapLvl[i]}</text>`:''}</g>`});
+    h+=`<g class="ml${lock?' lock':''}${msel.a===i?' sel':''}" data-ma="${i}"><rect x="${cx-w/2}" y="${cy-72}" width="${w}" height="42" rx="6"/><text x="${cx}" y="${cy-54}" class="mn">${lock?'🔒 ':''}Akt ${i+1} · ${esc(a.n)}</text><text x="${cx}" y="${cy-37}" class="mt">${grund()?'':esc(a.topic)}</text>${C.mapLvl[i]?`<text x="${cx+w/2+4}" y="${cy-48}" class="mk">+${C.mapLvl[i]}</text>`:''}</g>`});
   for(const p of all){const can=mapCan(p.a,p.z),b=p.z===ZONES_PER_ACT,dn=!sh&&mapDone(p.a,p.z),hr=!sh&&here&&here.a===p.a&&here.z===p.z,s=msel.a===p.a&&msel.z===p.z,r=b?18:14;
     h+=`<g class="mz${can?'':' lock'}${dn?' done':''}${hr?' here':''}${s?' sel':''}${b?' boss':''}" data-ma="${p.a}" data-mz="${p.z}" ${can?'tabindex="0"':''} role="button" aria-label="Akt ${p.a+1}, ${zShort(p.z)}${can?dn?', geschafft':'':', gesperrt'}"><title>Akt ${p.a+1} · ${zShort(p.z)}${can?dn?' · geschafft':'':' · gesperrt'}</title><circle class="mh" cx="${p.x}" cy="${p.y}" r="22"/>${s?`<circle class="ms" cx="${p.x}" cy="${p.y}" r="${r+6}"/>`:''}<circle class="mc" cx="${p.x}" cy="${p.y}" r="${r}"/><text x="${p.x}" y="${p.y+(b?7:6)}">${b?'★':dn?'✓':p.z+1}</text>${b&&!sh&&(C.exam[p.a]===0||C.exam[p.a]===-1)?`<g class="mex${C.exam[p.a]?' wt':''}"><title>Aufstiegsprüfung ${C.exam[p.a]?'nach dem nächsten Gebiet wieder offen':'offen'}</title><circle cx="${p.x+17}" cy="${p.y-15}" r="11"/><text x="${p.x+17}" y="${p.y-9}">!</text></g>`:''}</g>`}
   if(here&&!sh){const p=mapPt(here.a,here.z),t=live?'Du bist hier':'Hier geht es weiter',w=t.length*8+16,x=clamp(p.x,w/2+6,994-w/2);h+=`<g class="mpin"><path d="M${p.x} ${p.y+20}l-8 11h16z"/><rect x="${x-w/2}" y="${p.y+31}" width="${w}" height="22" rx="5"/><text x="${x}" y="${p.y+47}">${t}</text></g>`}
   $('wsvg').innerHTML=h;renderMapDet(here)}
 function renderMapDet(here){const {a,z}=msel,ar=AREAS[a],sh=mapShort(),live=mapFrom==='play',can=mapCan(a,z),isH=here&&here.a===a&&here.z===z,b=z===ZONES_PER_ACT,code=z===CODE_ZONE&&codeAn(),n=SHRN[z]+(z===CODE_ZONE&&!code?1:0),bl=mapBlock();
   const chips=[...Array(ZONES_PER_ACT+1).keys()].map(k=>`<button class="mzb${k===z?' on':''}${mapDone(a,k)&&!sh?' done':''}" data-mz="${k}" data-ma="${a}" ${mapCan(a,k)?'':'disabled'}>${k<ZONES_PER_ACT?`<b>${k+1}</b> ${ZNAME[k]}`:'<b>★</b> Boss'}${mapCan(a,k)?mapDone(a,k)&&!sh?' ✓':'':' 🔒'}</button>`).join('');
-  const info=sh?'Kurzrunde: Gebiet 1, Gebiet 3 mit Code-Schrein, dann der Boss „'+ar.boss+'“. Danach kommt die Auswertung.':
+  const info=sh?'Kurzrunde: Gebiet 1, Gebiet 3'+(grund()?'':' mit Code-Schrein')+', dann der Boss „'+ar.boss+'“. Danach kommt die Auswertung.':
     !can?(a===C.maxArea?'Noch gesperrt. Schaffe zuerst '+(z===C.zone+1?'':'die Gebiete davor, als Nächstes ')+zShort(C.zone)+'.':'Noch gesperrt. Besiege zuerst den Boss von Akt '+a+': '+AREAS[a-1].boss+'.'):
-    b?'Akt-Boss: '+ar.boss+', ein Kampf in drei Phasen. '+(C.exam[a]===1?'Aufstiegsprüfung bestanden.':C.exam[a]===-1?'Aufstiegsprüfung: nach dem nächsten geschafften Gebiet wieder offen.':C.exam[a]===0?'Die Aufstiegsprüfung ist offen.':'Danach wartet die Aufstiegsprüfung.'):n+(n>1?' Wissensschreine':' Wissensschrein')+(code?' und 1 Code-Schrein (Python)':'')+(a||z?' · Ereignis: '+EVN[EVS[(z+a*2)%EVS.length]]:'')+' · Wächter am Ende: '+MINIB[z%MINIB.length];
+    b?'Akt-Boss: '+ar.boss+', ein Kampf in drei Phasen. '+(C.exam[a]===1?'Aufstiegsprüfung bestanden.':C.exam[a]===-1?'Aufstiegsprüfung: nach dem nächsten geschafften Gebiet wieder offen.':C.exam[a]===0?'Die Aufstiegsprüfung ist offen.':'Danach wartet die Aufstiegsprüfung.'):n+(n>1?' Wissensschreine':' Wissensschrein')+(code?' und 1 Code-Schrein (Python)':'')+(a||z?' · Ereignis: '+evN(EVS[(z+a*2)%EVS.length]):'')+' · Wächter am Ende: '+MINIB[z%MINIB.length];
   const go=sh?'Kurzrunde starten':isH?live?'Du bist hier':'Weiterspielen':mapArm?'Wirklich reisen?':mapDone(a,z)?'Noch einmal spielen':live?'Hierhin reisen':'Betreten';
-  $('mdet').innerHTML=`<div class="mdi"><h4 style="color:${hexc(ar.cry)}">Akt ${a+1} · ${esc(ar.n)}${sh?'':' <span>'+esc(zShort(z))+'</span>'}</h4><p>${esc(info)}</p><p class="mdt">Fragen: ${esc(focusOn()?'deine Auswahl aus „Themenbereiche“':ar.topic)}${C.mapLvl[a]?` · <b class="warn">Karte +${C.mapLvl[a]}: mehr Gegner, bessere Beute</b>`:''}${mapArm?' · <b class="warn">Dein jetziges Gebiet beginnt dann später wieder von vorn.</b>':bl?' · <b class="warn">'+bl+'</b>':''}</p></div>`+
+  $('mdet').innerHTML=`<div class="mdi"><h4 style="color:${hexc(ar.cry)}">Akt ${a+1} · ${esc(ar.n)}${sh?'':' <span>'+esc(zShort(z))+'</span>'}</h4><p>${esc(info)}</p><p class="mdt">Fragen: ${esc(focusOn()?'deine gewählten Lernbereiche':ar.topic)}${C.mapLvl[a]?` · <b class="warn">Karte +${C.mapLvl[a]}: mehr Gegner, bessere Beute</b>`:''}${mapArm?' · <b class="warn">Dein jetziges Gebiet beginnt dann später wieder von vorn.</b>':bl?' · <b class="warn">'+bl+'</b>':''}</p></div>`+
     `<button id="mgo" ${!can||live&&isH||bl?'disabled':''}>${can?go:'🔒 Gesperrt'}</button>`+(!sh&&b&&C.exam[a]===0?`<button id="mex" class="mini">Zur Aufstiegsprüfung</button>`:'')+(sh?'':`<div class="mzs">${chips}</div>`)}
 function mapPick(a,z){mapArm=false;
   if(z===undefined)z=mapShort()?0:a===msel.a?msel.z:a===C.maxArea?C.zone:0;msel={a,z};renderMap()}
@@ -313,7 +328,7 @@ const PRMAX=Math.min(devicePixelRatio,1.5);let PR=PRMAX;renderer.setPixelRatio(P
 renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
 /* Handys starten mit schneller Grafik und ohne Code-Schreine, beides lässt sich einschalten */
-const gfxHi=()=>M.gfx?M.gfx!=='low':!TOU.on,codeAn=()=>M.code===undefined?!TOU.on:M.code!==false,prTop=()=>gfxHi()?PRMAX:Math.min(TOU.on?1.3:1,PRMAX);
+const gfxHi=()=>M.gfx?M.gfx!=='low':!TOU.on,codeAn=()=>!grund()&&(M.code===undefined?!TOU.on:M.code!==false),prTop=()=>gfxHi()?PRMAX:Math.min(TOU.on?1.3:1,PRMAX);
 const scene=new T.Scene();
 scene.fog=new T.Fog(0x3a2c4a,14,72);
 const cam=new T.PerspectiveCamera(78,1,.05,260);cam.rotation.order='YXZ';scene.add(cam);
@@ -567,7 +582,7 @@ function adEval(){if(!run||run.short||!zone.st)return;const s=zone.st,v=C.ad||0,
   if(C.adL!==A+':'+Z){if(tt===null)d=s.d<.6?1:s.d>3?-1:0;else d=s.d<.5&&tt<.6?2:s.d<1.2&&tt<1.5?1:s.d>3||tt>4.5?-1:0}
   C.adL='';/* Wer gerade viele Fragen verpasst, bekommt nicht auch noch stärkere Gegner. In Akt 1 steigt es höchstens auf 2. */if(adj()<0)d=Math.min(d,0);C.ad=clamp(v+d,-3,A>3||run.atlas?10:Math.max(v,A?6:2));if(C.ad>v&&C.ad>0)later.push({t:4.6,f:()=>toast('💪 Stark gespielt! Die Gegner werden zäher, dafür gibt es '+Math.round(C.ad*8)+' % mehr Gold und Erfahrung.','#f2c14e')})}
 /* Zitadellen mit eigenem Atlas-Boss: gleich in die Arena, ohne Schreine davor */
-const raidOn=()=>!!(run&&run.atlas&&run.atlas.ev==='zitadelle'&&RAID[A]),arOn=()=>isArena()||kamOn()||raidOn(),bossNm=()=>kamOn()?run.atlas.boss:raidOn()?RAID[A].n:AREAS[A].boss||'Wächter';
+const raidOn=()=>!!(run&&run.atlas&&run.atlas.ev==='zitadelle'&&RAID[A]&&!grund()),arOn=()=>isArena()||kamOn()||raidOn(),bossNm=()=>kamOn()?run.atlas.boss:raidOn()?RAID[A].n:AREAS[A].boss||'Wächter';
 const isArena=()=>Z>=ZONES_PER_ACT&&!(run&&run.atlas);
 const zName=z=>z>=ZONES_PER_ACT?'Boss-Arena':'Gebiet '+(z+1)+' von '+ZONES_PER_ACT+' · '+ZNAME[z%ZNAME.length];
 /* Stärke von Gegnern und Beute: wächst mit Akt und Gebiet, der Atlas liegt darüber */
@@ -701,7 +716,9 @@ function buildP(){
   calcG();P.hp=MX();P.flask=P.flaskMax;applyGems();
 }
 /* Fragen ziehen: passender Anforderungsbereich, Leitner-Gewichtung (falsch beantwortete kommen öfter) */
-function fixFocus(){const F=C.focus=C.focus||{};delete F.afb;if(!STUFEN[F.st])F.st=0;const ok=STUFEN[F.st].lb;F.lb=(F.lb||[]).filter(i=>ok.includes(i));F.sub=(F.sub||[]).filter(k=>{const [i,u]=String(k).split('.').map(Number);return ok.includes(i)&&!F.lb.includes(i)&&SUBS[i]&&SUBS[i][u]});return F}
+function fixFocus(){const F=C.focus=C.focus||{};delete F.afb;if(!STUFEN[F.st])F.st=0;const ok=STUFEN[F.st].lb;F.lb=(F.lb||[]).filter(i=>ok.includes(i));F.sub=(F.sub||[]).filter(k=>{const [i,u]=String(k).split('.').map(Number);return ok.includes(i)&&!F.lb.includes(i)&&SUBS[i]&&SUBS[i][u]});if(STUFEN[F.st].grund&&!F.lb.length&&!F.sub.length)F.lb=ok.slice();return F}
+/* Lernbereiche und Fragen der gewählten Klassenstufe */
+const stLb=()=>(STUFEN[C&&C.focus&&C.focus.st]||STUFEN[0]).lb,stQs=()=>stLb().flatMap(i=>QS[i]||[]);
 const focusOn=()=>!!(C&&C.focus&&((C.focus.lb||[]).length||(C.focus.sub||[]).length));
 /* Lernbereiche, aus denen gerade Fragen und Code-Aufgaben kommen: die Auswahl, sonst das Thema des Akts */
 const focusLbs=(ai=A)=>focusOn()?[...new Set([...(C.focus.lb||[]),...(C.focus.sub||[]).map(k=>+k.split('.')[0])])].sort((a,b)=>a-b):[ai];
@@ -714,7 +731,7 @@ function drawQ(afb,ai=A,wag,flt){C.qLast=C.qLast||{};C.qN=C.qN||0;
   const lv=k=>base.filter(q=>!q.afb||q.afb===k),seen=run&&run.seenQ||new Set(),un=a=>a.filter(q=>!seen.has(q.id));
   let pool=afb?lv(afb):base,k=afb||0;
   if(afb)for(const j of [afb-1,afb-2,afb+1,afb+2])if(!pool.length&&j>=1&&j<=3){pool=lv(j);k=j}
-  if(!pool.length)pool=base.length?base:QS.flat();
+  if(!pool.length)pool=base.length?base:stQs();
   let fresh=un(pool);for(let j=k-1;afb&&!fresh.length&&j>=1;j--)fresh=un(lv(j));
   const take=q=>{seen.add(q.id);C.qLast[q.id]=++C.qN;return q};
   if(!fresh.length){const old=[...pool].sort((a,b)=>(C.qLast[a.id]||0)-(C.qLast[b.id]||0));return take(pick(old.slice(0,Math.max(1,Math.min(3,Math.floor(old.length/3))))))}
@@ -724,13 +741,14 @@ function drawQ(afb,ai=A,wag,flt){C.qLast=C.qLast||{};C.qN=C.qN||0;
 const codeTasks=()=>focusLbs().flatMap(i=>CODE[i]||[]);
 /* Zuletzt falsch beantwortete Fragen (box 0) kommen nach zwei anderen Fragen wieder, aber nie zwei hintereinander.
    Bei einem Wagnis nur, wenn sie mindestens so schwer sind wie verlangt. Fragen aus früheren Akten kommen seltener. */
-const weakQs=()=>QS.flat().filter(q=>C.box[q.id]===0);
+const weakQs=()=>stQs().filter(q=>C.box[q.id]===0);
 function againQ(afb,ai,wag,flt){if(C.qRep){C.qRep=0;return null}const own=new Set(focusQs(ai)),due=weakQs().filter(q=>C.qN-(C.qLast[q.id]||0)>=2&&(!wag||q.afb>=afb)&&(!flt||flt(q))).sort((a,b)=>(C.qLast[a.id]||0)-(C.qLast[b.id]||0));
   const q=due.find(q=>own.has(q))||(!focusOn()&&R()<.35?due.find(q=>q.ai<=C.maxArea):null);if(!q)return null;
   C.qRep=1;C.qLast[q.id]=++C.qN;if(run&&run.seenQ)run.seenQ.add(q.id);q.rep=1;return q}
 /* Die Schwierigkeit folgt den letzten Antworten (C.hist, neueste zuletzt): fünf richtige in Folge heben sie um eine Stufe, unter 60 % richtig senkt sie. */
 const adj=()=>{const h=C.hist||[];return h.length>=5&&h.slice(-5).every(x=>x)?1:h.length>=5&&h.filter(x=>x).length/h.length<.6?-1:0};
 const AFBN={1:'★ Grundwissen',2:'★★ Anwenden',3:'★★★ Beurteilen'};
+const afbT=a=>grund()?AFBN[a].split(' ')[0]:AFBN[a];
 const stAfb=s=>clamp(shrAfb()+Math.floor(s/2)+adj(),1,3);
 function learn(q,ok){const a=adj();q.rep=0;C.hist=(C.hist||[]).concat(ok?1:0).slice(-8);
   if(ok){const first=!C.kodex[q.id];C.box[q.id]=(C.box[q.id]||0)+1;if(first&&q.m)C.kodex[q.id]=1}
@@ -1185,10 +1203,15 @@ function pzPlate(o,q,Rr,c=0x1f6fb0){const g=new T.Group(),flat=(geo,m,y)=>{const
   const bg=flat(new T.CircleGeometry(Rr,36),TMAT(c,.55),.1),fill=flat(new T.CircleGeometry(Rr,36),TMAT(0x8fe6ff,.75),.12);flat(new T.RingGeometry(Rr-.22,Rr,40),TMAT(0xffffff,.95),.14);
   const lb=label(o,'#ffffff',Math.max(90,o.length*18+36),'#0b2740e6'),ls=lb.scale.clone();lb.position.y=2.5;lb.renderOrder=6;g.add(lb);g.position.set(q.x,ht(q.x,q.z),q.z);scene.add(g);fill.scale.setScalar(.001);
   return {...q,o,g,bg,fill,lb,ls,r:Rr,t:0,arm:Math.hypot(P.x-q.x,P.z-q.z)>Rr}}
+const samL=(q,n)=>shuffle([...shuffle([...q.r]).slice(0,n).map(o=>({o,ok:true})),...shuffle([...q.f]).slice(0,3).map(([o,y])=>({o,ok:false,y}))]);
 function pzTask(){const S=shd;let t,L;
-  if(S.gen){t=S.gen();const o=S.m==='ord';L=t.L?shuffle(t.L):shuffle(o?[...t.s,...(t.x||[])]:t.o).map(v=>({o:v,ok:v===(o?t.s[0]:t.r)}))}
+  if(!S.gen&&grund()){/* andere Klassenstufe: Platten, Sammeln und Reihenfolge aus der eigenen Auswahl */
+    if(S.m==='plat'){do t=pick(focusQs());while(t.q===S.last);t={q:t.q,r:t.r,w:t.m,o:[t.r,...t.f],svg:t.z&&plusBild(t.z)};L=shuffle(t.o).map(o=>({o,ok:o===t.r}))}
+    else if(S.m==='sam'){const q=pick(tkAll('sam'));t={q:q.q,w:q.m};S.need=bossHelp()>1?3:4;L=samL(q,S.need)}
+    else{const q=pick(tkAll('ord'));t={q:'Lauf die Aufgaben ab: Das kleinste Ergebnis kommt zuerst.',w:q.m,s:q.z};S.need=t.s.length;L=shuffle(t.s.map(o=>({o,ok:o===t.s[0]})))}}
+  else if(S.gen){t=S.gen();const o=S.m==='ord';L=t.L?shuffle(t.L):shuffle(o?[...t.s,...(t.x||[])]:t.o).map(v=>({o:v,ok:v===(o?t.s[0]:t.r)}))}
   else if(S.m==='plat'){do t=(kamOn()?pick(BTASK):BTASK[A])();while(t.q===S.last);L=shuffle(t.o).map(o=>({o,ok:o===t.r}))}
-  else if(S.m==='sam'){const q=pick(kamOn()?SAM.flat():SAM[A]);t={q:q.q,w:q.m};S.need=bossHelp()>1?3:4;L=shuffle([...shuffle([...q.r]).slice(0,S.need).map(o=>({o,ok:true})),...shuffle([...q.f]).slice(0,3).map(([o,y])=>({o,ok:false,y}))])}
+  else if(S.m==='sam'){const q=pick(kamOn()?SAM.slice(0,AREAS.length).flat():SAM[A]);t={q:q.q,w:q.m};S.need=bossHelp()>1?3:4;L=samL(q,S.need)}
   else{const [q,s,w,x]=(kamOn()?pick(BORD):BORD[A])();t={q,w,s};S.need=s.length;L=shuffle([...s,...(x||[])]).map(o=>({o,ok:o===s[0]}))}
   S.last=t.q;S.t=t;const cz=zone.wz+4,n=L.length,alt=S.lay=!S.lay;/* abwechselnd zwei Muster, damit neue Platten woanders liegen als die letzten */
   const pos=n===3?alt?[[0,-9],[-9,6],[9,6]]:[[0,9],[-9,-6],[9,-6]]:n===4?alt?[[-9,-7],[9,-7],[-9,8],[9,8]]:[[0,-10],[-12,0],[12,0],[0,10]]:L.map((_,i)=>{const a=i/n*TAU+(alt?.3:0),r=i%2?7:11.5;return [Math.sin(a)*r,Math.cos(a)*r]});
@@ -1865,7 +1888,7 @@ function bossDown(e,x,z,lk){$('bossbar').hidden=true;raidEnd();adEval();
   /* Kampagne: Die Fähigkeitswahl kommt gebündelt im Ergebnisbildschirm nach der Aufstiegsprüfung (actDone) */
   const first=!unl('gems');C.unl=C.unl||{};C.unl.gems=1;delete C.bossD;if(keepP())run.gemFirst=first;else later.push({t:2,f:()=>offerGem(first)});
   {const ev=run.atlas&&run.atlas.ev;queueLoot({t:'Beute des Bosses',L:lootTrio(()=>2,ev==='zitadelle'||ev==='kammer'||ATEV[ev]&&ATEV[ev].uniq?3:1),n:ev==='zitadelle'||ev==='kammer'?2:1})}
-  {const q=R(),ex=x+rand(-2,2),ez=z+rand(-2,2),ns=nextScr();/* Wer den Code-Schrein ausgelassen hat, bekommt die erste Schriftrolle spätestens vom ersten Akt-Boss */if(!hasS('f1'))drop('scr',ex,ez,'f1');else if(q<.6||!ns)drop('orb',ex,ez,randOrb());else drop('scr',ex,ez,ns)}
+  {const q=R(),ex=x+rand(-2,2),ez=z+rand(-2,2),ns=nextScr();/* Wer den Code-Schrein ausgelassen hat, bekommt die erste Schriftrolle spätestens vom ersten Akt-Boss */if(!hasS('f1')&&!grund())drop('scr',ex,ez,'f1');else if(q<.6||!ns)drop('orb',ex,ez,randOrb());else drop('scr',ex,ez,ns)}
   for(let i=0;i<6;i++)drop('gold',x+rand(-2,2),z+rand(-2,2),Math.ceil(8*GK()));
   if(kamOn()){const i=run.atlas.kam;for(let k=0;k<2;k++)drop('orb',x+rand(-2,2),z+rand(-2,2),randOrb());
     if(C.kam.s[i]===4){save();banner(e.bn+' ist besiegt','Die Meisterprüfung hast du hier schon geschafft');later.push({t:4,f:()=>{if(state==='play')end('atlas')}})}
@@ -2377,16 +2400,17 @@ function offerGem(first){if(state!=='play'||enc){later.push({t:1,f:()=>offerGem(
 function soon(k,t=1.2){later.push({t,f:()=>{if(state==='play'&&!enc)intro(k);else if(!C.seen[k])soon(k,1)}})}
 /* Zeichenerklärung unter Logikfragen: nur die Zeichen, die gerade vorkommen */
 const SIGN=[['¬','nicht'],['∧','und'],['∨','oder (auch beide)'],['⊕','entweder oder'],['→','wenn …, dann …'],['↔','genau dann, wenn']];
-function signs(q){if(q.ai!==0||q.u!==1)return '';const s=q.q+q.r+q.f.join('')+q.m,L=SIGN.filter(([z,n])=>s.includes(z)&&!(z==='↔'&&/Äquivalenz/.test(q.q)));return L.length?'<span class="signs">'+L.map(([z,n])=>`<b>${z}</b> ${n}`).join('<i>·</i>')+'</span>':''}
+function signs(q){if(q.z)return plusBild(q.z);if(q.ai!==0||q.u!==1)return '';const s=q.q+q.r+q.f.join('')+q.m,L=SIGN.filter(([z,n])=>s.includes(z)&&!(z==='↔'&&/Äquivalenz/.test(q.q)));return L.length?'<span class="signs">'+L.map(([z,n])=>`<b>${z}</b> ${n}`).join('<i>·</i>')+'</span>':''}
 /* Formeln brechen nicht mitten im Term um */
 const frm=s=>s.replace(/ ([∧∨⊕=]) /g,'\u00a0$1\u00a0');
+const qBig=q=>q.z?'<span class="gross">'+esc(q.q)+'</span>':qH(q.q);
 function openQuiz(kind){const S=enc&&zone.shr[enc.si],st_=enc?enc.stage:0,afb=kind==='asc'?2:S&&S.fails>=2&&!st_?1:stAfb(st_),q=drawQ(afb,A,st_>0);run.asked++;
   const st=kind==='asc'?'Aufstiegsprüfung':'Wissensschrein'+(zone.shr.length>1?' '+Math.min(done+1,zone.shr.length)+' von '+zone.shr.length:'')+(st_?' · Wagnis '+st_:'');
-  const ans=shuffle([q.r,...q.f]);openPick(st+(q.afb?' · '+AFBN[q.afb]:''),q.q,ans.map(a=>({n:frm(a),cls:'ans',f:()=>answer(a,q,kind,ans)})));
-  $('pq').innerHTML=(q.rep?'<span class="rep">↻ Zweiter Versuch: Diese Frage hattest du schon einmal falsch.</span>':'')+qH(q.q)+signs(q)}
+  const ans=shuffle([q.r,...q.f]);openPick(st+(q.afb?' · '+afbT(q.afb):''),q.q,ans.map(a=>({n:frm(a),cls:'ans',f:()=>answer(a,q,kind,ans)})));
+  $('pq').innerHTML=(q.rep?'<span class="rep">↻ Zweiter Versuch: Diese Frage hattest du schon einmal falsch.</span>':'')+qBig(q)+signs(q)}
 /* Rückmeldung direkt im Fragefenster: Lösung und eigene Antwort sind markiert, darunter steht der Merksatz. go: was danach passiert */
 function showResult(ok,q,ans,mine,note,btn,go){state='pick';$('pt').textContent=ok?'✓ Richtig!':'✗ Leider falsch';$('pt').className=ok?'rok':'rno';
-  $('pq').innerHTML='<span class="rq">'+qH(q.q)+'</span>';const t0=performance.now();offer=[{f:()=>{if(performance.now()-t0<350)return;$('pt').className='';go()}}];
+  $('pq').innerHTML='<span class="rq">'+qH(q.q)+'</span>'+(q.z?plusBild(q.z):'');const t0=performance.now();offer=[{f:()=>{if(performance.now()-t0<350)return;$('pt').className='';go()}}];
   $('cards').className='cards res';$('cards').innerHTML='<ul class="rans">'+ans.map(a=>`<li class="${a===q.r?'ok':a===mine?'no':''}">${a===q.r?'✓ ':a===mine?'✗ ':''}${esc(frm(a))}${a===mine&&!ok?' <small>deine Antwort</small>':''}</li>`).join('')+'</ul>'
     +(q.m?`<div class="merke"><b>Merke</b> ${esc(q.m)}</div>`:'')+(note?`<p class="rnote">${esc(note)}</p>`:'')+`<button class="card rare go" data-i="0"><kbd>1</kbd><h3>${esc(btn)}</h3></button>`}
 function answer(mine,q,kind,ans){const ok=mine===q.r,rep=q.rep,chg=learn(q,ok),nt=(...a)=>a.filter(Boolean).join('\n'),res=(note,btn,go)=>showResult(ok,q,ans,mine,note,btn,go);save();
@@ -2573,7 +2597,7 @@ function liveTick(dt){const V=enc.live;if(Math.hypot(P.x-enc.x,P.z-enc.z)>28){co
     livePop(p,0xff5a4a);sfx('wrong');addShake(.15);if(!V.n&&V.k==='plat')learn(V.q,false);if(V.n++)return liveWrong(p);
     V.msg='✗ '+p.l+(p.why?': '+p.why:' ist es nicht')+'. Du hast noch einen Versuch.';V.mt=tA+9;
     for(let i=0;i<2;i++){const m=spawn(poolType(),0,false,{x:p.x+rand(-3,3),z:p.z+rand(-3,3)});m.add=1}return}}
-function liveRight(){const V=enc.live,q=V.q,chg=V.k==='plat'?V.n?'':learn(q,true):tkBook(q,!V.n),txt=V.k!=='plat'?q.m:(q.m||'').startsWith(q.r)?q.m:q.r+'. '+(q.m||'');liveClear();liveWin(chg,txt)}
+function liveRight(){const V=enc.live,q=V.q,chg=V.k==='plat'?V.n?'':learn(q,true):tkBook(q,!V.n),txt=V.k!=='plat'?q.m:(q.m||'').startsWith(q.r)||q.z?q.m:q.r+'. '+(q.m||'');liveClear();liveWin(chg,txt)}
 /* Geschafft: Der Merksatz bleibt oben stehen, während die Wächter kommen. Die Druckwelle nimmt ihnen ein Drittel ihres Lebens und hält sie kurz fest. */
 function liveWin(chg,txt){run.correct++;ascRight();sfx('lvl');C.xp+=Math.ceil(nextXp(C.lvl)*.05);liveMsg={h:'<b>✓ Richtig!</b><p class="ok tx">'+esc(txt)+(chg?' <small>'+esc(chg)+'</small>':'')+'</p>',t:tA+11};save();startWave();
   const E=enc;later.push({t:.7,f:()=>{if(enc!==E)return;ring(E.x,E.z,13,0x9ff6ff,.7,true);flash(new V3(E.x,ht(E.x,E.z)+1.5,E.z),0x9ff6ff,7,.5);addShake(.3);sfx('nova');for(const m of E.mobs)if(!m.dead){m.stopT=Math.max(m.stopT||0,1.8);damage(m,m.max*(m.armored?.7:.35),'#9ff6ff')}banner('Volltreffer!','Dein Wissen trifft alle Wächter')}})}
@@ -2581,7 +2605,7 @@ function liveWrong(p){const V=enc.live,q=V.q;if(V.k==='plat'){const ans=V.L.map(
   const h='<div class="tke">'+V.L.map(x=>`<div class="tkl ${x.ok?'ok':'no'}"><b>${x.ok?'✓':'✗'}</b><span>${esc(x.l)}${x.why?' <small>'+esc(x.why)+'</small>':''}</span></div>`).join('')+'</div>';
   liveClear();tkDone(q,false,'<p class="rq">'+esc(q.q)+'</p>'+h,{q:q.q,r:q.r.slice(0,4).join(', '),m:q.m})}
 function showResultLive(q,ans,mine,go){$('pick').hidden=false;$('hint').hidden=true;showResult(false,q,ans,mine,'Der Schrein erlischt kurz und leuchtet gleich wieder auf, dann mit einer Frage zum Grundwissen (★). Ein paar Gegner kriechen heraus.','Kämpfen',go)}
-function livePan(){if(liveOn()){const V=enc.live;return `<b>${TKN[V.k]}${V.k==='sam'?` · ${V.got} von ${V.need} gesammelt`:''}</b><p class="tx lq">${qH(V.q.q)}</p>${V.k==='plat'?'<p class="la">'+V.L.map(x=>`<span${x.g?'':' class="x"'}>${esc(x.l)}</span>`).join('')+'</p>':''}`+(V.msg&&V.mt>tA?`<p class="${V.msg[0]==='✓'?'ok':'no'}">${esc(V.msg)}</p>`:`<p class="tx lh">${V.k==='plat'?'Stell dich auf die Platte mit der richtigen Antwort.':'Lauf durch alle Begriffe, die passen. Die anderen lässt du liegen.'}</p>`)}
+function livePan(){if(liveOn()){const V=enc.live;return `<b>${TKN[V.k]}${V.k==='sam'?` · ${V.got} von ${V.need} gesammelt`:''}</b><p class="tx lq">${qH(V.q.q)}</p>${V.q.z&&V.k==='plat'?plusBild(V.q.z):''}${V.k==='plat'?'<p class="la">'+V.L.map(x=>`<span${x.g?'':' class="x"'}>${esc(x.l)}</span>`).join('')+'</p>':''}`+(V.msg&&V.mt>tA?`<p class="${V.msg[0]==='✓'?'ok':'no'}">${esc(V.msg)}</p>`:`<p class="tx lh">${V.k==='plat'?'Stell dich auf die Platte mit der richtigen Antwort.':'Lauf durch alle Begriffe, die passen. Die anderen lässt du liegen.'}</p>`)}
   if(liveMsg){if(liveMsg.t>tA)return liveMsg.h;liveMsg=null}return ''}
 
 /* ---------- Beute-Wahl: Schreine, Wächter und Bosse zeigen drei passende Gegenstände, einen nimmt man und trägt ihn sofort ----------
@@ -2626,6 +2650,7 @@ const EVS=['sort','dieb','kern','bit','paket'],EVC=0xc58bff,KERN_R=6,KERN_T=20,D
   EVN={dieb:'Datendieb',kern:'Datensicherung',bit:'Bit-Schloss',sort:'Sortiersteine',paket:'Eilpaket'},
   SEG={wut:['Segen der Wut','+25 % Schaden'],schutz:['Segen des Schutzes','25 % weniger Schaden durch Gegner'],eile:['Segen der Eile','+20 % Tempo'],glueck:['Segen des Glücks','50 % mehr Gold und Funde von Gegnern']};
 let evt=null;
+const evN=k=>k==='bit'&&grund()?'Plus-Schloss':EVN[k];
 const segOn=k=>!!(zone&&zone.seg===k);
 const evFar=(x,z)=>Math.min(...zone.shr.map(s=>Math.hypot(s.x-x,s.z-z)),Math.hypot(zone.wx-x,zone.wz-z)+4,Math.hypot(P.x-x,P.z-z));
 function evBeam(g,c=EVC){const bm=new T.Mesh(BOX,ADD(c,.32));bm.material.fog=false;bm.scale.set(.35,30,.35);bm.position.y=15;g.add(bm);evt.bm.push({m:bm,g,o:bm.material.opacity});return bm}
@@ -2644,10 +2669,12 @@ function evSpawn(k){let b=null,bs=-1;for(let i=0;i<200;i++){const o={x:rand(-(AX
   evBeam(g);{const l=glow(EVC,4,.7);l.position.y=1.7;g.add(l)}
   if(k==='kern'){box(1.7,.4,1.7,0x3a3550,0,.1,0,g);box(1,1.9,1,0x575070,0,1.1,0,g);evt.top=box(.75,.75,.75,EVC,0,2.6,0,g,1);for(const y of [.7,1.1,1.5])box(1.06,.08,1.06,0x9fe3ff,0,y,0,g,1);
     evFlat(g,new T.RingGeometry(KERN_R-.25,KERN_R,64),0xffffff,.8,.1);evt.fill=evFlat(g,new T.CircleGeometry(KERN_R-.3,48),EVC,.22,.08);evt.fill.scale.setScalar(.001)}
-  if(k==='bit'){const n=evt.n=A<3?4:5;do evt.r=rint(2**(n-1)-(n===4?5:0),2**n-2);while(!(evt.r&evt.r-1));evt.txt=A>=5?'0x'+evt.r.toString(16).toUpperCase():''+evt.r;
+  if(k==='bit'){const n=evt.n=A<3?4:5,GR=grund();let W=[...Array(n).keys()].map(i=>2**(n-1-i));
+    if(GR){/* Plus-Schloss: Zahlen bis 10, zwei davon ergeben zusammen das Ziel */const gr=tkIn(AREAS.length,1)&&(A>0||!tkIn(AREAS.length,0));do{W=shuffle([1,2,3,4,5,6,7,8,9,10]).slice(0,n);evt.r=W[0]+W[1]}while(gr?evt.r<11:evt.r>10||W.includes(evt.r));W.sort((a,b)=>a-b)}
+    else do evt.r=rint(2**(n-1)-(n===4?5:0),2**n-2);while(!(evt.r&evt.r-1));evt.txt=A>=5&&!GR?'0x'+evt.r.toString(16).toUpperCase():''+evt.r;
     box(1.9,1,1.2,0x5a4030,0,.4,-1.5,g);evt.lid=box(2,.4,1.3,0x7a5a3a,0,1.05,-1.5,g);box(.4,.45,.1,EVC,0,.85,-.86,g,1);
-    evt.pl=[...Array(n).keys()].map(i=>{const v=2**(n-1-i),x=(i-(n-1)/2)*3.5,r=1.25,y=ht(evt.x+x,evt.z+2.6)-g.position.y;evClean(evt.x+x,evt.z+2.6,.6);evFlat(g,new T.RingGeometry(r-.15,r,32),0xffffff,.9,y+.13,x,2.6);const f=evFlat(g,new T.CircleGeometry(r-.15,32),0x3a2f5a,.7,y+.11,x,2.6);const s=evSign(g,''+v,x,y+1.7,2.6,1.35);return {v,x:evt.x+x,z:evt.z+2.6,f,s,on:0,in:1}})}
-  if(k==='sort'){evt.up=A<3||R()<.5;const hex=A>=5,S=new Set();while(S.size<5)S.add(hex?rint(10,250):rint(10,99));const L=[...S],o0=R()*TAU;box(1.2,.5,1.2,0x575070,0,.1,0,g);evt.top=box(.6,.6,.6,EVC,0,1.7,0,g,1);
+    evt.pl=[...Array(n).keys()].map(i=>{const v=W[i],x=(i-(n-1)/2)*3.5,r=1.25,y=ht(evt.x+x,evt.z+2.6)-g.position.y;evClean(evt.x+x,evt.z+2.6,.6);evFlat(g,new T.RingGeometry(r-.15,r,32),0xffffff,.9,y+.13,x,2.6);const f=evFlat(g,new T.CircleGeometry(r-.15,32),0x3a2f5a,.7,y+.11,x,2.6);const s=evSign(g,''+v,x,y+1.7,2.6,1.35);return {v,x:evt.x+x,z:evt.z+2.6,f,s,on:0,in:1}})}
+  if(k==='sort'){evt.up=A<3||R()<.5;const hex=A>=5&&!grund(),S=new Set();while(S.size<5)S.add(hex?rint(10,250):grund()?rint(1,A?20:10):rint(10,99));const L=[...S],o0=R()*TAU;box(1.2,.5,1.2,0x575070,0,.1,0,g);evt.top=box(.6,.6,.6,EVC,0,1.7,0,g,1);
     evt.st=L.map((v,i)=>{const a=o0+i/5*TAU,x=Math.sin(a)*6.5,z=Math.cos(a)*6.5,y=ht(evt.x+x,evt.z+z)-g.position.y,m=(evClean(evt.x+x,evt.z+z,1.3),box(1,1.5,.7,0x6b6480,x,y+.65,z,g)),t=hex?v.toString(16).toUpperCase().padStart(2,'0'):''+v;evSign(g,t,x,y+2.3,z,1.5);return {v,t,y,x:evt.x+x,z:evt.z+z,m,dx:x,dz:z,in:1}});evt.todo=[...L].sort((a,b)=>evt.up?a-b:b-a)}
   if(k==='paket'){evt.top=box(.8,.55,.6,0xb08a4a,0,1.3,0,g);box(.82,.1,.62,EVC,0,0,0,evt.top,1);box(1.4,.5,1.4,0x575070,0,.1,0,g);
     let p={x:evt.x,z:evt.z},len=0;evt.ro=[];for(let i=0;i<3;i++){let q=null,qs=-1;for(let j=0;j<40;j++){const o={x:rand(-AX+4,AX-4),z:rand(-AZ+5,AZ-5)};pushOut(o,2);const d=Math.hypot(o.x-p.x,o.z-p.z),s=Math.min(16,d)-Math.max(0,d-24)-(evt.ro.some(r=>Math.hypot(r.x-o.x,r.z-o.z)<10)?12:0);if(s>qs||!q){qs=s;q=o}}len+=Math.hypot(q.x-p.x,q.z-p.z);evt.ro.push(q);p=q}
@@ -2656,14 +2683,15 @@ const evBits=()=>evt.pl.reduce((s,p)=>s+p.on*p.v,0);
 function evMob(n,r){if(enemies.length>140)return;for(let i=0;i<n;i++){const a=R()*TAU,e=spawn(poolType(),0,false,{x:evt.x+Math.cos(a)*r,z:evt.z+Math.sin(a)*r});e.add=e.evm=1;burst(chest(e),EVC,8,3)}}
 /* Text oben am Bildschirm, solange man am Ereignis dran ist */
 function evPan(){if(!evt||evt.fin)return '';const k=evt.k,d=Math.hypot(P.x-evt.x,P.z-evt.z);if(!evt.on&&d>14||k!=='dieb'&&k!=='paket'&&d>(k==='kern'?28:16))return '';
-  const w=evt.why&&evt.whyT>tA?`<p class="no">${esc(evt.why)}</p>`:'',h=t=>`<b>◆ ${EVN[k]}${t?' · '+t:''}</b>`;
+  const w=evt.why&&evt.whyT>tA?`<p class="no">${esc(evt.why)}</p>`:'',h=t=>`<b>◆ ${evN(k)}${t?' · '+t:''}</b>`;
   if(k==='dieb')return h(evt.on?'noch '+Math.ceil(DIEB_T-evt.t)+' s':'')+'<p class="tx">Fang ihn, bevor er entkommt! Bei Treffern verliert er Gold.</p>';
   if(k==='kern'){const q=Math.floor(evt.t/KERN_T*100);return h(q+' %')+`<i class="bar"><i style="width:${q}%"></i></i><p class="tx">${d<KERN_R?'Bleib im Kreis und halte die Angreifer auf.':evt.on?'Angehalten! Geh zurück in den Kreis.':'Stell dich in den Kreis, um die Sicherung zu starten.'}</p>`}
+  if(k==='bit'&&grund()){const on=evt.pl.filter(p=>p.on).map(p=>p.v);return h('Ziel '+evt.txt)+`<p>${on.length>1?on.join(' + ')+' = '+evBits():on.length?on[0]+' + ? = '+evt.txt:'Zusammen sollen es '+evt.txt+' sein.'}</p><p class="tx">Lauf über die Zahlen, die zusammen ${evt.txt} ergeben. Noch einmal darüber schaltet sie aus.</p>`}
   if(k==='bit')return h()+`<p>Stelle ${evt.txt} ein: ${evt.pl.map(p=>p.on).join(' ')}${A<2?' = '+evBits():''}</p><p class="tx">Lauf über eine Platte, um ihr Bit umzuschalten. Springen löst nichts aus.</p>`;
-  if(k==='sort')return h(5-evt.todo.length+' von 5')+`<p class="tx">Berühre die Steine ${evt.up?'vom kleinsten zum größten':'vom größten zum kleinsten'} Wert${A>=5?' (Hexadezimalzahlen)':''}.</p>${w}`;
-  return h(evt.on?`TTL ${Math.ceil(evt.ttl-evt.t)} · Router ${evt.i+1} von 3`:'')+`<p class="tx">${evt.on?'Lauf zum violetten Lichtstrahl, bevor die Lebenszeit des Pakets abläuft.':'Nimm das Paket und bring es über drei Router ans Ziel.'}</p>${w}`}
+  if(k==='sort')return h(5-evt.todo.length+' von 5')+`<p class="tx">Berühre die Steine ${evt.up?'vom kleinsten zum größten':'vom größten zum kleinsten'} Wert${A>=5&&!grund()?' (Hexadezimalzahlen)':''}.</p>${w}`;
+  return h(evt.on?`${grund()?'Zeit':'TTL'} ${Math.ceil(evt.ttl-evt.t)} · Router ${evt.i+1} von 3`:'')+`<p class="tx">${evt.on?'Lauf zum violetten Lichtstrahl, bevor die Lebenszeit des Pakets abläuft.':'Nimm das Paket und bring es über drei Router ans Ziel.'}</p>${w}`}
 function evSay(t){evt.why=t;evt.whyT=tA+4}
-function evWin(){const n=EVN[evt.k],q={x:evt.x,z:evt.z};if(evt.k==='dieb')q.x=evt.e.g.position.x,q.z=evt.e.g.position.z;for(const e of enemies)if(e.evm&&!e.dead)kill(e);evClear();zone.evd=1;saveProg();save();
+function evWin(){const n=evN(evt.k),q={x:evt.x,z:evt.z};if(evt.k==='dieb')q.x=evt.e.g.position.x,q.z=evt.e.g.position.z;for(const e of enemies)if(e.evm&&!e.dead)kill(e);evClear();zone.evd=1;saveProg();save();
   const c=new V3(q.x,ht(q.x,q.z)+1,q.z);sfx('lvl');ring(q.x,q.z,7,EVC,.6,true);spark(c,EVC,40,5,{life:.7});flash(c,EVC,4,.5);banner('Ereignis geschafft!',n);
   const go=()=>{if(state!=='play'||enc&&enc.active||lootQ){later.push({t:.5,f:go});return}evReward(n)};later.push({t:1.3,f:go})}
 function evLose(t){evClear();zone.evd=1;saveProg();toast(t,'#d9b3ff')}
@@ -2692,7 +2720,7 @@ function evTick(dt){const E=evt,k=E.k,d=Math.hypot(P.x-E.x,P.z-E.z);if(E.top)E.t
   else if(k==='paket'){if(!E.on){if(d<1.9){E.on=1;E.t=0;E.i=0;E.top.scale.setScalar(.55);sfx('item');evHop()}}
     else{E.t+=dt;const f=fwd2(),r=E.ro[E.i];E.top.position.set(P.x+f.x*1.3+f.z*.8-E.x,P.gy+P.y+1-E.g.position.y,P.z+f.z*1.3-f.x*.8-E.z);
       if(Math.hypot(P.x-r.x,P.z-r.z)<2.3){sfx('zap');ring(r.x,r.z,4,EVC,.5,true);evFree(E.rg);E.gs.splice(E.gs.indexOf(E.rg),1);if(++E.i>=3){E.x=r.x;E.z=r.z;return evWin()}evHop();toast(E.i===2?'Weitergeleitet. Der nächste Router ist das Ziel!':'Weitergeleitet!','#d9b3ff')}
-      else if(E.t>=E.ttl){evFree(E.rg);E.gs.splice(E.gs.indexOf(E.rg),1);E.on=0;E.top.position.set(0,1.3,0);E.top.scale.set(.8,.55,.6);sfx('wrong');toast('TTL abgelaufen: Der Router verwirft das Paket. Am Startpunkt wartet eine neue Kopie.','#ff8a7a')}}}}
+      else if(E.t>=E.ttl){evFree(E.rg);E.gs.splice(E.gs.indexOf(E.rg),1);E.on=0;E.top.position.set(0,1.3,0);E.top.scale.set(.8,.55,.6);sfx('wrong');toast(grund()?'Die Zeit ist um. Am Startpunkt wartet ein neues Paket.':'TTL abgelaufen: Der Router verwirft das Paket. Am Startpunkt wartet eine neue Kopie.','#ff8a7a')}}}}
 /* der nächste Router leuchtet auf */
 function evHop(){const r=evt.ro[evt.i],g=evt.rg=evGrp(r.x,r.z);box(1.6,.5,1.6,0x3a3550,0,.1,0,g);box(1.1,.7,1.1,0x575070,0,.7,0,g);for(const x of [-.35,0,.35])box(.14,.14,.05,0x7dff7a,x,.75,.58,g,1);box(.08,1,.08,0x8a8278,-.4,1.5,0,g);box(.08,1,.08,0x8a8278,.4,1.5,0,g);evBeam(g,EVC);const l=glow(EVC,5,.8);l.position.y=1.6;g.add(l);evFlat(g,new T.RingGeometry(2,2.3,40),0xffffff,.85,.1)}
 
@@ -3102,7 +3130,7 @@ function targetsFor(k){if(k==='uniq')return [...SLOTORD.filter(s=>C.gear[s]&&C.g
   if(t==='item')return SLOTORD.filter(s=>C.gear[s]).map(s=>({id:'i:'+s,n:C.gear[s].name,col:RC[C.gear[s].rar],d:slotN(s)+' · '+idesc(C.gear[s])+' · '+C.gear[s].aff.length+'/4 Zusatzwerte',
     ok:C.gear[s].uid?k==='qual'&&(C.gear[s].q||0)<3:k==='aug'?C.gear[s].aff.length<4:k==='reroll'?C.gear[s].aff.length>0:(C.gear[s].q||0)<3,why:C.gear[s].uid&&k!=='qual'?'Einzigartige Gegenstände lassen sich nur läutern.':k==='aug'?'Schon 4 Zusatzwerte.':k==='reroll'?'Hat noch keine Zusatzwerte.':'Schon 3-mal geläutert.'}));
   if(t==='gem')return [...C.auto.map((g,i)=>g&&{id:'g:auto:'+i,g}),...C.act.map((g,i)=>g&&{id:'g:act:'+i,g})].filter(Boolean).map(o=>({id:o.id,n:SKILLS[o.g.id].n,col:SKILLS[o.g.id].col,d:o.g.sup.length+' von 5 Fassungen',ok:o.g.sup.length<5,why:'Hat schon 5 Fassungen.'}));
-  return AREAS.map((a,i)=>({id:'m:'+i,n:(i+1)+' · '+a.n,col:'#'+a.cry.toString(16).padStart(6,'0'),d:a.topic+' · Kartenstufe '+(C.mapLvl[i]||0)+' von 3',ok:i<=C.maxArea&&(C.mapLvl[i]||0)<3,why:i>C.maxArea?'Gebiet noch gesperrt.':'Schon Kartenstufe 3.'}))}
+  return AREAS.map((a,i)=>({id:'m:'+i,n:(i+1)+' · '+a.n,col:'#'+a.cry.toString(16).padStart(6,'0'),d:(grund()?'':a.topic+' · ')+'Kartenstufe '+(C.mapLvl[i]||0)+' von 3',ok:i<=C.maxArea&&(C.mapLvl[i]||0)<3,why:i>C.maxArea?'Gebiet noch gesperrt.':'Schon Kartenstufe 3.'}))}
 function renderCraft(){
   $('corbs').innerHTML=Object.entries(ORBS).map(([k,o])=>`<button class="inv${csel===k?' sel':''}" data-orb="${k}" ${C.orbs[k]?'':'disabled'}><div class="orb"><i style="background:${o.col};color:${o.col}"></i><div><h4 style="color:${o.col}">${esc(o.n)} · ${C.orbs[k]}</h4>${esc(o.d)}</div></div></button>`).join('')
     +`<button class="inv${csel==='uniq'?' sel':''}" data-orb="uniq" ${C.orbs.qual?'':'disabled'}><div class="orb"><i style="background:${RC[3]};color:${RC[3]}"></i><div><h4 style="color:${RC[3]}">Unikat aufwerten · ${UPC()} Gold + 1 Kugel der Läuterung</h4>Hebt die Grundwerte eines einzigartigen Gegenstands auf die Stärke von Akt ${C.maxArea+1}. So bleibt ein früher Fund brauchbar.</div></div></button>`
@@ -3221,7 +3249,7 @@ function renderKeyHelp(){$('mkeys').textContent=TOU.on?'⚙ Steuerung einstellen
   $('keyhelp').innerHTML=row('Laufen',k('fwd'),k('left'),k('back'),k('right'))+row('Fähigkeiten einsetzen',k('act0'),k('act1'),k('act2'),k('act3'))+row('Umsehen','<kbd>Maus</kbd>')+row('Springen',k('jump'))+row('Ausweichen',k('dash'))+row('Heiltrank',k('flask'))+
     row('Inventar und Fähigkeiten',k('inv'))+row('Weltkarte',k('map'))+row('Talentbaum',k('tree'))+row('Werkbank',k('craft'))+row('Kodex',k('kodex'))+row('Python-Labor',k('labor'))+row('Pause','<kbd>Esc</kbd>',k('pause'))}
 function tryLock(){if(noLock||TOU.on)return;try{const p=canvas.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
-function pause(){state='pause';document.exitPointerLock?.();for(const [b,k,n] of [['ptree','tree','Talente'],['pcraft','craft','Werkbank'],['plabor','labor','Labor']]){const ok=unl(k);$(b).disabled=!ok;$(b).textContent=(ok?'':'🔒 ')+n;$(b).title=ok?'':UNLN[k]+' gibt es '+lockTxt(k)+'.'}$('pause').hidden=false}
+function pause(){state='pause';document.exitPointerLock?.();for(const [b,k,n] of [['ptree','tree','Talente'],['pcraft','craft','Werkbank'],['plabor','labor','Labor']]){const ok=unl(k);$(b).disabled=!ok;$(b).textContent=(ok?'':'🔒 ')+n;$(b).title=ok?'':UNLN[k]+' gibt es '+lockTxt(k)+'.'}$('plabor').hidden=grund();$('pause').hidden=false}
 $('pmap').onclick=()=>openMap();$('pinv').onclick=()=>{$('pause').hidden=true;state='play';openInv('play')};$('pkeys').onclick=()=>openKeys('play');$('mkeys').onclick=()=>openKeys('menu');
 function toMenu(){state='menu';clearArea();['dead','pause','pick','char','tree','craft','code','kodex','atlas','labor','mapov'].forEach(i=>$(i).hidden=true);$('hud').hidden=true;C=null;renderMenu();$('menu').hidden=false;document.exitPointerLock?.()}
 $('again').onclick=()=>{if(run&&run.atlas){$('dead').hidden=true;clearArea();openAtlas()}else startArea(A,run&&run.short,undefined,Z)};
@@ -3249,10 +3277,10 @@ function mentorLines(){const L=[],d=C.deaths,w=run.wrong.filter(q=>q.m),bd=C.bos
   if(bd&&P.lastHit&&BHINT[P.lastHit])L.push('Dich hat „'+BATKN[P.lastHit]+'“ erwischt. Merk dir dafür: '+BHINT[P.lastHit]+'.');
   if(bd>=2)L.push('Tipp zum Boss: Die pinken Flächen mit weißem Rand tun erst weh, wenn sie sich ganz gefüllt haben. Lauf vorher heraus oder weiche mit '+kn('dash')+' aus (dabei bist du unverwundbar). Grüne Flächen sind sicher: Stell dich dort hinein.');
   if(d===1)L.push('Dein erster Sturz. Keine Sorge, hier im Archiv fängt jeder so an.');
-  else if(d%5===0)L.push('Schon '+d+'-mal hier gelandet. Hartnäckigkeit ist die halbe Informatik.');
-  else L.push(pick(['Zurück im Archiv? Die Asche wartet geduldig auf dich.','Hinfallen ist erlaubt. Liegenbleiben nicht.','Jeder Fehler ist ein Testfall, den du jetzt kennst.']));
+  else if(d%5===0)L.push('Schon '+d+'-mal hier gelandet. Hartnäckigkeit ist die halbe '+(grund()?'Miete.':'Informatik.'));
+  else L.push(pick(['Zurück im Archiv? Die Asche wartet geduldig auf dich.','Hinfallen ist erlaubt. Liegenbleiben nicht.',grund()?'Aus jedem Fehler lernst du etwas.':'Jeder Fehler ist ein Testfall, den du jetzt kennst.']));
   if(w.length){const q=pick(w);L.push('Vorhin bei „'+q1(q.q)+'“ lagst du daneben. Richtig ist: '+q.r+'. '+q.m)}
-  else if(typeof HUETER!=='undefined'&&HUETER[A])L.push(HUETER[A].name+' lässt ausrichten: „'+pick(HUETER[A].zeilen)+'“');
+  else if(typeof HUETER!=='undefined'&&HUETER[A]&&!grund())L.push(HUETER[A].name+' lässt ausrichten: „'+pick(HUETER[A].zeilen)+'“');
   if((C.ad||0)<0||bd)L.push('Ich habe mit den Gegnern geredet: Beim nächsten Versuch sind sie etwas schwächer.');
   if((d>=3||bd>=2)&&!C.easy)L.push('Wenn es zu hart wird: Schalte unten den entspannten Modus ein. Du erleidest dann 30 % weniger Schaden, und mit jedem Sturz wirst du etwas zäher.');
   return L}
@@ -3288,7 +3316,7 @@ const kamRnd=i=>{let h=2166136261^(i*7919);for(const ch of String(C.id||C.name))
 /* Drei verschiedene Akte, je Kammer einer */
 function kamZ(){const r=kamRnd(9),L=[...Array(AREAS.length).keys()];for(let i=L.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[L[i],L[j]]=[L[j],L[i]]}return L}
 const kamNode=i=>({id:'k'+i,kam:i,z:kamZ()[i],r:[2,3,4][i],ev:'kammer',mods:[],name:KAMMER[i].n,boss:KAMMER[i].boss});
-const kamDrop=r=>{const i=KAMMER.findIndex((k,i)=>!C.kam.n[i]&&r>=k.ab);if(i<0)return 0;C.kam.n[i]=1;return 1};
+const kamDrop=r=>{if(grund())return 0;const i=KAMMER.findIndex((k,i)=>!C.kam.n[i]&&r>=k.ab);if(i<0)return 0;C.kam.n[i]=1;return 1};
 const caesar=(t,k)=>t.toUpperCase().replace(/[A-Z]/g,c=>String.fromCharCode((c.charCodeAt(0)-65+k+26)%26+65));
 /* Der Zettel: h Rätsel, t1 Tipp nach der ersten vergeblichen Suche, t2 Lösung nach der dritten */
 function kamNote(i){const z=kamZ()[i],a=AREAS[z],r=KAMMER[i].r,rn=kamRnd(20+i),bin=n=>n.toString(2).padStart(4,'0'),t2=`Akt ${z+1} (${a.n}), Stufe ${r}.`;
@@ -3321,7 +3349,7 @@ function masterStart(i,atl){const k=KAMMER[i],K=C.kam;K.s[i]=2;save();if(!run)ru
       return openPick(ok?'Meisterprüfung bestanden!':'Noch nicht bestanden',(ok?`${r} von 5 richtig. Du bekommst einen Aufstiegspunkt (Talentbaum, „Aufstieg“).`:`${r} von 5 richtig, vier brauchst du. Schaff ein beliebiges Gebiet oder besiege den Boss noch einmal, dann darfst du es mit neuen Fragen wieder versuchen.`)+'\n\nGeheime Kammern: '+K.s.filter(x=>x===4).length+' von '+KAMMER.length,[{n:'Weiter',r:ok?2:0,f:fin}])}
     C.qRep=1;/* keine Wiederholungsfragen in der Prüfung */const q=drawQ(af[n],L[n]);n++;run.asked++;const ans=shuffle([q.r,...q.f]);
     openPick(`Meisterprüfung · Frage ${n} von 5`,q.q,ans.map(a=>({n:frm(a),cls:'ans',f:()=>{const ok=a===q.r;R_.push(ok);learn(q,ok);if(ok){run.correct++;ascRight();sfx('lvl')}else sfx('wrong');save();showResult(ok,q,ans,a,`Bisher ${R_.filter(Boolean).length} von ${n} richtig.`,n<5?'Nächste Frage':'Zum Ergebnis',next)}})));
-    $('pq').innerHTML=`<span class="mdots">${[0,1,2,3,4].map(j=>`<i class="${j<R_.length?R_[j]?'ok':'no':j===n-1?'now':''}"></i>`).join('')}<small>${esc(AREAS[q.ai].topic)}</small></span>`+qH(q.q)+signs(q)};
+    $('pq').innerHTML=`<span class="mdots">${[0,1,2,3,4].map(j=>`<i class="${j<R_.length?R_[j]?'ok':'no':j===n-1?'now':''}"></i>`).join('')}<small>${esc(AREAS[q.ai].topic)}</small></span>`+qBig(q)+signs(q)};
   if(atl)$('atlas').hidden=true;next()}
 const aDone=id=>id==='home'||!!C.atlas.done[id],aOpen=id=>!aDone(id)&&ATLAS.NB[id].some(aDone),aSeen=id=>aDone(id)||ATLAS.NB[id].some(aDone);
 let asel=null,aquiz=null;
@@ -3370,8 +3398,8 @@ function renderAtlas(){const {N,E}=ATLAS,Z=AREAS.length;
   const nd=Object.keys(C.atlas.done).length,tot=Object.keys(N).length-1;$('ainfo').textContent=nd+' von '+tot+' Orten gemeistert · Zitadellen: '+Object.keys(C.atlas.done).filter(id=>N[id]&&N[id].ev==='zitadelle').length+' / '+Z;
   if(asel&&asel[0]==='k'){$('aside').innerHTML=kamPanel(+asel[1])+'<p id="amsg"></p>'+kamHtml();return}
   const n=asel&&N[asel];if(!n){$('aside').innerHTML='<p>Wähle einen Ort, der hell umrandet ist. Schaffst du ihn, lichtet sich der Nebel und neue Wege tauchen auf. Je weiter draußen, desto stärker die Gegner und desto besser die Beute.</p><p>Neun Zitadellen leuchten rot durch den Nebel. Klick sie an, um zu sehen, wer dort wartet.</p><p class="ahint">Karte ziehen: Maus oder Finger. Zoomen: Mausrad oder + und −.</p>'+kamHtml();return}
-  const ev=ATEV[n.ev],mods=n.mods.concat(n.extra||[]),rb=n.ev==='zitadelle'&&RAID[n.z];
-  let h=`<h3 style="color:${ev?ev.col:'#'+AREAS[n.z].cry.toString(16).padStart(6,'0')}">${esc(n.name)}</h3><p>${esc(AREAS[n.z].topic)} · Stufe ${n.r} von 6</p>`+(rb?`<p><b>Atlas-Boss: ${esc(rb.n)}</b><br>${esc(rb.d)}</p><p>Du startest direkt in seiner Arena. Große Beute.</p>`:ev?`<p><b>${esc(ev.n)}:</b> ${esc(ev.d)}</p>`:'')+
+  const ev=ATEV[n.ev],mods=n.mods.concat(n.extra||[]),rb=n.ev==='zitadelle'&&!grund()&&RAID[n.z];
+  let h=`<h3 style="color:${ev?ev.col:'#'+AREAS[n.z].cry.toString(16).padStart(6,'0')}">${esc(n.name)}</h3><p>${grund()?'':esc(AREAS[n.z].topic)+' · '}Stufe ${n.r} von 6</p>`+(rb?`<p><b>Atlas-Boss: ${esc(rb.n)}</b><br>${esc(rb.d)}</p><p>Du startest direkt in seiner Arena. Große Beute.</p>`:ev?`<p><b>${esc(ev.n)}:</b> ${esc(ev.d)}</p>`:'')+
     `<p><b>Modifikatoren</b>${mods.length?'':': keine'}</p><ul>${mods.map(m=>`<li>${esc(AMOD[m].n)}: ${esc(AMOD[m].d)} <span style="color:var(--gold)">(+${Math.round(AMOD[m].l*100)} % Beute)</span></li>`).join('')}</ul>`;
   if(aDone(n.id))h+='<p style="color:#7dff7a">Gemeistert. Du kannst den Ort erneut spielen.</p>';
   if(aquiz)h+=`<div class="quiz"><p>${qH(aquiz.q.q)}</p>${aquiz.ans.map((a,i)=>`<button class="tg" data-aans="${i}"><b>${i+1}</b> · ${esc(a)}</button>`).join('')}</div>`;
@@ -3598,12 +3626,12 @@ function openKodex(from){if(from==='play'&&state!=='play'&&state!=='pause')retur
   ['char','pause'].forEach(i=>$(i).hidden=true);$('kodex').hidden=false;renderKodex()}
 function closeKodex(){$('kodex').hidden=true;if(kodexFrom==='char'){renderChar();$('char').hidden=false}else{state='play';tryLock()}}
 $('kclose').onclick=closeKodex;
-function renderKodex(){const all=QS.flat().filter(q=>q.m),n=all.filter(q=>C.kodex[q.id]).length,weak=weakQs().filter(q=>q.m);
+function renderKodex(){const all=stQs().filter(q=>q.m),n=all.filter(q=>C.kodex[q.id]).length,weak=weakQs().filter(q=>q.m);
   $('kinfo').textContent=n+' von '+all.length+' Merksätzen freigeschaltet. Jede richtig beantwortete Frage schaltet ihren Merksatz frei.';
   const row=(q,w)=>`<div class="kx${w?' weak':''}"><b>${esc(q.m)}</b><span>${qH(q.q)} → ${esc(q.r)}</span></div>`;
   $('klist').innerHTML=(weak.length?`<details open class="kweak"><summary><b>↻ Noch üben</b> · ${weak.length===1?'1 Frage':weak.length+' Fragen'}</summary><p>Diese Fragen hattest du zuletzt falsch. Sie kommen an den Schreinen wieder, als „Zweiter Versuch“. Beantwortest du sie richtig, verschwinden sie von hier.</p>${weak.map(q=>row(q,1)).join('')}</details>`:'')+
-    AREAS.map((a,i)=>{const qs=(QS[i]||[]).filter(q=>q.m),got=qs.filter(q=>C.kodex[q.id]&&C.box[q.id]!==0);if(!qs.length)return '';
-    return `<details${i===A&&!weak.length?' open':''}><summary><b style="color:#${a.cry.toString(16).padStart(6,'0')}">${esc(a.n)}</b> · ${esc(a.topic)} · ${qs.filter(q=>C.kodex[q.id]).length} / ${qs.length}</summary>`+
+    stLb().map(i=>{const a=AREAS[i]||{n:LBZ[i-AREAS.length].k,cry:0xffd23b,topic:lbName(i)},qs=(QS[i]||[]).filter(q=>q.m),got=qs.filter(q=>C.kodex[q.id]&&C.box[q.id]!==0);if(!qs.length)return '';
+    return `<details${(i===A||grund())&&!weak.length?' open':''}><summary><b style="color:#${a.cry.toString(16).padStart(6,'0')}">${esc(a.n)}</b> · ${esc(a.topic)} · ${qs.filter(q=>C.kodex[q.id]).length} / ${qs.length}</summary>`+
       (C.seen['a_'+GART[i]]?`<div class="kx"><b>Gegnerart: ${ARTN[GART[i]].n}</b><span>${ARTN[GART[i]].d}</span></div>`:'')+(got.length?got.map(q=>row(q)).join(''):'<p style="opacity:.7">Noch nichts freigeschaltet.</p>')+'</details>'}).join('')}
 
 /* ================= HUD ================= */
@@ -3637,7 +3665,7 @@ function hud(){
   {const h=shd?`<b>${shd.hd?shd.hd+(shd.need>1?` · ${shd.n} von ${shd.need}`:''):`🛡 Phase ${shd.e.ph+1} · Schild: ${shd.n} von ${shd.need} ${shd.m==='plat'?'Aufgaben gelöst':shd.m==='sam'?'gesammelt':'Schritten'}`}</b>${shd.why&&shd.wait>0?'':(shd.t.svg?`<div class="pzr"><p>${esc(shd.t.q)}</p>${shd.t.svg}</div>`:/^class /.test(shd.t.q)?`<div class="pzc">${shd.t.q.split('\n\n')[0].split(/\n(?=class )/).map(c=>`<p>${esc(c)}</p>`).join('')}</div><p>${esc(shd.t.q.split('\n\n')[1])}</p>`:`<p>${esc(shd.t.q)}</p>`)}${shd.why&&shd.wt>0?`<p class="${shd.why[0]==='✓'?'ok':shd.why[0]==='✗'?'no':'lh'}">${esc(shd.why)}</p>`:shd.wait>0?'':`<p class="lh">${shd.hint||PZT[shd.m]}${shd.way?' · bisher: '+esc(shd.way.join(' → ')):''}</p>`}`:raid&&raidPan()||wegPan()||livePan()||evPan();if(h!==hud.p){$('ptask').innerHTML=hud.p=h;$('ptask').hidden=!h;$('ptask').classList.toggle('evp',!shd&&!raid&&!wegOn()&&!liveOn()&&!liveMsg);document.body.classList.toggle('weg',wegOn());document.body.classList.toggle('shd',!!h&&!wegOn())}}
   $('goal').classList.toggle('warn',phase==='boss'&&!!bossHint&&tA<bossHint.t);
   /* Die drei Schritte eines Gebiets, damit immer klar ist, was als Nächstes kommt */
-  {const st=zone.arena||enc&&enc.active?-1:phase==='zone'?0:phase==='boss'?1:phase==='portal'?2:-1,h=st<0?'':[`Schreine ${done}/${zone.shr.length}`,'Wächter','Portal'].map((t,i)=>`<span class="${i<st?'dn':i===st?'on':''}">${i<st?'✓':i+1} ${t}</span>`).join('')+(st>=0&&evt?`<span class="ev${evt.on?' on':''}">◆ ${EVN[evt.k]}</span>`:'');if(h!==hud.s)$('steps').innerHTML=hud.s=h}
+  {const st=zone.arena||enc&&enc.active?-1:phase==='zone'?0:phase==='boss'?1:phase==='portal'?2:-1,h=st<0?'':[`Schreine ${done}/${zone.shr.length}`,'Wächter','Portal'].map((t,i)=>`<span class="${i<st?'dn':i===st?'on':''}">${i<st?'✓':i+1} ${t}</span>`).join('')+(st>=0&&evt?`<span class="ev${evt.on?' on':''}">◆ ${evN(evt.k)}</span>`:'');if(h!==hud.s)$('steps').innerHTML=hud.s=h}
   RT.auto.forEach((rt,i)=>{if(rt)$('ska'+i).classList.toggle('au',!!rt.sk.aura);if(rt&&rt.sk.aura)return setCd('ska'+i,rt.id==='viren'?(P.viT||0)/12:0);if(rt)setCd('ska'+i,rt.t/(rt.sk.cd/(rt.m.rate*AS())*(P.T.scharf&&rt.sk.tags.includes('proj')?2:1)))});
   RT.act.forEach((rt,i)=>{if(!rt)return;setCd('skq'+i,rt.t/rt.cdMax);if(rt.id==='viren')setCd('skq'+i,(P.viT||0)/12);$('skq'+i).classList.toggle('au',!!rt.sk.aura);$('skq'+i).classList.toggle('on',rt.id==='whirl'&&P.whirlT>0||rt.id==='strahl'&&P.strT>0||rt.id==='strom'&&P.dsT>0||rt.id==='turbo'&&P.tuT>0||rt.id==='puffer'&&P.abT>0||rt.id==='spannung'&&P.spT>0)});
   /* Fenster-Tasten links unten, mit Zähler für Neues. Nur neu schreiben, wenn sich etwas ändert. */
@@ -3833,7 +3861,7 @@ function frame(now){let dt=Math.min(.05,(now-prev)/1000);prev=now;clock+=dt;padT
   sky.position.copy(cam.position);stars.position.copy(cam.position);sunDisc.position.copy(cam.position).addScaledVector(SUND,200);
   renderer.render(scene,cam);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-window.__aschenhain={spawnArt,GART,ARTN,ARTF,artK,artPlatz,get obs(){return obs},PAD,padTick,bolt,get bots(){return bots},get lochs(){return lochs},weLand,komet,weUndo,ladung,nAu,hilfK,auP,heal,onKill,talOf,fitOf,tRec,myLane,gemErr,gearFix,fits,fitWhy,stk,allK,pickSup,pickSk,offerGem,get raid(){return raid},openAtlas,aGo,aAll,get acam(){return acam},sqlFrage,RAID,REKF,rekOpt,gatFrage,gW,GAT,gT,sortFrage,heapFrage,EL,polyFrage,autoFrage,klaFrage,netzFrage,ipFrage,nWeg,dij,aufWeg,knnFrage,gradFrage,neuFrage,raidOn,ATLAS,boom,roar,set AC(v){AC=v},BSIG,BATKN,BHINT,BORD,POSE,BSND,ATKC,inTele,tone,set pzForce(v){pzForce=v},SAM,kurzQ,liveOn,liveStart,adV,adEval,bossHelp,AREAS,kamZ,kamNode,kamNote,kamDrop,kamOn,masterStart,exN,gl:renderer,sc:scene,cam,cm:common,get P(){return P},ASCT,ascRight,explodeAt,chainFrom,get blades(){return blades},get C(){return C},get enc(){return enc},get shrines(){return shrines},get state(){return state},get enemies(){return enemies},QS,TASKS,WEGE,TKN,openTask,wegStep,wegOn,obs,tkKind,tkAll,get tk(){return tk},set tkForce(v){tkForce=v},SKF,RT,startArea,openCode,loadNatter,runCode,CODE,qH,openQuiz,startEnc,get kc(){return kc},get shd(){return shd},get zone(){return zone},BTASK,heatUp,drawQ,learn,adj,weakQs,score,affW,deErr,noneTip,spawnShrine,spawn,poolType,get done(){return done},ATLAS,openAtlas,openLabor,labTest,get buddy(){return buddy},PETS,petSpawn,petSet,petFeed,petCur,petOffer,petDue,petPic,critP,petRec,foodOf,drop,grab_:grab,flushFilter,get drops(){return drops},get run(){return run},UNIQ,genUnique,gainItem,openKodex,buildCode,viewBuild,end,get fps(){return fpsA},choose,startEnc,deErr,kill,renderChar,newChar,equip,get mins(){return mins},get offer(){return offer},wave:startWave,cleared:waveCleared,lootTrio,offerLoot,gainOf,lootOpt,evSpawn,evBits,EVS,get evt(){return evt},get later(){return later},get lootQ(){return lootQ},get phase(){return phase},get tA(){return tA},get portal(){return portal},castAct,get towers(){return towers},get fields(){return fields},get lure(){return lure},get eproj(){return eproj},applyGems,get later(){return later},get A(){return A},get Z(){return Z},get zone(){return zone},get hz(){return hz},unl,keys,BATK,BOSSKIT,bossAct,ZONES_PER_ACT,fixChar,usePortal,nextStop,grab,
+window.__aschenhain={pzStart,pzEnd,NEU,neuGo,neuL,STUFEN,grund,stQs,evN,focusQs,spawnArt,GART,ARTN,ARTF,artK,artPlatz,get obs(){return obs},PAD,padTick,bolt,get bots(){return bots},get lochs(){return lochs},weLand,komet,weUndo,ladung,nAu,hilfK,auP,heal,onKill,talOf,fitOf,tRec,myLane,gemErr,gearFix,fits,fitWhy,stk,allK,pickSup,pickSk,offerGem,get raid(){return raid},openAtlas,aGo,aAll,get acam(){return acam},sqlFrage,RAID,REKF,rekOpt,gatFrage,gW,GAT,gT,sortFrage,heapFrage,EL,polyFrage,autoFrage,klaFrage,netzFrage,ipFrage,nWeg,dij,aufWeg,knnFrage,gradFrage,neuFrage,raidOn,ATLAS,boom,roar,set AC(v){AC=v},BSIG,BATKN,BHINT,BORD,POSE,BSND,ATKC,inTele,tone,set pzForce(v){pzForce=v},SAM,kurzQ,liveOn,liveStart,adV,adEval,bossHelp,AREAS,kamZ,kamNode,kamNote,kamDrop,kamOn,masterStart,exN,gl:renderer,sc:scene,cam,cm:common,get P(){return P},ASCT,ascRight,explodeAt,chainFrom,get blades(){return blades},get C(){return C},get enc(){return enc},get shrines(){return shrines},get state(){return state},get enemies(){return enemies},QS,TASKS,WEGE,TKN,openTask,wegStep,wegOn,obs,tkKind,tkAll,get tk(){return tk},set tkForce(v){tkForce=v},SKF,RT,startArea,openCode,loadNatter,runCode,CODE,qH,openQuiz,startEnc,get kc(){return kc},get shd(){return shd},get zone(){return zone},BTASK,heatUp,drawQ,learn,adj,weakQs,score,affW,deErr,noneTip,spawnShrine,spawn,poolType,get done(){return done},ATLAS,openAtlas,openLabor,labTest,get buddy(){return buddy},PETS,petSpawn,petSet,petFeed,petCur,petOffer,petDue,petPic,critP,petRec,foodOf,drop,grab_:grab,flushFilter,get drops(){return drops},get run(){return run},UNIQ,genUnique,gainItem,openKodex,buildCode,viewBuild,end,get fps(){return fpsA},choose,startEnc,deErr,kill,renderChar,newChar,equip,get mins(){return mins},get offer(){return offer},wave:startWave,cleared:waveCleared,lootTrio,offerLoot,gainOf,lootOpt,evSpawn,evBits,EVS,get evt(){return evt},get later(){return later},get lootQ(){return lootQ},get phase(){return phase},get tA(){return tA},get portal(){return portal},castAct,get towers(){return towers},get fields(){return fields},get lure(){return lure},get eproj(){return eproj},applyGems,get later(){return later},get A(){return A},get Z(){return Z},get zone(){return zone},get hz(){return hz},unl,keys,BATK,BOSSKIT,bossAct,ZONES_PER_ACT,fixChar,usePortal,nextStop,grab,
   openMap,closeMap,renderMap,switchWin,get loots(){return loots},get msel(){return msel},startZone:(a,z,short)=>startArea(a,short,undefined,z),openInv,closeInv,renderInv,openKeys,closeKeys,press,kb,kn,ks,TMR,toast,openPick,closePick,pause,openCraft,openTree,paused,bagEquip,SLOTORD,slotOf,uBuf,castFree:()=>{for(const r of RT.act)if(r)r.t=0},toBag,get M(){return M},get locked(){return locked},set locked(v){locked=v},
   /* Für Tests: das offene Fenster schließen */
   closeAll:()=>{({inv:closeInv,tree:closeTree,craft:closeCraft,kodex:closeKodex,labor:closeLabor,map:closeMap,pick:closePick,pause:()=>$('resume').click(),keys:()=>{closeKeys();$('resume').click()},code:()=>{closeCode();state='play'}}[state]||(()=>0))()},
