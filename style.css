@@ -660,3 +660,17 @@ body.touch #pick:has(.cards.task){--z:.94}
 body.touch #ptsh{display:none}
 body.touch #atlas #aside{left:auto;right:calc(8px + var(--sr));top:8px;bottom:auto;width:min(320px,42vw);max-height:calc(var(--vh,100vh) - 16px);padding:10px 12px;font-size:14px;line-height:1.35}body.touch .atop{left:calc(10px + var(--sl))}
 body.touch #ibag .empty{display:none}body.touch #ibag{min-height:46px}
+
+/* --- Neuer Charakter: Klassenstufe, Lernbereich, Figur --- */
+.nsteps{display:flex;gap:6px;margin-bottom:8px}.nst{flex:1 1 0;display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 10px;font:600 15px/1.2 system-ui,sans-serif;text-align:left;background:#1d1629;color:#cfc6de;border:2px solid #3a2f4d;border-radius:8px;box-shadow:none}
+.nst i{flex:none;width:24px;height:24px;border-radius:50%;background:#3a2f4d;color:#fff;font:700 14px/24px system-ui,sans-serif;text-align:center}.nst span{min-width:0}.nst small{display:block;font-weight:400;font-size:13px;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nst.on{border-color:var(--gold);color:#fff}.nst.on i{background:var(--gold);color:#1a1424}.nst:disabled{opacity:.6}
+.nq{margin:2px 0 8px;font-size:18px;font-weight:600}.nstufen{display:grid;grid-template-columns:1fr 1fr;gap:10px}.clsb.gr{padding:14px 16px;gap:4px}.clsb.gr b{font-size:26px}.clsb.gr em{font:600 17px system-ui,sans-serif;color:#9fe3ff}.clsb.gr span{font-size:14px}
+.nlb{display:grid;grid-template-columns:1fr 1fr;gap:6px}.nlb .clsb{padding:8px 12px;min-height:44px;font-size:13.5px;justify-content:center}.nlb .clsb b{font-size:16px}.nlb .al{grid-column:1/-1}.nlb .on b::before{content:'✓ ';color:var(--gold)}
+.nend{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}.nend small{margin:0}
+/* Klasse 1: große Aufgabe mit Punktebild */
+.plus{display:block;width:min(420px,80%);margin:12px auto 0}.plus .a{fill:#5fb4ff}.plus .b{fill:#ffd23b}.plus .l{fill:none;stroke:#ffffff40;stroke-width:1.5}
+#pq .gross{display:block;font:700 44px/1.1 system-ui,sans-serif}#pick:has(.plus) .card.ans h3{font-size:30px;text-align:center}#pick:has(.plus) .rans li{font-size:20px}
+#ptask .plus{width:210px;margin:6px 0 4px}#ptask .pzr .plus{flex:none;margin:0}#ptask:has(.plus) .lq,#ptask .pzr:has(.plus) p{font-size:26px;font-weight:700}
+@media(max-height:560px){.plus{margin-top:6px;width:min(300px,60%)}#pq .gross{font-size:30px}#pick:has(.plus) .card.ans h3{font-size:22px}#ptask .plus{width:150px;margin:3px 0}.clsb.gr{padding:8px 12px}.clsb.gr b{font-size:20px}}
+#pick:has(#pq .plus) .cards:not(.res):not(.task){grid-template-columns:repeat(4,minmax(0,1fr))}

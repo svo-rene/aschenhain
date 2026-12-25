@@ -53,7 +53,7 @@
     <div class="mcols">
       <div>
         <h1>Aschenhain</h1>
-        <p>Ein Action-Rollenspiel aus der Ich-Perspektive: Deine Angriffe feuern von selbst, du läufst, weichst aus und setzt Fähigkeiten ein. Neun Akte mit je fünf kleinen Gebieten und einem Boss führen durch die Informatik. Wissensschreine stellen Fragen, richtige Antworten bringen gute Beute.</p>
+        <p>Ein Action-Rollenspiel aus der Ich-Perspektive: Deine Angriffe feuern von selbst, du läufst, weichst aus und setzt Fähigkeiten ein. Neun Akte mit je fünf kleinen Gebieten und einem Boss führen durch deine Lernbereiche. Wissensschreine stellen Fragen, richtige Antworten bringen gute Beute.</p>
         <div class="keys" id="keyhelp"></div>
         <p style="margin:8px 0 0"><button class="mini ghost" id="mkeys">⌨ Tastenbelegung ändern</button></p>
       </div>
@@ -61,8 +61,8 @@
         <h3>Charaktere</h3>
         <div class="chars" id="chars"></div>
         <h3>Neuer Charakter</h3>
-        <div class="clsp" id="clsp"></div>
-        <div class="newc"><input type="text" id="nn" maxlength="20" placeholder="Name des neuen Charakters" aria-label="Name des neuen Charakters"><button id="mk" class="mini">Erstellen</button></div>
+        <div id="neu"><div class="nsteps" id="nsteps"></div><div class="npane" id="np1"></div><div class="npane" id="np2" hidden></div><div class="npane" id="np3" hidden><div class="clsp" id="clsp"></div>
+        <div class="newc"><input type="text" id="nn" maxlength="20" placeholder="Name des neuen Charakters" aria-label="Name des neuen Charakters"><button id="mk" class="mini">Erstellen</button></div></div></div>
       </div>
     </div>
     <details>
@@ -93,15 +93,15 @@
         <p id="cnote" class="cnote" hidden></p>
         <button id="goOn" class="goon"></button>
         <details class="focus" id="focusBox">
-          <summary id="focusSum">Themenbereiche</summary>
-          <p style="font-size:15px;margin-top:8px"><span id="focusStufeT"></span><select id="focusStufe" aria-label="Klassenstufe"></select></p>
-          <p style="font-size:15px"><b>Ohne Auswahl</b> spielst du alle Themenbereiche: In jedem Akt ist ein anderer dran. <b>Mit Auswahl</b> kommen Fragen und Code-Aufgaben in jedem Akt nur aus deinen Themen. Du kannst das jederzeit ändern.</p>
+          <summary id="focusSum">Lernbereiche</summary>
+          <p style="font-size:15px;margin-top:8px">Klassenstufe: <select id="focusStufe" aria-label="Klassenstufe"></select></p>
+          <p style="font-size:15px" id="focusHilf"><b>Ohne Auswahl</b> spielst du alle Lernbereiche: In jedem Akt ist ein anderer dran. <b>Mit Auswahl</b> kommen Fragen und Code-Aufgaben in jedem Akt nur aus deinen Lernbereichen. Du kannst das jederzeit ändern.</p>
           <div id="focusLb" class="focuslb"></div>
           <p style="font-size:15px;margin-top:6px"><span id="focusInfo"></span> <button class="mini ghost" id="focusClr" hidden>Auswahl leeren</button></p>
         </details>
         <div class="cbtns"><button id="invBtn">Inventar und Fähigkeiten</button><button id="shopBtn">Händler</button><button id="treeBtn">Talentbaum</button><button id="craftBtn">Werkbank</button><button id="laborBtn">Python-Labor</button><button id="kodexBtn">Kodex</button><button id="atlasBtn" hidden>Atlas</button><button class="ghost" id="back">Hauptmenü</button></div>
         <label class="opt"><input type="checkbox" id="easy"> Entspannter Modus: 30 % weniger Schaden, mit jeder Niederlage 2 % weniger (bis 60 %)</label>
-        <label class="opt"><input type="checkbox" id="short"> Kurzrunde (ca. 15 Min.): Gebiet 1, Gebiet 3 mit Code-Schrein und der Boss eines Akts, danach Auswertung. Jeder Akt wählbar.</label>
+        <label class="opt"><input type="checkbox" id="short"> Kurzrunde (ca. 15 Min.): Gebiet 1, Gebiet 3<span id="shortCode"> mit Code-Schrein</span> und der Boss eines Akts, danach Auswertung. Jeder Akt wählbar.</label>
         <details class="build"><summary>Build-Code teilen und ansehen</summary>
           <p style="font-size:15px">Der Build-Code enthält Talente, Aufstieg, Fähigkeiten und einzigartige Gegenstände. Kopiere deinen Code oder füge den Code einer Mitschülerin oder eines Mitschülers ein.</p>
           <div class="row" style="justify-content:flex-start"><button class="mini" id="bcopy">Meinen Code kopieren</button><button class="mini" id="bshow">Eingefügten Code ansehen</button></div>
@@ -267,6 +267,7 @@
 </div>
 
 <script src="data.js"></script>
+<script src="klasse1.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="look.js"></script>
 <script src="atlas.js"></script>
