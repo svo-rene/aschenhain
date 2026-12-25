@@ -5,7 +5,7 @@
 const TOU={on:false,L:null,R:null,f:{},off:0,eat:0};
 const touOpt=()=>Object.assign({s:1,hilf:1,gr:1},PAD.api&&PAD.api.topt());
 /* Namen der Knöpfe in Texten (lang) und auf den Knöpfen (kurz) */
-const TOUN={act0:'Knopf 1',act1:'Knopf 2',act2:'Knopf 3',act3:'Knopf 4',dash:'dem Pfeil-Knopf',jump:'⤒',flask:'dem Trank-Knopf',inv:'🎒',map:'Karten-Knopf',pause:'Pause-Knopf',tree:'🎒 Talente',craft:'🎒 Werkbank',kodex:'🎒 Kodex',labor:'🎒 Python-Labor'},
+const TOUN={act0:'Knopf 1',act1:'Knopf 2',act2:'Knopf 3',act3:'Knopf 4',dash:'dem Pfeil-Knopf',jump:'⤒',flask:'dem Trank-Knopf',inv:'🎒',map:'Karten-Knopf',pause:'Pause-Knopf',tree:'🎒 Talente',craft:'🎒 Werkbank',kodex:'🎒 Kodex',vor:'🔊',labor:'🎒 Python-Labor'},
   TOUK={act0:'1',act1:'2',act2:'3',act3:'4'};
 const TE=document.createElement('div');TE.id='touch';TE.hidden=true;TE.innerHTML='<div class="tst" id="tl"><i></i></div><div class="tst" id="tr"><i></i></div><button id="tj" aria-label="Springen">⤒</button><div id="tm"><button data-t="inv" aria-label="Inventar und Menüs">🎒</button><button data-t="map" aria-label="Karte"><svg viewBox="0 0 24 24" fill="none" stroke="#f3ecff" stroke-width="2" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14" stroke="#f2c14e"/></svg></button><button data-t="pause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="#f3ecff"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button></div>';
 document.body.appendChild(TE);

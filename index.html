@@ -47,7 +47,7 @@
 </div>
 
 <div id="pausetag" hidden>⏸ Pause</div>
-<div id="wnav" hidden><span class="wp">⏸ Spiel pausiert</span><div id="wtabs"></div><button id="wback" class="mini">▶ Weiterspielen <small>Esc</small></button></div>
+<div id="wnav" hidden><span class="wp">⏸ Spiel pausiert</span><div id="wtabs"></div><button id="vorn" class="vor" aria-label="Vorlesen">🔊</button><button id="wback" class="mini">▶ Weiterspielen <small>Esc</small></button></div>
 <div class="ov" id="menu">
   <div class="panel mwide">
     <div class="mcols">
@@ -72,6 +72,17 @@
       <label><input type="checkbox" id="sndOff"> Töne aus</label>
       <label><input type="checkbox" id="codeOn"> Code-Schreine mit echtem Python (einmal pro Akt)</label>
     </details>
+    <details id="pakbox">
+      <summary>Eigene Fragen laden (für Lehrkräfte)</summary>
+      <p style="font-size:15px;margin-top:8px">Mit einem <b>Fachpaket</b> spielt man andere Fächer und Klassen. Es ist eine Tabelle mit Fragen, zum Beispiel aus Excel. Vorlage ausfüllen, hier laden, fertig. Das Paket bleibt in diesem Browser.</p>
+      <div class="row" style="justify-content:flex-start"><a class="mini abtn" href="pakete/vorlage.xlsx" download>1. Vorlage herunterladen</a><label class="mini" style="margin:0">2. Tabelle laden <input type="file" id="pakf" accept=".xlsx,.csv,.tsv,.txt"></label><button class="mini ghost" id="pakb">Beispiel ausprobieren</button><button class="mini ghost" id="pakki">Anweisung für eine KI kopieren</button></div>
+      <div id="pakm" role="status"></div><div class="chars" id="pakl"></div>
+      <details><summary>Einfügen, Adresse oder vorhandenes Paket als Vorlage</summary>
+        <textarea id="pakt" spellcheck="false" placeholder="Tabelle aus Excel hier einfügen, oder die Adresse einer Tabelle (https://…)"></textarea>
+        <div class="row" style="justify-content:flex-start;margin-top:8px"><button class="mini" id="pakg">Laden</button></div>
+        <div class="row" style="justify-content:flex-start;margin-top:8px"><select id="pakx" aria-label="Paket"></select><button class="mini ghost" id="pake">Als Tabelle speichern</button></div>
+      </details>
+    </details>
     <details>
       <summary>Spielstand sichern und laden</summary>
       <p style="font-size:15px;margin-top:8px">Der Spielstand liegt nur in diesem Browser. Zum Sichern auf „Kopieren“ klicken und den Text in eine Datei mit der Endung .json einfügen. Zum Laden die Datei auswählen oder den Text einfügen. Charaktere mit gleichem Namen werden ersetzt, alle anderen bleiben.</p>
@@ -94,13 +105,14 @@
         <button id="goOn" class="goon"></button>
         <details class="focus" id="focusBox">
           <summary id="focusSum">Lernbereiche</summary>
-          <p style="font-size:15px;margin-top:8px">Klassenstufe: <select id="focusStufe" aria-label="Klassenstufe"></select></p>
-          <p style="font-size:15px" id="focusHilf"><b>Ohne Auswahl</b> spielst du alle Lernbereiche: In jedem Akt ist ein anderer dran. <b>Mit Auswahl</b> kommen Fragen und Code-Aufgaben in jedem Akt nur aus deinen Lernbereichen. Du kannst das jederzeit ändern.</p>
+          <p style="font-size:15px;margin-top:8px">Klasse und Fach: <select id="focusStufe" aria-label="Klassenstufe"></select></p>
+          <p style="font-size:15px" id="focusHilf"><b>Ohne Auswahl</b> spielst du alle Lernbereiche: In jedem Akt ist ein anderer dran. <b>Mit Auswahl</b> kommen Fragen und Aufgaben in jedem Akt nur aus deinen Lernbereichen. Du kannst das jederzeit ändern.</p>
           <div id="focusLb" class="focuslb"></div>
           <p style="font-size:15px;margin-top:6px"><span id="focusInfo"></span> <button class="mini ghost" id="focusClr" hidden>Auswahl leeren</button></p>
         </details>
         <div class="cbtns"><button id="invBtn">Inventar und Fähigkeiten</button><button id="shopBtn">Händler</button><button id="treeBtn">Talentbaum</button><button id="craftBtn">Werkbank</button><button id="laborBtn">Python-Labor</button><button id="kodexBtn">Kodex</button><button id="atlasBtn" hidden>Atlas</button><button class="ghost" id="back">Hauptmenü</button></div>
         <label class="opt"><input type="checkbox" id="easy"> Entspannter Modus: 30 % weniger Schaden, mit jeder Niederlage 2 % weniger (bis 60 %)</label>
+        <label class="opt"><input type="checkbox" id="vorAn"> Vorlesen: Aufgaben, Antworten und Erklärungen <span id="vorHin" hidden>(dieser Browser hat keine deutsche Stimme)</span></label>
         <label class="opt"><input type="checkbox" id="short"> Kurzrunde (ca. 15 Min.): Gebiet 1, Gebiet 3<span id="shortCode"> mit Code-Schrein</span> und der Boss eines Akts, danach Auswertung. Jeder Akt wählbar.</label>
         <details class="build"><summary>Build-Code teilen und ansehen</summary>
           <p style="font-size:15px">Der Build-Code enthält Talente, Aufstieg, Fähigkeiten und einzigartige Gegenstände. Kopiere deinen Code oder füge den Code einer Mitschülerin oder eines Mitschülers ein.</p>
@@ -174,6 +186,7 @@
 
 <div class="ov center" id="pick" hidden>
   <div style="width:100%;display:grid;justify-items:center">
+    <button id="vorb" class="vor" aria-label="Vorlesen">🔊</button>
     <h2 id="pt"></h2>
     <p id="pq"></p>
     <div class="cards" id="cards"></div>
@@ -210,7 +223,7 @@
 
 <div class="ov center" id="pause" hidden>
   <div class="panel"><h2>Pausiert</h2><p style="margin-inline:auto">Die Gegner warten. Beute und Erfahrung sind schon gespeichert.</p>
-    <div class="row"><button id="resume">Weiter</button><button class="ghost" id="pinv">Inventar</button><button class="ghost" id="pmap">Karte</button><button class="ghost" id="ptree">Talente</button><button class="ghost" id="pcraft">Werkbank</button><button class="ghost" id="plabor">Labor</button><button class="ghost" id="pkodex">Kodex</button><button class="ghost" id="pkeys">Tastenbelegung</button><button class="ghost" id="quit">Ins Lager (Händler)</button></div></div>
+    <div class="row"><button id="resume">Weiter</button><button class="ghost" id="pinv">Inventar</button><button class="ghost" id="pmap">Karte</button><button class="ghost" id="ptree">Talente</button><button class="ghost" id="pcraft">Werkbank</button><button class="ghost" id="plabor">Labor</button><button class="ghost" id="pkodex">Kodex</button><button class="ghost" id="pkeys">Tastenbelegung</button><button class="ghost" id="pvor">Vorlesen: aus</button><button class="ghost" id="quit">Ins Lager (Händler)</button></div></div>
 </div>
 
 <div class="ov" id="inv" hidden>
@@ -267,7 +280,10 @@
 </div>
 
 <script src="data.js"></script>
-<script src="klasse1.js"></script>
+<script src="pakete.js"></script>
+<script src="pakete/informatik.js"></script>
+<script src="pakete/mathe1.js"></script>
+<script src="sprache.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="look.js"></script>
 <script src="atlas.js"></script>
