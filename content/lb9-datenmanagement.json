@@ -601,7 +601,7 @@
     "in 3NF, alle Attribute hängen von Nr ab",
     "nicht in 2NF, der Schlüssel ist zusammengesetzt"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 0,
    "thema": "Datenmodellierung",
    "m": "Der Ort hängt von der PLZ ab, die PLZ von Nr: eine transitive Abhängigkeit. Für die 3NF kommen PLZ und Ort in eine eigene Relation."
@@ -614,23 +614,10 @@
     "relationale Datenbank",
     "dokumentenorientierte Datenbank"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 2,
    "thema": "Daten auswerten & verwalten",
    "m": "Graph-Datenbanken folgen direkt den gespeicherten Kanten und eignen sich für stark vernetzte Daten. Relational bräuchte man viele JOINs."
-  },
-  {
-   "q": "Bei einer Netzstörung darf ein Kontostand nie veraltet angezeigt werden. Wofür entscheidet sich das System?",
-   "r": "CP: Konsistenz vor Verfügbarkeit",
-   "f": [
-    "AP: Verfügbarkeit vor Konsistenz",
-    "CA: Netzstörungen werden ausgeschlossen",
-    "AP: Partitionstoleranz wird aufgegeben"
-   ],
-   "afb": 3,
-   "u": 2,
-   "thema": "Daten auswerten & verwalten",
-   "m": "Netzstörungen lassen sich nicht ausschließen. Dann muss das System zwischen Konsistenz (CP) und Verfügbarkeit (AP) wählen."
   },
   {
    "q": "Eisverkauf und Sonnenbrände steigen im Sommer gemeinsam. Welche Schlussfolgerung ist richtig?",
@@ -640,7 +627,7 @@
     "Sonnenbrand verursacht nachweislich den Kauf von Eis",
     "kein Zusammenhang wegen Sampling Bias"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 2,
    "thema": "Daten auswerten & verwalten",
    "m": "Beides steigt gemeinsam, weil eine dritte Größe (Sonne, Wärme) wirkt. Eine Korrelation allein beweist keine Ursache."
@@ -653,7 +640,7 @@
     "Es ist erlaubt, weil CSV lesbar ist",
     "Es verstößt nur gegen die Archivierung"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 2,
    "thema": "Daten auswerten & verwalten",
    "m": "Datenminimierung: nur erheben, was die Fragestellung braucht. Für eine Auswertung braucht man Namen fast nie, man anonymisiert sie."
@@ -666,7 +653,7 @@
     "Einfügeanomalie: Neue Kunden lassen sich gar nicht mehr anlegen",
     "Kein Problem, die Daten sind ja vollständig vorhanden"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 0,
    "thema": "Datenmodellierung",
    "m": "Redundante Daten muss man an vielen Stellen ändern. Vergisst man eine, widersprechen sich die Daten: eine Änderungsanomalie."
@@ -679,7 +666,7 @@
     "Relationale Datenbank mit vielen JOINs",
     "Dokumentenorientiert, da sie gezielt nach Inhalten sucht"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 2,
    "thema": "Daten auswerten & verwalten",
    "m": "Key-Value-Datenbanken greifen nur über den Schlüssel zu und sind dadurch sehr schnell. Nach Inhalten suchen können sie nicht."
@@ -692,7 +679,7 @@
     "Verzerrt durch eine falsche Messmethode",
     "Unverzerrt, solange viele teilnehmen"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 2,
    "thema": "Daten auswerten & verwalten",
    "m": "Sampling Bias: Die Stichprobe ist nicht repräsentativ. Mehr Teilnehmende helfen nicht, wenn eine Gruppe systematisch fehlt."
@@ -705,7 +692,7 @@
     "Konsistenz: Das Geld wird doppelt gutgeschrieben",
     "Isolation: Die Gutschrift folgt später von selbst"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 2,
    "thema": "Daten auswerten & verwalten",
    "m": "Eine Transaktion läuft ganz oder gar nicht. Bricht sie ab, werden alle bisherigen Änderungen zurückgerollt."
@@ -718,23 +705,10 @@
     "Datenbanken brauchen keinerlei Struktur und keine Planung",
     "Eine Datenbank berechnet die Noten selbstständig und fehlerfrei"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 0,
    "thema": "Datenmodellierung",
    "m": "Ein DBMS prüft Schlüssel und Datentypen, regelt gleichzeitigen Zugriff und vermeidet Redundanz durch Normalisierung."
-  },
-  {
-   "q": "Eine App zählt Schritte nur, wenn das Handy in der Hosentasche steckt. Welcher Fehler droht in der Auswertung?",
-   "r": "Measurement Bias: Schritte werden zu wenig gezählt",
-   "f": [
-    "Sampling Bias: zu wenige Personen befragt",
-    "Kein Fehler, Sensoren messen immer exakt",
-    "Eine Löschanomalie in der Datenbank"
-   ],
-   "afb": 3,
-   "u": 2,
-   "thema": "Daten auswerten & verwalten",
-   "m": "Measurement Bias: Die Messmethode verzerrt die Daten systematisch. Mehr Daten helfen dann nicht, nur eine bessere Messung."
   },
   {
    "q": "Produkte eines Onlineshops haben sehr verschiedene Eigenschaften (Schuhe: Größe, Laptops: Prozessor). Welches Modell passt?",
@@ -744,7 +718,7 @@
     "Relationale Tabelle mit hunderten leeren Spalten",
     "Graph-Datenbank, da Produkte vernetzt sind"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 2,
    "thema": "Daten auswerten & verwalten",
    "m": "Dokumentenorientierte Datenbanken erlauben je Dokument andere Felder. Dafür prüft die Datenbank die Struktur nicht mehr."
@@ -757,7 +731,7 @@
     "Die ganze Datei löschen und neu erheben",
     "Die Spalte einfach als Text mitteln"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 2,
    "thema": "Daten auswerten & verwalten",
    "m": "Rohdaten sind oft uneinheitlich oder lückenhaft. Erst nach dem Bereinigen liefern Auswertungen verlässliche Ergebnisse."
@@ -770,23 +744,10 @@
     "Verschlüsselt nach dem AES-Verfahren",
     "Normalisiert nach der 3. Normalform"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 2,
    "thema": "Daten auswerten & verwalten",
    "m": "Pseudonymisierte Daten bleiben personenbezogen, solange die Zuordnung existiert. Anonym sind sie erst ohne jede Rückführung."
-  },
-  {
-   "q": "Jemand sagt: „Das C in ACID und das C in CAP meinen dasselbe.“ Wie ist das zu beurteilen?",
-   "r": "Falsch, ACID meint Regeltreue, CAP gleiche Kopien",
-   "f": [
-    "Richtig, beide meinen dieselbe Konsistenz",
-    "Falsch, ACID kennt gar keine Konsistenz",
-    "Richtig, beide meinen nur die Verfügbarkeit"
-   ],
-   "afb": 3,
-   "u": 2,
-   "thema": "Daten auswerten & verwalten",
-   "m": "ACID-Konsistenz: Eine Transaktion hält alle Regeln der Datenbank ein. CAP-Konsistenz: Alle Kopien auf verschiedenen Knoten zeigen denselben aktuellen Wert."
   },
   {
    "q": "In der Spalte Projekte steht bei einem Mitarbeiter „Webshop, CRM-System“. Welche Normalform ist verletzt?",

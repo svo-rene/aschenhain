@@ -113,19 +113,6 @@
    "m": "Zweierkomplement in drei Schritten: x mit n Bit binär darstellen, alle Bits invertieren (Einerkomplement), dann 1 addieren."
   },
   {
-   "q": "Welche Kommazahlen sind als binäre Festkommazahl exakt darstellbar?",
-   "r": "Brüche mit einer Zweierpotenz im Nenner, z. B. 0,25",
-   "f": [
-    "Alle Zahlen mit höchstens zwei Nachkommastellen",
-    "Alle Zahlen, die kleiner als 1 sind, z. B. 0,3",
-    "Alle Zahlen mit einer 5 am Ende, z. B. 0,15"
-   ],
-   "afb": 1,
-   "u": 0,
-   "thema": "Zahlensysteme & Kodierung",
-   "m": "Exakt darstellbar sind nur Brüche, deren gekürzter Nenner eine Zweierpotenz ist, z. B. 0,5 oder 0,75. Zahlen wie 0,1 oder 0,3 werden gerundet."
-  },
-  {
    "q": "Was legt eine Zeichenkodierung fest?",
    "r": "Welcher binäre Code zu welchem Zeichen gehört",
    "f": [
@@ -211,23 +198,10 @@
     "Die Hardware bricht das Programm mit einem Fehler ab",
     "Er bleibt bei 127 stehen, weil das Maximum erreicht ist"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 0,
    "thema": "Zahlensysteme & Kodierung",
    "m": "Überlauf: 0111 1111 + 1 = 1000 0000 = −128. Der Rechner meldet keinen Fehler, das Programm rechnet mit dem falschen Wert weiter."
-  },
-  {
-   "q": "Ein Kassenprogramm speichert Euro-Beträge als binäre Kommazahlen und summiert viele Cent-Beträge. Wie ist das zu beurteilen?",
-   "r": "Ungünstig, besser Cent als Ganzzahl speichern",
-   "f": [
-    "Unproblematisch, Kommazahlen sind immer exakt",
-    "Unproblematisch, Fehler heben sich immer auf",
-    "Ungünstig, besser alle Beträge als Text speichern"
-   ],
-   "afb": 3,
-   "u": 0,
-   "thema": "Zahlensysteme & Kodierung",
-   "m": "Beträge wie 0,10 € sind binär nicht exakt darstellbar, der Fehler summiert sich auf. In ganzen Cent rechnet man ohne Rundungsfehler."
   },
   {
    "q": "Eine Software speichert Namen nur als 7-Bit-ASCII. Was passiert mit dem Namen „Jürgen“?",
@@ -237,7 +211,7 @@
     "Der Name wird komplett in Großbuchstaben gespeichert",
     "Das ü wird im Zweierkomplement gespeichert"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 0,
    "thema": "Zahlensysteme & Kodierung",
    "m": "ASCII kennt keine Umlaute. Für ä, ö, ü und andere Schriften braucht man Unicode, z. B. in der Kodierung UTF-8."
@@ -250,7 +224,7 @@
     "Immer das Zeichen „7“, denn Speicher nutzt ASCII",
     "Keine, weil das höchste Bit 0 ist und nichts zählt"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 0,
    "thema": "Zahlensysteme & Kodierung",
    "m": "Ein Bitmuster bekommt erst durch eine Vereinbarung eine Bedeutung, etwa durch den Datentyp oder die Zeichenkodierung."
@@ -562,36 +536,10 @@
     "Ja, weil A und B verschiedene Werte haben",
     "Nein, weil hier die Äquivalenz A ↔ B gilt"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 1,
    "thema": "Logik & Schaltnetze",
    "m": "Eine Implikation A → B verspricht nur etwas für den Fall, dass A wahr ist. Gebrochen ist sie nur, wenn A wahr und B falsch ist."
-  },
-  {
-   "q": "Regel: Ausleihe, wenn das Konto nicht gesperrt ist und (Ausweis oder Lehrkraft). Der Code lautet: not gesperrt and ausweis or lehrkraft. Was ist falsch?",
-   "r": "Lehrkräfte dürfen auch mit gesperrtem Konto ausleihen",
-   "f": [
-    "Niemand mit Ausweis darf jemals ausleihen",
-    "Nichts, Python wertet einfach von links nach rechts aus",
-    "Gesperrte Konten ohne Ausweis dürfen ausleihen"
-   ],
-   "afb": 3,
-   "u": 1,
-   "thema": "Logik & Schaltnetze",
-   "m": "Wegen „not vor and vor or“ prüft der Code (¬G ∧ A) ∨ L. Gemeint ist ¬G ∧ (A ∨ L). Die Klammer verändert das Ergebnis."
-  },
-  {
-   "q": "Warum lässt sich jede boolesche Funktion mit UND, ODER und NICHT als Schaltung bauen?",
-   "r": "Aus jeder Wahrheitstabelle lässt sich die KDNF bilden",
-   "f": [
-    "Weil jede Funktion höchstens zwei Variablen hat",
-    "Weil UND und ODER für jede Belegung dasselbe liefern",
-    "Weil ein NICHT-Gatter jede beliebige Funktion umkehrt"
-   ],
-   "afb": 3,
-   "u": 1,
-   "thema": "Logik & Schaltnetze",
-   "m": "Jede Wahrheitstabelle ergibt eine KDNF: Minterme (∧ und ¬) verbunden mit ∨. Die KDNF lässt sich direkt mit UND-, ODER- und NICHT-Gattern bauen."
   },
   {
    "q": "Ein KV-Diagramm liefert einen kürzeren Term als die KDNF derselben Funktion. Wie ist das zu beurteilen?",
@@ -601,7 +549,7 @@
     "Die KDNF ist immer die einfachste Form",
     "Der kürzere Term gilt nur für eine einzige Zeile"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 1,
    "thema": "Logik & Schaltnetze",
    "m": "Vereinfachen ändert die Wahrheitstabelle nicht. Ein kürzerer Term spart aber Gatter, Chipfläche und Energie."
@@ -614,7 +562,7 @@
     "Ausreichend, wenn die Belegung 111 dabei war",
     "Nicht genug, man braucht genau 16 verschiedene Belegungen"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 1,
    "thema": "Logik & Schaltnetze",
    "m": "Eine Schaltung gilt erst als richtig, wenn sie in jeder Zeile der Wahrheitstabelle den erwarteten Wert liefert. Bei 3 Eingängen sind das 2^3 = 8 Zeilen."
@@ -627,7 +575,7 @@
     "Ein einziger Volladdierer mit 16 Eingängen",
     "8 UND-Gatter, die je zwei Bits einer Stelle verknüpfen"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 1,
    "thema": "Logik & Schaltnetze",
    "m": "Für jede Stelle arbeitet ein Volladdierer. Cout einer Stelle wird zu Cin der nächsthöheren Stelle, sonst ginge der Übertrag verloren."
@@ -776,19 +724,6 @@
    "m": "Laufzeit = Befehle · Takte pro Befehl / Taktfrequenz = 6·10^9 · 2 / (3·10^9 1/s) = 4 s."
   },
   {
-   "q": "Ein Cache-Zugriff dauert 1 ns, ein Zugriff auf den Arbeitsspeicher 100 ns. Warum ist eine hohe Trefferquote so wichtig?",
-   "r": "Jeder Fehlzugriff kostet so viel wie 100 Treffer",
-   "f": [
-    "Der Cache wird bei Fehlzugriffen komplett gelöscht",
-    "Bei Fehlzugriffen sinkt der Takt des Prozessors",
-    "Jeder Treffer spart Platz im Arbeitsspeicher"
-   ],
-   "afb": 2,
-   "u": 2,
-   "thema": "Rechneraufbau & Systeme",
-   "m": "Schon wenige Fehlzugriffe bestimmen die mittlere Zugriffszeit, weil sie 100-mal so lange dauern wie ein Treffer."
-  },
-  {
    "q": "Eine Wanderfotografin braucht Speicher für eine Kamera, die oft herunterfällt. Was passt am besten?",
    "r": "Elektronisch, z. B. eine Speicherkarte",
    "f": [
@@ -802,19 +737,6 @@
    "m": "Elektronische Speicher (Flash) haben keine beweglichen Teile und sind klein und stoßfest. Festplatten sind stoßempfindlich."
   },
   {
-   "q": "Ein Prozessor wird von 3 auf 4 GHz übertaktet, Programme werden aber kaum schneller. Was ist der Hauptgrund?",
-   "r": "Er wartet meist auf den Arbeitsspeicher",
-   "f": [
-    "Mehr Takt macht Prozessoren grundsätzlich langsamer",
-    "Das Betriebssystem bremst jeden Takt über 3 GHz",
-    "Die Befehle werden bei mehr Takt länger"
-   ],
-   "afb": 3,
-   "u": 2,
-   "thema": "Rechneraufbau & Systeme",
-   "m": "Von-Neumann-Flaschenhals: Befehle und Daten müssen über denselben Bus. Der Speicher wird durch mehr Takt nicht schneller, also steigen nur die Wartetakte."
-  },
-  {
    "q": "Warum baut man nicht den gesamten Arbeitsspeicher aus schnellem Cache-Speicher?",
    "r": "Schneller Speicher ist pro Byte viel teurer",
    "f": [
@@ -822,7 +744,7 @@
     "Cache speichert nur Befehle, keine Daten",
     "Mehr Cache macht den Prozessor langsamer"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 2,
    "thema": "Rechneraufbau & Systeme",
    "m": "Je schneller ein Speicher, desto teurer und kleiner ist er. Deshalb kombiniert ein Rechner eine Treppe aus Register, Cache, RAM und SSD."
@@ -835,7 +757,7 @@
     "Im Hausmüll entsorgen und neu kaufen",
     "Jedes Jahr ein sparsameres Modell kaufen"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 2,
    "thema": "Rechneraufbau & Systeme",
    "m": "Die Herstellung verursacht den Großteil der Umweltlast. Aufrüsten verlängert die Nutzung und spart Ressourcen."
@@ -848,7 +770,7 @@
     "Windows 10 ohne Updates weiter nutzen",
     "Die PCs abschalten und Tablets ausleihen"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 2,
    "thema": "Rechneraufbau & Systeme",
    "m": "Systemsoftware entscheidet mit, wann Hardware zu Elektroschrott wird. Ein Linux-System bekommt weiter Updates, und die Geräte bleiben in Nutzung."

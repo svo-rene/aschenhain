@@ -113,19 +113,6 @@
    "m": "Die drei Faktoren heißen Wissen (Passwort, PIN), Besitz (Smartphone, Chipkarte) und Sein (biometrisches Merkmal wie der Fingerabdruck)."
   },
   {
-   "q": "Wie heißt der Angriff, bei dem die angreifende Person nur Geheimtexte kennt?",
-   "r": "Ciphertext-only-Angriff",
-   "f": [
-    "Known-Plaintext-Angriff",
-    "Chosen-Plaintext-Angriff",
-    "Man-in-the-Middle-Angriff"
-   ],
-   "afb": 1,
-   "u": 1,
-   "thema": "Klassische & symmetrische Verfahren",
-   "m": "Ciphertext-only: nur Geheimtexte. Known-Plaintext: zusätzlich einige Klartext-Geheimtext-Paare. Chosen-Plaintext: eigene Klartexte verschlüsseln lassen."
-  },
-  {
    "q": "Welche Seite authentifiziert sich beim Aufruf einer normalen HTTPS-Webseite per Zertifikat?",
    "r": "der Server",
    "f": [
@@ -614,7 +601,7 @@
     "Ja, solange beide Platten intakt bleiben",
     "Nein, weil RAID 1 die Daten verschlüsselt"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 0,
    "thema": "Schutzziele & Angriffe",
    "m": "RAID ist keine Datensicherung: Verschlüsselt Schadsoftware die Daten, trifft das sofort beide Platten. Nötig ist eine Offline-Sicherung."
@@ -627,49 +614,10 @@
     "AES ist sicherer als jedes bekannte asymmetrische Verfahren",
     "Hybrid spart den öffentlichen Schlüssel ganz ein"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 2,
    "thema": "Asymmetrisch, Hash & Signatur",
    "m": "Hybrid: AES verschlüsselt schnell die Daten, RSA nur den kurzen Sitzungsschlüssel. So verbindet man Tempo und Schlüsselverteilung."
-  },
-  {
-   "q": "Warum sichert ein MAC keine Verbindlichkeit, eine digitale Signatur aber schon?",
-   "r": "Auch der Empfänger kennt den MAC-Schlüssel",
-   "f": [
-    "Ein MAC hängt nicht vom Inhalt der Daten ab",
-    "Ein MAC ist kürzer als eine Signatur",
-    "Ein MAC wird mit dem öffentlichen Schlüssel erzeugt"
-   ],
-   "afb": 3,
-   "u": 2,
-   "thema": "Asymmetrisch, Hash & Signatur",
-   "m": "Einen MAC kann jeder erzeugen, der den gemeinsamen Schlüssel kennt, auch der Empfänger. Signieren kann nur, wer den privaten Schlüssel hat."
-  },
-  {
-   "q": "Diffie-Hellman ohne Authentifizierung: Was kann ein Angreifer tun, der sich aktiv dazwischenschaltet?",
-   "r": "Er vereinbart mit beiden je einen eigenen Schlüssel",
-   "f": [
-    "Nichts, denn er scheitert stets am diskreten Logarithmus",
-    "Er erfährt nur p und g und sonst nichts",
-    "Er kann mitlesen, aber nichts verändern"
-   ],
-   "afb": 3,
-   "u": 2,
-   "thema": "Asymmetrisch, Hash & Signatur",
-   "m": "Diffie-Hellman schützt nur vor passiven Lauschern. Ein Man-in-the-Middle tauscht A und B gegen eigene Werte. Darum signiert in TLS der Server seinen DH-Wert."
-  },
-  {
-   "q": "Schulbuch-RSA verschlüsselt jeden Buchstaben einzeln und immer gleich. Wie ist das zu beurteilen?",
-   "r": "unsicher, weil Häufigkeitsanalyse möglich ist",
-   "f": [
-    "sicher, weil Faktorisieren schwer ist",
-    "sicher, solange n mehr als 3000 Bit lang gewählt ist",
-    "unsicher, weil e öffentlich bekannt ist"
-   ],
-   "afb": 3,
-   "u": 2,
-   "thema": "Asymmetrisch, Hash & Signatur",
-   "m": "Gleicher Buchstabe, gleicher Geheimtext: Das ist monoalphabetisch und per Häufigkeitsanalyse zu brechen. Dagegen hilft zufälliges Padding."
   },
   {
    "q": "Eine Website speichert Passwörter als SHA-256-Hash, aber ohne Salt. Wie ist das zu beurteilen?",
@@ -679,7 +627,7 @@
     "Unsicher, SHA-256 lässt sich ganz einfach wieder umkehren",
     "Sicher, solange die Datenbank geheim bleibt"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 2,
    "thema": "Asymmetrisch, Hash & Signatur",
    "m": "Ohne Salt verraten gleiche Hashes gleiche Passwörter, und vorberechnete Tabellen greifen. Ein Salt macht jeden Hash einzigartig."
@@ -692,36 +640,10 @@
     "Fortfahren, Zertifikate sind nur eine Formalität",
     "Abbrechen, weil HTTPS nur Port 80 nutzt"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 2,
    "thema": "Asymmetrisch, Hash & Signatur",
    "m": "Ohne gültiges Zertifikat ist nicht sicher, mit wem man spricht. Die Verschlüsselung nützt nichts, wenn das Gegenüber falsch ist."
-  },
-  {
-   "q": "Neben einem Download steht auf derselben Webseite sein SHA-256-Hash. Wogegen schützt der Vergleich?",
-   "r": "Gegen Übertragungsfehler, nicht gegen einen, der beides ändert",
-   "f": [
-    "Gegen jeden Angreifer, Hashes sind fälschungssicher",
-    "Gegen das Mitlesen der Datei unterwegs",
-    "Gegen nichts, da Hashwerte umkehrbar sind"
-   ],
-   "afb": 3,
-   "u": 2,
-   "thema": "Asymmetrisch, Hash & Signatur",
-   "m": "Wer die Webseite kontrolliert, kann Datei und Hash austauschen. Schutz davor bietet erst eine digitale Signatur."
-  },
-  {
-   "q": "Was schützt besser gegen Brute Force: 8 zufällige Zeichen aus 94 Zeichen oder 14 zufällige Kleinbuchstaben?",
-   "r": "14 Kleinbuchstaben, die Länge steht im Exponenten",
-   "f": [
-    "8 Zeichen, Sonderzeichen sind entscheidend",
-    "Beide sind gleich sicher",
-    "Keines, Brute Force knackt beides sofort"
-   ],
-   "afb": 3,
-   "u": 0,
-   "thema": "Schutzziele & Angriffe",
-   "m": "Möglichkeiten = Zeichenvorrat hoch Länge: 26^14 ist rund 10 000-mal größer als 94^8. Länge schlägt Komplexität."
   },
   {
    "q": "Im öffentlichen WLAN eines Cafés surft man über ein VPN. Wovor schützt das vor allem?",
@@ -731,7 +653,7 @@
     "Vor Phishing-Mails im Postfach",
     "Vor jedem Tracking durch Webseiten"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 0,
    "thema": "Schutzziele & Angriffe",
    "m": "Ein VPN baut einen verschlüsselten Tunnel zum VPN-Server. Andere im WLAN sehen nur Verschlüsseltes, Schadsoftware stoppt es nicht."
@@ -744,7 +666,7 @@
     "Gut, so braucht man keinen Schlüssel mehr",
     "Egal, es zählt nur die Schlüssellänge"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 1,
    "thema": "Klassische & symmetrische Verfahren",
    "m": "Nach Kerckhoffs darf nur der Schlüssel geheim sein. Öffentliche Verfahren wie AES wurden weltweit geprüft."
@@ -757,36 +679,10 @@
     "So kann niemand das Dokument lesen",
     "Ohne Hash ist keine Prüfung möglich"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 2,
    "thema": "Asymmetrisch, Hash & Signatur",
    "m": "Asymmetrische Verfahren sind langsam. Man signiert den kurzen Hash, und jede Änderung am Dokument ändert ihn."
-  },
-  {
-   "q": "Eine Datenbank speichert Noten mit AES im ECB-Modus, ein Block pro Note. Wie ist das zu beurteilen?",
-   "r": "Unsicher, gleiche Noten ergeben gleiche Geheimtexte",
-   "f": [
-    "Sicher, AES gilt bis heute als ungebrochen",
-    "Sicher, wenn man AES-256 statt AES-128 nimmt",
-    "Unsicher, weil AES ein asymmetrisches Verfahren ist"
-   ],
-   "afb": 3,
-   "u": 1,
-   "thema": "Klassische & symmetrische Verfahren",
-   "m": "ECB verschlüsselt gleiche Blöcke immer gleich, Muster bleiben sichtbar. Besser sind Betriebsmodi wie CBC oder GCM mit zufälligem IV bzw. Nonce."
-  },
-  {
-   "q": "Warum gilt ein Passkey als besser gegen Phishing geschützt als Passwort plus Einmalcode?",
-   "r": "Das Gerät signiert nur für die echte Domain",
-   "f": [
-    "Ein Passkey ist ein besonders langes Passwort, das niemand errät",
-    "Der Server speichert den privaten Schlüssel besonders gut geschützt",
-    "Ein Passkey funktioniert ganz ohne jede Kryptographie"
-   ],
-   "afb": 3,
-   "u": 0,
-   "thema": "Schutzziele & Angriffe",
-   "m": "Beim Passkey verlässt der private Schlüssel nie das Gerät und wird nur für die passende Domain benutzt. Auf einer Phishing-Seite gibt es nichts abzufangen."
   }
  ]
 }

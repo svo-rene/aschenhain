@@ -10,8 +10,8 @@ const AUTO_UNLOCK=[1,5,12,20];
 const nextXp=l=>Math.floor(5+l*l*1.6+l*4);
 /* Systeme werden nach und nach freigeschaltet (Aktnummer ab 0) */
 const UNL={gems:1,tree:0,craft:1,labor:3},UNLN={gems:'Fähigkeiten',tree:'Talentbaum',craft:'Werkbank',labor:'Python-Labor'};
-/* Klassenstufe ohne Informatik (grund in klasse1.js): kein Python, keine Bits, alle Aufgaben aus der eigenen Auswahl */
-const grund=()=>!!(C&&C.focus&&(STUFEN[C.focus.st]||{}).grund);
+/* Fachpaket der Figur (pakete.js). grund: ohne Informatik, also kein Python, keine Bits, alle Aufgaben aus dem Paket. klein: kurze Texte für Jüngere */
+const PAK=()=>C&&C.focus&&PAKID[C.focus.pk]||PAKID.inf11,grund=()=>!PAK().inf,klein=()=>!!PAK().klein,lbName=i=>PAK().LB[i].n;
 const unl=k=>!!C&&(k==='labor'?!grund()&&!!(C.scr&&C.scr.length):C.maxArea>=UNL[k]||!!(C.unl&&C.unl[k]));
 /* Schriftrollen: schalten Python-Werkzeuge im Labor Stück für Stück frei und erklären sie */
 const SCR=[
@@ -60,7 +60,7 @@ const save=()=>{try{keepStat();localStorage.setItem('aschenhain-v2',JSON.stringi
    M.keys enthält nur geänderte Aktionen, M.klab die Beschriftung selbst belegter Tasten. Alles im Spiel fragt kb()/kn()/ks() ab. */
 const ACTS=[['fwd','Vorwärts',['KeyW']],['back','Rückwärts',['KeyS']],['left','Nach links',['KeyA']],['right','Nach rechts',['KeyD']],['jump','Springen',['Space']],['dash','Dash (Ausweichen)',['ShiftLeft','ShiftRight']],
   ['act0','Aktive Fähigkeit 1',['KeyQ']],['act1','Aktive Fähigkeit 2',['KeyE']],['act2','Aktive Fähigkeit 3',['KeyR']],['act3','Aktive Fähigkeit 4',['Mouse2','KeyC']],['flask','Heiltrank',['KeyF']],
-  ['inv','Inventar & Charakter',['KeyI','Tab']],['tree','Talentbaum',['KeyT']],['craft','Werkbank',['KeyK']],['kodex','Kodex',['KeyJ']],['labor','Python-Labor',['KeyL']],['map','Weltkarte',['KeyM']],['pause','Pause / Menü',['KeyP']],
+  ['inv','Inventar & Charakter',['KeyI','Tab']],['tree','Talentbaum',['KeyT']],['craft','Werkbank',['KeyK']],['kodex','Kodex',['KeyJ']],['labor','Python-Labor',['KeyL']],['map','Weltkarte',['KeyM']],['pause','Pause / Menü',['KeyP']],['vor','Vorlesen',['KeyV']],
   ['lookL','Umsehen: links',['ArrowLeft']],['lookR','Umsehen: rechts',['ArrowRight']],['lookU','Umsehen: hoch',['ArrowUp']],['lookD','Umsehen: runter',['ArrowDown']]];
 const KDEF=Object.fromEntries(ACTS.map(a=>[a[0],a[2]])),ACTN=Object.fromEntries(ACTS.map(a=>[a[0],a[1]]));
 /* Das Fenster „Fähigkeiten“ gibt es nicht mehr: Seine selbst belegte Taste öffnet jetzt das Inventar. */
@@ -104,48 +104,63 @@ function fixChar(c){c.auto=c.auto||[null,null,null,null];c.act=c.act||[null,null
   c.kam=Object.assign({n:[0,0,0],s:[0,0,0],at:[0,0,0],m:[0,0,0]},c.kam);c.ascX=c.kam.s.filter(x=>x===4).length;
   {const ok={};let left=exN(c)+c.ascX;const ws=ASCT.filter(w=>(!w.cls||w.cls===c.cls)&&w.t[0].some(n=>c.asc[n.id])).slice(0,ASCMAX);for(const w of ws)for(const t of w.t){const n=t.find(n=>c.asc[n.id]);if(!n||left<1)break;ok[n.id]=1;left--}c.asc=ok}
   /* c.plan: Reihenfolge der Lernbereiche, mit der gespielt wurde. Hat sie sich geändert, bleiben Aktnummer und Beute, nur die Themenauswahl wird umgerechnet. */
-  {const pl=c.plan||(c.lvl>1||c.maxArea>0||c.focus?[0,1,2,3,4,5,6,7,8]:ORD);if(pl.join()!==ORD.join()){const m=i=>i<AREAS.length?AKT[pl[i]]:i;if(c.focus){c.focus.lb=(c.focus.lb||[]).map(m);c.focus.sub=(c.focus.sub||[]).map(k=>{const [i,u]=String(k).split('.');return m(+i)+'.'+u})}if(c.maxArea>0)c.planNew=1}c.plan=ORD.slice()}
+  /* c.focus: pk Paket, lb und sub gewählte Lernbereiche und Unterthemen darin. Früher stand dort st (0 Informatik, 1 Klasse 1 mit den Nummern ab 9). */
+  if(c.focus&&!c.focus.pk){const F=c.focus;if(F.st===1){F.pk='mathe1';F.sub=(F.sub||[]).map(k=>'0.'+String(k).split('.')[1]);F.lb=[]}else F.pk='inf11';delete F.st}
+  {const pl=c.plan||(c.lvl>1||c.maxArea>0||c.focus?[0,1,2,3,4,5,6,7,8]:ORD);if(pl.join()!==ORD.join()){const m=i=>AKT[pl[i]];if(c.focus&&c.focus.pk==='inf11'){c.focus.lb=(c.focus.lb||[]).map(m);c.focus.sub=(c.focus.sub||[]).map(k=>{const [i,u]=String(k).split('.');return m(+i)+'.'+u})}if(c.maxArea>0)c.planNew=1}c.plan=ORD.slice()}
   c.py=c.py||{};for(const k in c.py)if(typeof c.py[k]==='string')c.py[k]=c.py[k].replace(/leben_pro_kill/g,'leben_pro_sieg').replace(/(["'])zombie\1/g,'$1schlurfer$1').replace(/(["'])skel\1/g,'$1klapper$1');if(!c.pet)c.pet={id:c.py.buddyOn?'golem':null,own:{}};if(!c.unl)c.unl=c.lvl>1||c.maxArea>0?{gems:1,tree:1,craft:1}:{};c.seen=c.seen||{};return c}
 
 /* ================= Menü: Charaktere, Sichern/Laden ================= */
-function qid(t){let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return 'q'+(h>>>0).toString(36)}
-const toQ=(x,ai)=>Array.isArray(x)?{q:x[0],r:x[1],f:x.slice(2),afb:0,m:'',id:qid(x[0]),ai}:Object.assign(x,{id:x.id||qid(x.q),ai});
-for(let i=0;i<QS.length;i++)QS[i]=(QS[i]||[]).map(x=>toQ(x,i));
-const QBYID={};QS.forEach(a=>a.forEach(q=>QBYID[q.id]=q));
-
-let delArm=null;
+let delArm=null,pakArm=null;
+/* Paket einer Figur, null wenn es auf diesem Gerät nicht geladen ist */
+const pakVon=c=>c.focus&&c.focus.pk?PAKID[c.focus.pk]||null:/* Stand vor den Fachpaketen */c.focus&&c.focus.st===1?PAKID.mathe1:PAKID.inf11;
 function renderMenu(){
   const cs=Object.values(M.chars);
-  $('chars').innerHTML=cs.length?cs.map(c=>`<div><span><b>${esc(c.name)}</b>${c.cls&&CLS[c.cls]?' · '+CLS[c.cls].n:''} · ${esc((STUFEN[c.focus&&c.focus.st]||STUFEN[0]).k)} · Stufe ${c.lvl} · Akt ${c.maxArea+1} (${esc(AREAS[Math.min(c.maxArea,AREAS.length-1)].n)}), ${(c.zone||0)>=ZONES_PER_ACT?'Boss-Arena':'Gebiet '+((c.zone||0)+1)}</span><span class="row">
+  $('chars').innerHTML=cs.length?cs.map(c=>`<div><span><b>${esc(c.name)}</b>${c.cls&&CLS[c.cls]?' · '+CLS[c.cls].n:''} · ${esc(pakVon(c)?pakVon(c).n:(c.focus.pn||'Fachpaket')+' (fehlt)')} · Stufe ${c.lvl} · Akt ${c.maxArea+1} (${esc(ortN(c,Math.min(c.maxArea,AREAS.length-1)))}), ${(c.zone||0)>=ZONES_PER_ACT?'Boss-Arena':'Gebiet '+((c.zone||0)+1)}</span><span class="row">
     <button class="mini" data-play="${esc(c.id)}">Spielen</button><button class="mini ghost" data-del="${esc(c.id)}">${delArm===c.id?'Wirklich löschen?':'Löschen'}</button></span></div>`).join('')
     :'<div><span>Noch kein Charakter. Wähle unten deine Klassenstufe.</span></div>';
   $('codeOn').checked=codeAn();$('gfxLow').checked=!gfxHi();$('shakeOff').checked=M.shake===false;$('sndOff').checked=M.snd===false;if($('nn').value!==M.draft)$('nn').value=M.draft||'';
-  renderNeu();renderKeyHelp();
+  renderNeu();renderKeyHelp();pakZeig();
 }
 $('chars').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.play){delArm=null;openChar(b.dataset.play)}
+  if(b.dataset.play){delArm=null;const c=M.chars[b.dataset.play];if(!pakVon(c)&&pakArm!==b.dataset.play){pakArm=b.dataset.play;$('pakm').innerHTML='<p class="warn">Das Fachpaket „'+esc(c.focus.pn||'')+'“ ist auf diesem Gerät nicht geladen. Lade die Tabelle hier noch einmal. Oder klick erneut auf „Spielen“, dann geht es mit Informatik weiter.</p>';$('pakbox').open=true;$('pakbox').scrollIntoView({block:'nearest'});return}
+    if(!pakVon(c))delete c.focus;pakArm=null;openChar(b.dataset.play)}
   else if(b.dataset.del){if(delArm===b.dataset.del){delete M.chars[b.dataset.del];delArm=null;save()}else delArm=b.dataset.del;renderMenu()}});
 let selCls='ritter';
 function renderCls(){$('clsp').innerHTML=Object.entries(CLS).map(([k,c])=>`<button class="clsb${selCls===k?' on':''}" data-cls="${k}"><b>${esc(c.n)}</b><span>${esc(c.d)}</span></button>`).join('')}
 $('clsp').addEventListener('click',e=>{const b=e.target.closest('[data-cls]');if(b){selCls=b.dataset.cls;renderCls()}});
-/* Neuer Charakter in drei Schritten: Klassenstufe, Lernbereich, Figur. NEU.w: gewählte Einträge aus neuL() */
-const NEU={s:1,st:-1,w:new Set()},STUFO=STUFEN.map((_,i)=>i).sort((a,b)=>STUFEN[a].o-STUFEN[b].o);
-/* Lernbereiche der Stufe. Hat sie nur einen, stehen seine Unterthemen zur Wahl. */
-const neuL=()=>{const L=STUFEN[NEU.st].lb;return L.length>1?L.map(i=>({lb:i,n:lbName(i)})):SUBS[L[0]].map((n,u)=>({sub:L[0]+'.'+u,n}))};
-function neuGo(s){if(s>1&&NEU.st<0)return;NEU.s=s;renderNeu();const b=s===3?$('nn'):$('neu').querySelector('.npane:not([hidden]) button');if(b&&!TOU.on)b.focus({preventScroll:true})}
-function renderNeu(){const S=STUFEN[NEU.st],s=NEU.s;
-  $('nsteps').innerHTML=[['Klassenstufe',S&&s>1?S.k:''],['Lernbereich',S&&s>2?(NEU.w.size?NEU.w.size===1?neuL()[[...NEU.w][0]].n:NEU.w.size+' gewählt':'alle'):''],['Figur','']].map(([n,v],i)=>`<button class="nst${i+1===s?' on':''}" data-ns="${i+1}" ${i+1>s?'disabled':''} ${i+1===s?'aria-current="step"':''}><i>${i+1<s?'✓':i+1}</i><span>${n}${v?`<small>${esc(v)}</small>`:''}</span></button>`).join('');
+/* ---------- Themenwahl ----------
+   Zuerst ist alles an, man wählt ab, was noch nicht dran war. S: Menge aus „Lernbereich.Unterthema“. Gespeichert wird wie bisher in focus: leer heißt alles. */
+const thAlle=p=>p.LB.flatMap((l,i)=>l.subs.map((_,u)=>i+'.'+u)),thSet=(p,F)=>(F.lb||[]).length||(F.sub||[]).length?new Set(thAlle(p).filter(k=>F.lb.includes(+k.split('.')[0])||F.sub.includes(k))):new Set(thAlle(p)),
+  thFoc=(p,S)=>{const o={lb:[],sub:[]};if(S.size===thAlle(p).length)return o;p.LB.forEach((l,i)=>{const L=l.subs.map((_,u)=>i+'.'+u),w=L.filter(k=>S.has(k));if(w.length===L.length)o.lb.push(i);else o.sub.push(...w)});return o},
+  /* kurz in Worten: alles, alles außer …, oder die gewählten Namen */thTxt=(p,S)=>{const nm=T_=>{const o=[];p.LB.forEach((l,i)=>{const L=l.subs.map((_,u)=>i+'.'+u),w=L.filter(k=>T_.has(k));if(w.length===L.length&&p.LB.length>1)o.push(l.n);else w.forEach(k=>o.push(l.subs[+k.split('.')[1]]))});return o},A_=thAlle(p),off=new Set(A_.filter(k=>!S.has(k)));if(!off.size)return 'alles';const o=nm(off),w=nm(S);if(o.length<=2&&o.length<w.length+1&&off.size<S.size)return 'alles außer '+o.join(' und ');return w.slice(0,2).join(', ')+(w.length>2?' und '+(w.length-2)+' weitere':'')};
+let thMsg='';
+function thHtml(p,S,offen){const A_=thAlle(p),one=p.LB.length<2;return `<div class="thk"><span>${thMsg?`<b class="warn">${esc(thMsg)}</b>`:S.size===A_.length?'Alles ist an.':`<b>${S.size} von ${A_.length} Themen</b> sind an.`}</span><button class="mini ghost" data-tha="1" ${S.size===A_.length?'hidden':''}>Alles an</button></div>`+
+  p.LB.map((l,i)=>{const n=l.subs.filter((_,u)=>S.has(i+'.'+u)).length,z=l.subs.length,nur=n&&S.size===n;return `<div class="flb ${n===z?'on':n?'teil':'aus'}"><div class="flh"><label><input type="checkbox" data-flb="${i}" data-teil="${n&&n<z?1:0}" ${n?'checked':''}> <b>${esc(l.n)}</b> <small>${l.Q.length} Fragen${n&&n<z?` · ${n} von ${z} Themen`:''}</small></label>${one||nur?'':`<button class="mini ghost" data-nur="${i}" aria-label="Nur ${esc(l.n)}">nur das</button>`}</div>`+
+    (z>1?`<details data-fd="${i}" ${offen(i,n>0&&n<z)?'open':''}><summary>Unterthemen</summary><div class="fsb">`+l.subs.map((s,u)=>`<label class="${S.has(i+'.'+u)?'on':''}"><input type="checkbox" data-fsub="${i}.${u}" ${S.has(i+'.'+u)?'checked':''}> <span>${esc(s)}</span></label>`).join('')+'</div></details>':'')+'</div>'}).join('')}
+const thTeil=el=>el.querySelectorAll('[data-teil="1"]').forEach(x=>x.indeterminate=true);
+/* Klick auf ein Feld oder einen Knopf: neue Menge oder null, wenn der Klick nicht dazugehört. Ein Thema bleibt immer an. */
+function thKlick(p,S,t){const d=t.dataset,N=new Set(S),L=i=>p.LB[i].subs.map((_,u)=>i+'.'+u);thMsg='';if(d.tha)return new Set(thAlle(p));if(d.nur!==undefined)return new Set(L(+d.nur));
+  if(d.flb!==undefined){const K=L(+d.flb),voll=K.every(k=>S.has(k));/* teilweise an: erst alles an, der nächste Klick schaltet ab */for(const k of K)voll?N.delete(k):N.add(k)}else if(d.fsub)N.has(d.fsub)?N.delete(d.fsub):N.add(d.fsub);else return null;
+  if(!N.size){thMsg='Ein Thema muss an bleiben.';return new Set(S)}return N}
+/* Neuer Charakter in drei Schritten: Klassenstufe, Themen, Figur. NEU.w: gewählte Themen */
+const NEU={s:1,pk:null,w:new Set()},neuPk=id=>{NEU.pk=id;NEU.w=new Set(id&&PAKID[id]?thAlle(PAKID[id]):[]);thMsg='';thOff.clear()},thOff=new Map(),
+  /* Unterthemen gleich offen zeigen, wenn es wenige Lernbereiche sind und Platz ist */thAuf=(p,M_)=>(i,teil)=>M_.has(i)?M_.get(i):teil||p.LB.length<2||p.LB.length<5&&innerHeight>=640;
+function neuGo(s){if(s>1&&!PAKID[NEU.pk])return;NEU.s=s;renderNeu();const b=s===3?$('nn'):$('neu').querySelector('.npane:not([hidden]) button');if(b&&!TOU.on)b.focus({preventScroll:true});if(s>1&&innerHeight<700)$('neu').scrollIntoView({block:'start'})}
+function renderNeu(){if(NEU.pk&&!PAKID[NEU.pk]){neuPk(null);NEU.s=1}const S=PAKID[NEU.pk],s=NEU.s;
+  $('nsteps').innerHTML=[['Klassenstufe',S&&s>1?S.k:''],['Themen',S&&s>2?thTxt(S,NEU.w):''],['Figur','']].map(([n,v],i)=>`<button class="nst${i+1===s?' on':''}" data-ns="${i+1}" ${i+1>s?'disabled':''} ${i+1===s?'aria-current="step"':''}><i>${i+1<s?'✓':i+1}</i><span>${n}${v?`<small>${esc(v)}</small>`:''}</span></button>`).join('');
   [1,2,3].forEach(i=>$('np'+i).hidden=i!==s);
-  if(s===1)$('np1').innerHTML='<p class="nq">In welcher Klasse bist du?</p><div class="nstufen">'+STUFO.map(i=>`<button class="clsb gr${NEU.st===i?' on':''}" data-nst="${i}"><b>${esc(STUFEN[i].k)}</b><em>${esc(STUFEN[i].f)}</em><span>${esc(STUFEN[i].d)}</span></button>`).join('')+'</div>';
-  if(s===2){const L=neuL(),al=!NEU.w.size,one=S.lb.length<2;$('np2').innerHTML=`<p class="nq">${one?esc(lbName(S.lb[0])):'Was möchtest du üben?'}</p><div class="nlb"><button class="clsb al${al?' on':''}" data-nlb="alle" aria-pressed="${al}"><b>${one?'Alles zusammen':'Alle Lernbereiche'}</b><span>${one?'Leicht beginnen, dann schwerer':'In jedem Akt ist ein anderer dran'}</span></button>`+
-    L.map((l,i)=>`<button class="clsb${NEU.w.has(i)?' on':''}" data-nlb="${i}" aria-pressed="${NEU.w.has(i)}"><b>${esc(l.n)}</b></button>`).join('')+`</div><div class="nend"><small>${one?'':'Du kannst mehrere wählen. '}Im Lager lässt sich das jederzeit ändern.</small><button class="mini" id="nw">Weiter</button></div>`}
+  if(s===1)$('np1').innerHTML='<p class="nq">In welcher Klasse bist du?</p><div class="nstufen">'+PAKETE.map(p=>`<button class="clsb gr${NEU.pk===p.id?' on':''}" data-nst="${esc(p.id)}"><b>${esc(p.k)}</b><em>${esc(p.f)}</em><span>${esc(p.d||p.LB.length+(p.LB.length===1?' Lernbereich':' Lernbereiche')+', '+pakZahl(p)+' Fragen')}</span></button>`).join('')+'</div>';
+  if(s===2){const sc=$('np2').querySelector('.focuslb')?.scrollTop||0;$('np2').innerHTML=`<p class="nq">Was hattet ihr schon? <small>Schalte ab, was noch nicht dran war.</small></p><div class="focuslb">${thHtml(S,NEU.w,thAuf(S,thOff))}</div><div class="nend"><small>Im Lager lässt sich das jederzeit ändern.</small><button class="mini" id="nw">Weiter</button></div>`;thTeil($('np2'));$('np2').querySelector('.focuslb').scrollTop=sc}
   if(s===3)renderCls()}
 $('neu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.ns)return neuGo(+d.ns);if(b.id==='nw')return neuGo(3);
-  if(d.nst){if(NEU.st!==+d.nst){NEU.st=+d.nst;NEU.w.clear()}return neuGo(2)}
-  if(d.nlb){const i=d.nlb;if(i==='alle')NEU.w.clear();else NEU.w.has(+i)?NEU.w.delete(+i):NEU.w.add(+i);if(NEU.w.size===neuL().length)NEU.w.clear();renderNeu();$('np2').querySelector(`[data-nlb="${i}"]`).focus({preventScroll:true})}});
+  if(d.nst){if(NEU.pk!==d.nst)neuPk(d.nst);thMsg='';return neuGo(2)}
+  if(d.tha||d.nur!==undefined)neuTh(b)});
+const neuTh=t=>{const N=thKlick(PAKID[NEU.pk],NEU.w,t);if(!N)return;NEU.w=N;const d=t.dataset,k=d.flb!==undefined?`[data-flb="${d.flb}"]`:d.fsub?`[data-fsub="${d.fsub}"]`:d.nur!==undefined?`[data-flb="${d.nur}"]`:'[data-flb]';renderNeu();$('np2').querySelector(k)?.focus({preventScroll:true})};
+$('neu').addEventListener('change',e=>neuTh(e.target));
+$('neu').addEventListener('toggle',e=>{const i=e.target.dataset.fd;if(i!==undefined)thOff.set(+i,e.target.open)},true);
 $('mk').onclick=()=>{const n=$('nn').value.trim()||'Held',id=newChar(n,selCls),c=M.chars[id];
-  if(NEU.st>=0){const W=[...NEU.w].map(i=>neuL()[i]);c.focus={st:NEU.st,lb:W.filter(l=>l.lb!==undefined).map(l=>l.lb).sort((a,b)=>a-b),sub:W.filter(l=>l.sub).map(l=>l.sub)};if(STUFEN[NEU.st].grund)c.easy=true}NEU.s=1;NEU.st=-1;NEU.w.clear();M.draft='';$('nn').value='';save();openChar(id)};
+  if(PAKID[NEU.pk]){const S=PAKID[NEU.pk];c.focus={pk:S.id,pn:S.n,...thFoc(S,NEU.w)};if(S.leicht)c.easy=true}NEU.s=1;neuPk(null);M.draft='';$('nn').value='';save();openChar(id)};
 $('nn').addEventListener('input',()=>{M.draft=$('nn').value;save()});
 $('nn').addEventListener('keydown',e=>{if(e.key==='Enter')$('mk').click()});
 $('codeOn').addEventListener('change',()=>{M.code=$('codeOn').checked;save()});
@@ -172,20 +187,17 @@ function openChar(id){C=fixChar(M.chars[id]);for(const n of Object.values(ATLAS.
   mapFrom='char';mapArm=false;msel={a:C.maxArea,z:C.zone};$('campmap').appendChild($('wmap'));
   if(hasT('einring')&&C.gear.ring2){/* Alte Stände: Aus „Zweiter Ring“ wurde „Ein Ring“ */gearFix();toast('Neu: Jeder hat jetzt zwei Ringplätze. Dein Talent heißt nun „Ein Ring“ und verdreifacht dafür die Werte eines Rings.','#f2c14e')}
   if(!scene.fog)buildWorld(0);renderChar()}
-function renderChar(){const F=fixFocus(),ST=STUFEN[F.st],GR=grund();
+function renderChar(){const F=fixFocus(),ST=PAK(),GR=grund();
   $('cn').textContent=C.name;
   const tp=treePts(),ap=ascPts(),orbN=Object.values(C.orbs).reduce((a,b)=>a+b,0);
   $('cinfo').innerHTML=esc(`${CLS[C.cls]?CLS[C.cls].n+' · ':''}Stufe ${C.lvl} · ${C.gold} Gold · ${orbN} Kugeln · ${C.deaths} ${C.deaths===1?'Niederlage':'Niederlagen'} · Kodex ${stQs().filter(q=>q.m&&C.kodex[q.id]).length} / ${stQs().filter(q=>q.m).length}`+(C.easy?` · entspannt: ${Math.round((1-easyK())*100)} % weniger Schaden`:''))+(tp&&unl('tree')?` · <b class="warn">${tp} ${tp===1?'freier Talentpunkt':'freie Talentpunkte'}</b>`:'')+(ap?` · <b class="warn">${ap} ${ap===1?'freier Aufstiegspunkt':'freie Aufstiegspunkte'}</b>`:'');
   if(C.planNew){campMsg='Die Gebiete haben eine neue Reihenfolge. Du bleibst in Akt '+(C.maxArea+1)+', alles Gesammelte behältst du. Verpasste Themen kannst du über die Karte nachholen.';C.planNew=0;save()}$('cnote').hidden=!campMsg;$('cnote').textContent=campMsg;
   $('atlasBtn').hidden=!C.atlas.open;$('short').checked=!!M.short;$('easy').checked=!!C.easy;
-  $('focusStufe').innerHTML=STUFO.map(i=>`<option value="${i}">${esc(STUFEN[i].n)}</option>`).join('');$('focusStufe').value=F.st;$('focusHilf').hidden=GR;$('laborBtn').hidden=GR;$('shortCode').hidden=GR;
-  $('focusLb').innerHTML=ST.lb.map(i=>{const all=F.lb.includes(i),n=SUBS[i].filter((_,u)=>F.sub.includes(i+'.'+u)).length;
-    return `<div class="flb${all||n?' on':''}"><label><input type="checkbox" data-flb="${i}" ${all?'checked':''}> <b>${esc(lbName(i))}</b> <small>${QS[i].length} Fragen${n?' · '+n+' von '+SUBS[i].length+' Unterthemen':''}</small></label><details data-fd="${i}" ${focOpen.has(i)||n||GR?'open':''}><summary>Unterthemen</summary>`+
-      SUBS[i].map((s,u)=>`<label><input type="checkbox" data-fsub="${i}.${u}" ${all||F.sub.includes(i+'.'+u)?'checked':''}> ${esc(s)} <small>${QS[i].filter(q=>q.u===u).length}</small></label>`).join('')+'</details></div>'}).join('');
-  const fn=focusOn()?focusQs().length:0;$('focusInfo').innerHTML=!fn?'Keine Auswahl: Die Fragen kommen aus dem <b>Thema des jeweiligen Akts</b>.':`<b>${fn} Fragen gewählt.</b> Sie kommen in jedem Akt${GR?'.':', auch an den Code-Schreinen zählt deine Auswahl.'}`+(fn<60&&!GR?` <span class="warn">Nur ${fn} Fragen gewählt – Wiederholungen möglich.</span>`:'');
-  $('focusClr').hidden=!fn||GR;const sh=!!M.short;
-  {const nm=[...F.lb.map(lbName),...F.sub.filter(k=>!F.lb.includes(+k.split('.')[0])).map(k=>SUBS[k.split('.')[0]][k.split('.')[1]])];
-    $('focusSum').innerHTML='<b>'+esc(ST.k)+'</b> · '+(fn?`<b>${esc(nm.slice(0,2).join(', '))}${nm.length>2?' und '+(nm.length-2)+' weitere':''}</b> <small>${fn} Fragen</small>`:'alle Lernbereiche <small>je Akt einer · hier ändern</small>')}
+  $('focusStufe').innerHTML=PAKETE.map(p=>`<option value="${esc(p.id)}">${esc(p.n)}</option>`).join('');$('focusStufe').value=ST.id;$('focusHilf').hidden=ST.LB.length<2;$('vorAn').checked=vorAn();$('vorAn').disabled=!sprOk();$('vorHin').hidden=sprOk();$('laborBtn').hidden=GR;$('shortCode').hidden=GR;
+  const TS=thSet(ST,F);$('focusLb').innerHTML=thHtml(ST,TS,thAuf(ST,focOpen));thTeil($('focusLb'));
+  const fn=focusOn()?focusQs().length:0;$('focusInfo').innerHTML=!fn?ST.LB.length<2?'':'In jedem Akt ist ein anderer Lernbereich dran.':`<b>${fn} Fragen</b> aus deinen Themen kommen in jedem Akt${GR?'.':', auch an den Code-Schreinen.'}`+(fn<40&&!ST.klein?' <span class="warn">Das sind wenige, sie werden sich wiederholen.</span>':'');
+  const sh=!!M.short;
+  $('focusSum').innerHTML='<b>'+esc(ST.n)+'</b> · '+esc(thTxt(ST,TS))+' <small>Themen ändern</small>';
   $('goOn').innerHTML=`Weiterspielen: Akt ${C.maxArea+1} · ${esc(AREAS[C.maxArea].n)} · ${C.zone>=ZONES_PER_ACT?'Boss-Arena':'Gebiet '+(C.zone+1)}`;
   renderMap();
   for(const [b,k] of [['treeBtn','tree'],['craftBtn','craft'],['laborBtn','labor']]){$(b).disabled=!unl(k);$(b).title='';$(b).innerHTML=esc(UNLN[k])+(unl(k)?'':' <small>🔒 '+lockTxt(k)+'</small>')}
@@ -196,15 +208,11 @@ function renderChar(){const F=fixFocus(),ST=STUFEN[F.st],GR=grund();
 $('goOn').onclick=()=>startArea(C.maxArea,false);
 $('short').addEventListener('change',()=>{M.short=$('short').checked;msel=M.short?{a:msel.a,z:0}:{a:C.maxArea,z:C.zone};save();renderChar()});
 /* Themenbereiche: ganzer Lernbereich (focus.lb) oder einzelne Unterthemen (focus.sub, Schlüssel „LB.Unterthema“) */
-const focOpen=new Set();
-$('focusLb').addEventListener('change',e=>{const d=e.target.dataset,F=C.focus,lb=new Set(F.lb);let sub=new Set(F.sub);
-  if(d.flb!==undefined){const i=+d.flb;e.target.checked?lb.add(i):lb.delete(i);sub=new Set([...sub].filter(k=>+k.split('.')[0]!==i))}
-  else if(d.fsub){const [i,u]=d.fsub.split('.').map(Number);if(lb.has(i)){lb.delete(i);SUBS[i].forEach((_,v)=>sub.add(i+'.'+v))}e.target.checked?sub.add(d.fsub):sub.delete(d.fsub);
-    if(SUBS[i].every((_,v)=>sub.has(i+'.'+v))){lb.add(i);SUBS[i].forEach((_,v)=>sub.delete(i+'.'+v))}focOpen.add(i)}
-  else return;F.lb=[...lb].sort((a,b)=>a-b);F.sub=[...sub].sort();save();renderChar()});
-$('focusLb').addEventListener('toggle',e=>{const i=+e.target.dataset.fd;if(!isNaN(i))e.target.open?focOpen.add(i):focOpen.delete(i)},true);
-$('focusClr').onclick=()=>{C.focus.lb=[];C.focus.sub=[];save();renderChar()};
-$('focusStufe').addEventListener('change',()=>{C.focus.st=+$('focusStufe').value;fixFocus();save();renderChar()});
+const focOpen=new Map(),focTh=t=>{const p=PAK(),N=thKlick(p,thSet(p,C.focus),t);if(!N)return;Object.assign(C.focus,thFoc(p,N));save();renderChar();thMsg='';const d=t.dataset,k=d.flb!==undefined?`[data-flb="${d.flb}"]`:d.fsub?`[data-fsub="${d.fsub}"]`:'[data-flb]';$('focusLb').querySelector(k)?.focus({preventScroll:true})};
+$('focusLb').addEventListener('change',e=>focTh(e.target));
+$('focusLb').addEventListener('click',e=>{const b=e.target.closest('button');if(b)focTh(b)});
+$('focusLb').addEventListener('toggle',e=>{const i=e.target.dataset.fd;if(i!==undefined)focOpen.set(+i,e.target.open)},true);
+$('focusStufe').addEventListener('change',()=>{const p=PAKID[$('focusStufe').value];C.focus={pk:p.id,pn:p.n,lb:[],sub:[]};focOpen.clear();fixFocus();save();renderChar()});
 $('easy').addEventListener('change',()=>{C.easy=$('easy').checked;save();renderChar()});
 $('kodexBtn').onclick=()=>openKodex('char');
 $('shop').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const s=SHOP.find(x=>x.id===b.dataset.buy);if(C.gold<shopC(s))return;C.gold-=shopC(s);
@@ -292,8 +300,8 @@ function renderMap(){const sh=mapShort(),live=mapFrom==='play',here=live&&!run.a
   for(let a=0;a<AREAS.length;a++)for(let z=0;z<=ZONES_PER_ACT;z++)all.push({a,z,...mapPt(a,z)});
   const upto=all.filter(p=>p.a<C.maxArea||p.a===C.maxArea&&p.z<=C.zone);
   let h=`<image href="${mapTerrain(sh?AREAS.length:C.maxArea)}" width="1000" height="600" preserveAspectRatio="none" style="image-rendering:pixelated"/><path class="mr0" d="${mapPath(all)}"/><path class="mr1" d="${mapPath(all)}"/>`+(upto.length>1?`<path class="mr2" d="${mapPath(upto)}"/>`:'');
-  AREAS.forEach((a,i)=>{const [cx,cy]=MAPC[i],lock=!sh&&i>C.maxArea,w=Math.max(a.n.length*11+74,a.topic.length*7.4+24);
-    h+=`<g class="ml${lock?' lock':''}${msel.a===i?' sel':''}" data-ma="${i}"><rect x="${cx-w/2}" y="${cy-72}" width="${w}" height="42" rx="6"/><text x="${cx}" y="${cy-54}" class="mn">${lock?'🔒 ':''}Akt ${i+1} · ${esc(a.n)}</text><text x="${cx}" y="${cy-37}" class="mt">${grund()?'':esc(a.topic)}</text>${C.mapLvl[i]?`<text x="${cx+w/2+4}" y="${cy-48}" class="mk">+${C.mapLvl[i]}</text>`:''}</g>`});
+  AREAS.forEach((a,i)=>{const [cx,cy]=MAPC[i],lock=!sh&&i>C.maxArea,w=Math.max(a.n.length*11+74,aktThema(i,30).length*7.4+24);
+    h+=`<g class="ml${lock?' lock':''}${msel.a===i?' sel':''}" data-ma="${i}"><rect x="${cx-w/2}" y="${cy-(aktThema(i,30)?72:58)}" width="${w}" height="${aktThema(i,30)?42:28}" rx="6"/><text x="${cx}" y="${cy-(aktThema(i,30)?54:40)}" class="mn">${lock?'🔒 ':''}Akt ${i+1} · ${esc(a.n)}</text><text x="${cx}" y="${cy-37}" class="mt">${esc(aktThema(i,30))}</text>${C.mapLvl[i]?`<text x="${cx+w/2+4}" y="${cy-48}" class="mk">+${C.mapLvl[i]}</text>`:''}</g>`});
   for(const p of all){const can=mapCan(p.a,p.z),b=p.z===ZONES_PER_ACT,dn=!sh&&mapDone(p.a,p.z),hr=!sh&&here&&here.a===p.a&&here.z===p.z,s=msel.a===p.a&&msel.z===p.z,r=b?18:14;
     h+=`<g class="mz${can?'':' lock'}${dn?' done':''}${hr?' here':''}${s?' sel':''}${b?' boss':''}" data-ma="${p.a}" data-mz="${p.z}" ${can?'tabindex="0"':''} role="button" aria-label="Akt ${p.a+1}, ${zShort(p.z)}${can?dn?', geschafft':'':', gesperrt'}"><title>Akt ${p.a+1} · ${zShort(p.z)}${can?dn?' · geschafft':'':' · gesperrt'}</title><circle class="mh" cx="${p.x}" cy="${p.y}" r="22"/>${s?`<circle class="ms" cx="${p.x}" cy="${p.y}" r="${r+6}"/>`:''}<circle class="mc" cx="${p.x}" cy="${p.y}" r="${r}"/><text x="${p.x}" y="${p.y+(b?7:6)}">${b?'★':dn?'✓':p.z+1}</text>${b&&!sh&&(C.exam[p.a]===0||C.exam[p.a]===-1)?`<g class="mex${C.exam[p.a]?' wt':''}"><title>Aufstiegsprüfung ${C.exam[p.a]?'nach dem nächsten Gebiet wieder offen':'offen'}</title><circle cx="${p.x+17}" cy="${p.y-15}" r="11"/><text x="${p.x+17}" y="${p.y-9}">!</text></g>`:''}</g>`}
   if(here&&!sh){const p=mapPt(here.a,here.z),t=live?'Du bist hier':'Hier geht es weiter',w=t.length*8+16,x=clamp(p.x,w/2+6,994-w/2);h+=`<g class="mpin"><path d="M${p.x} ${p.y+20}l-8 11h16z"/><rect x="${x-w/2}" y="${p.y+31}" width="${w}" height="22" rx="5"/><text x="${x}" y="${p.y+47}">${t}</text></g>`}
@@ -302,9 +310,9 @@ function renderMapDet(here){const {a,z}=msel,ar=AREAS[a],sh=mapShort(),live=mapF
   const chips=[...Array(ZONES_PER_ACT+1).keys()].map(k=>`<button class="mzb${k===z?' on':''}${mapDone(a,k)&&!sh?' done':''}" data-mz="${k}" data-ma="${a}" ${mapCan(a,k)?'':'disabled'}>${k<ZONES_PER_ACT?`<b>${k+1}</b> ${ZNAME[k]}`:'<b>★</b> Boss'}${mapCan(a,k)?mapDone(a,k)&&!sh?' ✓':'':' 🔒'}</button>`).join('');
   const info=sh?'Kurzrunde: Gebiet 1, Gebiet 3'+(grund()?'':' mit Code-Schrein')+', dann der Boss „'+ar.boss+'“. Danach kommt die Auswertung.':
     !can?(a===C.maxArea?'Noch gesperrt. Schaffe zuerst '+(z===C.zone+1?'':'die Gebiete davor, als Nächstes ')+zShort(C.zone)+'.':'Noch gesperrt. Besiege zuerst den Boss von Akt '+a+': '+AREAS[a-1].boss+'.'):
-    b?'Akt-Boss: '+ar.boss+', ein Kampf in drei Phasen. '+(C.exam[a]===1?'Aufstiegsprüfung bestanden.':C.exam[a]===-1?'Aufstiegsprüfung: nach dem nächsten geschafften Gebiet wieder offen.':C.exam[a]===0?'Die Aufstiegsprüfung ist offen.':'Danach wartet die Aufstiegsprüfung.'):n+(n>1?' Wissensschreine':' Wissensschrein')+(code?' und 1 Code-Schrein (Python)':'')+(a||z?' · Ereignis: '+evN(EVS[(z+a*2)%EVS.length]):'')+' · Wächter am Ende: '+MINIB[z%MINIB.length];
+    b?'Akt-Boss: '+ar.boss+', ein Kampf in drei Phasen. '+(C.exam[a]===1?'Aufstiegsprüfung bestanden.':C.exam[a]===-1?'Aufstiegsprüfung: nach dem nächsten geschafften Gebiet wieder offen.':C.exam[a]===0?'Die Aufstiegsprüfung ist offen.':'Danach wartet die Aufstiegsprüfung.'):n+(n>1?' Wissensschreine':' Wissensschrein')+(code?' und 1 Code-Schrein (Python)':'')+(a||z?' · Ereignis: '+evN(evArt(EVS[(z+a*2)%EVS.length])):'')+' · Wächter am Ende: '+MINIB[z%MINIB.length];
   const go=sh?'Kurzrunde starten':isH?live?'Du bist hier':'Weiterspielen':mapArm?'Wirklich reisen?':mapDone(a,z)?'Noch einmal spielen':live?'Hierhin reisen':'Betreten';
-  $('mdet').innerHTML=`<div class="mdi"><h4 style="color:${hexc(ar.cry)}">Akt ${a+1} · ${esc(ar.n)}${sh?'':' <span>'+esc(zShort(z))+'</span>'}</h4><p>${esc(info)}</p><p class="mdt">Fragen: ${esc(focusOn()?'deine gewählten Lernbereiche':ar.topic)}${C.mapLvl[a]?` · <b class="warn">Karte +${C.mapLvl[a]}: mehr Gegner, bessere Beute</b>`:''}${mapArm?' · <b class="warn">Dein jetziges Gebiet beginnt dann später wieder von vorn.</b>':bl?' · <b class="warn">'+bl+'</b>':''}</p></div>`+
+  $('mdet').innerHTML=`<div class="mdi"><h4 style="color:${hexc(ar.cry)}">Akt ${a+1} · ${esc(ar.n)}${sh?'':' <span>'+esc(zShort(z))+'</span>'}</h4><p>${esc(info)}</p><p class="mdt">Fragen: ${esc(focusOn()?'deine gewählten Lernbereiche':aktThema(a,200)||lbName(0))}${C.mapLvl[a]?` · <b class="warn">Karte +${C.mapLvl[a]}: mehr Gegner, bessere Beute</b>`:''}${mapArm?' · <b class="warn">Dein jetziges Gebiet beginnt dann später wieder von vorn.</b>':bl?' · <b class="warn">'+bl+'</b>':''}</p></div>`+
     `<button id="mgo" ${!can||live&&isH||bl?'disabled':''}>${can?go:'🔒 Gesperrt'}</button>`+(!sh&&b&&C.exam[a]===0?`<button id="mex" class="mini">Zur Aufstiegsprüfung</button>`:'')+(sh?'':`<div class="mzs">${chips}</div>`)}
 function mapPick(a,z){mapArm=false;
   if(z===undefined)z=mapShort()?0:a===msel.a?msel.z:a===C.maxArea?C.zone:0;msel={a,z};renderMap()}
@@ -390,7 +398,7 @@ const sunDisc=glow(0xffd9a0,70,.9);sunDisc.material.fog=false;sunDisc.renderOrde
 /* Blockwelt: alle festen Blöcke eines Gebiets in einem Modell */
 /* Aussehen hängt am Lernbereich, nicht an der Aktnummer */
 const LA=ai=>AREAS[ai].id;
-let WB=[],WG=[],mobA=-1;const MOBG={};
+let WB=[],WG=[],WMS=[],mobA=-1;const MOBG={};
 /* Würfel aus 8 Ecken (Bit 0 = x, 1 = y, 2 = z), Flächen nach innen gedreht */
 const HULL=[0,1,3,0,3,2, 4,6,7,4,7,5, 0,2,6,0,6,4, 1,5,7,1,7,3, 0,4,5,0,5,1, 2,3,7,2,7,6];
 function wbox(w,h,d,c,x,y,z,glowy,rot){(glowy?WG:WB).push([w,h,d,c,x,y,z,rot])}
@@ -440,8 +448,8 @@ function buildWorld(ai,L){L=L||{};AX=L.ax||56;AZ=L.az||56;FLAT=L.flat?1:0;const 
   // Bäume und Felsen
   const nt=Math.round(110*AX*AZ/3136*(zl?1.4:1));
   for(let i=0;i<nt;i++){const x=rand(-AX,AX),z=rand(-AZ,AZ);if(FLAT?Math.max(Math.abs(x),Math.abs(z))<AX-3:Math.hypot(x,z)<(zl?5:10)||zl&&(Math.hypot(x,z-AZ+5)<6||Math.hypot(x,z+AZ-9)<8))continue;const y0=ht(x,z);
-    if(R()<.6){LOOK.tree(LA(ai),wbox,x,y0,z,A_,R);obs.push({x,z,r:.7})}
-    else{const s=rand(1,2.6);LOOK.rock(LA(ai),wbox,x,y0,z,s,A_,R);obs.push({x,z,r:s*.62})}}
+    const w0=[WB.length,WG.length];/* w: Blöcke dieses Hindernisses, damit evClean es auch sichtbar wegräumen kann */if(R()<.6){LOOK.tree(LA(ai),wbox,x,y0,z,A_,R);obs.push({x,z,r:.7,w:[w0[0],WB.length,w0[1],WG.length]})}
+    else{const s=rand(1,2.6);LOOK.rock(LA(ai),wbox,x,y0,z,s,A_,R);obs.push({x,z,r:s*.62,w:[w0[0],WB.length,w0[1],WG.length]})}}
   // Kleinkram am Boden, stößt nirgends an
   for(let i=0,n=Math.round((zl?150:210)*(FLAT?.7:1));i<n;i++){const x=rand(-AX,AX),z=rand(-AZ,AZ);if(Math.hypot(x,z)<3||zl&&!FLAT&&Math.abs(x-pathX(z))<1.6||FLAT&&Math.hypot(x,z)<AX*.6)continue;LOOK.deco(LA(ai),wbox,x,ht(x,z),z,A_,R)}
   if(!zl||FLAT)for(let i=0;i<8;i++){const a=i/8*TAU,pr=FLAT?AX-1.5:7,x=Math.cos(a)*pr,z=Math.sin(a)*pr,h=i%3?rand(1.2,2.6):4;wbox(1,h,1,0x8a8278,x,h/2,z);if(h>3){wbox(1.4,.4,1.4,0x9a9286,x,h,z);wbox(.3,.3,.3,A_.cry,x,h+.4,z,1)}obs.push({x,z,r:.75})}
@@ -458,7 +466,7 @@ function buildWorld(ai,L){L=L||{};AX=L.ax||56;AZ=L.az||56;FLAT=L.flat?1:0;const 
     far.push([w*.4,3,w,cc,x,y,z,q],[w*.28,3.4,w*.6,cu,x,y+2.4,z,q],[w*.34,2.4,w*.5,cc,x+rand(-6,6),y-.8,z+rand(-12,12),q])}
   const fm=new T.Mesh(mergeBoxes(far,false),FARMAT);W.add(fm);
   const wm=new T.Mesh(mergeBoxes(WB,true),WMAT);wm.castShadow=wm.receiveShadow=true;W.add(wm);
-  if(WG.length)W.add(new T.Mesh(mergeBoxes(WG,false),WGMAT));
+  WMS=[wm,WG.length?new T.Mesh(mergeBoxes(WG,false),WGMAT):null];if(WMS[1])W.add(WMS[1]);
   // Gras
   const gr=LOOK.GR[LA(ai)]||LOOK.GR[0],gcol=gc.slice(0,2).map(c=>c.clone().multiplyScalar(1.5)),fl=gr[2],D=new T.Object3D();let gi=0;
   while(gi<GRASSN){const x=rand(-AX,AX),z=rand(-AZ,AZ),onP=zl&&!FLAT&&Math.abs(x-pathX(z))<1.1&&R()<.85;if(onP)continue;const y0=ht(x,z),f=R()<gr[1],col=pick(gcol),big=Math.sin(x*.4+HSEED)*Math.cos(z*.35)>.25?1.45:1;
@@ -716,13 +724,17 @@ function buildP(){
   calcG();P.hp=MX();P.flask=P.flaskMax;applyGems();
 }
 /* Fragen ziehen: passender Anforderungsbereich, Leitner-Gewichtung (falsch beantwortete kommen öfter) */
-function fixFocus(){const F=C.focus=C.focus||{};delete F.afb;if(!STUFEN[F.st])F.st=0;const ok=STUFEN[F.st].lb;F.lb=(F.lb||[]).filter(i=>ok.includes(i));F.sub=(F.sub||[]).filter(k=>{const [i,u]=String(k).split('.').map(Number);return ok.includes(i)&&!F.lb.includes(i)&&SUBS[i]&&SUBS[i][u]});if(STUFEN[F.st].grund&&!F.lb.length&&!F.sub.length)F.lb=ok.slice();return F}
-/* Lernbereiche und Fragen der gewählten Klassenstufe */
-const stLb=()=>(STUFEN[C&&C.focus&&C.focus.st]||STUFEN[0]).lb,stQs=()=>stLb().flatMap(i=>QS[i]||[]);
+/* Gebiete und Bosse heißen je nach Fach anders (orte, bosse im Paket) */
+const AN0=AREAS.map(a=>[a.n,a.boss]),ortN=(c,i)=>(pakVon(c)?.orte||[])[i]||AN0[i][0];
+function pakNamen(){const p=PAK();AREAS.forEach((a,i)=>{a.n=(p.orte||[])[i]||AN0[i][0];a.boss=(p.bosse||[])[i]||AN0[i][1]});for(const n of Object.values(ATLAS.N))if(n.z>=0){n.nm0=n.nm0||n.name;n.name=n.nm0.replace(AN0[n.z][0],()=>AREAS[n.z].n)}}
+function fixFocus(){const F=C.focus=C.focus||{};delete F.afb;if(!PAKID[F.pk]){F.pk='inf11';F.lb=F.sub=[]}const p=PAK();F.pn=p.n;pakNamen();F.lb=(F.lb||[]).filter(i=>p.LB[i]);F.sub=(F.sub||[]).filter(k=>{const [i,u]=String(k).split('.').map(Number);return p.LB[i]&&!F.lb.includes(i)&&p.LB[i].subs[u]});return F}
+/* Alle Fragen des Pakets. Ohne Auswahl gehört zu jedem Akt ein Lernbereich: Gibt es weniger als neun, wiederholen sie sich, gibt es mehr, teilen sich mehrere einen Akt. */
+const stQs=()=>PAK().LB.flatMap(l=>l.Q),lbAkt=a=>{const n=PAK().LB.length,L=[];if(n<=AREAS.length)return [a%n];for(let i=a%AREAS.length;i<n;i+=AREAS.length)L.push(i);return L},
+  aktThema=(a,n)=>{if(!grund())return AREAS[a].topic;if(PAK().LB.length<2||focusOn())return '';const s=lbAkt(a).map(lbName).join(', ');return s.length>n?s.slice(0,n-1)+'…':s};
 const focusOn=()=>!!(C&&C.focus&&((C.focus.lb||[]).length||(C.focus.sub||[]).length));
 /* Lernbereiche, aus denen gerade Fragen und Code-Aufgaben kommen: die Auswahl, sonst das Thema des Akts */
-const focusLbs=(ai=A)=>focusOn()?[...new Set([...(C.focus.lb||[]),...(C.focus.sub||[]).map(k=>+k.split('.')[0])])].sort((a,b)=>a-b):[ai];
-const focusQs=(ai=A)=>focusOn()?QS.flatMap((a,i)=>(C.focus.lb||[]).includes(i)?a:a.filter(q=>(C.focus.sub||[]).includes(i+'.'+q.u))):(QS[ai]||[]);
+const focusLbs=(ai=A)=>focusOn()?[...new Set([...(C.focus.lb||[]),...(C.focus.sub||[]).map(k=>+k.split('.')[0])])].sort((a,b)=>a-b):lbAkt(ai);
+const focusQs=(ai=A)=>focusOn()?PAK().LB.flatMap(({Q},i)=>(C.focus.lb||[]).includes(i)?Q:Q.filter(q=>(C.focus.sub||[]).includes(i+'.'+q.u))):lbAkt(ai).flatMap(i=>PAK().LB[i].Q);
 /* Die Stufe wird nie von selbst schwerer: Erst kommen alle Fragen der Stufe einmal (im Lauf noch nicht gesehene), ab ★★ danach ungesehene leichtere,
    dann wiederholen sich die Fragen der Stufe, die am längsten nicht dran waren. Schwerere Stufen gibt es nur, wenn die Auswahl gar keine leichteren enthält. */
 function drawQ(afb,ai=A,wag,flt){C.qLast=C.qLast||{};C.qN=C.qN||0;
@@ -738,23 +750,24 @@ function drawQ(afb,ai=A,wag,flt){C.qLast=C.qLast||{};C.qN=C.qN||0;
   const w=fresh.map(q=>{const b=C.box[q.id],l=C.qLast[q.id];return (b===undefined?3:[5,2,1][b]??.4)*(l===undefined?1:Math.min(1,.08+(C.qN-l)/(fresh.length*1.5)))});
   let r=R()*w.reduce((a,b)=>a+b,0);for(let i=0;i<fresh.length;i++)if((r-=w[i])<=0)return take(fresh[i]);return take(fresh[0])}
 /* Code-Aufgaben für den Code-Schrein */
-const codeTasks=()=>focusLbs().flatMap(i=>CODE[i]||[]);
+const codeTasks=()=>focusLbs().flatMap(i=>PAK().LB[i].code);
 /* Zuletzt falsch beantwortete Fragen (box 0) kommen nach zwei anderen Fragen wieder, aber nie zwei hintereinander.
    Bei einem Wagnis nur, wenn sie mindestens so schwer sind wie verlangt. Fragen aus früheren Akten kommen seltener. */
 const weakQs=()=>stQs().filter(q=>C.box[q.id]===0);
 function againQ(afb,ai,wag,flt){if(C.qRep){C.qRep=0;return null}const own=new Set(focusQs(ai)),due=weakQs().filter(q=>C.qN-(C.qLast[q.id]||0)>=2&&(!wag||q.afb>=afb)&&(!flt||flt(q))).sort((a,b)=>(C.qLast[a.id]||0)-(C.qLast[b.id]||0));
-  const q=due.find(q=>own.has(q))||(!focusOn()&&R()<.35?due.find(q=>q.ai<=C.maxArea):null);if(!q)return null;
+  const q=due.find(q=>own.has(q))||(!focusOn()&&R()<.35?due.find(q=>lbAkt(C.maxArea).includes(q.ai)||q.ai<C.maxArea):null);if(!q)return null;
   C.qRep=1;C.qLast[q.id]=++C.qN;if(run&&run.seenQ)run.seenQ.add(q.id);q.rep=1;return q}
 /* Die Schwierigkeit folgt den letzten Antworten (C.hist, neueste zuletzt): fünf richtige in Folge heben sie um eine Stufe, unter 60 % richtig senkt sie. */
 const adj=()=>{const h=C.hist||[];return h.length>=5&&h.slice(-5).every(x=>x)?1:h.length>=5&&h.filter(x=>x).length/h.length<.6?-1:0};
 const AFBN={1:'★ Grundwissen',2:'★★ Anwenden',3:'★★★ Beurteilen'};
-const afbT=a=>grund()?AFBN[a].split(' ')[0]:AFBN[a];
-const stAfb=s=>clamp(shrAfb()+Math.floor(s/2)+adj(),1,3);
+const afbT=a=>klein()?AFBN[a].split(' ')[0]:AFBN[a];
+/* höchste Stufe, die es im Paket gibt: Die eingebauten Pakete üben nur AFB 1 und 2 */const maxAfb=()=>PAK().LB.some(l=>l.Q.some(q=>q.afb===3))?3:2;
+const stAfb=s=>clamp(shrAfb()+Math.floor(s/2)+adj(),1,maxAfb());
 function learn(q,ok){const a=adj();q.rep=0;C.hist=(C.hist||[]).concat(ok?1:0).slice(-8);
   if(ok){const first=!C.kodex[q.id];C.box[q.id]=(C.box[q.id]||0)+1;if(first&&q.m)C.kodex[q.id]=1}
   else{C.box[q.id]=0;if(run)run.wrong.push(q)}
   const b=adj();return b===a?'':b>0?'5 richtige Antworten in Folge: Die nächsten Fragen werden etwas schwerer.':b<0?'Die nächsten Fragen werden etwas leichter.':b>a?'Es läuft besser: Die nächsten Fragen sind wieder normal schwer.':'Die nächsten Fragen sind wieder normal schwer.'}
-const merke=q=>q.m?'\n\nMerke: '+q.m:'';
+const merke=q=>q.m&&!q.mx?'\n\nMerke: '+q.m:'';
 function startArea(ai,short,node,zi){
   try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}
   buildP();const old=run;campMsg='';run={start:ai,cid:C.id,kills:0,asked:0,correct:0,gold:0,map:C.mapLvl[ai]||0,wrong:[],seenQ:new Set(),short:!!short&&!node,seq:short&&!node?[0,CODE_ZONE,ZONES_PER_ACT]:null,atlasK:1,lootK:1};
@@ -771,7 +784,14 @@ const INTRO={
   labor:['Neu: Python-Labor (Taste {labor})','Deine erste Schriftrolle! Im Python-Labor programmierst du dein Spiel selbst, zum Beispiel einen Beutefilter oder einen Begleiter-Golem. Jede Schriftrolle schaltet ein neues Python-Werkzeug frei und erklärt es. Was noch gesperrt ist, kann dein Code noch nicht benutzen.'],
   craft:['Neu: Werkbank (Taste {craft})','Kugeln verändern Ausrüstung, Fähigkeiten und Karten. Bevor eine Kugel wirkt, beantwortest du eine Frage. Ist die Antwort falsch, ist die Kugel verbraucht.']};
 const ktxt=s=>s.replace(/\{(\w+)\}/g,(m,a)=>KDEF[a]?kn(a):m);
-function intro(k){if(C.seen[k])return;C.seen[k]=1;save();const [t,d]=INTRO[k].map(ktxt),open={gems:()=>openInv('play'),tree:()=>openTree('play'),craft:()=>openCraft('play'),labor:()=>openLabor('play')}[k];
+const INTROK={
+  start:['Willkommen!','Lauf zum blauen Licht. Dort wartet eine Aufgabe.\n\nDu kämpfst von selbst. Du musst nur laufen und schauen.\n\nLaufen: {fwd}, {left}, {back}, {right}\nAusweichen: {dash}\nHeilen: {flask}'],
+  gems:['Neue Kräfte!','Du hast neue Kräfte. Sie liegen in deinem Rucksack.\n\nZieh eine Kraft auf einen freien Platz. Dann kannst du sie benutzen.'],
+  tree:['Du bist stärker!','Such dir etwas aus, das du besser können willst.\n\nDas Zeichen 💡 zeigt dir, was gut passt.'],
+  craft:['Die Werkbank','Hier machst du deine Sachen besser. Vorher löst du eine Aufgabe.']};
+/* lange Erklärung oder die kurze Fassung für Jüngere */
+const kurzT=(a,b)=>klein()?b:a;
+function intro(k){if(C.seen[k])return;C.seen[k]=1;save();const [t,d]=(klein()&&INTROK[k]||INTRO[k]).map(ktxt),open={gems:()=>openInv('play'),tree:()=>openTree('play'),craft:()=>openCraft('play'),labor:()=>openLabor('play')}[k];
   openPick(t,d,open?[{n:'Jetzt ansehen',r:2,f:()=>{closePick();open()}},{n:'Später',f:closePick}]:[{n:'Los geht’s',r:2,f:closePick}])}
 function enterArea(ai,zi=0){if(buddy){rmMate(buddy);buddy=null}mins.forEach(rmMate);mins=[];
   if(run.start!==ai)run.map=0;clearArea();A=ai;Z=zi;if(keepP()){if(run.statA!==undefined&&run.statA!==ai)for(const k of STATK)run[k]=0;run.statA=ai}bossHint=null;const ar=arOn(),dm=kamOn()||raidOn()?[26,26]:run.atlas?[28,50]:ar?[26,26]:ZDIM[Z%ZDIM.length];
@@ -799,7 +819,7 @@ function populate(){const at=run.atlas,ev=run.ev||{},ar=arOn(),mods=run.mods||[]
     for(let j=0;j<n;j++){const e=spawn(R()<.7?ty:poolType(),j?0:el,false,{x,z});e.sleep=1;e.pk=i;e.zn=1;zone.total++}}
   artPlatz(at);
   /* Ereignis: im allerersten Gebiet noch keins, damit man in Ruhe ankommt */
-  zone.evd=keepP()&&C.prog&&C.prog.a===A&&C.prog.z===Z&&C.prog.ev?1:0;if(!zone.evd&&(A||Z||at))evSpawn(at?pick(EVS):EVS[(Z+A*2)%EVS.length])}
+  zone.evd=keepP()&&C.prog&&C.prog.a===A&&C.prog.z===Z&&C.prog.ev?1:0;if(!zone.evd&&(A||Z||at))evSpawn(evArt(at?pick(EVS):EVS[(Z+A*2)%EVS.length]))}
 function saveProg(si=-1){if(keepP())C.prog={a:A,z:Z,sh:zone.shr.map((s,i)=>s.done||i===si?1:0),ev:zone.evd?1:0}}
 function shrineDone(si){const S=zone.shr[si];if(S&&!S.done){S.done=1;done++}saveProg();save()}
 /* Anforderungsbereich der ersten Frage: Akt 1 bleibt bei ★, später steigt er von Gebiet zu Gebiet */
@@ -885,6 +905,8 @@ const ARTN={
   koeder:{n:'Köder-Truhe',d:'Sieht aus wie ein Geschenk, ist aber eine Falle. Bleib auf Abstand und schau genau hin, dann ist sie entlarvt und lässt Gold fallen.'},
   dublette:{n:'Dublette',d:'Doppelt gespeichert: Besiegst du sie, bleiben zwei kleinere Kopien übrig.'},
   stapler:{n:'Stapler',d:'Er wirft immer den obersten Block seines Stapels. Ist der Stapel leer, trifft man ihn besonders gut.'}};
+const ARTG={kippbit:{n:'Blinkling',d:'Er schaltet ständig um. Bei 1 schützt ihn ein Feld, bei 0 trifft man ihn besonders gut.'},schleifling:{n:'Rollling',d:'Er rollt dreimal auf dich zu, dann macht er Pause. Weich den Bahnen aus und greif in der Pause an.'},synapsling:{n:'Schutzling',d:ARTN.synapsling.d},klammerling:{n:'Zwilling',d:'Zwillinge treten immer zu zweit auf. Besiege beide innerhalb von vier Sekunden, sonst kommt der erste zurück.'},
+  huepfpaket:{n:'Hüpfkiste',d:'Sie verschwindet und landet neben dir. Der Kreis am Boden zeigt vorher, wo. Direkt nach der Landung ist sie kurz verwirrt.'},konstruktor:{n:'Baumeister',d:'Er bleibt stehen und baut immer neue kleine Helfer. Ist er besiegt, verschwinden sie alle.'},dublette:{n:'Doppelling',d:'Besiegst du ihn, bleiben zwei kleinere übrig.'}},artN=k=>grund()&&ARTG[k]||ARTN[k];
 const KOEDT=['Gratis-Schazt!!!','Du hast gewonen!','Gold in 24 Stundn','Nur heute: 100 % Rabat','Bitte Passwort eingebn'];
 const ARTM={};
 /* gelb gefärbt: jetzt gut zu treffen */
@@ -949,7 +971,7 @@ function artAuf(e){e.tarn=e.nt=0;artLab(e);puff(chest(e),0xffd23b,5,.35);e.pk=-1
 let spV=null;
 function spawnArt(k,at,sei=0){spV=sei;const e=spawn(k,0,false,at);spV=null;e.art=ARTF[k];e.sei=sei;e.art.ini(e);return e}
 /* Beim ersten Treffen steht die Regel auf dem Bildschirm */
-function artNeu(e,d){if(d>(e.tarn?9:13)||bannerOn||C.seen['a_'+e.type])return;/* Der Köder verrät sich erst, wenn er offen ist */if(e.tarn)return;C.seen['a_'+e.type]=1;save();const a=ARTN[e.type];banner('Neu: '+a.n,a.d);after('banner',6.5,()=>{$('banner').style.opacity=0;bannerOn=0})}
+function artNeu(e,d){if(d>(e.tarn?9:13)||bannerOn||C.seen['a_'+e.type])return;/* Der Köder verrät sich erst, wenn er offen ist */if(e.tarn)return;C.seen['a_'+e.type]=1;save();const a=artN(e.type);banner('Neu: '+a.n,a.d);after('banner',6.5,()=>{$('banner').style.opacity=0;bannerOn=0})}
 /* Je Gebiet drei bis fünf, im allerersten noch keine. Im Atlas kommen andere Arten dazu */
 function artPlatz(at){if(!A&&!Z&&!at)return;const n=(A?3:2)+(Z>2?1:0)+(at?1:0);
   for(let i=0;i<n;i++){const k=at&&i>1?pick(GART):GART[A],o={x:rand(-(AX-5),AX-5),z:AZ-20-(i+.5)*(2*AZ-36)/n+rand(-3,3)};for(const s of zone.shr)if(Math.hypot(s.x-o.x,s.z-o.z)<8)o.x=clamp(o.x+(o.x>s.x?8:-8),-(AX-4),AX-4);pushOut(o,1.4);
@@ -1121,6 +1143,8 @@ const BHINT={stampf:'raus aus den Kreisen laufen',spalt:'seitlich aus dem Streif
 /* Angriffe, die auf den Standort der Spielfigur zielen: Sie treffen auch, wer auf Abstand bleibt */
 const AIMED=['stampf','spalt','regen','ansturm','kegel'];
 const BATKN={stampf:'Stampfer',spalt:'Spaltschlag',nova:'Druckkreis',ring:'Ringwelle',kreuz:'Kreuzfeuer',wellen:'Wellen',kegel:'Fächer',regen:'Meteorregen',ruf:'Verstärkung',ansturm:'Ansturm',bits:'Bitmuster',schleife:'Schleifendurchlauf',wurzel:'Wurzelschlag',erben:'Vererbung',automat:'Zustandswechsel',pakete:'Paketsturm',hydra:'Hash-Biss',tabelle:'Kreuztabelle',punkte:'Auswendiglernen',kette:'Join-Schlag',stapel:'Aufrufstapel',schluessel:'Verschiebung',leiter:'Leiterbahn',teilung:'Pivot-Teilung',ueberladen:'Überladung',klammern:'Klammergriff',topologie:'Ring und Stern',schichten:'Vorwärts und zurück'};
+/* In anderen Fächern heißen Angriffe und Gegnerarten nicht nach Informatik */
+const BATG={bits:'Blockmuster',schleife:'Kreislauf',erben:'Ableger',automat:'Wechselschritt',pakete:'Geschosshagel',hydra:'Hydra-Biss',tabelle:'Gittermuster',punkte:'Punktregen',kette:'Kettenschlag',stapel:'Stapelschlag',schluessel:'Drehschlag',leiter:'Blitzbahn',teilung:'Teilung',ueberladen:'Dreifachschlag',klammern:'Zangengriff',topologie:'Ring und Stern',schichten:'Vor und zurück'},batN=k=>grund()&&BATG[k]||BATKN[k],BHIG={automat:'den Kreisen ausweichen und dann in den grünen Kreis laufen',pakete:'zwischen die Bahnen stellen, erst in der einen Richtung, dann quer dazu',leiter:'zwischen die Bahnen stellen, sie knicken im rechten Winkel ab',teilung:'erst weg von der Mitte, dann immer auf die Seite ohne Markierung'},batH=k=>grund()&&BHIG[k]||BHINT[k];
 /* Angriffe je Akt-Boss: Phase 1, dazu ab 66 % Leben, dazu ab 33 % Leben */
 const BOSSKIT=byPlan([[['stampf','spalt'],['nova','ring','kegel'],['regen','ruf']],
   [['wellen','spalt','stampf'],['kreuz','ruf','kegel'],['regen','ansturm']],
@@ -1188,12 +1212,12 @@ const BORD=byPlan([
 /* Nach zwei Niederlagen gegen denselben Boss reicht eine richtige Antwort je Schild (beim Einsammeln drei statt vier Begriffe).
    Drei Arten wechseln sich ab: plat zwei Fragen mit Antwort-Platten, sam passende Begriffe einsammeln, ord Platten in der richtigen Reihenfolge ablaufen.
    Fehler kosten kein Leben, aber der Boss heilt sich um 5 %, höchstens zweimal je Schild. */
-const PLR=2.4,PZN=2,pzN=()=>bossHelp()>1?1:PZN,PZM=['plat','sam','ord'],PZT={plat:'Stell dich auf die Platte mit der richtigen Antwort',sam:'Bleib kurz auf jedem Begriff stehen, der passt',ord:'Lauf die Platten in der richtigen Reihenfolge ab'};let shd=null,pzForce='';
+const PLR=2.4,PZN=2,pzN=()=>bossHelp()>1?1:PZN,PZM=['plat','sam','ord'],PZT={plat:'Stell dich auf die Platte mit der richtigen Antwort',sam:'Bleib kurz auf jedem Begriff stehen, der passt',ord:'Lauf die Platten in der richtigen Reihenfolge ab',paar:'Stell dich nacheinander auf zwei Werte, die zusammenpassen'};let shd=null,pzForce='';
 function pzBub(r,c=0x3f9fff,w=0x9fe3ff){const b=new T.Group();b.add(new T.Mesh(new T.SphereGeometry(r,20,14),ADD(c,.2)),new T.Mesh(new T.IcosahedronGeometry(r*1.04,1),new T.MeshBasicMaterial({color:w,wireframe:true,transparent:true,opacity:.55,toneMapped:false})));scene.add(b);return b}
 const bubFree=b=>{scene.remove(b);b.children.forEach(m=>{m.geometry.dispose();m.material.dispose()})};
-function pzStart(e){bossStop(e);const m=pzForce||(run.atlas?pick(PZM):PZM[(A+e.ph-1)%3]);shd={e,m,n:0,heal:0,plates:[],why:'',wt:0,wait:0,last:'',need:pzN()};e.immT=1e9;e.castT=4;pzTask();
+function pzStart(e){bossStop(e);const sl=mech().schild,m=pzForce||(sl?run.atlas?pick(sl):sl[(A*2+e.ph-1)%sl.length]:run.atlas?pick(PZM):PZM[(A+e.ph-1)%3]);shd={e,m:pzArt(m),n:0,heal:0,plates:[],why:'',wt:0,wait:0,last:'',need:pzN()};e.immT=1e9;e.castT=4;if(!raid&&!kamOn())zeigWie('s_'+shd.m,()=>{},{n:'Schild des Bosses',s:['Solange der Schild steht, kannst du den Boss nicht verletzen.',WIES[shd.m],shd.need>1?`Nach ${shd.need} ${{plat:'richtigen Antworten',sam:'gefundenen Begriffen',ord:'richtigen Schritten',paar:'richtigen Paaren'}[shd.m]} zerbricht der Schild.`:'Danach zerbricht der Schild.']},'Bei einem Fehler heilt sich der Boss ein wenig. Danach geht es weiter.');pzTask();
   shd.sb=pzBub(e.h*.72);
-  if(!C.seen.plate){C.seen.plate=1;openPick(e.bn+' schützt sich','Der Boss ist jetzt unverwundbar. Oben am Bildschirm steht eine Aufgabe, und am Boden leuchten blaue Platten.\n\nLöse die Aufgabe, indem du dich auf die richtigen Platten stellst. Dann zerbricht der Schild, der Boss ist kurz betäubt und nimmt 50 % mehr Schaden. Bei einem Fehler heilt er sich ein wenig. Lass dir Zeit zum Lesen: Solange greift er seltener an.',[{n:'Verstanden',r:2,f:closePick}])}}
+  if(!C.seen.plate){C.seen.plate=1;openPick(e.bn+' schützt sich',kurzT('Der Boss ist jetzt unverwundbar. Oben am Bildschirm steht eine Aufgabe, und am Boden leuchten blaue Platten.\n\nLöse die Aufgabe, indem du dich auf die richtigen Platten stellst. Dann zerbricht der Schild, der Boss ist kurz betäubt und nimmt 50 % mehr Schaden. Bei einem Fehler heilt er sich ein wenig. Lass dir Zeit zum Lesen: Solange greift er seltener an.','Der Boss hat einen Schild. Oben steht eine Aufgabe.\n\nStell dich auf die Platte mit der richtigen Antwort. Dann geht der Schild kaputt.'),[{n:'Verstanden',r:2,f:closePick}])}}
 function pzRaid(m,gen,need,x){const e=raid.e;bossStop(e);shd={e,m,gen,need,n:0,heal:raid.heal||0,plates:[],why:'',wt:0,wait:0,last:'',...x};e.immT=1e9;e.castT=2;pzTask();shd.sb=pzBub(e.h*.72)}
 function pzClear(){if(shd){for(const p of shd.plates)pzFree(p);shd.plates=[]}}
 function pzFree(p){scene.remove(p.g);p.g.traverse(o=>{if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose()}})}
@@ -1204,14 +1228,24 @@ function pzPlate(o,q,Rr,c=0x1f6fb0){const g=new T.Group(),flat=(geo,m,y)=>{const
   const lb=label(o,'#ffffff',Math.max(90,o.length*18+36),'#0b2740e6'),ls=lb.scale.clone();lb.position.y=2.5;lb.renderOrder=6;g.add(lb);g.position.set(q.x,ht(q.x,q.z),q.z);scene.add(g);fill.scale.setScalar(.001);
   return {...q,o,g,bg,fill,lb,ls,r:Rr,t:0,arm:Math.hypot(P.x-q.x,P.z-q.z)>Rr}}
 const samL=(q,n)=>shuffle([...shuffle([...q.r]).slice(0,n).map(o=>({o,ok:true})),...shuffle([...q.f]).slice(0,3).map(([o,y])=>({o,ok:false,y}))]);
-function pzTask(){const S=shd;let t,L;
-  if(!S.gen&&grund()){/* andere Klassenstufe: Platten, Sammeln und Reihenfolge aus der eigenen Auswahl */
-    if(S.m==='plat'){do t=pick(focusQs());while(t.q===S.last);t={q:t.q,r:t.r,w:t.m,o:[t.r,...t.f],svg:t.z&&plusBild(t.z)};L=shuffle(t.o).map(o=>({o,ok:o===t.r}))}
-    else if(S.m==='sam'){const q=pick(tkAll('sam'));t={q:q.q,w:q.m};S.need=bossHelp()>1?3:4;L=samL(q,S.need)}
-    else{const q=pick(tkAll('ord'));t={q:'Lauf die Aufgaben ab: Das kleinste Ergebnis kommt zuerst.',w:q.m,s:q.z};S.need=t.s.length;L=shuffle(t.s.map(o=>({o,ok:o===t.s[0]})))}}
+/* Reihenfolgen, die auf Platten passen. Fehlt dem Paket eine Aufgabenart, kommen Fragen dran. */
+const pzOrd=()=>tkAll('ord').filter(t=>!t.c&&t.z.length<=6&&t.z.every(x=>x.length<=26)),paarL=()=>(mech().paar||[]).filter(([i,u])=>tkIn(i,u)),pzArt=m=>m==='paar'?mech().schild&&(!mech().paar||paarL().length)?m:'plat':!grund()||m==='plat'||(m==='sam'?tkAll('sam'):pzOrd()).length?m:'plat';
+/* Zahlenpaare: zwei Paare ergeben die Zahl s, zwei weitere Zahlen passen zu keiner anderen */
+function paarT(){const E=mech().paar?pick(paarL()):null,f=v=>E?phZ(v*E[2])+' '+E[3]:''+v,gr=!E&&tkIn(0,1)&&(A>0||!tkIn(0,0)),N=[1,2,3,4,5,6,7,8,9,10];for(;;){const s=E?rint(9,16):gr?rint(11,17):A?rint(6,10):10,P2=shuffle(N.filter(a=>a<s-a&&s-a<=10)).slice(0,2);if(P2.length<2)continue;const Z=P2.flatMap(a=>[a,s-a]),X=shuffle(N.filter(x=>!Z.includes(x)&&!Z.includes(s-x)));if(X.length<2)continue;const x=[X[0]],y=X.find(v=>v!==x[0]&&v+x[0]!==s);if(!y)continue;
+  return {s,f,q:E?E[4](f(s)):`Welche zwei Zahlen ergeben zusammen ${s}?`,w:P2.map(a=>`${f(a)} + ${f(s-a)} = ${f(s)}`).join(' und ')+'.'+(E?' '+E[5]:''),Z:[...Z,x[0],y]}}}
+/* Eine Zahl gewählt: Die zweite dazu muss das Ziel ergeben. Noch einmal auf dieselbe Platte legt sie zurück. */
+function pzPaar(S,p,c){p.t=0;p.arm=0;const f=S.pa,s=S.t.s,F=S.t.f,far=(q,h)=>q.bg.material.color.setHex(h);if(f===p){S.pa=null;far(p,0x1f6fb0);S.why='';return}if(!f){S.pa=p;far(p,0xd9a514);sfx('item');S.why=`${p.o} + ? = ${F(s)}`;S.wt=99;return}
+  S.pa=null;if(f.v+p.v===s){for(const q of [f,p]){q.done=1;q.lb.visible=false;far(q,0x1f9a5a);q.fill.scale.setScalar(1);q.fill.material.color.setHex(0x5fe08a);ring(q.x,q.z,4,0x5fd0ff,.5,true)}S.n++;sfx('lvl');S.why=`✓ ${f.o} + ${p.o} = ${F(s)}`;S.wt=2.5;if(S.n>=S.need)pzDone(S,'✓ Geschafft! '+S.t.w);return}
+  far(f,0x1f6fb0);f.t=0;const hl=pzHeal(S,c);S.why=`✗ ${f.o} + ${p.o} = ${F(f.v+p.v)}, nicht ${F(s)}.`+hl;S.wt=5}
+function pzTask(){const S=shd;let t,L;if(S.m==='paar'){t=paarT();S.pa=null;S.need=bossHelp()>1?1:2;L=shuffle(t.Z.map(v=>({o:t.f(v),v,ok:false})))}else
+  if(!S.gen&&grund()){/* anderes Fach: Platten, Sammeln und Reihenfolge aus dem Paket (S.m passt pzArt an) */
+    if(S.m==='plat'){const Q=focusQs(),K=Q.filter(kurzQ),L_=K.length?K:[...Q].sort((a,b)=>a.q.length-b.q.length).slice(0,Math.max(4,Q.length>>2)),q=pick(L_.length>1?L_.filter(q=>q.q!==S.last):L_),o=shuffle([q.r,...q.f]);t={q:q.q,r:q.r,w:q.mx?'':q.m,o,pic:qPic(q)};
+      /* lange Antworten: Auf den Platten stehen Buchstaben, der Text dazu oben */if(!kurzQ(q)){t.abc=o.map((x,i)=>['ABCD'[i],x]);t.r='ABCD'[o.indexOf(q.r)]+' ('+q.r+')';L=shuffle(o.map((x,i)=>({o:'ABCD'[i],ok:x===q.r})))}else L=shuffle(o.map(x=>({o:x,ok:x===q.r})))}
+    else if(S.m==='sam'){const q=pick(tkAll('sam'));t={q:q.q,w:q.m};S.need=Math.min(q.r.length,bossHelp()>1?3:4);L=samL(q,S.need)}
+    else{const q=pick(pzOrd());t={q:q.q,w:q.m,s:q.z};S.need=t.s.length;L=shuffle(t.s.map(o=>({o,ok:o===t.s[0]})))}}
   else if(S.gen){t=S.gen();const o=S.m==='ord';L=t.L?shuffle(t.L):shuffle(o?[...t.s,...(t.x||[])]:t.o).map(v=>({o:v,ok:v===(o?t.s[0]:t.r)}))}
   else if(S.m==='plat'){do t=(kamOn()?pick(BTASK):BTASK[A])();while(t.q===S.last);L=shuffle(t.o).map(o=>({o,ok:o===t.r}))}
-  else if(S.m==='sam'){const q=pick(kamOn()?SAM.slice(0,AREAS.length).flat():SAM[A]);t={q:q.q,w:q.m};S.need=bossHelp()>1?3:4;L=samL(q,S.need)}
+  else if(S.m==='sam'){const q=pick(kamOn()?SAM.flat():SAM[A]);t={q:q.q,w:q.m};S.need=bossHelp()>1?3:4;L=samL(q,S.need)}
   else{const [q,s,w,x]=(kamOn()?pick(BORD):BORD[A])();t={q,w,s};S.need=s.length;L=shuffle([...s,...(x||[])]).map(o=>({o,ok:o===s[0]}))}
   S.last=t.q;S.t=t;const cz=zone.wz+4,n=L.length,alt=S.lay=!S.lay;/* abwechselnd zwei Muster, damit neue Platten woanders liegen als die letzten */
   const pos=n===3?alt?[[0,-9],[-9,6],[9,6]]:[[0,9],[-9,-6],[9,-6]]:n===4?alt?[[-9,-7],[9,-7],[-9,8],[9,8]]:[[0,-10],[-12,0],[12,0],[0,10]]:L.map((_,i)=>{const a=i/n*TAU+(alt?.3:0),r=i%2?7:11.5;return [Math.sin(a)*r,Math.cos(a)*r]});
@@ -1226,7 +1260,7 @@ function pzTick(dt){const S=shd,e=S.e,hold=S.m==='plat'?1.3:S.m==='ord'?1:.75;/*
   {const c=chest(e);S.sb.position.copy(c);S.sb.rotation.y+=dt*.6;S.sb.children[1].material.opacity=.3+.25*Math.sin(tA*3)}if(S.wt>0)S.wt-=dt;
   if(S.m==='feld')return feldTick(dt,S);if(S.wait>0){if((S.wait-=dt)<=0)pzTask();return}
   for(const p of S.plates){if(p.done)continue;const d=Math.hypot(P.x-p.x,P.z-p.z),on=d<p.r&&P.dashT<=0;p.lb.scale.copy(p.ls).multiplyScalar(clamp(d/7,1.2,4));p.lb.position.y=2+d*clamp((d-8)/16*.15,-.03,.2);/* ferne Schilder größer und höher, damit nahe sie nicht verdecken */if(!on)p.arm=1;p.t=on&&p.arm?p.t+dt:Math.max(0,p.t-dt*2);p.fill.scale.setScalar(Math.max(.001,Math.min(1,p.t/hold)));
-    if(p.t<hold)continue;const c=new V3(p.x,p.g.position.y+.5,p.z),t=S.t;
+    if(p.t<hold)continue;const c=new V3(p.x,p.g.position.y+.5,p.z),t=S.t;if(S.m==='paar')return pzPaar(S,p,c);
     if(p.ok){S.n++;sfx('lvl');ring(p.x,p.z,5,0x5fd0ff,.5,true);spark(c,0x9ff6ff,30,4,{life:.6});
       if(S.m==='plat')S.why='✓ Richtig! '+t.w;else{p.done=1;p.ok=false;p.lb.visible=S.m==='ord';p.bg.material.color.setHex(0x1f9a5a);p.fill.scale.setScalar(1);p.fill.material.color.setHex(0x5fe08a);if(S.m==='ord'){(S.way=S.way||[]).push(p.o);for(const q of S.plates)q.ok=q.o===t.s[S.n]}S.why='✓ '+(t.ja?t.ja(p.o,S.n-1):p.o);S.wt=S.n<S.need?1.5:0}}
     else{const hl=pzHeal(S,c);
@@ -1626,8 +1660,8 @@ function lootItem(it,tag,ok,cmp){lootCard({ic:ico(icoKey(it),RC[it.rar]),n:it.na
   html:`<p>${Object.entries(istats(it)).map(([k,v])=>esc(affTxt(k,v))).join('<br>')}</p>${uE(it)?`<p class="ue">★ ${esc(uE(it))}</p>`:''}${uX(it)?`<p class="ux">⚠ ${esc(uX(it))}</p>`:''}${cmp?`<p class="cp">Statt bisher: ${cmpHtml(cmp)}</p>`:''}`})}
 function gainItem(it){const cur=curOf(it),ct=cmpTxt(it);sfx('item');
   if(C.autoScrap&&!it.uid&&misfit(it)){const g=Math.round(sellP(it)/2);C.gold+=g;if(run)run.gold+=g;return lootItem(it,'Passt nicht zu deiner Waffe: +'+g+' Gold')}
-  /* Teile mit Nachteil legst du selbst an, und angelegte Unikate werden nie von selbst ersetzt. */
-  if(fitsGear(it)&&score(it)>score(cur)&&!uX(it)&&!(cur&&(cur.uid||C.noAuto))){C.gear[slotOf(it)]=it;if(it.uid)refreshP();else calcG();lootItem(it,'✔ Gleich angelegt',1,cur?ct:'');if(it.uid)banner(it.name,it.lore)}
+  /* Ein leerer Platz nimmt alles. Teile mit Nachteil legst du selbst an, und angelegte Unikate werden nie von selbst ersetzt. */
+  if(fitsGear(it)&&(!cur||score(it)>score(cur))&&!uX(it)&&!(cur&&(cur.uid||C.noAuto))){C.gear[slotOf(it)]=it;if(it.uid)refreshP();else calcG();lootItem(it,'✔ Gleich angelegt',1,cur?ct:'');if(it.uid)banner(it.name,it.lore)}
   /* Gewöhnliche Funde für den Rucksack bekommen nur eine kurze Zeile, damit wichtige Beute auffällt */
   else if(it.rar<2&&!it.uid){lootCard({ic:ico(icoKey(it),RC[it.rar]),n:it.name,col:RC[it.rar],sub:itype(it)+' → Rucksack',t:2.5});toBag(it)}
   else{lootItem(it,'→ Rucksack ('+kn('inv')+')'+(misfit(it)?' · passt nicht zu deiner Waffe':uX(it)?' · hat einen Nachteil, du entscheidest':''),0,misfit(it)||!cur?'':ct);toBag(it)}
@@ -2400,19 +2434,33 @@ function offerGem(first){if(state!=='play'||enc){later.push({t:1,f:()=>offerGem(
 function soon(k,t=1.2){later.push({t,f:()=>{if(state==='play'&&!enc)intro(k);else if(!C.seen[k])soon(k,1)}})}
 /* Zeichenerklärung unter Logikfragen: nur die Zeichen, die gerade vorkommen */
 const SIGN=[['¬','nicht'],['∧','und'],['∨','oder (auch beide)'],['⊕','entweder oder'],['→','wenn …, dann …'],['↔','genau dann, wenn']];
-function signs(q){if(q.z)return plusBild(q.z);if(q.ai!==0||q.u!==1)return '';const s=q.q+q.r+q.f.join('')+q.m,L=SIGN.filter(([z,n])=>s.includes(z)&&!(z==='↔'&&/Äquivalenz/.test(q.q)));return L.length?'<span class="signs">'+L.map(([z,n])=>`<b>${z}</b> ${n}`).join('<i>·</i>')+'</span>':''}
+function signs(q){if(grund())return qPic(q);if(q.ai!==0||q.u!==1)return '';const s=q.q+q.r+q.f.join('')+q.m,L=SIGN.filter(([z,n])=>s.includes(z)&&!(z==='↔'&&/Äquivalenz/.test(q.q)));return L.length?'<span class="signs">'+L.map(([z,n])=>`<b>${z}</b> ${n}`).join('<i>·</i>')+'</span>':''}
 /* Formeln brechen nicht mitten im Term um */
 const frm=s=>s.replace(/ ([∧∨⊕=]) /g,'\u00a0$1\u00a0');
+/* Bild zur Frage: Punktebild (Klasse 1) oder Bild aus dem Paket */
+const qPic=q=>q.svg?q.svg:q.z?plusBild(q.z):q.b?`<img class="qbild" src="${esc(q.b)}" alt="" referrerpolicy="no-referrer">`:'';
 const qBig=q=>q.z?'<span class="gross">'+esc(q.q)+'</span>':qH(q.q);
 function openQuiz(kind){const S=enc&&zone.shr[enc.si],st_=enc?enc.stage:0,afb=kind==='asc'?2:S&&S.fails>=2&&!st_?1:stAfb(st_),q=drawQ(afb,A,st_>0);run.asked++;
   const st=kind==='asc'?'Aufstiegsprüfung':'Wissensschrein'+(zone.shr.length>1?' '+Math.min(done+1,zone.shr.length)+' von '+zone.shr.length:'')+(st_?' · Wagnis '+st_:'');
   const ans=shuffle([q.r,...q.f]);openPick(st+(q.afb?' · '+afbT(q.afb):''),q.q,ans.map(a=>({n:frm(a),cls:'ans',f:()=>answer(a,q,kind,ans)})));
   $('pq').innerHTML=(q.rep?'<span class="rep">↻ Zweiter Versuch: Diese Frage hattest du schon einmal falsch.</span>':'')+qBig(q)+signs(q)}
 /* Rückmeldung direkt im Fragefenster: Lösung und eigene Antwort sind markiert, darunter steht der Merksatz. go: was danach passiert */
-function showResult(ok,q,ans,mine,note,btn,go){state='pick';$('pt').textContent=ok?'✓ Richtig!':'✗ Leider falsch';$('pt').className=ok?'rok':'rno';
-  $('pq').innerHTML='<span class="rq">'+qH(q.q)+'</span>'+(q.z?plusBild(q.z):'');const t0=performance.now();offer=[{f:()=>{if(performance.now()-t0<350)return;$('pt').className='';go()}}];
+/* Was an der eigenen Antwort nicht stimmt, wenn sich das sicher sagen lässt: die falsche Rechenart, ein abgeschriebener Wert oder ein Begriff, der zu einer anderen Frage gehört. */
+const zahlen=s=>(s.replace(/\b[A-Za-z]+\d+/g,' ').match(/\d+(?:,\d+)?/g)||[]).map(x=>+x.replace(',','.')),zText=x=>(''+Math.round(x*1000)/1000).replace('.',',');
+function warum(q,mine){if(mine===q.r)return '';mine=''+mine;if(q.v&&q.v.W)return phWarum(q.v,zahlen(mine)[0]);const m1=zahlen(mine),r1=zahlen(q.r),nr=s=>/^\d+(,\d+)?( [^\d\s]{1,7})?$/.test(s);
+  if(nr(mine)&&nr(''+q.r)&&grund()){const [a,b,...x]=q.z||zahlen(q.q),m=m1[0],t=r1[0],OP=[['+','plus','zusammengezählt',(a,b)=>a+b],['−','minus','abgezogen',(a,b)=>a-b],['·','mal','malgenommen',(a,b)=>a*b],[':','geteilt','geteilt',(a,b)=>a/b]],gl=(u,v)=>Math.abs(u-v)<1e-6;
+    if(b!==undefined&&!x.length){const L=v=>OP.flatMap(o=>[[a,b],[b,a]].filter(([p,s],i)=>gl(o[3](p,s),v)&&(!i||a!==b&&(o[0]==='−'||o[0]===':'))).map(([p,s])=>[o,p,s])),R_=L(t),M_=L(m),ops=new Set(R_.map(x=>x[0][0]));
+      if(ops.size===1&&M_.length===1&&!ops.has(M_[0][0][0])){const [o,p,s]=M_[0];return `${mine} kommt heraus, wenn man ${o[1]} rechnet: ${zText(p)} ${o[0]} ${zText(s)}. Hier wird aber ${R_[0][0][2]}.`}
+      if(ops.size===1&&M_.length===1&&ops.has(':')&&M_[0][0][0]===':')return `${mine} kommt heraus, wenn man ${zText(M_[0][1])} : ${zText(M_[0][2])} rechnet. Hier ist es andersherum.`}
+    if(q.z&&Math.abs(m-t)===1)return `Fast! Du bist um 1 ${m<t?'zu niedrig':'zu hoch'}.`;
+    if(!q.svg&&(' '+q.q.split(/[^\wäöüÄÖÜß,]+/).join(' ')+' ').includes(' '+mine+' '))return `${mine} steht schon in der Aufgabe. Gesucht ist ein anderer Wert.`;return ''}
+  /* Begriffe: Zu welcher Frage aus demselben Unterthema oder Lernbereich hätte diese Antwort gepasst? */
+  if(!/[a-zäöüß]{4}/i.test(mine)||/^(ja|nein|kein|gar|gleich|nur|beide|immer|nie|alle|etwa|überall|doppelt|halb|größer|kleiner|es|sie|er)\b/i.test(mine)||mine.length>38)return '';
+  const W_=PAK().LB.flatMap(l=>l.Q).filter(p=>p!==q&&p.r===mine&&p.ai===q.ai&&!p.svg&&!p.b&&!p.f.includes(q.r)&&p.q.length<110&&!/\n/.test(p.q)&&/^(Wie heißt|Wie nennt|Was ist|Was misst|Womit|In welcher Einheit|Welche[rs]? )/.test(p.q)),p=W_.find(p=>p.u===q.u)||W_[0];return p?`„${mine}“ passt zu einer anderen Frage: ${p.q}`:''}
+function showResult(ok,q,ans,mine,note,btn,go,wa=ok?'':warum(q,mine)){state='pick';$('pt').textContent=ok?'✓ Richtig!':'✗ Leider falsch';$('pt').className=ok?'rok':'rno';
+  $('pq').innerHTML='<span class="rq">'+qH(q.q)+'</span>'+(grund()?qPic(q):'');const t0=performance.now();offer=[{f:()=>{if(performance.now()-t0<350)return;$('pt').className='';go()}}];
   $('cards').className='cards res';$('cards').innerHTML='<ul class="rans">'+ans.map(a=>`<li class="${a===q.r?'ok':a===mine?'no':''}">${a===q.r?'✓ ':a===mine?'✗ ':''}${esc(frm(a))}${a===mine&&!ok?' <small>deine Antwort</small>':''}</li>`).join('')+'</ul>'
-    +(q.m?`<div class="merke"><b>Merke</b> ${esc(q.m)}</div>`:'')+(note?`<p class="rnote">${esc(note)}</p>`:'')+`<button class="card rare go" data-i="0"><kbd>1</kbd><h3>${esc(btn)}</h3></button>`}
+    +(wa?`<div class="merke warum"><b>Deine Antwort</b> ${esc(wa)}</div>`:'')+(q.m&&!q.mx?`<div class="merke"><b>${ok?'Merke':'So geht es'}</b> ${esc(q.m)}</div>`:'')+(note?`<p class="rnote">${esc(note)}</p>`:'')+`<button class="card rare go" data-i="0"><kbd>1</kbd><h3>${esc(btn)}</h3></button>`}
 function answer(mine,q,kind,ans){const ok=mine===q.r,rep=q.rep,chg=learn(q,ok),nt=(...a)=>a.filter(Boolean).join('\n'),res=(note,btn,go)=>showResult(ok,q,ans,mine,note,btn,go);save();
   if(kind==='asc'){
     if(ok){run.correct++;ascRight();sfx('lvl');C.xp+=Math.ceil(nextXp(C.lvl)*.15)}else sfx('wrong');return res(chg,'Weiter zur Belohnung',()=>actDone(ok))}
@@ -2442,19 +2490,34 @@ function actDone(ok){const L=[],first=!!run.gemFirst;
 /* ---------- Schreine zum Anfassen: Zeilen ordnen, Fehler suchen, einen Weg ablaufen ----------
    Sie ersetzen etwa jede zweite erste Frage. Wagnisse bleiben Fragen. Inhalte: TASKS in data.js, die Wege werden hier jedes Mal neu ausgewürfelt.
    Wie bei den Fragen gibt es einen zweiten Versuch. Wer auch den verpasst, bekommt danach eine Frage zum Grundwissen. */
-const TKN={ord:'Reihenfolge',err:'Fehlersuche',weg:'Weg ablaufen',plat:'Antwort-Platten',sam:'Einsammeln'},
+const TKN={ord:'Reihenfolge',err:'Fehlersuche',weg:'Weg ablaufen',plat:'Antwort-Platten',sam:'Einsammeln',strahl:'Zahlenstrahl',hol:'Zehnerfeld',versuch:'Versuch'},
   /* Akt 1 mischt Fenster und Aufgaben im Gelände, ab Akt 2 laufen fünf von acht Schreinen im Gelände (weg, plat, sam) */
   TKSEQ=['ord','plat','weg','','sam','err'],TKSEQ2=['plat','ord','sam','weg','','plat','err','sam'];
 let tk=null,tkForce=null;/* tkForce: nur für Tests, '' = immer Fragen */
-const tkIn=(i,u)=>focusOn()?(C.focus.lb||[]).includes(i)||(C.focus.sub||[]).includes(i+'.'+u):i===A,
-  tkAll=k=>k==='plat'?(focusQs().filter(kurzQ).length>3?[1]:[]):k==='sam'?SAM.flatMap((L,i)=>L.filter(t=>tkIn(i,t.u))):k==='weg'?WEGE.filter(w=>tkIn(AKT[w.lb],w.u)):TASKS.flatMap((L,i)=>L.filter(t=>t.k===k&&tkIn(i,t.u)));
+const tkIn=(i,u)=>focusOn()?(C.focus.lb||[]).includes(i)||(C.focus.sub||[]).includes(i+'.'+u):lbAkt(A).includes(i),
+  /* mech: eigene Aufgaben des Fachs im Gelände. Der Eintrag sagt, welche Fragen des Pakets dafür taugen. */mech=()=>PAK().mech||{},
+  tkAll=k=>mech()[k]?focusQs().filter(mech()[k]).slice(0,1):k==='strahl'||k==='hol'||k==='versuch'?[]:k==='plat'?(focusQs().filter(kurzQ).length>3?[1]:[]):k==='sam'?PAK().LB.flatMap((l,i)=>l.S.filter(t=>tkIn(i,t.u))):k==='weg'?grund()?[]:WEGE.filter(w=>tkIn(AKT[w.lb],w.u)):PAK().LB.flatMap((l,i)=>l.T.filter(t=>t.k===k&&tkIn(i,t.u)));
 /* Welche Art ist dran? Der allererste Schrein stellt immer eine Frage. Gibt es zum Thema keinen Weg, kommt etwas zum Ordnen oder Suchen. */
-function tkKind(S){if(S.fails>=2)return '';if(tkForce!==null)return tkForce;if(S.tk!==undefined)return S.tk;if(!C.qN)return '';C.tkN=C.tkN||0;{const q=A||run.atlas?TKSEQ2:TKSEQ;var k=q[C.tkN++%q.length]}if((k==='sam'||k==='weg')&&!tkAll(k).length&&tkAll('plat').length)k='plat';
+function tkKind(S){if(S.fails>=2)return '';if(tkForce!==null)return tkForce;if(S.tk!==undefined)return S.tk;if(!C.qN)return '';C.tkN=C.tkN||0;{const q=mech().folge||(A||run.atlas?TKSEQ2:TKSEQ);var k=q[C.tkN++%q.length]}if((k==='sam'||k==='weg'||mech()[k])&&!tkAll(k).length&&tkAll('plat').length)k='plat';
   if(k&&!tkAll(k).length)k=['err','ord'].find(j=>j!==k&&tkAll(j).length&&(k!=='weg'||j===(C.tkN%4===3?'err':'ord')))||['ord','err'].find(j=>tkAll(j).length)||'';return S.tk=k}
 /* C.tk[id]=[gewusst, zuletzt]: erst Verpatztes, dann Neues der passenden Stufe, dann das, was am längsten nicht dran war */
 function tkDraw(k,afb,not){const all=tkAll(k),M=C.tk=C.tk||{},le=all.filter(t=>t.afb<=afb&&t.id!==not),L=le.length?le:all.filter(t=>t.id!==not).length?all.filter(t=>t.id!==not):all,
   sc=t=>M[t.id]?(M[t.id][0]?100+M[t.id][1]:0):20-t.afb*3+R();const t=[...L].sort((a,b)=>sc(a)-sc(b))[0];M[t.id]=[M[t.id]?M[t.id][0]:0,C.tkC=(C.tkC||0)+1];return t}
-function openShrine(){const S=zone.shr[enc.si],k=tkKind(S);if(!k)return openQuiz('quiz');if(k==='plat'||k==='sam')return liveStart(k);openTask(tkDraw(k,stAfb(0)))}
+/* ---------- So geht das ----------
+   Kommt eine Mechanik zum ersten Mal, hält das Spiel an und erklärt sie in zwei bis drei Schritten. Nach einer nicht geschafften Aufgabe kommt die Erklärung beim nächsten Mal noch einmal.
+   Pakete ergänzen eigene Texte in mech.wie: {n Name, s [Schritte], m Regel, b Beispiel} */
+const WIE={plat:{n:'Antwort-Platten',s:['Oben links steht die Frage.','Rund um den Schrein liegen Platten mit Antworten.','Stell dich auf die richtige und bleib kurz stehen, bis sie voll ist.']},
+  sam:{n:'Einsammeln',s:['Oben links steht, was du suchst.','Lauf nur durch die Würfel, die dazu passen.','Lass die falschen liegen.']},
+  ord:{n:'Reihenfolge',s:['Tippe die Teile in der richtigen Reihenfolge an.','Mit einem Klick nimmst du ein Teil wieder zurück.','Ist etwas falsch, bleibt der richtige Anfang stehen.']},
+  err:{n:'Fehlersuche',s:['In einer Zeile steckt ein Fehler. Klick sie an.','Wähle danach, wie die Zeile richtig heißt.']},
+  strahl:{n:'Zahlenstrahl',s:['Stell dich auf die erste Zahl.','Geh so viele Schritte weiter, wie dazukommen.','Bleib dort stehen.']},
+  hol:{n:'Zehnerfeld',s:['Blaue Felder sind schon da.','Hol so viele gelbe Kristalle, wie dazukommen.','Bring sie in den gelben Kreis zurück.']}},
+  WIES={plat:'Stell dich auf die Platte mit der richtigen Antwort.',sam:'Bleib kurz auf jedem Begriff stehen, der passt.',ord:'Lauf die Platten in der richtigen Reihenfolge ab.',paar:'Stell dich nacheinander auf zwei Werte, die zusammen das Ziel ergeben.'};
+let wieAn=true;
+function zeigWie(k,go,w=(mech().wie||{})[k]||WIE[k],ende=klein()?'Klappt es nicht gleich, darfst du es noch einmal versuchen.':'Beim ersten Fehler siehst du, woran es lag, und hast noch einen Versuch.'){if(!wieAn||!w||C.seen['w_'+k])return go();C.seen['w_'+k]=1;save();
+  openPick('So geht das: '+w.n,'',[{n:'Los geht’s',r:2,f:()=>{closePick();go()}}]);$('pq').innerHTML=`<ol class="wie">${w.s.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`+(w.m?`<div class="merke"><b>Das brauchst du</b> ${esc(w.m)}${w.b?`<small>Beispiel: ${esc(w.b)}</small>`:''}</div>`:'')+`<p class="wiee">${esc(ende)}</p>`}
+const wieNeu=k=>{delete C.seen['w_'+k]};
+function openShrine(){const S=zone.shr[enc.si],k=tkKind(S);if(!k)return openQuiz('quiz');if(k==='plat'||k==='sam')return zeigWie(k,()=>liveStart(k));if(k==='versuch'){const q=drawQ(stAfb(0),A,false,mech().versuch);return zeigWie(q.v.a,()=>phStart(q))}if(mech()[k])return zeigWie(k,()=>maStart(k));const t=tkDraw(k,stAfb(0));t.k?zeigWie(t.k,()=>openTask(t)):openTask(t)}
 const tkTitle=t=>'Wissensschrein'+(zone.shr.length>1?' '+Math.min(done+1,zone.shr.length)+' von '+zone.shr.length:'')+' · '+TKN[t.k||'weg']+' · '+AFBN[t.afb].split(' ')[0];
 function openTask(t){run.asked++;if(!t.k){/* Zweimal erklärt ein Fenster, wie es geht. Danach steht die Aufgabe gleich oben links. */C.seen.wegN=(C.seen.wegN||0)+1;return C.seen.wegN>2?wegStart(t,t.g()):wegIntro(t)}const id=t.z.map((_,i)=>i);let pool=id;if(t.k==='ord')do pool=shuffle([...id]);while(pool.every((x,i)=>x===i));
   tk={t,n:0,pool,sol:[],lock:0,step:1,out:[],msg:''};openPick(tkTitle(t),t.q,[]);tkShow()}
@@ -2480,7 +2543,7 @@ function tkEnd(ok){const {t}=tk,c=t.c?' code':'';let h;
 function tkBook(t,ok){const a=adj();C.hist=(C.hist||[]).concat(ok?1:0).slice(-8);{const M=C.tk=C.tk||{};M[t.id]=[ok?1:0,M[t.id]?M[t.id][1]:C.tkC||0]}const b=adj(),chg=b===a?'':b>a?'Es läuft gut: Die nächsten Aufgaben werden etwas schwerer.':'Die nächsten Aufgaben werden etwas leichter.';return chg}
 function tkDone(t,ok,h,wrong){const S=zone.shr[enc.si],chg=tkBook(t,ok);
   let go,note,btn;if(ok){run.correct++;ascRight();sfx('lvl');C.xp+=Math.ceil(nextXp(C.lvl)*.05);note=chg;btn='Weiter: Wächter besiegen';go=()=>{closePick();startWave()}}
-  else{sfx('wrong');if(wrong)run.wrong.push(wrong);S.fails=Math.max(2,S.fails+1);go=shrFail();btn='Kämpfen';note='Der Schrein erlischt kurz und leuchtet gleich wieder auf, dann mit einer Frage zum Grundwissen (★). Ein paar Gegner kriechen heraus.'}
+  else{wieNeu(t.k);sfx('wrong');if(wrong)run.wrong.push(wrong);S.fails=Math.max(2,S.fails+1);go=shrFail();btn='Kämpfen';note='Der Schrein erlischt kurz und leuchtet gleich wieder auf, dann mit einer Frage zum Grundwissen (★). Ein paar Gegner kriechen heraus.'}
   save();state='pick';const t0=performance.now();offer=[{f:()=>{if(performance.now()-t0<350)return;$('pt').className='';go()}}];$('pick').hidden=false;document.exitPointerLock?.();
   $('pt').textContent=ok?'✓ Geschafft!':'✗ Leider nicht geschafft';$('pt').className=ok?'rok':'rno';$('pq').innerHTML='<span class="rq">'+(ok?'So ist es richtig:':'So wäre es richtig gewesen:')+'</span>';
   $('cards').className='cards res task';$('cards').innerHTML=h+`<div class="merke"><b>Merke</b> ${esc(t.m)}</div>`+(note?`<p class="rnote">${esc(note)}</p>`:'')+`<button class="card rare go" data-i="0"><kbd>1</kbd><h3>${btn}</h3></button>`}
@@ -2582,30 +2645,142 @@ function liveStart(k){let q,L;run.asked++;
   const V=enc.live={k,q,L,n:0,got:0,need:L.filter(p=>p.ok).length,msg:'',t:0},N=L.length;let best=null;
   /* Platz suchen: möglichst wenig Felsen, nichts am Rand, nichts direkt unter den Füßen */
   for(let i=0;i<30;i++){const a0=R()*TAU,pos=L.map((_,j)=>{const a=a0+j/N*TAU,r=k==='plat'?7.5:j%2?6:9.5;return {x:enc.x+Math.sin(a)*r,z:enc.z+Math.cos(a)*r}});let s=0;
-    for(const p of pos)s+=8*(Math.max(0,Math.abs(p.x)-(AX-3))+Math.max(0,Math.abs(p.z)-(AZ-3)))+3*evObs(p.x,p.z,2)+(Math.hypot(p.x-P.x,p.z-P.z)<4?9:0);if(!best||s<best.s)best={s,pos}}
+    for(const p of pos)s+=8*(Math.max(0,Math.abs(p.x)-(AX-3))+Math.max(0,Math.abs(p.z)-(AZ-3)))+3*evObs(p.x,p.z,2)+(Math.hypot(p.x-P.x,p.z-P.z)<4?9:0);
+    /* am Rand rücken Plätze zusammen: enge Paare meiden */const c=pos.map(p=>[clamp(p.x,-AX+3,AX-3),clamp(p.z,-AZ+3,AZ-3)]),eng=k==='plat'?5:3.9;c.forEach((a,m)=>c.forEach((b,n)=>{if(n>m&&Math.hypot(a[0]-b[0],a[1]-b[1])<eng)s+=60}));if(!best||s<best.s)best={s,pos}}
   L.forEach((p,i)=>{let {x,z}=best.pos[i];p.x=x=clamp(x,-AX+3,AX-3);p.z=z=clamp(z,-AZ+3,AZ-3);evClean(x,z,1.2);const g=p.g=new T.Group(),y=ht(x,z);scene.add(g);p.t=0;p.r=k==='plat'?2.1:1.5;p.arm=Math.hypot(P.x-x,P.z-z)>p.r;
     if(k==='plat'){evFlat(g,new T.CircleGeometry(p.r,36),0x1f6fb0,.55,y+.1,x,z);p.fill=evFlat(g,new T.CircleGeometry(p.r,36),0x8fe6ff,.75,y+.12,x,z);p.fill.scale.setScalar(.001);evFlat(g,new T.RingGeometry(p.r-.2,p.r,40),0xffffff,.95,y+.14,x,z)}
     else{p.orb=box(.75,.75,.75,0x5fd0ff,x,y+.9,z,g,1);const gl=glow(0x5fd0ff,2.6,.6);gl.position.set(x,y+.9,z);g.add(gl);evFlat(g,new T.RingGeometry(p.r-.15,p.r,36),0xffffff,.7,y+.1,x,z)}
     p.s=label(p.l,'#ffffff',Math.max(80,p.l.length*18+36),'#0b2740e6');p.s0=p.s.scale.clone();p.s.position.set(x,y+2,z);p.y=y;p.s.renderOrder=6;g.add(p.s)});sfx('nova')}
-function liveClear(){if(liveOn()){for(const p of enc.live.L)if(p.g)evFree(p.g);enc.live=null}}
+function liveClear(){if(liveOn()){if(enc.live.x)evFree(enc.live.x);for(const p of enc.live.L)if(p.g)evFree(p.g);enc.live=null}}
 function livePop(p,c){flash(new V3(p.x,p.y+1,p.z),c,2.5,.3);ring(p.x,p.z,3,c,.4,true);evFree(p.g);p.g=null}
 function liveTick(dt){const V=enc.live;if(Math.hypot(P.x-enc.x,P.z-enc.z)>28){const {x,z,si}=enc;run.asked--;liveClear();endEnc();spawnShrine('quiz',x,z,si);return toast('Du bist weggelaufen. Der Schrein wartet an seinem Platz auf dich.','#9fe3ff')}
+  if(V.ma)return maTick(dt,V);if(V.ph)return phTick(dt,V);
   for(const p of V.L){if(!p.g)continue;const d=Math.hypot(P.x-p.x,P.z-p.z),on=d<p.r&&P.y<.6&&!(P.dashT>0)&&!P.leap;
     /* ferne Schilder größer, damit man alle Antworten von der Mitte aus lesen kann */p.s.scale.copy(p.s0).multiplyScalar(clamp(d/6.5,1.1,2.6));p.s.position.y=p.y+(innerHeight<560?1.1:1.9)+clamp(d-5,0,12)*.09;if(p.orb){p.orb.rotation.y+=dt*2;p.orb.position.y=p.y+.9+Math.sin(tA*2.5+p.x)*.12}
     if(!on)p.arm=1;p.t=on&&p.arm?p.t+dt:Math.max(0,p.t-dt*2);if(p.fill)p.fill.scale.setScalar(clamp(p.t/.9,.001,1));if(p.t<(V.k==='plat'?.9:.22))continue;
     if(p.ok){livePop(p,0x7dffb0);sfx('item');V.got++;V.msg=V.k==='sam'?'✓ '+p.l+' passt.':'';V.mt=tA+4;if(V.got>=V.need)return liveRight();return}
     livePop(p,0xff5a4a);sfx('wrong');addShake(.15);if(!V.n&&V.k==='plat')learn(V.q,false);if(V.n++)return liveWrong(p);
-    V.msg='✗ '+p.l+(p.why?': '+p.why:' ist es nicht')+'. Du hast noch einen Versuch.';V.mt=tA+9;
+    {const wa=p.why?p.l+': '+p.why:V.k==='plat'&&warum(q,p.a)||p.l+' ist es nicht';V.msg='✗ '+wa+(/[.?!]$/.test(wa)?'':'.')+' Du hast noch einen Versuch.'}V.mt=tA+9;
     for(let i=0;i<2;i++){const m=spawn(poolType(),0,false,{x:p.x+rand(-3,3),z:p.z+rand(-3,3)});m.add=1}return}}
-function liveRight(){const V=enc.live,q=V.q,chg=V.k==='plat'?V.n?'':learn(q,true):tkBook(q,!V.n),txt=V.k!=='plat'?q.m:(q.m||'').startsWith(q.r)||q.z?q.m:q.r+'. '+(q.m||'');liveClear();liveWin(chg,txt)}
+function liveRight(){const V=enc.live,q=V.q,chg=V.k!=='sam'?V.n?'':learn(q,true):tkBook(q,!V.n),txt=V.k==='sam'?q.m:(q.m||'').startsWith(q.r)||q.z?q.m:q.r+'. '+(q.mx?'':q.m||'');liveClear();liveWin(chg,txt)}
 /* Geschafft: Der Merksatz bleibt oben stehen, während die Wächter kommen. Die Druckwelle nimmt ihnen ein Drittel ihres Lebens und hält sie kurz fest. */
 function liveWin(chg,txt){run.correct++;ascRight();sfx('lvl');C.xp+=Math.ceil(nextXp(C.lvl)*.05);liveMsg={h:'<b>✓ Richtig!</b><p class="ok tx">'+esc(txt)+(chg?' <small>'+esc(chg)+'</small>':'')+'</p>',t:tA+11};save();startWave();
   const E=enc;later.push({t:.7,f:()=>{if(enc!==E)return;ring(E.x,E.z,13,0x9ff6ff,.7,true);flash(new V3(E.x,ht(E.x,E.z)+1.5,E.z),0x9ff6ff,7,.5);addShake(.3);sfx('nova');for(const m of E.mobs)if(!m.dead){m.stopT=Math.max(m.stopT||0,1.8);damage(m,m.max*(m.armored?.7:.35),'#9ff6ff')}banner('Volltreffer!','Dein Wissen trifft alle Wächter')}})}
-function liveWrong(p){const V=enc.live,q=V.q;if(V.k==='plat'){const ans=V.L.map(x=>x.a),S=zone.shr[enc.si];liveClear();S.fails=Math.max(2,S.fails+1);const go=shrFail();return document.exitPointerLock?.(),showResultLive(q,ans,p.a,go)}
+function liveWrong(p){const V=enc.live,q=V.q;wieNeu(V.k);if(V.k==='plat'){const ans=V.L.map(x=>x.a),S=zone.shr[enc.si];liveClear();S.fails=Math.max(2,S.fails+1);const go=shrFail();return document.exitPointerLock?.(),showResultLive(q,ans,p.a,go)}
   const h='<div class="tke">'+V.L.map(x=>`<div class="tkl ${x.ok?'ok':'no'}"><b>${x.ok?'✓':'✗'}</b><span>${esc(x.l)}${x.why?' <small>'+esc(x.why)+'</small>':''}</span></div>`).join('')+'</div>';
   liveClear();tkDone(q,false,'<p class="rq">'+esc(q.q)+'</p>'+h,{q:q.q,r:q.r.slice(0,4).join(', '),m:q.m})}
-function showResultLive(q,ans,mine,go){$('pick').hidden=false;$('hint').hidden=true;showResult(false,q,ans,mine,'Der Schrein erlischt kurz und leuchtet gleich wieder auf, dann mit einer Frage zum Grundwissen (★). Ein paar Gegner kriechen heraus.','Kämpfen',go)}
-function livePan(){if(liveOn()){const V=enc.live;return `<b>${TKN[V.k]}${V.k==='sam'?` · ${V.got} von ${V.need} gesammelt`:''}</b><p class="tx lq">${qH(V.q.q)}</p>${V.q.z&&V.k==='plat'?plusBild(V.q.z):''}${V.k==='plat'?'<p class="la">'+V.L.map(x=>`<span${x.g?'':' class="x"'}>${esc(x.l)}</span>`).join('')+'</p>':''}`+(V.msg&&V.mt>tA?`<p class="${V.msg[0]==='✓'?'ok':'no'}">${esc(V.msg)}</p>`:`<p class="tx lh">${V.k==='plat'?'Stell dich auf die Platte mit der richtigen Antwort.':'Lauf durch alle Begriffe, die passen. Die anderen lässt du liegen.'}</p>`)}
+function showResultLive(q,ans,mine,go,wa){$('pick').hidden=false;$('hint').hidden=true;showResult(false,q,ans,mine,'Der Schrein erlischt kurz und leuchtet gleich wieder auf, dann mit einer Frage zum Grundwissen (★). Ein paar Gegner kriechen heraus.','Kämpfen',go,wa||warum(q,mine))}
+/* ---------- Rechnen im Gelände (Mathematik) ----------
+   strahl: Zahlenstrahl aus elf Platten. Auf die erste Zahl stellen, so viele Schritte weiterlaufen, wie dazukommen, dort stehen bleiben.
+   hol: Zehnerfeld in der Mitte. Es fehlen Kristalle bis zum Ergebnis, die holt man rundherum und bringt sie zurück.
+   Beide benutzen die Fragen des Pakets (q.z=[a,b]). Fehlversuche, Merksatz und „Noch üben“ laufen wie bei den Antwort-Platten.
+   Ab Akt 3 fehlen die Zählhilfen, nach dem ersten Fehler kommen sie wieder. */
+const maHilf=V=>A<2&&!run.atlas||V.n>0,maN=(n,w)=>n===1?'einen '+w:n+' '+w+(w==='Schritt'?'e':'');
+function maStart(k){run.asked++;const q=drawQ(stAfb(0),A,false,mech()[k]),[a,b]=q.z,V=enc.live={ma:1,k,q,a,b,s:a+b,L:[],n:0,c:0,msg:'',t:0,t0:tA,x:new T.Group()};scene.add(V.x);
+  if(k==='strahl'){/* Zahlen von 0 bis 10 oder ab a. Vor der Figur, von links nach rechts, mit möglichst wenig Felsen */const v0=V.s>10?a:0,D=2.5;V.v0=v0;let best=null;
+    for(let i=0;i<48;i++){const y=P.yaw+(i%2?1:-1)*(i>>1)*TAU/24*(i<24?1:.5),r=i<24?6.5:9,fx=-Math.sin(y),fz=-Math.cos(y),rx=Math.cos(y),rz=-Math.sin(y),pos=[...Array(11).keys()].map(j=>({x:enc.x+fx*r+rx*(j-5)*D,z:enc.z+fz*r+rz*(j-5)*D}));let s=(i>>1)*.12+(i<24?0:.4);
+      for(const p of pos)s+=8*(Math.max(0,Math.abs(p.x)-(AX-2.5))+Math.max(0,Math.abs(p.z)-(AZ-2.5)))+2.5*evObs(p.x,p.z,1.3);if(!best||s<best.s)best={s,pos}}
+    best.pos.forEach((o,j)=>{const x=clamp(o.x,-AX+2,AX-2),z=clamp(o.z,-AZ+2,AZ-2),v=v0+j,y=ht(x,z),g=new T.Group(),r=1.12;evClean(x,z,1.25);scene.add(g);const st=v===a,p={v,l:''+v,x,z,y,g,r,t:0,arm:Math.hypot(P.x-x,P.z-z)>r};
+      evFlat(g,new T.RingGeometry(r-.13,r,32),st?0xffd23b:0xffffff,.95,y+.14,x,z);p.bg=evFlat(g,new T.CircleGeometry(r-.13,32),st?0xb98a10:0x1f6fb0,.6,y+.1,x,z);p.fill=evFlat(g,new T.CircleGeometry(r-.13,32),0x8fe6ff,.8,y+.12,x,z);p.fill.scale.setScalar(.001);
+      if(j){const q=V.L[j-1],w=Math.hypot(x-q.x,z-q.z)-2*r,m=box(Math.max(.1,w),.08,.3,0xf3ecff,(x+q.x)/2,(y+q.y)/2+.12,(z+q.z)/2,g,1);m.rotation.y=-Math.atan2(z-q.z,x-q.x)}
+      p.s=label(p.l,st?'#ffd23b':'#ffffff',80,'#0b2740e6');p.s0=p.s.scale.clone();p.s.position.set(x,y+1.7,z);p.s.renderOrder=6;g.add(p.s);V.L.push(p)})}
+  else{/* Tafel mit Feldern, dreht sich zur Figur */const x=enc.x,z=enc.z,y=ht(x,z),B=V.bd=new T.Group(),two=V.s>10,C_=.62;B.position.set(x,y,z);V.x.add(B);box(5*C_+.5,(two?4.3:2.2)*C_+.3,.16,0x241a33,0,two?2.5:2.2,-.12,B);V.cel=[...Array(two?20:10).keys()].map(i=>{const row=Math.floor(i/5);return box(.46,.46,.2,i<a?0x4aa3ff:0x3f3654,(i%5-2)*C_,(two?2.5:2.2)+((two?1.5:.5)-row)*C_+(two?row>1?-.1:.1:0),.04,B,i<a?1:0)});
+    V.r=2.3;evFlat(V.x,new T.RingGeometry(V.r-.18,V.r,44),0xffd23b,.95,y+.14,x,z);V.fill=evFlat(V.x,new T.CircleGeometry(V.r-.2,40),0xffd23b,.35,y+.11,x,z);V.fill.scale.setScalar(.001);
+    const N=b+3,a0=R()*TAU;for(let i=0;i<N;i++){let bst=null;for(let j=0;j<14;j++){const w=a0+(i+(R()-.5)*.35)/N*TAU,d=6+R()*4.5,px=clamp(x+Math.sin(w)*d,-AX+2.5,AX-2.5),pz=clamp(z+Math.cos(w)*d,-AZ+2.5,AZ-2.5),s=evObs(px,pz,1.2)*3+V.L.reduce((n,q)=>n+(Math.hypot(q.x-px,q.z-pz)<3?2:0),0)+(Math.hypot(px-x,pz-z)<4.2?6:0)+j*.01;if(!bst||s<bst.s)bst={s,x:px,z:pz}}
+      evClean(bst.x,bst.z,1.1);V.L.push({x:bst.x,z:bst.z,y:ht(bst.x,bst.z),r:1.25})}maKrist(V);maFeld(V)}
+  sfx('nova')}
+/* Kristalle (wieder) hinlegen */
+function maKrist(V){V.c=0;for(const p of V.L){if(p.g)continue;const g=p.g=new T.Group();scene.add(g);p.arm=Math.hypot(P.x-p.x,P.z-p.z)>p.r;p.orb=box(.55,.8,.55,0xffd23b,p.x,p.y+.85,p.z,g,1);const l=glow(0xffd23b,2.2,.55);l.position.set(p.x,p.y+.9,p.z);g.add(l);evFlat(g,new T.RingGeometry(.75,.9,28),0xffffff,.7,p.y+.1,p.x,p.z)}}
+/* Felder färben: blau ist schon da, gelb getragen, hell umrandet fehlt noch (nur mit Hilfe) */
+function maFeld(V){V.cel.forEach((m,i)=>{const w=i<V.a?0:i<V.a+V.c?1:i<V.s&&maHilf(V)?2:3;m.material=mat([0x4aa3ff,0xffd23b,0xa79cc4,0x3f3654][w],w<2?1:0);m.position.z=w<2?.1:.04})}
+function maFehl(V,mine,txt,wo){sfx('wrong');addShake(.15);if(!V.n)learn(V.q,false);if(V.n++){const S=zone.shr[enc.si],q=V.q,ans=[...new Set([q.r,...q.f.slice(0,2),''+mine])].sort((a,b)=>a-b);liveClear();S.fails=Math.max(2,S.fails+1);const go=shrFail();document.exitPointerLock?.();wieNeu(V.k);showResultLive(q,ans,''+mine,go,txt);return}
+  V.msg='✗ '+txt+' Du hast noch einen Versuch.';V.mt=tA+9;for(let i=0;i<2;i++){const m=spawn(poolType(),0,false,{x:wo.x+rand(-5,5),z:wo.z+rand(-5,5)});m.add=1}}
+function maTick(dt,V){const frei=P.y<.6&&!(P.dashT>0)&&!P.leap;
+  if(V.k==='strahl'){for(const p of V.L){const d=Math.hypot(P.x-p.x,P.z-p.z),on=d<p.r&&frei;p.s.scale.copy(p.s0).multiplyScalar(clamp(d/6.5,1.1,2.1));p.s.position.y=p.y+(innerHeight<560?1.1:1.6)+clamp(d-5,0,12)*.06;
+      if(!on){p.arm=1;p.t=Math.max(0,p.t-dt*3)}else if(p.arm){
+        if(V.at!==p.v){V.at=p.v;if(p.v===V.a&&!V.st){V.st=1;sfx('item');ring(p.x,p.z,2.6,0xffd23b,.4,true);dmgNum(new V3(p.x,p.y+1.6,p.z),'Start','#ffd23b',24)}else if(V.st&&p.v>V.a&&maHilf(V)){sfx('hit');dmgNum(new V3(p.x,p.y+1.6,p.z),'+'+(p.v-V.a),'#8fe6ff',26)}}
+        if(!(p.v===V.a))p.t+=dt}
+      const hold=1.1;p.fill.scale.setScalar(clamp(p.t/hold,.001,1));if(p.t<hold)continue;p.t=0;p.arm=0;
+      if(p.v===V.s){livePopR(p);return liveRight()}
+      if(!V.st){V.msg='Such zuerst die '+V.a+'. Dort geht es los.';V.mt=tA+5;return}
+      return maFehl(V,p.v,p.v<V.a?'Beim Plusrechnen geht es nach rechts weiter, zu den größeren Zahlen.':`Von ${V.a} bis ${p.v} ${p.v-V.a===1?'ist es 1 Schritt':'sind es '+(p.v-V.a)+' Schritte'}. Es sollen ${V.b} sein.`,p)}return}
+  V.bd.rotation.y=Math.atan2(P.x-enc.x,P.z-enc.z);const d=Math.hypot(P.x-enc.x,P.z-enc.z);
+  for(const p of V.L){if(!p.g)continue;p.orb.rotation.y+=dt*2;p.orb.position.y=p.y+.85+Math.sin(tA*2.5+p.x)*.12;const on=Math.hypot(P.x-p.x,P.z-p.z)<p.r&&frei;if(!on){p.arm=1;continue}if(!p.arm)continue;
+    evFree(p.g);p.g=null;V.c++;V.weg=1;sfx('item');ring(p.x,p.z,2.2,0xffd23b,.35,true);dmgNum(new V3(p.x,p.y+1.7,p.z),''+V.c,'#ffd23b',30);maFeld(V)}
+  if(d>V.r+.4)V.arm=1;V.t=d<V.r&&V.arm&&V.c&&frei?V.t+dt:Math.max(0,V.t-dt*2);V.fill.scale.setScalar(clamp(V.t/.8,.001,1));if(V.t<.8)return;V.t=0;V.arm=0;const n=V.a+V.c;
+  if(n===V.s){livePopR({x:enc.x,z:enc.z,y:ht(enc.x,enc.z)});return liveRight()}
+  const t=`${V.a} + ${V.c} = ${n}. Es sollen ${V.s} sein, das ${n<V.s?'reicht noch nicht':'ist zu viel'}. Die Kristalle liegen wieder da.`;maFehl(V,n,t,enc);if(enc&&enc.live===V){maKrist(V);maFeld(V)}}
+const livePopR=p=>{flash(new V3(p.x,p.y+1,p.z),0x7dffb0,3,.35);ring(p.x,p.z,4,0x7dffb0,.45,true)};
+const maTxt=V=>V.k==='strahl'?`Stell dich auf die ${V.a}. Geh dann ${maN(V.b,'Schritt')} weiter und bleib stehen.`:`${V.a===1?'Hier ist 1 Kristall':'Hier sind '+V.a+' Kristalle'}. Es sollen ${V.s} sein. Hol, was fehlt, und bring es in den gelben Kreis.`;
+/* Zahlenstrahl für die Aufgabe oben links: Start gelb, mit Hilfe ein Bogen je Schritt */
+function maStrahl(V){const X=v=>14+(v-V.v0)*24,at=V.st&&V.at>V.a?V.at:V.a;let h='<path class="ax" d="M6 34H262"/>';for(let i=0;i<11;i++){const v=V.v0+i;h+=`<path class="ax" d="M${X(v)} 29v10"/><text x="${X(v)}" y="54"${v===V.a?' class="s"':''}>${v}</text>`}
+  if(maHilf(V))for(let v=V.a;v<at;v++)h+=`<path class="bo" d="M${X(v)} 28Q${X(v)+12} 6 ${X(v)+24} 28"/>`;return `<svg class="zst" viewBox="0 0 268 60" aria-hidden="true">${h}<circle cx="${X(V.a)}" cy="34" r="5"/></svg>`}
+const maPan=V=>`<b>${TKN[V.k]}${V.k==='hol'?' · geholt: '+V.c:''}</b><p class="tx lq"><span class="gross">${V.k==='strahl'?V.a+' + '+V.b+' = ?':V.a+' + ? = '+V.s}</span></p>${V.k==='strahl'?maStrahl(V):maHilf(V)?plusBild([V.a,Math.min(V.c,20-V.a)],V.s>10?20:10):''}`+(V.msg&&V.mt>tA?`<p class="${V.msg[0]==='✗'?'no':'tx lh'}">${esc(V.msg)}</p>`:/* auf kleinen Bildschirmen nur kurz erklären, sonst verdeckt das Feld die Zahlen */innerHeight<560&&tA>V.t0+8?'':`<p class="tx lh">${esc(maTxt(V))}</p>`);
+/* ---------- Versuche im Gelände (Physik) ----------
+   Eine Frage mit q.v wird als Versuch aufgebaut. hebel, feder, hub, bahn: sechs Platten mit Werten, dahinter das Modell. Wer auf einer Platte stehen bleibt, probiert den Wert aus:
+   Der Hebel kippt oder steht waagerecht, die Feder erreicht die Marke, der Block steigt, die Kugel rollt. kreis: Stromkreis am Boden, Schalter stellen, dann einschalten.
+   v={a Art, W Werte, e Einheit, r richtiger Wert, …} oder {a:'kreis', N Schaltung, ziel Lampen}. Fehlversuche laufen wie bei den Antwort-Platten. */
+const PHN={hebel:'Hebel',feder:'Feder',hub:'Block heben',bahn:'Kugelbahn',kreis:'Stromkreis'};
+function phStart(q){run.asked++;const v=q.v,kr=v.a==='kreis',V=enc.live={ph:1,k:'versuch',q,v,L:[],n:0,msg:'',t0:tA,x:new T.Group()};scene.add(V.x);
+  /* Platz suchen: vor der Figur, nichts am Rand, wenig Felsen */
+  const R_=kr?v.N.b.length:0,Pk=kr?[...Array(R_+1).keys()].flatMap(z=>[-8,-4,0,4,8].map(x=>[x,z*4.2,1.4])):[...[...Array(6).keys()].map(i=>[(i-2.5)*3.1,0,1.4]),[-4.4,6.8,.8],[0,6.8,3.4],[4.4,6.8,.8]];let best=null;
+  for(let i=0;i<96;i++){const y=P.yaw+(i%2?1:-1)*((i%48)>>1)*TAU/48,d0=i<48?5:kr?-4:1.5,f=[-Math.sin(y),-Math.cos(y)],rr=[Math.cos(y),-Math.sin(y)],at=(x,d)=>({x:enc.x+f[0]*(d0+d)+rr[0]*x,z:enc.z+f[1]*(d0+d)+rr[1]*x});let s=((i%48)>>1)*.1+(i<48?0:1.5);
+    for(const [x,d,w] of Pk){const p=at(x,d);s+=8*(Math.max(0,Math.abs(p.x)-(AX-1.8))+Math.max(0,Math.abs(p.z)-(AZ-1.8)))+1.5*evObs(p.x,p.z,w)}if(!best||s<best.s)best={s,y,at}}
+  V.yaw=best.y;V.at=(x,d)=>{const p=best.at(x,d);return {x:clamp(p.x,-AX+1.6,AX-1.6),z:clamp(p.z,-AZ+1.6,AZ-1.6)}};for(const [x,d,w] of kr?Pk:[...Pk,[0,3.4,3],[-4,3.4,2],[4,3.4,2],[0,-3,2.4],[0,6.8,4.5]]){const p=V.at(x,d);evClean(p.x,p.z,w+.6)}
+  if(kr)phKreis(V);else{v.W.forEach((w,i)=>phPlatte(V,V.at((i-2.5)*3.1,0),phZ(w)+' '+v.e,{w}));const m=V.at(0,6.8),B=V.B=new T.Group();B.position.set(m.x,ht(m.x,m.z),m.z);B.rotation.y=V.yaw;V.x.add(B);V.mod=PHM[v.a](V,B,v);V.mod(null,0,0)}
+  sfx('nova')}
+function phLab(p,t,c='#ffffff',bg='#0b2740e6'){if(p.txt===t+c)return;if(p.s){p.g.remove(p.s);p.s.material.map.dispose();p.s.material.dispose()}p.txt=t+c;p.s=label(t,c,Math.max(84,t.length*18+34),bg);p.s0=p.s.scale.clone();p.s.position.set(p.x,p.y+1.7,p.z);p.s.renderOrder=6;p.g.add(p.s)}
+function phPlatte(V,o,t,x){const {x:px,z:pz}=o,y=ht(px,pz),g=new T.Group(),r=1.3;scene.add(g);const p={...x,x:px,z:pz,y,g,r,t:0,arm:Math.hypot(P.x-px,P.z-pz)>r};
+  evFlat(g,new T.RingGeometry(r-.14,r,32),x.n==='Q'?0xffd23b:0xffffff,.95,y+.16,px,pz);p.bg=evFlat(g,new T.CircleGeometry(r-.14,32),x.n==='Q'?0xb98a10:0x1f6fb0,.6,y+.12,px,pz);p.fill=evFlat(g,new T.CircleGeometry(r-.14,32),0x8fe6ff,.8,y+.14,px,pz);p.fill.scale.setScalar(.001);phLab(p,t);V.L.push(p);return p}
+/* Schild am Modell */
+const phSchild=(B,t,x,y,z=0,c='#ffffff',k=1.25)=>{const l=label(t,c,Math.max(70,t.length*18+30),'#0b1622d0');l.scale.multiplyScalar(k);l.position.set(x,y,z);l.renderOrder=6;B.add(l);return l};
+/* Die Modelle: Aufbau, zurück kommt eine Funktion (Wert, Fortschritt 0 bis 1, dt), die das Modell stellt */
+const phE=k=>k*k*(3-2*k),PHM={
+  hebel(V,B,v){const K=.07,H=3.3;box(.45,H,.45,0x6b6480,0,H/2,0,B);box(1.6,.25,1.1,0x575070,0,.12,0,B);const b=new T.Group();b.position.y=H;B.add(b);box(9,.2,.35,0xc9a46a,0,0,0,b);box(.4,.4,.5,0xffd23b,0,0,0,b,1);for(let i=-6;i<=6;i++)if(i)box(.06,.32,.38,0x5a4020,i*10*K,0,0,b);
+    const last=(x,F,c)=>{const g=new T.Group();g.position.x=x;b.add(g);box(.05,.6,.05,0xffffff,0,-.35,0,g,1);box(.85,.8,.7,c,0,-1,0,g);phSchild(g,phZ(F)+' N',0,-1,.5);return g},l=last(-v.l1*K,v.F1,0x4aa3ff);phSchild(b,v.l1+' cm',-v.l1*K/2-.2,.62,0,'#8fd0ff',1.1);const rr=last(10*K,v.F2,0xe08a2a);let rs=null;
+    return (w,k)=>{rr.visible=w!==null;if(w!==null){rr.position.x=w*K;if(!rs||rs.w!==w){if(rs)b.remove(rs);rs=phSchild(b,w+' cm',w*K/2+.2,.62,0,'#ffd08a',1.1);rs.w=w}rs.visible=true}else if(rs)rs.visible=false;const z=w===null?.3:.3+(clamp((v.F1*v.l1-v.F2*w)/(v.F1*v.l1)*.6,-.3,.3)-.3)*phE(k);b.rotation.z=z;l.rotation.z=rr.rotation.z=-z}},
+  feder(V,B,v){const c=v.s0/v.F0,K=3.1/(6*c),Y=5.2,x=.3;box(2.6,.25,1.3,0x575070,-.5,.12,0,B);box(.25,Y+.2,.25,0x6b6480,-1.6,Y/2,0,B);box(2.3,.25,.25,0x6b6480,-.6,Y+.1,0,B);const S=[...Array(12).keys()].map(i=>{const m=box(.75,.09,.09,0xdfe6ff,x,0,0,B,1);m.rotation.z=i%2?.32:-.32;return m}),
+      g=new T.Group();B.add(g);box(.8,.7,.7,0xe08a2a,0,-.35,0,g);let s=null;const m=y=>Y-1.1-y*K;box(.9,.07,.12,0xffffff,x+1.2,m(0),0,B,1);phSchild(B,'0 cm',x+2.5,m(0),0,'#ffffff',1.05);box(1.5,.12,.14,0x5fe08a,x+1.3,m(v.s),0,B,1);phSchild(B,v.s+' cm',x+2.9,m(v.s),0,'#8dffc4',1.3);
+    return (w,k)=>{const d=w===null?0:w*c*K*phE(Math.min(1,k*1.15)),L=1.1+d;S.forEach((o,i)=>o.position.y=Y-(i+.5)*L/12);g.position.set(x,Y-L,0);g.visible=w!==null;if(w!==null&&(!s||s.w!==w)){if(s)g.remove(s);s=phSchild(g,w+' N',0,-.35,.5);s.w=w}}},
+  hub(V,B,v){const K=.78,H=6*K;box(3,.25,1.5,0x575070,0,.12,0,B);box(.22,H+1.4,.22,0x6b6480,-1.1,H/2+.7,0,B);for(let i=0;i<=6;i++){box(.5,.07,.24,0xffffff,-1.1,.25+i*K,0,B,1);if(i%2===0)phSchild(B,i+' m',-2.2,.25+i*K,0,'#ffffff',.95)}
+    const b=new T.Group();B.add(b);box(1.1,1,1,0xe08a2a,0,.5,0,b);phSchild(b,v.F+' N',0,.5,.65);box(.8,H+.1,.2,0x241a33,2.4,.25+H/2,0,B);const f=box(.62,.01,.24,0xffd23b,2.4,.25,.03,B,1);box(1.3,.1,.3,0x5fe08a,2.4,.25+v.r*K,.05,B,1);phSchild(B,v.E+' J',3.9,.25+v.r*K,0,'#8dffc4',1.25);let s=null,sw=null;
+    return (w,k)=>{const y=w===null?0:w*phE(k);b.position.y=.25+y*K;f.scale.y=Math.max(.01,y*K);f.position.y=.25+y*K/2;const j=w!==null&&k>=.98?w:null;if(j!==sw){if(s)B.remove(s);s=j===null?null:phSchild(B,v.F*w+' J',2.4,.25+w*K+.75,.3,'#ffe58a',1.25);sw=j}}},
+  bahn(V,B,v){const Hh=4.3,X=4.1,c=Hh/(X*X),Yk=Hh/6,y=x=>c*x*x+.35,xs=h=>Math.sqrt(h*Yk/c);const N=22;for(let i=0;i<N;i++){const a=-X-.25+(2*X+.5)*i/N,b=-X-.25+(2*X+.5)*(i+1)/N,m=box(Math.hypot(b-a,y(b)-y(a))+.05,.14,.9,0x8a93b0,(a+b)/2,(y(a)+y(b))/2-.32,0,B);m.rotation.z=Math.atan2(y(b)-y(a),b-a)}
+    for(const x of [-X,X])box(.2,y(x)-.4,.2,0x575070,x,(y(x)-.4)/2,-.3,B);for(let h=1;h<=6;h++)phSchild(B,h+' m',-xs(h)-1,y(xs(h)),0,'#ffffff',.85);
+    box(.08,1.3,.08,0xffffff,xs(v.H),y(xs(v.H))+.4,-.55,B,1);box(.7,.42,.08,0x5fe08a,xs(v.H)+.38,y(xs(v.H))+.85,-.55,B,1);phSchild(B,'Ziel '+v.H+' m',xs(v.H)+1.5,y(xs(v.H))+.1,0,'#8dffc4',1.05);const b=new T.Mesh(SPHG,mat(0xffd23b,1));b.scale.setScalar(.36);B.add(b);
+    return (w,k)=>{b.visible=w!==null;if(w===null)return;const a=-xs(w),e=xs(Math.max(0,w-v.Q/v.F)),t=clamp((k-.12)/.8,0,1),x=a+(e-a)*(1-Math.cos(t*Math.PI))/2;b.position.set(x,y(x)+.12,0);b.rotation.z=-x*3}}};
+/* Stromkreis am Boden: hintere Reihe Quelle und Hauptkreis, davor die Zweige */
+function phKreis(V){const N=V.v.N,n=N.b.length,D=z=>(n-z)*4.2,W=(a,b,z)=>{const p=V.at(...a),q=V.at(...b),L=Math.hypot(q.x-p.x,q.z-p.z),k=Math.max(1,Math.round(L/1.6));for(let i=0;i<k;i++){const u=i/k,w=(i+1)/k,x0=p.x+(q.x-p.x)*u,z0=p.z+(q.z-p.z)*u,x1=p.x+(q.x-p.x)*w,z1=p.z+(q.z-p.z)*w,m=box(L/k+.04,.09,.24,0x8a93b0,(x0+x1)/2,(ht(x0,z0)+ht(x1,z1))/2+.1,(z0+z1)/2,V.x,1);m.rotation.y=-Math.atan2(z1-z0,x1-x0);V.dr.push([m,z])}};V.dr=[];V.la=[];V.zu=new Set();
+  for(let z=0;z<=n;z++)W([-8,D(z)],[8,D(z)],z);for(let z=0;z<n;z++)for(const s of [-8,8])W([s,D(z)],[s,D(z+1)],'r');
+  for(const p of kreisPos(N)){const o=V.at((p.x-.5)*16,D(p.z)),y=ht(o.x,o.z);if(p.n==='Q'){phPlatte(V,o,'Einschalten',{n:'Q'});continue}
+    if(p.n[0]==='S'){const q=phPlatte(V,o,p.n+' offen',{n:p.n});q.h=new T.Group();q.h.position.set(o.x,y+.2,o.z);q.h.rotation.y=V.yaw;V.x.add(q.h);const a=new T.Group();a.position.x=-1.1;q.h.add(a);box(2.2,.14,.2,0xffe9b0,1.1,0,0,a,1);q.a=a;a.rotation.z=.6;continue}
+    const g=new T.Group();g.position.set(o.x,y,o.z);V.x.add(g);box(.8,.5,.8,0x575070,0,.25,0,g);const b=new T.Mesh(SPHG,mat(0x4a4660));b.scale.setScalar(.55);b.position.y=1;g.add(b);const l=glow(0xffe07a,4.6,0);l.position.y=1;g.add(l);const s=phSchild(g,p.n,0,2.2,0,'#ffffff',1.3);V.la.push({n:p.n,b,l,s})}
+  const K=[...new Set(V.L.filter(p=>p.n!=='Q').map(p=>p.n))],Z=V.ziel=new Set(V.v.ziel),gl=a=>a.size===Z.size&&[...a].every(x=>Z.has(x));V.gl=gl;
+  /* ab Akt 2 stehen manche Schalter schon auf zu */if(A)do{V.zu=new Set(K.filter(()=>R()<.4))}while(gl(kreisAn(N,V.zu)));phStell(V)}
+function phStell(V){for(const p of V.L)if(p.a){const z=V.zu.has(p.n);phLab(p,p.n+(z?' zu':' offen'),z?'#8dffc4':'#ffffff');p.bg.material.color.setHex(z?0x1f9a5a:0x1f6fb0);p.zz=z?0:.6}}
+function phLicht(V,an){const N=V.v.N,on=an.size>0,ok=Z=>Z.every(n=>n[0]!=='S'||V.zu.has(n));for(const [m,z] of V.dr)m.material=mat(on&&(z==='r'||z===0||ok(N.b[z-1]))?0xffd23b:0x8a93b0,1);for(const l of V.la){const a=an.has(l.n);l.b.material=mat(a?0xfff0a0:0x4a4660,a?1:0);l.l.material.opacity=a?.85:0}}
+const phLa=(V,an)=>V.la.length===1?an.size?'L1 leuchtet':'L1 bleibt dunkel':kreisLa(V.v.N,an);
+function phFehl(V,mine,txt,wo){sfx('wrong');addShake(.15);if(!V.n)learn(V.q,false);if(V.n++){const S=zone.shr[enc.si],q=V.q,ans=[...new Set([q.r,mine,...q.f])].slice(0,4);if(V.v.W)ans.sort((a,b)=>parseFloat(a)-parseFloat(b));liveClear();S.fails=Math.max(2,S.fails+1);const go=shrFail();wieNeu(V.v.a);document.exitPointerLock?.();if(V.v.a!=='kreis')return showResultLive(q,ans,mine,go,txt);/* Auflösung mit der Aufgabe aus dem Gelände: welche Schalter zu sein müssen */const zu=Z=>{const L=[...Z].sort();return L.length?(L.length===1?'nur ':'')+L.join(' und ')+' zu':'alle Schalter offen'},R_=new Set(V.v.zu);showResultLive({...q,q:phFrage(V),r:zu(R_),svg:kreisSvg(V.v.N,R_,kreisAn(V.v.N,R_)),m:`Strom braucht einen geschlossenen Weg von Pol zu Pol. Auf dem Weg ${R_.size>1?'liegen':'liegt'} ${[...R_].sort().join(' und ')}.`},[zu(R_),zu(V.zu)],zu(V.zu),go,txt);return}
+  V.msg='✗ '+txt+' Du hast noch einen Versuch.';V.mt=tA+10;for(let i=0;i<2;i++){const m=spawn(poolType(),0,false,{x:wo.x+rand(-5,5),z:wo.z+rand(-5,5)});m.add=1}}
+/* Was beim Versuch herauskam, in einem Satz */
+function phWarum(v,w){if(v.a==='hebel'){const a=v.F1*v.l1,b=v.F2*w;return `Links ${v.F1} · ${v.l1} = ${a}, rechts ${v.F2} · ${w} = ${b}. Die ${b>a?'rechte':'linke'} Seite sinkt.`}
+  if(v.a==='feder'){const s=w*v.s0/v.F0;return `Bei ${w} N wird die Feder ${s<v.s?'nur':'schon'} ${phZ(s)} cm länger. Es sollen ${v.s} cm sein.`}if(v.a==='hub')return `${v.F} N · ${w} m = ${v.F*w} J. Es sollen ${v.E} J sein.`;
+  const E=v.F*w,b=Math.max(0,E-v.Q);return v.Q?`Am Start ${v.F} N · ${w} m = ${E} J. Nach der Reibung bleiben ${b} J, das reicht für ${phZ(b/v.F)} m.`:`Ohne Reibung kommt die Kugel wieder ${w} m hoch. Es sollen ${v.H} m sein.`}
+function phTick(dt,V){const frei=P.y<.6&&!(P.dashT>0)&&!P.leap,kr=V.v.a==='kreis';
+  for(const p of V.L){const d=Math.hypot(P.x-p.x,P.z-p.z);p.s.scale.copy(p.s0).multiplyScalar(clamp(d/6.5,.42,2.1));p.s.position.y=p.y+(kr?innerHeight<560?1.1:1.6:.75)+clamp(d-5,0,12)*.06;if(p.a)p.a.rotation.z+=(p.zz-p.a.rotation.z)*Math.min(1,dt*12)}
+  if(V.res){const r=V.res;r.t+=dt;if(!kr)V.mod(r.w,Math.min(1,r.t/1.6),dt);if(r.t<(kr?1.3:2.1))return;V.res=null;
+    if(r.ok){livePopR(r.p);return liveRight()}if(kr){const an=r.an,z=V.ziel,x=[...z].find(n=>!an.has(n)),y=[...an].find(n=>!z.has(n)),off=x&&[...V.v.N.m,...(V.v.N.b.find(b=>b.includes(x))||[])].filter(n=>n[0]==='S'&&!V.zu.has(n));phLicht(V,new Set());
+      return phFehl(V,phLa(V,an),x?`${x} bleibt dunkel. ${off&&off.length?off.join(' und ')+(off.length>1?' sind':' ist')+' auf dem Weg noch offen.':'Es gibt keinen geschlossenen Weg zurück zur Quelle.'}`:`${y} leuchtet auch, denn der Weg durch ${y} ist geschlossen.`,r.p)}
+    phFehl(V,phZ(r.w)+' '+V.v.e,phWarum(V.v,r.w),r.p);if(enc&&enc.live===V)V.mod(null,0,0);return}
+  for(const p of V.L){const on=Math.hypot(P.x-p.x,P.z-p.z)<p.r&&frei,hold=p.a?.3:1;if(!on)p.arm=1;p.t=on&&p.arm?p.t+dt:Math.max(0,p.t-dt*3);p.fill.scale.setScalar(clamp(p.t/hold,.001,1));if(p.t<hold)continue;p.t=0;p.arm=0;V.mt=0;
+    if(p.a){V.zu.has(p.n)?V.zu.delete(p.n):V.zu.add(p.n);phStell(V);sfx('hit');return}
+    if(kr){const an=kreisAn(V.v.N,V.zu);phLicht(V,an);sfx(an.size?'item':'hit');V.res={t:0,an,p,ok:V.gl(an)};return}
+    sfx('item');V.res={t:0,w:p.w,p,ok:p.w===V.v.r};return}}
+const phFrage=V=>{if(V.v.a!=='kreis')return V.q.q;const t=kreisLa(V.v.N,V.ziel);return V.la.length===1?'Schalte so, dass L1 leuchtet.':t==='beide'?'Schalte so, dass beide Lampen leuchten.':/^nur/.test(t)?`Schalte so, dass ${t} leuchtet.`:`Schalte so, dass nur ${t} leuchten.`},
+  phTxt=V=>V.v.a==='kreis'?'Lauf über die Schalter, um sie umzulegen. Stell dich dann auf „Einschalten“.':'Stell dich auf den passenden Wert und schau dir den Versuch an.',
+  phHilf=v=>v.a==='hebel'?`${v.F1} · ${v.l1} = ${v.F2} · ?`:v.a==='feder'?`${v.F0} N → ${v.s0} cm     ? N → ${v.s} cm`:v.a==='hub'?`${v.F} N · ? = ${v.E} J`:v.a==='bahn'?`Am Ziel: ${v.F} N · ${v.H} m = ${v.F*v.H} J${v.Q?`, dazu ${v.Q} J Reibung`:''}`:'';
+const phPan=V=>`<b>${TKN.versuch}: ${PHN[V.v.a]}</b><p class="tx lq">${esc(phFrage(V))}</p>`+(V.v.a==='kreis'?kreisSvg(V.v.N,V.zu,V.res?V.res.an:new Set()):maHilf(V)?`<p class="phh">${esc(phHilf(V.v))}</p>`:'')+(V.msg&&V.mt>tA?`<p class="${V.msg[0]==='✗'?'no':'tx lh'}">${esc(V.msg)}</p>`:innerHeight<560&&tA>V.t0+8?'':`<p class="tx lh">${esc(phTxt(V))}</p>`);
+function livePan(){if(liveOn()&&enc.live.ma)return maPan(enc.live);if(liveOn()&&enc.live.ph)return phPan(enc.live);if(liveOn()){const V=enc.live;return `<b>${TKN[V.k]}${V.k==='sam'?` · ${V.got} von ${V.need} gesammelt`:''}</b><p class="tx lq">${qH(V.q.q)}</p>${V.k==='plat'?qPic(V.q):''}${V.k==='plat'?'<p class="la">'+V.L.map(x=>`<span${x.g?'':' class="x"'}>${esc(x.l)}</span>`).join('')+'</p>':''}`+(V.msg&&V.mt>tA?`<p class="${V.msg[0]==='✓'?'ok':'no'}">${esc(V.msg)}</p>`:`<p class="tx lh">${V.k==='plat'?'Stell dich auf die Platte mit der richtigen Antwort.':'Lauf durch alle Begriffe, die passen. Die anderen lässt du liegen.'}</p>`)}
   if(liveMsg){if(liveMsg.t>tA)return liveMsg.h;liveMsg=null}return ''}
 
 /* ---------- Beute-Wahl: Schreine, Wächter und Bosse zeigen drei passende Gegenstände, einen nimmt man und trägt ihn sofort ----------
@@ -2650,13 +2825,15 @@ const EVS=['sort','dieb','kern','bit','paket'],EVC=0xc58bff,KERN_R=6,KERN_T=20,D
   EVN={dieb:'Datendieb',kern:'Datensicherung',bit:'Bit-Schloss',sort:'Sortiersteine',paket:'Eilpaket'},
   SEG={wut:['Segen der Wut','+25 % Schaden'],schutz:['Segen des Schutzes','25 % weniger Schaden durch Gegner'],eile:['Segen der Eile','+20 % Tempo'],glueck:['Segen des Glücks','50 % mehr Gold und Funde von Gegnern']};
 let evt=null;
-const evN=k=>k==='bit'&&grund()?'Plus-Schloss':EVN[k];
+const EVG={dieb:'Golddieb',kern:'Kristall bewachen',bit:'Plus-Schloss',sort:'Zahlensteine',paket:'Eilpost'},evN=k=>(PAK().EVN||{})[k]||(grund()?EVG:EVN)[k];
+/* Das Zahlenschloss braucht Bits oder Plusaufgaben: In anderen Fächern stehen dort Sortiersteine */
+const evArt=k=>k==='bit'&&grund()&&!PAK().plus?'sort':k;
 const segOn=k=>!!(zone&&zone.seg===k);
 const evFar=(x,z)=>Math.min(...zone.shr.map(s=>Math.hypot(s.x-x,s.z-z)),Math.hypot(zone.wx-x,zone.wz-z)+4,Math.hypot(P.x-x,P.z-z));
 function evBeam(g,c=EVC){const bm=new T.Mesh(BOX,ADD(c,.32));bm.material.fog=false;bm.scale.set(.35,30,.35);bm.position.y=15;g.add(bm);evt.bm.push({m:bm,g,o:bm.material.opacity});return bm}
 /* Felsen und Bäume rund um den Platz: je weniger, desto besser. Was trotzdem auf Platten oder Steinen steht, hält dort niemanden auf, sonst wäre das Rätsel unlösbar. */
 const EVR={dieb:1,kern:7,bit:10,sort:8.5,paket:3},evObs=(x,z,r)=>obs.reduce((n,b)=>n+(Math.hypot(b.x-x,b.z-z)<r+b.r?1:0),0);
-function evClean(x,z,r){for(let i=obs.length-1;i>=0;i--)if(Math.hypot(obs[i].x-x,obs[i].z-z)<obs[i].r+r)obs.splice(i,1)}
+function evClean(x,z,r){for(let i=obs.length-1;i>=0;i--)if(Math.hypot(obs[i].x-x,obs[i].z-z)<obs[i].r+r){const w=obs[i].w;if(w)for(const j of [0,1]){const m=WMS[j];if(!m||w[j*2]===w[j*2+1])continue;const a=m.geometry.attributes.position;a.array.fill(0,w[j*2]*72,w[j*2+1]*72);for(let o=w[j*2]*72;o<w[j*2+1]*72;o+=3)a.array[o+1]=-99;a.needsUpdate=true}obs.splice(i,1)}}
 function evFlat(g,geo,col,op,y,x=0,z=0){const m=new T.Mesh(geo,TMAT(col,op));m.rotation.x=-Math.PI/2;m.position.set(x,y,z);m.renderOrder=2;g.add(m);return m}
 function evSign(g,t,x,y,z,k=1){const l=label(t,'#ffffff',Math.max(80,t.length*20+36),'#2a1840e6');l.scale.multiplyScalar(k);l.position.set(x,y,z);l.renderOrder=6;g.add(l);return l}
 function evFree(g){scene.remove(g);g.traverse(o=>{if(o.geometry&&o.geometry!==BOX&&!o.isSprite)o.geometry.dispose();const m=o.material;if(m&&m.transparent){if(m.map&&m.map!==GLOWT)m.map.dispose();m.dispose()}})}
@@ -2670,12 +2847,12 @@ function evSpawn(k){let b=null,bs=-1;for(let i=0;i<200;i++){const o={x:rand(-(AX
   if(k==='kern'){box(1.7,.4,1.7,0x3a3550,0,.1,0,g);box(1,1.9,1,0x575070,0,1.1,0,g);evt.top=box(.75,.75,.75,EVC,0,2.6,0,g,1);for(const y of [.7,1.1,1.5])box(1.06,.08,1.06,0x9fe3ff,0,y,0,g,1);
     evFlat(g,new T.RingGeometry(KERN_R-.25,KERN_R,64),0xffffff,.8,.1);evt.fill=evFlat(g,new T.CircleGeometry(KERN_R-.3,48),EVC,.22,.08);evt.fill.scale.setScalar(.001)}
   if(k==='bit'){const n=evt.n=A<3?4:5,GR=grund();let W=[...Array(n).keys()].map(i=>2**(n-1-i));
-    if(GR){/* Plus-Schloss: Zahlen bis 10, zwei davon ergeben zusammen das Ziel */const gr=tkIn(AREAS.length,1)&&(A>0||!tkIn(AREAS.length,0));do{W=shuffle([1,2,3,4,5,6,7,8,9,10]).slice(0,n);evt.r=W[0]+W[1]}while(gr?evt.r<11:evt.r>10||W.includes(evt.r));W.sort((a,b)=>a-b)}
+    if(GR){/* Plus-Schloss: Zahlen bis 10, zwei davon ergeben zusammen das Ziel */const gr=tkIn(0,1)&&(A>0||!tkIn(0,0));do{W=shuffle([1,2,3,4,5,6,7,8,9,10]).slice(0,n);evt.r=W[0]+W[1]}while(gr?evt.r<11:evt.r>10||W.includes(evt.r));W.sort((a,b)=>a-b)}
     else do evt.r=rint(2**(n-1)-(n===4?5:0),2**n-2);while(!(evt.r&evt.r-1));evt.txt=A>=5&&!GR?'0x'+evt.r.toString(16).toUpperCase():''+evt.r;
     box(1.9,1,1.2,0x5a4030,0,.4,-1.5,g);evt.lid=box(2,.4,1.3,0x7a5a3a,0,1.05,-1.5,g);box(.4,.45,.1,EVC,0,.85,-.86,g,1);
     evt.pl=[...Array(n).keys()].map(i=>{const v=W[i],x=(i-(n-1)/2)*3.5,r=1.25,y=ht(evt.x+x,evt.z+2.6)-g.position.y;evClean(evt.x+x,evt.z+2.6,.6);evFlat(g,new T.RingGeometry(r-.15,r,32),0xffffff,.9,y+.13,x,2.6);const f=evFlat(g,new T.CircleGeometry(r-.15,32),0x3a2f5a,.7,y+.11,x,2.6);const s=evSign(g,''+v,x,y+1.7,2.6,1.35);return {v,x:evt.x+x,z:evt.z+2.6,f,s,on:0,in:1}})}
-  if(k==='sort'){evt.up=A<3||R()<.5;const hex=A>=5&&!grund(),S=new Set();while(S.size<5)S.add(hex?rint(10,250):grund()?rint(1,A?20:10):rint(10,99));const L=[...S],o0=R()*TAU;box(1.2,.5,1.2,0x575070,0,.1,0,g);evt.top=box(.6,.6,.6,EVC,0,1.7,0,g,1);
-    evt.st=L.map((v,i)=>{const a=o0+i/5*TAU,x=Math.sin(a)*6.5,z=Math.cos(a)*6.5,y=ht(evt.x+x,evt.z+z)-g.position.y,m=(evClean(evt.x+x,evt.z+z,1.3),box(1,1.5,.7,0x6b6480,x,y+.65,z,g)),t=hex?v.toString(16).toUpperCase().padStart(2,'0'):''+v;evSign(g,t,x,y+2.3,z,1.5);return {v,t,y,x:evt.x+x,z:evt.z+z,m,dx:x,dz:z,in:1}});evt.todo=[...L].sort((a,b)=>evt.up?a-b:b-a)}
+  if(k==='sort'){evt.up=A<3||R()<.5;const hex=A>=5&&!grund(),S=new Set();const MW=(mech().stein||[]).filter(([i,u])=>tkIn(i,u)),M_=MW.length?new Map(shuffle([...pick(MW)[3]]).slice(0,5)):null;while(!M_&&S.size<5)S.add(hex?rint(10,250):klein()?rint(1,A?20:10):rint(10,99));const L=M_?[...M_.keys()]:[...S],o0=R()*TAU;box(1.2,.5,1.2,0x575070,0,.1,0,g);evt.top=box(.6,.6,.6,EVC,0,1.7,0,g,1);
+    evt.st=L.map((v,i)=>{const a=o0+i/5*TAU,x=Math.sin(a)*6.5,z=Math.cos(a)*6.5,y=ht(evt.x+x,evt.z+z)-g.position.y,m=(evClean(evt.x+x,evt.z+z,1.3),box(1,1.5,.7,0x6b6480,x,y+.65,z,g)),t=M_?M_.get(v):hex?v.toString(16).toUpperCase().padStart(2,'0'):''+v;evSign(g,t,x,y+2.3,z,1.5);return {v,t,y,x:evt.x+x,z:evt.z+z,m,dx:x,dz:z,in:1}});evt.todo=[...L].sort((a,b)=>evt.up?a-b:b-a)}
   if(k==='paket'){evt.top=box(.8,.55,.6,0xb08a4a,0,1.3,0,g);box(.82,.1,.62,EVC,0,0,0,evt.top,1);box(1.4,.5,1.4,0x575070,0,.1,0,g);
     let p={x:evt.x,z:evt.z},len=0;evt.ro=[];for(let i=0;i<3;i++){let q=null,qs=-1;for(let j=0;j<40;j++){const o={x:rand(-AX+4,AX-4),z:rand(-AZ+5,AZ-5)};pushOut(o,2);const d=Math.hypot(o.x-p.x,o.z-p.z),s=Math.min(16,d)-Math.max(0,d-24)-(evt.ro.some(r=>Math.hypot(r.x-o.x,r.z-o.z)<10)?12:0);if(s>qs||!q){qs=s;q=o}}len+=Math.hypot(q.x-p.x,q.z-p.z);evt.ro.push(q);p=q}
     evt.ttl=Math.round(len/6.5*1.5+8)}}
@@ -2685,11 +2862,11 @@ function evMob(n,r){if(enemies.length>140)return;for(let i=0;i<n;i++){const a=R(
 function evPan(){if(!evt||evt.fin)return '';const k=evt.k,d=Math.hypot(P.x-evt.x,P.z-evt.z);if(!evt.on&&d>14||k!=='dieb'&&k!=='paket'&&d>(k==='kern'?28:16))return '';
   const w=evt.why&&evt.whyT>tA?`<p class="no">${esc(evt.why)}</p>`:'',h=t=>`<b>◆ ${evN(k)}${t?' · '+t:''}</b>`;
   if(k==='dieb')return h(evt.on?'noch '+Math.ceil(DIEB_T-evt.t)+' s':'')+'<p class="tx">Fang ihn, bevor er entkommt! Bei Treffern verliert er Gold.</p>';
-  if(k==='kern'){const q=Math.floor(evt.t/KERN_T*100);return h(q+' %')+`<i class="bar"><i style="width:${q}%"></i></i><p class="tx">${d<KERN_R?'Bleib im Kreis und halte die Angreifer auf.':evt.on?'Angehalten! Geh zurück in den Kreis.':'Stell dich in den Kreis, um die Sicherung zu starten.'}</p>`}
+  if(k==='kern'){const q=Math.floor(evt.t/KERN_T*100);return h(q+' %')+`<i class="bar"><i style="width:${q}%"></i></i><p class="tx">${d<KERN_R?'Bleib im Kreis und halte die Angreifer auf.':evt.on?'Angehalten! Geh zurück in den Kreis.':'Stell dich in den Kreis'+(grund()?' und bewache den Kristall.':', um die Sicherung zu starten.')}</p>`}
   if(k==='bit'&&grund()){const on=evt.pl.filter(p=>p.on).map(p=>p.v);return h('Ziel '+evt.txt)+`<p>${on.length>1?on.join(' + ')+' = '+evBits():on.length?on[0]+' + ? = '+evt.txt:'Zusammen sollen es '+evt.txt+' sein.'}</p><p class="tx">Lauf über die Zahlen, die zusammen ${evt.txt} ergeben. Noch einmal darüber schaltet sie aus.</p>`}
   if(k==='bit')return h()+`<p>Stelle ${evt.txt} ein: ${evt.pl.map(p=>p.on).join(' ')}${A<2?' = '+evBits():''}</p><p class="tx">Lauf über eine Platte, um ihr Bit umzuschalten. Springen löst nichts aus.</p>`;
   if(k==='sort')return h(5-evt.todo.length+' von 5')+`<p class="tx">Berühre die Steine ${evt.up?'vom kleinsten zum größten':'vom größten zum kleinsten'} Wert${A>=5&&!grund()?' (Hexadezimalzahlen)':''}.</p>${w}`;
-  return h(evt.on?`${grund()?'Zeit':'TTL'} ${Math.ceil(evt.ttl-evt.t)} · Router ${evt.i+1} von 3`:'')+`<p class="tx">${evt.on?'Lauf zum violetten Lichtstrahl, bevor die Lebenszeit des Pakets abläuft.':'Nimm das Paket und bring es über drei Router ans Ziel.'}</p>${w}`}
+  return h(evt.on?`${grund()?'Zeit':'TTL'} ${Math.ceil(evt.ttl-evt.t)} · ${grund()?'Station':'Router'} ${evt.i+1} von 3`:'')+`<p class="tx">${evt.on?'Lauf zum violetten Lichtstrahl, bevor die '+(grund()?'Zeit':'Lebenszeit des Pakets')+' abläuft.':'Nimm das Paket und bring es über drei '+(grund()?'Stationen':'Router')+' ans Ziel.'}</p>${w}`}
 function evSay(t){evt.why=t;evt.whyT=tA+4}
 function evWin(){const n=evN(evt.k),q={x:evt.x,z:evt.z};if(evt.k==='dieb')q.x=evt.e.g.position.x,q.z=evt.e.g.position.z;for(const e of enemies)if(e.evm&&!e.dead)kill(e);evClear();zone.evd=1;saveProg();save();
   const c=new V3(q.x,ht(q.x,q.z)+1,q.z);sfx('lvl');ring(q.x,q.z,7,EVC,.6,true);spark(c,EVC,40,5,{life:.7});flash(c,EVC,4,.5);banner('Ereignis geschafft!',n);
@@ -2710,7 +2887,7 @@ function evThief(e,dt,d,es){const p=e.g.position;if(!evt||evt.e!==e)return;evt.x
   if(evt.t>=DIEB_T){puff(chest(e),EVC,5,.5);e.dead=true;scene.remove(e.g);evLose('Der Datendieb ist entkommen.')}}
 function evTick(dt){const E=evt,k=E.k,d=Math.hypot(P.x-E.x,P.z-E.z);if(E.top)E.top.rotation.y+=dt*1.6;
   for(const b of E.bm){const h=k==='dieb'?Math.hypot(P.x-E.x,P.z-E.z):Math.hypot(P.x-b.g.position.x,P.z-b.g.position.z);b.m.visible=!(k==='paket'&&E.on&&b.g===E.g);b.m.material.opacity=b.o*clamp((h-1.5)/9,.12,1)}
-  if(d<15&&!C.seen.evt&&!enc&&phase!=='boss'){C.seen.evt=1;return openPick('Ein Ereignis am Weg!','Violette Lichtstrahlen zeigen Ereignisse. In fast jedem Gebiet gibt es eins, und jedes läuft anders ab. Was zu tun ist, steht oben am Bildschirm.\n\nDu musst nicht mitmachen. Wer es schafft, sucht sich eine Belohnung aus, zum Beispiel einen Segen für das ganze Gebiet.',[{n:'Verstanden',r:2,f:closePick}])}
+  if(d<15&&!C.seen.evt&&!enc&&phase!=='boss'){C.seen.evt=1;return openPick('Ein Ereignis am Weg!',kurzT('Violette Lichtstrahlen zeigen Ereignisse. In fast jedem Gebiet gibt es eins, und jedes läuft anders ab. Was zu tun ist, steht oben am Bildschirm.\n\nDu musst nicht mitmachen. Wer es schafft, sucht sich eine Belohnung aus, zum Beispiel einen Segen für das ganze Gebiet.','Bei einem lila Licht gibt es eine Extra-Aufgabe. Oben steht, was du tun sollst.\n\nDu musst nicht mitmachen. Wenn du es schaffst, bekommst du eine Belohnung.'),[{n:'Verstanden',r:2,f:closePick}])}
   if(k==='kern'){const inn=d<KERN_R&&P.hp>0;if(inn&&!(enc&&enc.active)){if(!E.on){E.on=1;E.w=.4;sfx('nova')}E.t+=dt;if((E.w-=dt)<=0&&E.t<KERN_T-2){E.w=4.5;evMob(3+Math.floor(A/3),12)}if(R()<.3)spark(new V3(E.x,E.g.position.y+2.6,E.z),0x9fe3ff,1,1.5,{life:.5,grav:-1})}
     E.fill.scale.setScalar(Math.max(.001,Math.min(1,E.t/KERN_T)));if(E.t>=KERN_T)evWin()}
   else if(k==='bit'){for(const p of E.pl){const inn=Math.hypot(P.x-p.x,P.z-p.z)<1.25&&P.y<.4&&!(P.dashT>0);if(inn&&!p.in){p.on^=1;p.f.material.color.setHex(p.on?EVC:0x3a2f5a);p.f.material.opacity=p.on?.95:.7;sfx('pick')}p.in=inn}
@@ -3130,7 +3307,7 @@ function targetsFor(k){if(k==='uniq')return [...SLOTORD.filter(s=>C.gear[s]&&C.g
   if(t==='item')return SLOTORD.filter(s=>C.gear[s]).map(s=>({id:'i:'+s,n:C.gear[s].name,col:RC[C.gear[s].rar],d:slotN(s)+' · '+idesc(C.gear[s])+' · '+C.gear[s].aff.length+'/4 Zusatzwerte',
     ok:C.gear[s].uid?k==='qual'&&(C.gear[s].q||0)<3:k==='aug'?C.gear[s].aff.length<4:k==='reroll'?C.gear[s].aff.length>0:(C.gear[s].q||0)<3,why:C.gear[s].uid&&k!=='qual'?'Einzigartige Gegenstände lassen sich nur läutern.':k==='aug'?'Schon 4 Zusatzwerte.':k==='reroll'?'Hat noch keine Zusatzwerte.':'Schon 3-mal geläutert.'}));
   if(t==='gem')return [...C.auto.map((g,i)=>g&&{id:'g:auto:'+i,g}),...C.act.map((g,i)=>g&&{id:'g:act:'+i,g})].filter(Boolean).map(o=>({id:o.id,n:SKILLS[o.g.id].n,col:SKILLS[o.g.id].col,d:o.g.sup.length+' von 5 Fassungen',ok:o.g.sup.length<5,why:'Hat schon 5 Fassungen.'}));
-  return AREAS.map((a,i)=>({id:'m:'+i,n:(i+1)+' · '+a.n,col:'#'+a.cry.toString(16).padStart(6,'0'),d:(grund()?'':a.topic+' · ')+'Kartenstufe '+(C.mapLvl[i]||0)+' von 3',ok:i<=C.maxArea&&(C.mapLvl[i]||0)<3,why:i>C.maxArea?'Gebiet noch gesperrt.':'Schon Kartenstufe 3.'}))}
+  return AREAS.map((a,i)=>({id:'m:'+i,n:(i+1)+' · '+a.n,col:'#'+a.cry.toString(16).padStart(6,'0'),d:(aktThema(i,60)?aktThema(i,60)+' · ':'')+'Kartenstufe '+(C.mapLvl[i]||0)+' von 3',ok:i<=C.maxArea&&(C.mapLvl[i]||0)<3,why:i>C.maxArea?'Gebiet noch gesperrt.':'Schon Kartenstufe 3.'}))}
 function renderCraft(){
   $('corbs').innerHTML=Object.entries(ORBS).map(([k,o])=>`<button class="inv${csel===k?' sel':''}" data-orb="${k}" ${C.orbs[k]?'':'disabled'}><div class="orb"><i style="background:${o.col};color:${o.col}"></i><div><h4 style="color:${o.col}">${esc(o.n)} · ${C.orbs[k]}</h4>${esc(o.d)}</div></div></button>`).join('')
     +`<button class="inv${csel==='uniq'?' sel':''}" data-orb="uniq" ${C.orbs.qual?'':'disabled'}><div class="orb"><i style="background:${RC[3]};color:${RC[3]}"></i><div><h4 style="color:${RC[3]}">Unikat aufwerten · ${UPC()} Gold + 1 Kugel der Läuterung</h4>Hebt die Grundwerte eines einzigartigen Gegenstands auf die Stärke von Akt ${C.maxArea+1}. So bleibt ein früher Fund brauchbar.</div></div></button>`
@@ -3168,14 +3345,15 @@ const WIN={inv:[()=>openInv('play'),()=>closeInv()],tree:[()=>openTree('play'),(
 const NAVW=[['inv','Inventar'],['map','Karte'],['tree','Talente'],['craft','Werkbank'],['labor','Python-Labor'],['kodex','Kodex']],navOk=k=>k==='map'||UNL[k]===undefined||unl(k);
 let noLock=false;
 function switchWin(k){if(!WIN[state]||!WIN[k]||k===state||!navOk(k)||state==='craft'&&cquiz)return false;noLock=true;try{WIN[state][1]();WIN[k][0]()}finally{noLock=false}return true}
-function renderNav(){const on=!!WIN[state];$('wnav').hidden=!on;document.body.classList.toggle('nav',on);if(!on)return;
+function renderNav(){$('vorb').hidden=$('vorn').hidden=!sprOk();const on=!!WIN[state];$('wnav').hidden=!on;document.body.classList.toggle('nav',on);if(!on)return;
   $('wtabs').innerHTML=NAVW.filter(([k])=>navOk(k)).map(([k,n])=>`<button class="wt${k===state?' on':''}" data-win="${k}"><kbd>${esc(ks(k))}</kbd> ${n}${k==='tree'&&treePts()+ascPts()>0?' <em>'+(treePts()+ascPts())+'</em>':''}</button>`).join('')}
 $('wtabs').addEventListener('click',e=>{const b=e.target.closest('[data-win]');if(b)switchWin(b.dataset.win)});
 $('wback').onclick=()=>{if(WIN[state])WIN[state][1]()};
 /* Eine Taste, Maustaste oder das Mausrad wurde gedrückt. Gibt true zurück, wenn das Spiel etwas damit gemacht hat. */
-function aktion(a){if(a.startsWith('act'))castAct(+a[3]);else if(a==='dash')dash();else if(a==='flask')flask();else if(a==='pause')pause();else if(WIN[a])WIN[a][0]();else return false;return true}
+function aktion(a){if(a.startsWith('act'))castAct(+a[3]);else if(a==='dash')dash();else if(a==='flask')flask();else if(a==='pause')pause();else if(a==='vor')sprKnopf();else if(WIN[a])WIN[a][0]();else return false;return true}
 function press(c){const a=actOf(c);
   if(state==='play')return aktion(c==='Escape'&&!locked?'pause':a)||!!a;
+  if(a==='vor'&&!['menu','char','keys','code','labor'].includes(state)){sprKnopf();return true}
   if(state==='pause'&&a==='pause'){$('resume').click();return true}
   if(state==='keys'&&c==='Escape'){closeKeys();return true}
   if(WIN[state]&&(a===state||c==='Escape')&&!(state==='labor'&&a===state)){WIN[state][1]();return true}
@@ -3249,7 +3427,7 @@ function renderKeyHelp(){$('mkeys').textContent=TOU.on?'⚙ Steuerung einstellen
   $('keyhelp').innerHTML=row('Laufen',k('fwd'),k('left'),k('back'),k('right'))+row('Fähigkeiten einsetzen',k('act0'),k('act1'),k('act2'),k('act3'))+row('Umsehen','<kbd>Maus</kbd>')+row('Springen',k('jump'))+row('Ausweichen',k('dash'))+row('Heiltrank',k('flask'))+
     row('Inventar und Fähigkeiten',k('inv'))+row('Weltkarte',k('map'))+row('Talentbaum',k('tree'))+row('Werkbank',k('craft'))+row('Kodex',k('kodex'))+row('Python-Labor',k('labor'))+row('Pause','<kbd>Esc</kbd>',k('pause'))}
 function tryLock(){if(noLock||TOU.on)return;try{const p=canvas.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
-function pause(){state='pause';document.exitPointerLock?.();for(const [b,k,n] of [['ptree','tree','Talente'],['pcraft','craft','Werkbank'],['plabor','labor','Labor']]){const ok=unl(k);$(b).disabled=!ok;$(b).textContent=(ok?'':'🔒 ')+n;$(b).title=ok?'':UNLN[k]+' gibt es '+lockTxt(k)+'.'}$('plabor').hidden=grund();$('pause').hidden=false}
+function pause(){state='pause';document.exitPointerLock?.();for(const [b,k,n] of [['ptree','tree','Talente'],['pcraft','craft','Werkbank'],['plabor','labor','Labor']]){const ok=unl(k);$(b).disabled=!ok;$(b).textContent=(ok?'':'🔒 ')+n;$(b).title=ok?'':UNLN[k]+' gibt es '+lockTxt(k)+'.'}$('plabor').hidden=grund();$('pvor').hidden=!sprOk();$('pvor').textContent='Vorlesen: '+(vorAn()?'an':'aus');$('pause').hidden=false}
 $('pmap').onclick=()=>openMap();$('pinv').onclick=()=>{$('pause').hidden=true;state='play';openInv('play')};$('pkeys').onclick=()=>openKeys('play');$('mkeys').onclick=()=>openKeys('menu');
 function toMenu(){state='menu';clearArea();['dead','pause','pick','char','tree','craft','code','kodex','atlas','labor','mapov'].forEach(i=>$(i).hidden=true);$('hud').hidden=true;C=null;renderMenu();$('menu').hidden=false;document.exitPointerLock?.()}
 $('again').onclick=()=>{if(run&&run.atlas){$('dead').hidden=true;clearArea();openAtlas()}else startArea(A,run&&run.short,undefined,Z)};
@@ -3274,12 +3452,12 @@ function end(won){state='dead';document.exitPointerLock?.();$('banner').style.op
 /* Nach einer Niederlage: Gespräch mit der Archivarin (wie in Hades) */
 $('easyOn').onclick=()=>{C.easy=true;save();$('easyOn').disabled=true;$('easyOn').textContent='✔ Entspannter Modus ist an'};
 function mentorLines(){const L=[],d=C.deaths,w=run.wrong.filter(q=>q.m),bd=C.bossD&&C.bossD.a===A&&C.bossD.z===bZ()&&phase==='boss'?C.bossD.n:0;
-  if(bd&&P.lastHit&&BHINT[P.lastHit])L.push('Dich hat „'+BATKN[P.lastHit]+'“ erwischt. Merk dir dafür: '+BHINT[P.lastHit]+'.');
+  if(bd&&P.lastHit&&BHINT[P.lastHit])L.push('Dich hat „'+batN(P.lastHit)+'“ erwischt. Merk dir dafür: '+batH(P.lastHit)+'.');
   if(bd>=2)L.push('Tipp zum Boss: Die pinken Flächen mit weißem Rand tun erst weh, wenn sie sich ganz gefüllt haben. Lauf vorher heraus oder weiche mit '+kn('dash')+' aus (dabei bist du unverwundbar). Grüne Flächen sind sicher: Stell dich dort hinein.');
   if(d===1)L.push('Dein erster Sturz. Keine Sorge, hier im Archiv fängt jeder so an.');
   else if(d%5===0)L.push('Schon '+d+'-mal hier gelandet. Hartnäckigkeit ist die halbe '+(grund()?'Miete.':'Informatik.'));
   else L.push(pick(['Zurück im Archiv? Die Asche wartet geduldig auf dich.','Hinfallen ist erlaubt. Liegenbleiben nicht.',grund()?'Aus jedem Fehler lernst du etwas.':'Jeder Fehler ist ein Testfall, den du jetzt kennst.']));
-  if(w.length){const q=pick(w);L.push('Vorhin bei „'+q1(q.q)+'“ lagst du daneben. Richtig ist: '+q.r+'. '+q.m)}
+  if(w.length){const q=pick(w);L.push('Vorhin bei „'+q1(q.q)+'“ lagst du daneben. Richtig ist: '+q.r+'. '+(q.mx?'':q.m))}
   else if(typeof HUETER!=='undefined'&&HUETER[A]&&!grund())L.push(HUETER[A].name+' lässt ausrichten: „'+pick(HUETER[A].zeilen)+'“');
   if((C.ad||0)<0||bd)L.push('Ich habe mit den Gegnern geredet: Beim nächsten Versuch sind sie etwas schwächer.');
   if((d>=3||bd>=2)&&!C.easy)L.push('Wenn es zu hart wird: Schalte unten den entspannten Modus ein. Du erleidest dann 30 % weniger Schaden, und mit jedem Sturz wirst du etwas zäher.');
@@ -3399,7 +3577,7 @@ function renderAtlas(){const {N,E}=ATLAS,Z=AREAS.length;
   if(asel&&asel[0]==='k'){$('aside').innerHTML=kamPanel(+asel[1])+'<p id="amsg"></p>'+kamHtml();return}
   const n=asel&&N[asel];if(!n){$('aside').innerHTML='<p>Wähle einen Ort, der hell umrandet ist. Schaffst du ihn, lichtet sich der Nebel und neue Wege tauchen auf. Je weiter draußen, desto stärker die Gegner und desto besser die Beute.</p><p>Neun Zitadellen leuchten rot durch den Nebel. Klick sie an, um zu sehen, wer dort wartet.</p><p class="ahint">Karte ziehen: Maus oder Finger. Zoomen: Mausrad oder + und −.</p>'+kamHtml();return}
   const ev=ATEV[n.ev],mods=n.mods.concat(n.extra||[]),rb=n.ev==='zitadelle'&&!grund()&&RAID[n.z];
-  let h=`<h3 style="color:${ev?ev.col:'#'+AREAS[n.z].cry.toString(16).padStart(6,'0')}">${esc(n.name)}</h3><p>${grund()?'':esc(AREAS[n.z].topic)+' · '}Stufe ${n.r} von 6</p>`+(rb?`<p><b>Atlas-Boss: ${esc(rb.n)}</b><br>${esc(rb.d)}</p><p>Du startest direkt in seiner Arena. Große Beute.</p>`:ev?`<p><b>${esc(ev.n)}:</b> ${esc(ev.d)}</p>`:'')+
+  let h=`<h3 style="color:${ev?ev.col:'#'+AREAS[n.z].cry.toString(16).padStart(6,'0')}">${esc(n.name)}</h3><p>${aktThema(n.z,80)?esc(aktThema(n.z,80))+' · ':''}Stufe ${n.r} von 6</p>`+(rb?`<p><b>Atlas-Boss: ${esc(rb.n)}</b><br>${esc(rb.d)}</p><p>Du startest direkt in seiner Arena. Große Beute.</p>`:ev?`<p><b>${esc(ev.n)}:</b> ${esc(ev.d)}</p>`:'')+
     `<p><b>Modifikatoren</b>${mods.length?'':': keine'}</p><ul>${mods.map(m=>`<li>${esc(AMOD[m].n)}: ${esc(AMOD[m].d)} <span style="color:var(--gold)">(+${Math.round(AMOD[m].l*100)} % Beute)</span></li>`).join('')}</ul>`;
   if(aDone(n.id))h+='<p style="color:#7dff7a">Gemeistert. Du kannst den Ort erneut spielen.</p>';
   if(aquiz)h+=`<div class="quiz"><p>${qH(aquiz.q.q)}</p>${aquiz.ans.map((a,i)=>`<button class="tg" data-aans="${i}"><b>${i+1}</b> · ${esc(a)}</button>`).join('')}</div>`;
@@ -3630,9 +3808,10 @@ function renderKodex(){const all=stQs().filter(q=>q.m),n=all.filter(q=>C.kodex[q
   $('kinfo').textContent=n+' von '+all.length+' Merksätzen freigeschaltet. Jede richtig beantwortete Frage schaltet ihren Merksatz frei.';
   const row=(q,w)=>`<div class="kx${w?' weak':''}"><b>${esc(q.m)}</b><span>${qH(q.q)} → ${esc(q.r)}</span></div>`;
   $('klist').innerHTML=(weak.length?`<details open class="kweak"><summary><b>↻ Noch üben</b> · ${weak.length===1?'1 Frage':weak.length+' Fragen'}</summary><p>Diese Fragen hattest du zuletzt falsch. Sie kommen an den Schreinen wieder, als „Zweiter Versuch“. Beantwortest du sie richtig, verschwinden sie von hier.</p>${weak.map(q=>row(q,1)).join('')}</details>`:'')+
-    stLb().map(i=>{const a=AREAS[i]||{n:LBZ[i-AREAS.length].k,cry:0xffd23b,topic:lbName(i)},qs=(QS[i]||[]).filter(q=>q.m),got=qs.filter(q=>C.kodex[q.id]&&C.box[q.id]!==0);if(!qs.length)return '';
-    return `<details${(i===A||grund())&&!weak.length?' open':''}><summary><b style="color:#${a.cry.toString(16).padStart(6,'0')}">${esc(a.n)}</b> · ${esc(a.topic)} · ${qs.filter(q=>C.kodex[q.id]).length} / ${qs.length}</summary>`+
-      (C.seen['a_'+GART[i]]?`<div class="kx"><b>Gegnerart: ${ARTN[GART[i]].n}</b><span>${ARTN[GART[i]].d}</span></div>`:'')+(got.length?got.map(q=>row(q)).join(''):'<p style="opacity:.7">Noch nichts freigeschaltet.</p>')+'</details>'}).join('')}
+    PAK().LB.map((l,i)=>{const GR=grund(),a=GR?{n:l.n,cry:0xffd23b}:AREAS[i],qs=l.Q.filter(q=>q.m),got=qs.filter(q=>C.kodex[q.id]&&C.box[q.id]!==0);if(!qs.length)return '';
+    return `<details${(GR?lbAkt(A).includes(i):i===A)&&!weak.length?' open':''}><summary><b style="color:#${a.cry.toString(16).padStart(6,'0')}">${esc(a.n)}</b>${GR?'':' · '+esc(l.n)} · ${qs.filter(q=>C.kodex[q.id]).length} / ${qs.length}</summary>`+
+      (GR?'':artKx(i))+(got.length?got.map(q=>row(q)).join(''):'<p style="opacity:.7">Noch nichts freigeschaltet.</p>')+'</details>'}).join('')+(grund()&&GART.some(k=>C.seen['a_'+k])?'<details><summary><b>Gegnerarten</b></summary>'+GART.map((k,i)=>artKx(i)).join('')+'</details>':'')}
+const artKx=i=>C.seen['a_'+GART[i]]?`<div class="kx"><b>Gegnerart: ${artN(GART[i]).n}</b><span>${artN(GART[i]).d}</span></div>`:'';
 
 /* ================= HUD ================= */
 /* Zeitgeber, die mit dem Spiel pausieren: after(Name, Sekunden, Funktion). Ein neuer Aufruf mit gleichem Namen ersetzt den alten. */
@@ -3661,8 +3840,8 @@ function hud(){
   $('area').innerHTML=(run.atlas?`Atlas · <b>${esc(run.atlas.name)}</b>`:`Akt <b>${A+1}</b> ${esc(AREAS[A].n)} · ${isArena()?'Boss-Arena':'Gebiet <b>'+(Z+1)+'</b>/'+ZONES_PER_ACT}`)+(run.mods&&run.mods.length?` <b style="color:#ff6a5e">${run.mods.map(m=>AMOD[m].n).join(', ')}</b>`:'')+(run.map?` <b style="color:#ff6a5e">Karte +${run.map}</b>`:'')+(zone.heat?` <b class="hh">🔥 Gefahr ${zone.heat} · Beute +${pct(hLk(zone.heat))}</b>`:'')+(adV()>0?` <b class="ad">💪 ${adV()}</b>`:'')+(zone.seg?` <b class="sg">✦ ${SEG[zone.seg][1]}</b>`:'');$('lv').textContent=C.lvl;{const n=unl('tree')?treePts()+ascPts():0,h=$('ptsh');h.hidden=!n;if(n)h.textContent='✦ '+n+(n===1?' Punkt':' Punkte')+' frei · '+kn('tree')}$('kl').textContent=run.kills;$('kln').textContent='Besiegt ('+statN()+')';$('gd').textContent=C.gold;
   if(fewLeft())for(const m of enc.mobs)if(!m.dead&&!m.mark){m.mark=glow(0x5fd0ff,1.4,.95);m.mark.position.y=m.h+1.3;m.g.add(m.mark)}
   $('goal').textContent=enc&&enc.active?`Schrein ${done+1}${enc.stage>1?' · Wagnis '+(enc.stage-1):''}: ${enc.mobs.filter(m=>!m.dead).length} Wächter übrig · Schatz ${enc.gold} Gold`
-    :wegOn()?'Lauf über die Platten · '+TKN.weg:liveOn()?'Löse die Aufgabe rund um den Schrein':phase==='zone'?(zone.arena?'Der Boss erwacht …':'Folge dem '+(shrines[0]&&shrines[0].kind==='code'?'grünen Lichtstrahl zum Code-Schrein':'blauen Lichtstrahl zum Wissensschrein')+` · Gegner ${zone.dead}/${zone.total}`):phase==='boss'&&bossHint&&tA<bossHint.t?'⚠ '+BATKN[bossHint.k]+': '+BHINT[bossHint.k]:phase==='boss'?(zone.arena?shd?'🛡 Der Boss ist geschützt. Löse die Aufgabe, dann zerbricht der Schild':raid?raid.R.n+(raid.f?raid.lk?raid.rd===2&&!shd?': lösche zuerst BESTELLUNG':': geschützt. Löse zuerst die Aufgabe':raid.rd===2?': lösche beide Tabellen in der richtigen Reihenfolge':': jetzt angreifbar!':raid.e.immT>1e6?': geschützt. Löse zuerst die Aufgabe':': jetzt angreifbar!'):'Boss: '+bossNm()+' · weiche den Markierungen am Boden aus':`Besiege den Wächter am Ende des Gebiets (roter Punkt) · Gegner ${zone.dead}/${zone.total}`):phase==='asc'?'Lege am goldenen Schrein die '+(kamOn()?'Meisterprüfung':'Aufstiegsprüfung')+' ab':'Betritt das Portal';
-  {const h=shd?`<b>${shd.hd?shd.hd+(shd.need>1?` · ${shd.n} von ${shd.need}`:''):`🛡 Phase ${shd.e.ph+1} · Schild: ${shd.n} von ${shd.need} ${shd.m==='plat'?'Aufgaben gelöst':shd.m==='sam'?'gesammelt':'Schritten'}`}</b>${shd.why&&shd.wait>0?'':(shd.t.svg?`<div class="pzr"><p>${esc(shd.t.q)}</p>${shd.t.svg}</div>`:/^class /.test(shd.t.q)?`<div class="pzc">${shd.t.q.split('\n\n')[0].split(/\n(?=class )/).map(c=>`<p>${esc(c)}</p>`).join('')}</div><p>${esc(shd.t.q.split('\n\n')[1])}</p>`:`<p>${esc(shd.t.q)}</p>`)}${shd.why&&shd.wt>0?`<p class="${shd.why[0]==='✓'?'ok':shd.why[0]==='✗'?'no':'lh'}">${esc(shd.why)}</p>`:shd.wait>0?'':`<p class="lh">${shd.hint||PZT[shd.m]}${shd.way?' · bisher: '+esc(shd.way.join(' → ')):''}</p>`}`:raid&&raidPan()||wegPan()||livePan()||evPan();if(h!==hud.p){$('ptask').innerHTML=hud.p=h;$('ptask').hidden=!h;$('ptask').classList.toggle('evp',!shd&&!raid&&!wegOn()&&!liveOn()&&!liveMsg);document.body.classList.toggle('weg',wegOn());document.body.classList.toggle('shd',!!h&&!wegOn())}}
+    :wegOn()?'Lauf über die Platten · '+TKN.weg:liveOn()?'Löse die Aufgabe rund um den Schrein':phase==='zone'?(zone.arena?'Der Boss erwacht …':'Folge dem '+(shrines[0]&&shrines[0].kind==='code'?'grünen Lichtstrahl zum Code-Schrein':'blauen Lichtstrahl zum Wissensschrein')+` · Gegner ${zone.dead}/${zone.total}`):phase==='boss'&&bossHint&&tA<bossHint.t?'⚠ '+batN(bossHint.k)+': '+batH(bossHint.k):phase==='boss'?(zone.arena?shd?'🛡 Der Boss ist geschützt. Löse die Aufgabe, dann zerbricht der Schild':raid?raid.R.n+(raid.f?raid.lk?raid.rd===2&&!shd?': lösche zuerst BESTELLUNG':': geschützt. Löse zuerst die Aufgabe':raid.rd===2?': lösche beide Tabellen in der richtigen Reihenfolge':': jetzt angreifbar!':raid.e.immT>1e6?': geschützt. Löse zuerst die Aufgabe':': jetzt angreifbar!'):'Boss: '+bossNm()+' · weiche den Markierungen am Boden aus':`Besiege den Wächter am Ende des Gebiets (roter Punkt) · Gegner ${zone.dead}/${zone.total}`):phase==='asc'?'Lege am goldenen Schrein die '+(kamOn()?'Meisterprüfung':'Aufstiegsprüfung')+' ab':'Betritt das Portal';
+  {const h=shd?`<b>${shd.hd?shd.hd+(shd.need>1?` · ${shd.n} von ${shd.need}`:''):`🛡 Phase ${shd.e.ph+1} · Schild: ${shd.n} von ${shd.need} ${shd.m==='plat'?'Aufgaben gelöst':shd.m==='sam'?'gesammelt':shd.m==='paar'?'Paaren':'Schritten'}`}</b>${shd.why&&shd.wait>0?'':(shd.t.abc||shd.t.pic?`<div class="pzr"><p>${esc(shd.t.q)}</p>${shd.t.pic||''}</div>${shd.t.abc?'<p class="abc">'+shd.t.abc.map(([b,x])=>`<span><b>${b}</b> ${esc(x)}</span>`).join('')+'</p>':''}`:shd.t.svg?`<div class="pzr"><p>${esc(shd.t.q)}</p>${shd.t.svg}</div>`:/^class /.test(shd.t.q)?`<div class="pzc">${shd.t.q.split('\n\n')[0].split(/\n(?=class )/).map(c=>`<p>${esc(c)}</p>`).join('')}</div><p>${esc(shd.t.q.split('\n\n')[1])}</p>`:`<p>${esc(shd.t.q)}</p>`)}${shd.why&&shd.wt>0?`<p class="${shd.why[0]==='✓'?'ok':shd.why[0]==='✗'?'no':'lh'}">${esc(shd.why)}</p>`:shd.wait>0?'':`<p class="lh">${shd.hint||PZT[shd.m]}${shd.way?' · bisher: '+esc(shd.way.join(' → ')):''}</p>`}`:raid&&raidPan()||wegPan()||livePan()||evPan();if(h!==hud.p){$('ptask').innerHTML=hud.p=h;$('ptask').hidden=!h;$('ptask').classList.toggle('evp',!shd&&!raid&&!wegOn()&&!liveOn()&&!liveMsg);document.body.classList.toggle('weg',wegOn());document.body.classList.toggle('shd',!!h&&!wegOn())}}
   $('goal').classList.toggle('warn',phase==='boss'&&!!bossHint&&tA<bossHint.t);
   /* Die drei Schritte eines Gebiets, damit immer klar ist, was als Nächstes kommt */
   {const st=zone.arena||enc&&enc.active?-1:phase==='zone'?0:phase==='boss'?1:phase==='portal'?2:-1,h=st<0?'':[`Schreine ${done}/${zone.shr.length}`,'Wächter','Portal'].map((t,i)=>`<span class="${i<st?'dn':i===st?'on':''}">${i<st?'✓':i+1} ${t}</span>`).join('')+(st>=0&&evt?`<span class="ev${evt.on?' on':''}">◆ ${evN(evt.k)}</span>`:'');if(h!==hud.s)$('steps').innerHTML=hud.s=h}
@@ -3844,7 +4023,66 @@ function common(dt,clock){
 function resize(){const w=innerWidth,h=innerHeight;document.documentElement.style.setProperty('--vh',h+'px');renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 buildWorld(0);
-const boot=d=>{if(d&&d.chars)Object.assign(M,d);delete M.custom;delete M.only;applyGfx();renderMenu()};
+/* ================= Vorlesen (sprache.js) =================
+   [Kennung, Text] zu dem, was gerade zu lesen ist: Fenster mit Karten, Aufgabe oben am Bildschirm oder die Erklärung im offenen Fenster */
+const vorAn=()=>!!C&&(C.vor===undefined?klein():!!C.vor),txtOf=e=>e?(e.innerText||e.textContent||'').trim():'';
+/* Antworten: kurze in einem Satz, lange einzeln */
+const vorAnt=L=>L.every(x=>x.length<=22)?'Ist es '+L.slice(0,-1).join(', ')+' oder '+L[L.length-1]+'?':L.map((x,i)=>'Antwort '+(i+1)+': '+x+'.').join('\n'),vorQ=q=>{const [a,...b]=q.split('\n');return b.length&&!grund()?a+'\nDer Text dazu steht auf dem Bildschirm.':q};
+function vorText(){if(state==='pick'&&!$('pick').hidden){const c=$('cards'),K=[...c.querySelectorAll('.card')],t=$('pt').textContent,p=$('pq'),gr=p.querySelector('.gross'),w=c.querySelector('.rans .ok');let x;
+    if(w)x=t.replace(/[✓✗]/g,'')+'.\n'+(grund()||!p.querySelector('code')?txtOf(p.querySelector('.rq')).replace(/\?$/,'')+' ':'Richtige Antwort: ')+w.textContent.replace('✓','')+'.\n'+(p.querySelector('.plus')?'':txtOf(c.querySelector('.merke')).replace(/^Merke:?\s*/,'Merke: '));
+    else if(K.length&&K.every(k=>k.classList.contains('ans')))x=(gr?gr.textContent:vorQ(txtOf(p)))+'\n'+vorAnt(K.map(k=>txtOf(k.querySelector('h3'))));
+    else if(c.classList.contains('task'))x=t+'.\n'+txtOf(p)+'\n'+[...c.querySelectorAll('.tkl:not(.code) span')].map(txtOf).join('.\n')+'\n'+txtOf(c.querySelector('.merke'));
+    else x=t+'.\n'+txtOf(p)+'\n'+K.map((k,i)=>txtOf(k.querySelector('h3'))+(k.classList.contains('loot')?', '+txtOf(k.querySelector('u')):K.length>1&&k.querySelector('p')?': '+txtOf(k.querySelector('p')):'')+'.').join('\n');
+    return ['p'+t+'|'+p.textContent+'|'+(c.classList.contains('task')&&tk?'':c.textContent.length),x]}
+  if(state==='play'){if(shd&&shd.t&&!(shd.wait>0)){const t=shd.t;return ['hs'+t.q+(t.abc?t.abc.join():'')+shd.m,vorQ(t.q)+'\n'+(shd.m==='plat'?vorAnt(t.abc?t.abc.map(x=>x.join(', ')):shd.plates.map(p=>p.o))+'\n':'')+(shd.hint||PZT[shd.m])+'.']}
+    if(wegOn())return ['hw'+enc.walk.w.q,vorQ(enc.walk.w.q)];
+    if(liveOn()&&enc.live.ma){const V=enc.live;return ['hl'+V.q.id+V.k+V.n+(V.mt>tA?V.msg:''),(V.mt>tA?V.msg:(V.k==='strahl'?`${V.a} + ${V.b} = ?`:`${V.a} + wie viel = ${V.s}?`)+'\n'+maTxt(V))]}
+    if(liveOn()&&enc.live.ph){const V=enc.live;return ['hl'+V.q.id+V.n+(V.mt>tA?V.msg:''),V.mt>tA?V.msg:phFrage(V)+'\n'+phTxt(V)]}
+    if(liveOn()){const V=enc.live;return ['hl'+V.q.id+V.k,vorQ(V.q.q)+'\n'+(V.k==='plat'?vorAnt(V.L.map(x=>x.l))+'\nStell dich auf die Platte mit der richtigen Antwort.':'Lauf durch alles, was passt.')]}
+    if(liveMsg&&liveMsg.t>tA)return ['hm'+liveMsg.h,'Richtig! '+liveMsg.h.replace(/<b>.*?<\/b>|<[^>]+>/g,' ').replace(/&[a-z]+;/g,' ')];
+    if(evt){const h=evPan();if(h){const d=document.createElement('div');d.innerHTML=h;return ['he'+evt.k+(evt.on?1:0),(evt.k==='bit'&&grund()?'Plus-Schloss. ':evN(evt.k)+'. ')+txtOf(d.querySelector('.tx'))]}}
+    return bannerOn?['hb'+$('bt').textContent,$('bt').textContent+'. '+$('bs').textContent]:null}
+  if(state==='dead')return ['d'+$('mtext').textContent,$('dt').textContent+'.\n'+txtOf($('mtext'))];
+  if(state==='atlas')return ['a'+asel,txtOf($('adet')||$('apanel'))];
+  const e={inv:'idet',tree:'tdet',map:'mdet',craft:'cmsg'}[state],n=e&&$(e);return n&&n.offsetParent?['w'+state+n.textContent,txtOf(n)]:null}
+SPR.api={an:vorAn,klein,text:vorText};
+$('vorAn').addEventListener('change',()=>{C.vor=$('vorAn').checked;save();if(C.vor)sprSag('Ich lese dir jetzt vor.');else sprStop()});
+for(const b of ['vorb','vorn'])$(b).onclick=e=>{e.stopPropagation();sprKnopf()};
+$('pvor').onclick=()=>{C.vor=!vorAn();save();$('pvor').textContent='Vorlesen: '+(C.vor?'an':'aus');C.vor?sprSag('Ich lese dir jetzt vor.'):sprStop()};
+
+/* ================= Fachpakete laden (Startmenü) ================= */
+const pakUrl=a=>location.origin+location.pathname+'?paket='+encodeURIComponent(a);
+function pakZeig(){const L=Object.values(EIGEN);$('pakl').innerHTML=L.length?L.map(p=>`<div><span><b>${esc(p.n)}</b> · ${p.LB.length} ${p.LB.length===1?'Lernbereich':'Lernbereiche'} · ${pakZahl(p)} Fragen${pakAufg(p)?' · '+pakAufg(p)+' Aufgaben':''}</span><span class="row">${p.src?`<button class="mini ghost" data-plink="${esc(p.id)}">Link kopieren</button>`:''}<button class="mini ghost" data-pweg="${esc(p.id)}">${pakZeig.arm===p.id?'Wirklich entfernen?':'Entfernen'}</button></span></div>`).join(''):'';
+  $('pakx').innerHTML=PAKETE.map(p=>`<option value="${esc(p.id)}">${esc(p.n)}</option>`).join('')}
+function pakNimm(R,src,still){const {p,err,n,a}=paketAus(R),E=err.length?`<details ${p?'':'open'}><summary>${err.length===1?'1 Hinweis':err.length+' Hinweise'} zur Tabelle</summary><ul>${err.slice(0,60).map(x=>`<li>${esc(x)}</li>`).join('')}${err.length>60?'<li>… und '+(err.length-60)+' weitere</li>':''}</ul></details>`:'';
+  if(!p){$('pakm').innerHTML='<p class="warn">Die Tabelle konnte nicht geladen werden.</p>'+E;$('pakbox').open=true;return null}
+  const neu=!EIGEN[p.id];if(src)p.src=src;paket(p);const ok=pakMerk(p);pakArm=null;neuPk(p.id);NEU.s=2;renderMenu();
+  $('pakm').innerHTML=`<p class="pok">✓ „${esc(p.n)}“ ist ${neu?'geladen':'aktualisiert'}: ${p.LB.length} ${p.LB.length===1?'Lernbereich':'Lernbereiche'}, ${n} Fragen${a?', '+a+' Aufgaben':''}. Oben kannst du damit eine Figur anlegen.</p>${ok?'':'<p class="warn">Der Browser konnte das Paket nicht dauerhaft speichern. Nach dem Schließen musst du es neu laden.</p>'}`+E;if(!still||err.length)$('pakbox').open=true;return p}
+const pakFehl=e=>{$('pakm').innerHTML='<p class="warn">'+esc(e.message||'Das hat nicht geklappt.')+'</p>';$('pakbox').open=true};
+const pakVonUrl=async(a,still)=>{try{$('pakm').textContent='Lädt …';return pakNimm(await pakHolen(a),a.trim(),still)}catch(e){pakFehl(e);return null}};
+$('pakf').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>8e6)throw new Error('Die Datei ist zu groß (höchstens 8 MB).');pakNimm(await tabDatei(await f.arrayBuffer()))}catch(e){pakFehl(e)}});
+$('pakg').onclick=()=>{const t=$('pakt').value;if(!t.trim())return pakFehl(new Error('Füge zuerst eine Tabelle oder eine Adresse in das Feld ein.'));if(/^\s*https:\/\/\S+\s*$/.test(t))return pakVonUrl(t);if(pakNimm(tabText(t)))$('pakt').value=''};
+$('pakb').onclick=()=>pakVonUrl('beispiel');
+const pakKop=async(t,ok)=>{try{await navigator.clipboard.writeText(t);$('pakm').innerHTML='<p class="pok">'+ok+'</p>'}catch(e){$('pakt').value=t;$('pakt').select();$('pakm').textContent='Kopieren wurde blockiert. Der Text steht im Feld und ist markiert: mit Strg+C kopieren.'}};
+$('pakl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.plink)return pakKop(pakUrl(EIGEN[d.plink].src),'Der Link ist kopiert. Wer ihn öffnet, hat das Paket sofort in der Auswahl.');
+  if(pakZeig.arm!==d.pweg){pakZeig.arm=d.pweg;return pakZeig()}pakZeig.arm=null;pakWeg(d.pweg);renderMenu();$('pakm').textContent='Das Paket ist entfernt. Figuren dazu bleiben erhalten.'});
+$('pake').onclick=()=>{const p=PAKID[$('pakx').value],a=document.createElement('a');a.href=URL.createObjectURL(new Blob([paketCsv(p)],{type:'text/csv;charset=utf-8'}));a.download=p.n.replace(/[^\wäöüÄÖÜß]+/g,'-').replace(/^-|-$/g,'')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+$('pakki').onclick=()=>pakKop(PAKKI,'Die Anweisung ist kopiert. Füge sie bei einer KI ein, ergänze oben Klasse, Fach und Thema und prüfe die Fragen, bevor du sie benutzt.');
+const PAKKI=`Erstelle Fragen für ein Lernspiel. Klasse: [Klasse 5]. Fach: [Biologie]. Thema: [Wirbeltiere].
+Antworte nur mit einer Tabelle im CSV-Format, Trennzeichen Semikolon, ohne weitere Erklärung.
+Zeile 1: Klasse;[Klasse 5]
+Zeile 2: Fach;[Biologie]
+Zeile 3: Beschreibung;[ein kurzer Satz]
+Zeile 4: Lernbereich;Thema;Art;Stufe;Frage;Richtig;Falsch 1;Falsch 2;Falsch 3;Merksatz
+Danach je Zeile eine Frage oder Aufgabe:
+- Art „Frage“: Richtig enthält die eine richtige Antwort, Falsch 1 bis 3 je eine falsche. Alle vier sind ähnlich lang und möglichst höchstens 26 Zeichen lang. Nur eine Antwort darf richtig sein.
+- Art „Sammeln“: Die Frage beginnt mit „Sammle alle …“. Richtig enthält 4 bis 6 passende Begriffe, getrennt mit |. Falsch 1 bis 3 enthalten je einen unpassenden Begriff und nach einem | den Grund.
+- Art „Ordnen“: Richtig enthält 3 bis 6 kurze Teile in der richtigen Reihenfolge, getrennt mit |. Die Falsch-Spalten bleiben leer.
+Stufe: 1 Grundwissen, 2 Anwenden, 3 Beurteilen. Merksatz: ein kurzer Satz, der die Lösung erklärt.
+Teile den Stoff in 2 bis 9 Lernbereiche. Erstelle je Lernbereich mindestens 12 Fragen (6 mit Stufe 1, 4 mit Stufe 2, 2 mit Stufe 3), 2 Aufgaben zum Sammeln und 1 zum Ordnen.
+Steht in einer Zelle ein Semikolon, setze die Zelle in Anführungszeichen. Schreibe kurz, verständlich und fachlich richtig.`;
+const boot=d=>{if(d&&d.chars)Object.assign(M,d);delete M.custom;delete M.only;applyGfx();pakLaden();renderMenu();
+  /* ?paket=name oder ?paket=https://… lädt ein Paket gleich beim Start */const a=new URLSearchParams(location.search).get('paket');if(a)pakVonUrl(a,true)};
 hot?.ready?hot.ready(boot):boot(hot?.data);
 let prev=performance.now(),clock=0,fpsA=60,adT=0;const SUND=sun.position.clone().normalize();
 function frame(now){let dt=Math.min(.05,(now-prev)/1000);prev=now;clock+=dt;padTick(dt);touchTick(dt);
@@ -3861,7 +4099,7 @@ function frame(now){let dt=Math.min(.05,(now-prev)/1000);prev=now;clock+=dt;padT
   sky.position.copy(cam.position);stars.position.copy(cam.position);sunDisc.position.copy(cam.position).addScaledVector(SUND,200);
   renderer.render(scene,cam);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-window.__aschenhain={pzStart,pzEnd,NEU,neuGo,neuL,STUFEN,grund,stQs,evN,focusQs,spawnArt,GART,ARTN,ARTF,artK,artPlatz,get obs(){return obs},PAD,padTick,bolt,get bots(){return bots},get lochs(){return lochs},weLand,komet,weUndo,ladung,nAu,hilfK,auP,heal,onKill,talOf,fitOf,tRec,myLane,gemErr,gearFix,fits,fitWhy,stk,allK,pickSup,pickSk,offerGem,get raid(){return raid},openAtlas,aGo,aAll,get acam(){return acam},sqlFrage,RAID,REKF,rekOpt,gatFrage,gW,GAT,gT,sortFrage,heapFrage,EL,polyFrage,autoFrage,klaFrage,netzFrage,ipFrage,nWeg,dij,aufWeg,knnFrage,gradFrage,neuFrage,raidOn,ATLAS,boom,roar,set AC(v){AC=v},BSIG,BATKN,BHINT,BORD,POSE,BSND,ATKC,inTele,tone,set pzForce(v){pzForce=v},SAM,kurzQ,liveOn,liveStart,adV,adEval,bossHelp,AREAS,kamZ,kamNode,kamNote,kamDrop,kamOn,masterStart,exN,gl:renderer,sc:scene,cam,cm:common,get P(){return P},ASCT,ascRight,explodeAt,chainFrom,get blades(){return blades},get C(){return C},get enc(){return enc},get shrines(){return shrines},get state(){return state},get enemies(){return enemies},QS,TASKS,WEGE,TKN,openTask,wegStep,wegOn,obs,tkKind,tkAll,get tk(){return tk},set tkForce(v){tkForce=v},SKF,RT,startArea,openCode,loadNatter,runCode,CODE,qH,openQuiz,startEnc,get kc(){return kc},get shd(){return shd},get zone(){return zone},BTASK,heatUp,drawQ,learn,adj,weakQs,score,affW,deErr,noneTip,spawnShrine,spawn,poolType,get done(){return done},ATLAS,openAtlas,openLabor,labTest,get buddy(){return buddy},PETS,petSpawn,petSet,petFeed,petCur,petOffer,petDue,petPic,critP,petRec,foodOf,drop,grab_:grab,flushFilter,get drops(){return drops},get run(){return run},UNIQ,genUnique,gainItem,openKodex,buildCode,viewBuild,end,get fps(){return fpsA},choose,startEnc,deErr,kill,renderChar,newChar,equip,get mins(){return mins},get offer(){return offer},wave:startWave,cleared:waveCleared,lootTrio,offerLoot,gainOf,lootOpt,evSpawn,evBits,EVS,get evt(){return evt},get later(){return later},get lootQ(){return lootQ},get phase(){return phase},get tA(){return tA},get portal(){return portal},castAct,get towers(){return towers},get fields(){return fields},get lure(){return lure},get eproj(){return eproj},applyGems,get later(){return later},get A(){return A},get Z(){return Z},get zone(){return zone},get hz(){return hz},unl,keys,BATK,BOSSKIT,bossAct,ZONES_PER_ACT,fixChar,usePortal,nextStop,grab,
+window.__aschenhain={pzStart,pzEnd,get AX(){return AX},get AZ(){return AZ},NEU,neuGo,neuPk,thSet,thFoc,thAlle,thTxt,PAK,phLa,phFrage,warum,zeigWie,get wie(){return wieAn},set wie(v){wieAn=v},get tA(){return tA},batN,artN,paarL,paarT,maHilf,ortN,PAKETE,PAKID,pakNimm,pakVonUrl,vorText,vorAn,lbAkt,aktThema,pzArt,evArt,grund,stQs,evN,focusQs,spawnArt,GART,ARTN,ARTF,artK,artPlatz,get obs(){return obs},PAD,padTick,bolt,get bots(){return bots},get lochs(){return lochs},weLand,komet,weUndo,ladung,nAu,hilfK,auP,heal,onKill,talOf,fitOf,tRec,myLane,gemErr,gearFix,fits,fitWhy,stk,allK,pickSup,pickSk,offerGem,get raid(){return raid},openAtlas,aGo,aAll,get acam(){return acam},sqlFrage,RAID,REKF,rekOpt,gatFrage,gW,GAT,gT,sortFrage,heapFrage,EL,polyFrage,autoFrage,klaFrage,netzFrage,ipFrage,nWeg,dij,aufWeg,knnFrage,gradFrage,neuFrage,raidOn,ATLAS,boom,roar,set AC(v){AC=v},BSIG,BATKN,BHINT,BORD,POSE,BSND,ATKC,inTele,tone,set pzForce(v){pzForce=v},SAM,kurzQ,liveOn,liveStart,adV,adEval,bossHelp,AREAS,kamZ,kamNode,kamNote,kamDrop,kamOn,masterStart,exN,gl:renderer,sc:scene,cam,cm:common,get P(){return P},ASCT,ascRight,explodeAt,chainFrom,get blades(){return blades},get C(){return C},get enc(){return enc},get shrines(){return shrines},get state(){return state},get enemies(){return enemies},QS,TASKS,WEGE,TKN,openTask,wegStep,wegOn,obs,tkKind,tkAll,get tk(){return tk},set tkForce(v){tkForce=v},SKF,RT,startArea,openCode,loadNatter,runCode,CODE,qH,openQuiz,startEnc,get kc(){return kc},get shd(){return shd},get zone(){return zone},BTASK,heatUp,drawQ,learn,adj,weakQs,score,affW,deErr,noneTip,spawnShrine,spawn,poolType,get done(){return done},ATLAS,openAtlas,openLabor,labTest,get buddy(){return buddy},PETS,petSpawn,petSet,petFeed,petCur,petOffer,petDue,petPic,critP,petRec,foodOf,drop,grab_:grab,flushFilter,get drops(){return drops},get run(){return run},UNIQ,genUnique,gainItem,openKodex,buildCode,viewBuild,end,get fps(){return fpsA},choose,startEnc,deErr,kill,renderChar,newChar,equip,get mins(){return mins},get offer(){return offer},wave:startWave,cleared:waveCleared,lootTrio,offerLoot,gainOf,lootOpt,evSpawn,evBits,EVS,get evt(){return evt},get later(){return later},get lootQ(){return lootQ},get phase(){return phase},get tA(){return tA},get portal(){return portal},castAct,get towers(){return towers},get fields(){return fields},get lure(){return lure},get eproj(){return eproj},applyGems,get later(){return later},get A(){return A},get Z(){return Z},get zone(){return zone},get hz(){return hz},unl,keys,BATK,BOSSKIT,bossAct,ZONES_PER_ACT,fixChar,usePortal,nextStop,grab,
   openMap,closeMap,renderMap,switchWin,get loots(){return loots},get msel(){return msel},startZone:(a,z,short)=>startArea(a,short,undefined,z),openInv,closeInv,renderInv,openKeys,closeKeys,press,kb,kn,ks,TMR,toast,openPick,closePick,pause,openCraft,openTree,paused,bagEquip,SLOTORD,slotOf,uBuf,castFree:()=>{for(const r of RT.act)if(r)r.t=0},toBag,get M(){return M},get locked(){return locked},set locked(v){locked=v},
   /* Für Tests: das offene Fenster schließen */
   closeAll:()=>{({inv:closeInv,tree:closeTree,craft:closeCraft,kodex:closeKodex,labor:closeLabor,map:closeMap,pick:closePick,pause:()=>$('resume').click(),keys:()=>{closeKeys();$('resume').click()},code:()=>{closeCode();state='play'}}[state]||(()=>0))()},

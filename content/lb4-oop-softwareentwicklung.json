@@ -250,7 +250,7 @@
     "Wasserfall mit festem Pflichtenheft",
     "Wasserfall, weil er am einfachsten ist"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 2,
    "thema": "Testen, Git & Vorgehensmodelle",
    "m": "Stabile Anforderungen und Nachweise nötig: V-Modell oder Wasserfall. Unklare oder wechselnde Anforderungen: agil, z. B. Scrum."
@@ -263,7 +263,7 @@
     "Er macht das Attribut von außen völlig unsichtbar",
     "Er erzeugt beim Aufruf ein neues Objekt"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 0,
    "thema": "Klassen & Objekte",
    "m": "Kapselung: Der Setter prüft den neuen Wert, bevor er ihn übernimmt. So bleibt das Objekt in einem gültigen Zustand."
@@ -276,23 +276,10 @@
     "B kann keine Methoden von A nutzen",
     "Das Programm startet wegen Syntaxfehler nicht"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 1,
    "thema": "Entwurf: UML, Vererbung, MVC",
    "m": "Hat die Unterklasse einen eigenen Konstruktor, werden die Attribute der Oberklasse nur gesetzt, wenn super().__init__(…) aufgerufen wird."
-  },
-  {
-   "q": "Warum ist assert (x > 0, \"x positiv\") als Test wertlos?",
-   "r": "Es prüft ein Tupel, das immer wahr ist",
-   "f": [
-    "Es prüft nur den Text der Meldung, nicht x",
-    "Es prüft x nur beim ersten Aufruf",
-    "Es läuft nur in der Datei main.py"
-   ],
-   "afb": 3,
-   "u": 2,
-   "thema": "Testen, Git & Vorgehensmodelle",
-   "m": "Ohne Klammern schreiben: assert bedingung, \"meldung\". Mit Klammern entsteht ein nichtleeres Tupel, und das ist immer wahr."
   },
   {
    "q": "Warum arbeitet ein Team mit Feature-Branches und Pull Requests statt direkt auf main?",
@@ -302,7 +289,7 @@
     "So braucht man keine Commits mehr",
     "So muss niemand den Code lesen"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 2,
    "thema": "Testen, Git & Vorgehensmodelle",
    "m": "Jede Änderung entsteht auf einem eigenen Branch und wird per Pull Request geprüft (Review), bevor sie nach main kommt. Konflikte sind trotzdem möglich."
@@ -445,7 +432,7 @@
     "Richtig, Vererbung ist immer besser",
     "Ungünstig, Python verbietet Vererbung an dieser Stelle"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 1,
    "thema": "Entwurf: UML, Vererbung, MVC",
    "m": "Vererbung passt nur bei „ist ein“. Bei „hat ein“ ist eine Aggregation oder Komposition richtig: Auto bekommt ein Attribut motor."
@@ -458,7 +445,7 @@
     "Der Fehler liegt sicher an Python selbst",
     "Es helfen nur noch mehr Modultests"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 2,
    "thema": "Testen, Git & Vorgehensmodelle",
    "m": "Modultests prüfen Teile einzeln. Ob die Teile richtig zusammenarbeiten, zeigen erst Integrationstests."
@@ -471,7 +458,7 @@
     "Die Figuren brauchen keine Attribute mehr",
     "Neue Typen erben automatisch von allen"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 1,
    "thema": "Entwurf: UML, Vererbung, MVC",
    "m": "Polymorphie: Die Schleife ruft für jede Figur zeichne() auf. Neue Klassen müssen nur diese Methode anbieten."
@@ -484,23 +471,10 @@
     "Weitere Tests sind nun überflüssig",
     "Der Test selbst muss fehlerhaft sein"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 2,
    "thema": "Testen, Git & Vorgehensmodelle",
    "m": "Tests können Fehler zeigen, aber nie ihre Abwesenheit beweisen. Gute Testfälle decken deshalb Grenzen und Sonderfälle ab."
-  },
-  {
-   "q": "Ein großes Python-Projekt mit vielen Beteiligten nutzt keine Typhinweise. Was spricht für ihre Einführung?",
-   "r": "Werkzeuge finden Typfehler schon vor der Ausführung",
-   "f": [
-    "Python prüft sie dann bei jedem Aufruf",
-    "Das Programm läuft dadurch deutlich schneller",
-    "Ohne sie lässt sich Python nicht ausführen"
-   ],
-   "afb": 3,
-   "u": 0,
-   "thema": "Klassen & Objekte",
-   "m": "Typhinweise dokumentieren, was erwartet wird. Werkzeuge wie mypy finden damit Fehler, bevor das Programm läuft."
   },
   {
    "q": "Ein Programm mit 2000 Zeilen steht komplett in einer Datei ohne Klassen. Was spricht für eine Aufteilung nach MVC?",
@@ -510,7 +484,7 @@
     "Man braucht danach keine Tests mehr",
     "Python verlangt Klassen ab 1000 Zeilen"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 1,
    "thema": "Entwurf: UML, Vererbung, MVC",
    "m": "MVC trennt Logik, Anzeige und Steuerung. So lässt sich z. B. die Oberfläche tauschen, ohne die Logik anzufassen."
@@ -523,7 +497,7 @@
     "Gut, Git erkennt den Inhalt ohnehin",
     "Egal, Nachrichten liest niemand"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 2,
    "thema": "Testen, Git & Vorgehensmodelle",
    "m": "Gute Commit-Nachrichten sagen kurz, was und warum geändert wurde. So findet das Team später Fehlerursachen schneller."
@@ -666,7 +640,7 @@
     "Als lokale Variable in jeder Methode, die ihn gerade braucht",
     "Als privates Attribut, das jedes Objekt selbst ändert"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 0,
    "thema": "Klassen & Objekte",
    "m": "Ein Klassenattribut gehört zur Klasse und gilt für alle Objekte. Ändert man es über den Klassennamen, gilt der neue Wert sofort überall."
@@ -737,19 +711,6 @@
    "m": "Ein Pull Request beantragt die Übernahme der Commits eines Branches nach main. Eine andere Person prüft die Änderung im Review, erst danach wird gemergt."
   },
   {
-   "q": "main endet mit Commit Q. Von Q zweigt ein Branch ab, auf dem R und danach S entstehen. Dann wird der Pull Request gemergt (Merge-Commit X). Welche Eltern hat X?",
-   "r": "Q und S",
-   "f": [
-    "R und S",
-    "Q und R",
-    "Nur S"
-   ],
-   "afb": 2,
-   "u": 2,
-   "thema": "Testen, Git & Vorgehensmodelle",
-   "m": "Ein Merge-Commit hat zwei Eltern: den letzten Commit von main und den letzten Commit des Branches."
-  },
-  {
    "q": "Worum geht es in der Retrospektive am Ende eines Sprints?",
    "r": "Was gut lief und was das Team ändern will",
    "f": [
@@ -783,7 +744,7 @@
     "Gut: In Scrum gibt es keine Tests, nur Reviews",
     "Egal: Tests ändern nichts am Code, sie zeigen nur Fehler"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 2,
    "thema": "Testen, Git & Vorgehensmodelle",
    "m": "In Scrum liefert jeder Sprint ein nutzbares Inkrement, das die Definition of Done erfüllt. Getestet wird also in jedem Sprint, nicht erst am Ende."

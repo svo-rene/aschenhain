@@ -360,19 +360,6 @@
    "m": "k-NN sagt die häufigste Klasse unter den k nächsten Nachbarn vorher. Zwei von drei sind rot, also lautet die Vorhersage rot."
   },
   {
-   "q": "Wozu dienen beim maschinellen Lernen die Validierungsdaten?",
-   "r": "Mit ihnen wählt man die Hyperparameter aus",
-   "f": [
-    "Mit ihnen lernt das Modell seine Gewichte im Training",
-    "Sie ersetzen am Ende die Testdaten vollständig",
-    "Sie enthalten nur Daten ohne Labels"
-   ],
-   "afb": 1,
-   "u": 1,
-   "thema": "Maschinelles Lernen",
-   "m": "Trainingsdaten zum Lernen, Validierungsdaten zum Wählen der Hyperparameter (z. B. k oder die Tiefe), Testdaten zur abschließenden Prüfung."
-  },
-  {
    "q": "Wonach ordnet der AI Act der EU KI-Anwendungen ein?",
    "r": "nach dem Risiko ihrer Anwendung",
    "f": [
@@ -449,19 +436,6 @@
    "u": 1,
    "thema": "Maschinelles Lernen",
    "m": "Ein Blatt sagt die Mehrheitsklasse der Trainingsdatensätze vorher, die dort ankommen: hier 5 von 7, also ja."
-  },
-  {
-   "q": "Das Alter liegt im Datensatz zwischen 20 und 60. Welcher Wert ergibt sich für 30 nach Min-Max-Skalierung?",
-   "r": "0,25",
-   "f": [
-    "0,5",
-    "0,3",
-    "0,75"
-   ],
-   "afb": 2,
-   "u": 1,
-   "thema": "Maschinelles Lernen",
-   "m": "Min-Max-Skalierung: x' = (x − min) / (max − min) = (30 − 20) / (60 − 20) = 10 / 40 = 0,25."
   },
   {
    "q": "Ein Team arbeitet in zweiwöchigen Sprints mit Daily Scrum und Sprint Review. Welches Vorgehen ist das?",
@@ -601,7 +575,7 @@
     "sehr gut, weil es besser als 50 % ist",
     "unbrauchbar, weil es unter 100 % liegt"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 2,
    "thema": "KI bewerten & Sprachmodelle",
    "m": "Ein Modell ist nur brauchbar, wenn es im Test deutlich besser ist als die Baseline. 2 Prozentpunkte Vorsprung sind zu wenig."
@@ -614,7 +588,7 @@
     "agil, weil man ohne jede Planung schneller fertig ist",
     "klassisch, weil man dann gar keine Meilensteine braucht"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 0,
    "thema": "Projektmanagement",
    "m": "Lässt sich ein Projekt vorab gut planen, passt klassisches Projektmanagement. Agil lohnt sich, wenn das Ziel am Anfang noch unklar ist."
@@ -627,23 +601,10 @@
     "Overfitting, weil der Baum zu tief ist",
     "Halluzination, weil das Modell seine Daten erfindet"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 2,
    "thema": "KI bewerten & Sprachmodelle",
    "m": "Historisch verzerrte Trainingsdaten führen zu Bias. Ein Modellergebnis ist keine objektive Tatsache, und wer die KI einsetzt, trägt die Verantwortung."
-  },
-  {
-   "q": "k-NN mit den Merkmalen Alter (in Jahren) und Einkommen (in Euro) ohne Skalierung. Was ist das Problem?",
-   "r": "Das Einkommen bestimmt den Abstand fast allein",
-   "f": [
-    "Das Alter bestimmt den Abstand fast allein",
-    "k muss dann immer 1 sein",
-    "Der Abstand kann negativ werden"
-   ],
-   "afb": 3,
-   "u": 1,
-   "thema": "Maschinelles Lernen",
-   "m": "Ohne Skalierung dominiert das Merkmal mit den größten Zahlen den Abstand. Darum vorher Min-Max-Skalierung oder Standardisierung."
   },
   {
    "q": "Ein Sprachmodell nennt selbstsicher eine Quelle zu einem sehr seltenen Thema. Wie gehst du am besten vor?",
@@ -653,7 +614,7 @@
     "übernehmen, da Sprachmodelle Fakten sicher speichern",
     "verwerfen, da KI nie Quellen kennt"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 2,
    "thema": "KI bewerten & Sprachmodelle",
    "m": "Häufiges gibt ein Sprachmodell meist richtig wieder, Seltenes oft nicht. Überzeugend heißt nicht richtig, also Quellen selbst prüfen."
@@ -666,7 +627,7 @@
     "Underfitting, der Baum ist zu einfach",
     "Unproblematisch, die Tiefe ist egal"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 1,
    "thema": "Maschinelles Lernen",
    "m": "Ein zu tiefer Baum lernt Einzelfälle auswendig. Begrenzte Tiefe oder Mindestgröße der Blätter verbessert die Verallgemeinerung."
@@ -679,7 +640,7 @@
     "Schlecht, Trainingsdaten sind immer fehlerhaft",
     "Gut, Testdaten sind dann überflüssig"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 1,
    "thema": "Maschinelles Lernen",
    "m": "Nur ungesehene Testdaten zeigen, ob ein Modell verallgemeinert. Auf Trainingsdaten wirkt auch Auswendiglernen gut."
@@ -692,7 +653,7 @@
     "Die Genauigkeit der Baseline",
     "Die Genauigkeit auf den Trainingsdaten"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 2,
    "thema": "KI bewerten & Sprachmodelle",
    "m": "Übersehene Kranke sind falsch Negative (FN). Eine hohe Sensitivität bedeutet: Kaum ein echter Fall wird übersehen."
@@ -705,23 +666,10 @@
     "Der Termin verschiebt sich von selbst",
     "Nichts, die drei Größen sind unabhängig"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 0,
    "thema": "Projektmanagement",
    "m": "Zeit, Kosten und Qualität hängen zusammen. Sind zwei fest, muss die dritte nachgeben, z. B. durch weniger Funktionen."
-  },
-  {
-   "q": "k-NN mit k = 1 reagiert stark auf einzelne falsch gelabelte Punkte. Was hilft am ehesten?",
-   "r": "Ein größeres, ungerades k wählen",
-   "f": [
-    "k auf 0 setzen, ganz ohne Nachbarn",
-    "Die Merkmale nicht mehr skalieren",
-    "Mehr bedeutungslose Merkmale ergänzen"
-   ],
-   "afb": 3,
-   "u": 1,
-   "thema": "Maschinelles Lernen",
-   "m": "Bei k = 1 entscheidet ein einziger Nachbar. Ein größeres k stimmt über mehrere ab, ein ungerades vermeidet Gleichstände."
   },
   {
    "q": "Ein Chatbot der Schulbibliothek soll feste Ausleihregeln anwenden. Welcher KI-Ansatz eignet sich eher?",
@@ -731,7 +679,7 @@
     "Bestärkendes Lernen mit Belohnungen",
     "Unüberwachtes Lernen mit k-Means"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 2,
    "thema": "KI bewerten & Sprachmodelle",
    "m": "Sind die Regeln klar und stabil, reicht wissensbasierte KI. Datenbasierte KI lohnt sich, wenn Regeln schwer zu formulieren sind."
@@ -744,23 +692,10 @@
     "Das Netz hat zu viele Gewichte gespeichert",
     "Das Netz verwendet absichtlich Overfitting"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 2,
    "thema": "KI bewerten & Sprachmodelle",
    "m": "Neuronale Netze sind oft Black Boxes. Bei wichtigen Entscheidungen über Menschen muss eine Begründung aber nachvollziehbar sein."
-  },
-  {
-   "q": "Warum kann ein einzelnes Perzeptron XOR nicht berechnen?",
-   "r": "Keine Gerade trennt die Einsen von den Nullen",
-   "f": [
-    "XOR hat zu viele Eingänge",
-    "Die Gewichte müssten negativ sein",
-    "Der Schwellenwert müsste 0 sein"
-   ],
-   "afb": 3,
-   "u": 1,
-   "thema": "Maschinelles Lernen",
-   "m": "Ein Perzeptron trennt mit einer Geraden. Bei XOR liegen die Einsen diagonal, dafür braucht man ein Netz mit versteckter Schicht."
   },
   {
    "q": "In der Ideenphase eines Projekts kritisiert ein Teammitglied sofort jeden Vorschlag. Was ist das Problem?",
@@ -770,23 +705,10 @@
     "Ideen sollen sofort umgesetzt werden",
     "Das Team braucht dann keinen Plan mehr"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 0,
    "thema": "Projektmanagement",
    "m": "Bei Kreativitätstechniken werden erst möglichst viele Ideen gesammelt, ohne zu bewerten. Sortiert und bewertet wird danach."
-  },
-  {
-   "q": "Eine Person verlangt nach der DSGVO, dass ihre Daten aus einer KI gelöscht werden, mit der ein Netz trainiert wurde. Wo liegt das Problem?",
-   "r": "Ein trainiertes Netz kann einzelne Daten nicht gezielt vergessen",
-   "f": [
-    "Die DSGVO gilt für KI-Systeme grundsätzlich überhaupt nicht",
-    "Personenbezogene Daten darf eine KI nie verwenden",
-    "Das Löschen gelingt immer mit einem einzigen Befehl"
-   ],
-   "afb": 3,
-   "u": 2,
-   "thema": "KI bewerten & Sprachmodelle",
-   "m": "Betroffene haben ein Recht auf Löschung. Ein trainiertes Netz kann einzelne Trainingsdaten aber nicht einfach gezielt vergessen, oft hilft nur neues Training."
   }
  ]
 }
