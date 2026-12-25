@@ -1660,8 +1660,8 @@ function lootItem(it,tag,ok,cmp){lootCard({ic:ico(icoKey(it),RC[it.rar]),n:it.na
   html:`<p>${Object.entries(istats(it)).map(([k,v])=>esc(affTxt(k,v))).join('<br>')}</p>${uE(it)?`<p class="ue">★ ${esc(uE(it))}</p>`:''}${uX(it)?`<p class="ux">⚠ ${esc(uX(it))}</p>`:''}${cmp?`<p class="cp">Statt bisher: ${cmpHtml(cmp)}</p>`:''}`})}
 function gainItem(it){const cur=curOf(it),ct=cmpTxt(it);sfx('item');
   if(C.autoScrap&&!it.uid&&misfit(it)){const g=Math.round(sellP(it)/2);C.gold+=g;if(run)run.gold+=g;return lootItem(it,'Passt nicht zu deiner Waffe: +'+g+' Gold')}
-  /* Teile mit Nachteil legst du selbst an, und angelegte Unikate werden nie von selbst ersetzt. */
-  if(fitsGear(it)&&score(it)>score(cur)&&!uX(it)&&!(cur&&(cur.uid||C.noAuto))){C.gear[slotOf(it)]=it;if(it.uid)refreshP();else calcG();lootItem(it,'✔ Gleich angelegt',1,cur?ct:'');if(it.uid)banner(it.name,it.lore)}
+  /* Ein leerer Platz nimmt alles. Teile mit Nachteil legst du selbst an, und angelegte Unikate werden nie von selbst ersetzt. */
+  if(fitsGear(it)&&(!cur||score(it)>score(cur))&&!uX(it)&&!(cur&&(cur.uid||C.noAuto))){C.gear[slotOf(it)]=it;if(it.uid)refreshP();else calcG();lootItem(it,'✔ Gleich angelegt',1,cur?ct:'');if(it.uid)banner(it.name,it.lore)}
   /* Gewöhnliche Funde für den Rucksack bekommen nur eine kurze Zeile, damit wichtige Beute auffällt */
   else if(it.rar<2&&!it.uid){lootCard({ic:ico(icoKey(it),RC[it.rar]),n:it.name,col:RC[it.rar],sub:itype(it)+' → Rucksack',t:2.5});toBag(it)}
   else{lootItem(it,'→ Rucksack ('+kn('inv')+')'+(misfit(it)?' · passt nicht zu deiner Waffe':uX(it)?' · hat einen Nachteil, du entscheidest':''),0,misfit(it)||!cur?'':ct);toBag(it)}
