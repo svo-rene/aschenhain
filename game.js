@@ -2645,7 +2645,8 @@ function liveStart(k){let q,L;run.asked++;
   const V=enc.live={k,q,L,n:0,got:0,need:L.filter(p=>p.ok).length,msg:'',t:0},N=L.length;let best=null;
   /* Platz suchen: möglichst wenig Felsen, nichts am Rand, nichts direkt unter den Füßen */
   for(let i=0;i<30;i++){const a0=R()*TAU,pos=L.map((_,j)=>{const a=a0+j/N*TAU,r=k==='plat'?7.5:j%2?6:9.5;return {x:enc.x+Math.sin(a)*r,z:enc.z+Math.cos(a)*r}});let s=0;
-    for(const p of pos)s+=8*(Math.max(0,Math.abs(p.x)-(AX-3))+Math.max(0,Math.abs(p.z)-(AZ-3)))+3*evObs(p.x,p.z,2)+(Math.hypot(p.x-P.x,p.z-P.z)<4?9:0);if(!best||s<best.s)best={s,pos}}
+    for(const p of pos)s+=8*(Math.max(0,Math.abs(p.x)-(AX-3))+Math.max(0,Math.abs(p.z)-(AZ-3)))+3*evObs(p.x,p.z,2)+(Math.hypot(p.x-P.x,p.z-P.z)<4?9:0);
+    /* am Rand rücken Plätze zusammen: enge Paare meiden */const c=pos.map(p=>[clamp(p.x,-AX+3,AX-3),clamp(p.z,-AZ+3,AZ-3)]),eng=k==='plat'?5:3.9;c.forEach((a,m)=>c.forEach((b,n)=>{if(n>m&&Math.hypot(a[0]-b[0],a[1]-b[1])<eng)s+=60}));if(!best||s<best.s)best={s,pos}}
   L.forEach((p,i)=>{let {x,z}=best.pos[i];p.x=x=clamp(x,-AX+3,AX-3);p.z=z=clamp(z,-AZ+3,AZ-3);evClean(x,z,1.2);const g=p.g=new T.Group(),y=ht(x,z);scene.add(g);p.t=0;p.r=k==='plat'?2.1:1.5;p.arm=Math.hypot(P.x-x,P.z-z)>p.r;
     if(k==='plat'){evFlat(g,new T.CircleGeometry(p.r,36),0x1f6fb0,.55,y+.1,x,z);p.fill=evFlat(g,new T.CircleGeometry(p.r,36),0x8fe6ff,.75,y+.12,x,z);p.fill.scale.setScalar(.001);evFlat(g,new T.RingGeometry(p.r-.2,p.r,40),0xffffff,.95,y+.14,x,z)}
     else{p.orb=box(.75,.75,.75,0x5fd0ff,x,y+.9,z,g,1);const gl=glow(0x5fd0ff,2.6,.6);gl.position.set(x,y+.9,z);g.add(gl);evFlat(g,new T.RingGeometry(p.r-.15,p.r,36),0xffffff,.7,y+.1,x,z)}
