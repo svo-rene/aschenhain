@@ -86,3 +86,10 @@ function pakLaden(){try{EIGEN=JSON.parse(localStorage.getItem(PSTO)||'{}')||{}}c
 async function pakHolen(a){a=a.trim();const u=/^[\w-]+$/.test(a)?'pakete/'+a+'.csv':/^[\w-]+\.(csv|xlsx)$/i.test(a)?'pakete/'+a:a;if(!/^(https:\/\/|pakete\/[\w.-]+$)/i.test(u))throw new Error('Die Adresse muss mit https:// beginnen.');
   let r;try{r=await fetch(u,{cache:'no-cache'})}catch(e){throw new Error('Die Adresse ist nicht erreichbar oder erlaubt das Laden nicht.')}if(!r.ok)throw new Error('Unter dieser Adresse liegt keine Tabelle ('+r.status+').');return tabDatei(await r.arrayBuffer())}
 if(typeof module!=='undefined')module.exports={PAKETE,PAKID,paket,paketAus,paketCsv,tabText,tabBytes,pakZahl,pakAufg};
+/* Bauhelfer für feste Pakete: at(Lernbereich, Unterthema) stellt den Platz ein, danach sammeln q, sam, ord und err die Aufgaben ein.
+   fz: drei falsche Zahlen zu einem Ergebnis, typische Fehler zuerst */
+function pakBau(pre,n){const leer=()=>[...Array(n)].map(()=>[]),L=leer(),S=leer(),T=leer(),Z=x=>String(Math.round(x*1000)/1000).replace('.',',');let i=0,u=0;
+  return {L,S,T,Z,at:(a,b)=>{i=a;u=b},q:(afb,q,r,f,m,x)=>L[i].push({afb,u,q,r,f,m,...x}),sam:(id,afb,q,r,f,m)=>S[i].push({id:pre+'s'+id,u,afb,q,r,f,m}),
+    ord:(id,afb,q,z,m,x)=>T[i].push({k:'ord',id:pre+'o'+id,u,afb,q,z,m,...x}),err:(id,afb,q,z,x,r,f,m,o)=>T[i].push({k:'err',id:pre+'e'+id,u,afb,q,z,x,r,f,m,...o}),
+    fz:(r,e,...W)=>[...new Set([...W,r*2,r/2,r+1,r+2,r+10].filter(x=>x>0).map(x=>Z(x)+(e?' '+e:'')))].filter(t=>t!==Z(r)+(e?' '+e:'')).slice(0,3),
+    lb:N=>N.map(([n,subs,code],k)=>({n,subs,Q:L[k],S:S[k],T:T[k],code}))}}

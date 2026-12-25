@@ -308,7 +308,7 @@ function renderMap(){const sh=mapShort(),live=mapFrom==='play',here=live&&!run.a
   $('wsvg').innerHTML=h;renderMapDet(here)}
 function renderMapDet(here){const {a,z}=msel,ar=AREAS[a],sh=mapShort(),live=mapFrom==='play',can=mapCan(a,z),isH=here&&here.a===a&&here.z===z,b=z===ZONES_PER_ACT,code=z===CODE_ZONE&&codeAn(),n=SHRN[z]+(z===CODE_ZONE&&!code?1:0),bl=mapBlock();
   const chips=[...Array(ZONES_PER_ACT+1).keys()].map(k=>`<button class="mzb${k===z?' on':''}${mapDone(a,k)&&!sh?' done':''}" data-mz="${k}" data-ma="${a}" ${mapCan(a,k)?'':'disabled'}>${k<ZONES_PER_ACT?`<b>${k+1}</b> ${ZNAME[k]}`:'<b>★</b> Boss'}${mapCan(a,k)?mapDone(a,k)&&!sh?' ✓':'':' 🔒'}</button>`).join('');
-  const info=sh?'Kurzrunde: Gebiet 1, Gebiet 3'+(grund()?'':' mit Code-Schrein')+', dann der Boss „'+ar.boss+'“. Danach kommt die Auswertung.':
+  const info=sh?'Kurzrunde: Gebiet 1, Gebiet 3'+(codeAn()?' mit Code-Schrein':'')+', dann der Boss „'+ar.boss+'“. Danach kommt die Auswertung.':
     !can?(a===C.maxArea?'Noch gesperrt. Schaffe zuerst '+(z===C.zone+1?'':'die Gebiete davor, als Nächstes ')+zShort(C.zone)+'.':'Noch gesperrt. Besiege zuerst den Boss von Akt '+a+': '+AREAS[a-1].boss+'.'):
     b?'Akt-Boss: '+ar.boss+', ein Kampf in drei Phasen. '+(C.exam[a]===1?'Aufstiegsprüfung bestanden.':C.exam[a]===-1?'Aufstiegsprüfung: nach dem nächsten geschafften Gebiet wieder offen.':C.exam[a]===0?'Die Aufstiegsprüfung ist offen.':'Danach wartet die Aufstiegsprüfung.'):n+(n>1?' Wissensschreine':' Wissensschrein')+(code?' und 1 Code-Schrein (Python)':'')+(a||z?' · Ereignis: '+evN(evArt(EVS[(z+a*2)%EVS.length])):'')+' · Wächter am Ende: '+MINIB[z%MINIB.length];
   const go=sh?'Kurzrunde starten':isH?live?'Du bist hier':'Weiterspielen':mapArm?'Wirklich reisen?':mapDone(a,z)?'Noch einmal spielen':live?'Hierhin reisen':'Betreten';
@@ -336,7 +336,7 @@ const PRMAX=Math.min(devicePixelRatio,1.5);let PR=PRMAX;renderer.setPixelRatio(P
 renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
 /* Handys starten mit schneller Grafik und ohne Code-Schreine, beides lässt sich einschalten */
-const gfxHi=()=>M.gfx?M.gfx!=='low':!TOU.on,codeAn=()=>!grund()&&(M.code===undefined?!TOU.on:M.code!==false),prTop=()=>gfxHi()?PRMAX:Math.min(TOU.on?1.3:1,PRMAX);
+const gfxHi=()=>M.gfx?M.gfx!=='low':!TOU.on,codeAn=()=>PAK().LB.some(l=>l.code.length)&&(M.code===undefined?!TOU.on:M.code!==false),prTop=()=>gfxHi()?PRMAX:Math.min(TOU.on?1.3:1,PRMAX);
 const scene=new T.Scene();
 scene.fog=new T.Fog(0x3a2c4a,14,72);
 const cam=new T.PerspectiveCamera(78,1,.05,260);cam.rotation.order='YXZ';scene.add(cam);
@@ -750,7 +750,7 @@ function drawQ(afb,ai=A,wag,flt){C.qLast=C.qLast||{};C.qN=C.qN||0;
   const w=fresh.map(q=>{const b=C.box[q.id],l=C.qLast[q.id];return (b===undefined?3:[5,2,1][b]??.4)*(l===undefined?1:Math.min(1,.08+(C.qN-l)/(fresh.length*1.5)))});
   let r=R()*w.reduce((a,b)=>a+b,0);for(let i=0;i<fresh.length;i++)if((r-=w[i])<=0)return take(fresh[i]);return take(fresh[0])}
 /* Code-Aufgaben für den Code-Schrein */
-const codeTasks=()=>focusLbs().flatMap(i=>PAK().LB[i].code);
+/* t.u: Unterthemen, die man für die Aufgabe braucht */const codeTasks=()=>focusLbs().flatMap(i=>PAK().LB[i].code.filter(t=>!t.u||t.u.every(u=>tkIn(i,u))));
 /* Zuletzt falsch beantwortete Fragen (box 0) kommen nach zwei anderen Fragen wieder, aber nie zwei hintereinander.
    Bei einem Wagnis nur, wenn sie mindestens so schwer sind wie verlangt. Fragen aus früheren Akten kommen seltener. */
 const weakQs=()=>stQs().filter(q=>C.box[q.id]===0);
@@ -2442,12 +2442,12 @@ const qPic=q=>q.svg?q.svg:q.z?plusBild(q.z):q.b?`<img class="qbild" src="${esc(q
 const qBig=q=>q.z?'<span class="gross">'+esc(q.q)+'</span>':qH(q.q);
 function openQuiz(kind){const S=enc&&zone.shr[enc.si],st_=enc?enc.stage:0,afb=kind==='asc'?2:S&&S.fails>=2&&!st_?1:stAfb(st_),q=drawQ(afb,A,st_>0);run.asked++;
   const st=kind==='asc'?'Aufstiegsprüfung':'Wissensschrein'+(zone.shr.length>1?' '+Math.min(done+1,zone.shr.length)+' von '+zone.shr.length:'')+(st_?' · Wagnis '+st_:'');
-  const ans=shuffle([q.r,...q.f]);openPick(st+(q.afb?' · '+afbT(q.afb):''),q.q,ans.map(a=>({n:frm(a),cls:'ans',f:()=>answer(a,q,kind,ans)})));
+  const ans=q.v&&q.v.a==='robo'?[q.r,...q.f].sort():shuffle([q.r,...q.f]);openPick(st+(q.afb?' · '+afbT(q.afb):''),q.q,ans.map(a=>({n:frm(a),cls:'ans',f:()=>answer(a,q,kind,ans)})));
   $('pq').innerHTML=(q.rep?'<span class="rep">↻ Zweiter Versuch: Diese Frage hattest du schon einmal falsch.</span>':'')+qBig(q)+signs(q)}
 /* Rückmeldung direkt im Fragefenster: Lösung und eigene Antwort sind markiert, darunter steht der Merksatz. go: was danach passiert */
 /* Was an der eigenen Antwort nicht stimmt, wenn sich das sicher sagen lässt: die falsche Rechenart, ein abgeschriebener Wert oder ein Begriff, der zu einer anderen Frage gehört. */
 const zahlen=s=>(s.replace(/\b[A-Za-z]+\d+/g,' ').match(/\d+(?:,\d+)?/g)||[]).map(x=>+x.replace(',','.')),zText=x=>(''+Math.round(x*1000)/1000).replace('.',',');
-function warum(q,mine){if(mine===q.r)return '';mine=''+mine;if(q.v&&q.v.W)return phWarum(q.v,zahlen(mine)[0]);const m1=zahlen(mine),r1=zahlen(q.r),nr=s=>/^\d+(,\d+)?( [^\d\s]{1,7})?$/.test(s);
+function warum(q,mine){if(mine===q.r)return '';mine=''+mine;if(q.v&&q.v.a!=='kreis')return phWarum(q.v,phNr(mine));const m1=zahlen(mine),r1=zahlen(q.r),nr=s=>/^\d+(,\d+)?( [^\d\s]{1,7})?$/.test(s);
   if(nr(mine)&&nr(''+q.r)&&grund()){const [a,b,...x]=q.z||zahlen(q.q),m=m1[0],t=r1[0],OP=[['+','plus','zusammengezählt',(a,b)=>a+b],['−','minus','abgezogen',(a,b)=>a-b],['·','mal','malgenommen',(a,b)=>a*b],[':','geteilt','geteilt',(a,b)=>a/b]],gl=(u,v)=>Math.abs(u-v)<1e-6;
     if(b!==undefined&&!x.length){const L=v=>OP.flatMap(o=>[[a,b],[b,a]].filter(([p,s],i)=>gl(o[3](p,s),v)&&(!i||a!==b&&(o[0]==='−'||o[0]===':'))).map(([p,s])=>[o,p,s])),R_=L(t),M_=L(m),ops=new Set(R_.map(x=>x[0][0]));
       if(ops.size===1&&M_.length===1&&!ops.has(M_[0][0][0])){const [o,p,s]=M_[0];return `${mine} kommt heraus, wenn man ${o[1]} rechnet: ${zText(p)} ${o[0]} ${zText(s)}. Hier wird aber ${R_[0][0][2]}.`}
@@ -2458,8 +2458,8 @@ function warum(q,mine){if(mine===q.r)return '';mine=''+mine;if(q.v&&q.v.W)return
   if(!/[a-zäöüß]{4}/i.test(mine)||/^(ja|nein|kein|gar|gleich|nur|beide|immer|nie|alle|etwa|überall|doppelt|halb|größer|kleiner|es|sie|er)\b/i.test(mine)||mine.length>38)return '';
   const W_=PAK().LB.flatMap(l=>l.Q).filter(p=>p!==q&&p.r===mine&&p.ai===q.ai&&!p.svg&&!p.b&&!p.f.includes(q.r)&&p.q.length<110&&!/\n/.test(p.q)&&/^(Wie heißt|Wie nennt|Was ist|Was misst|Womit|In welcher Einheit|Welche[rs]? )/.test(p.q)),p=W_.find(p=>p.u===q.u)||W_[0];return p?`„${mine}“ passt zu einer anderen Frage: ${p.q}`:''}
 function showResult(ok,q,ans,mine,note,btn,go,wa=ok?'':warum(q,mine)){state='pick';$('pt').textContent=ok?'✓ Richtig!':'✗ Leider falsch';$('pt').className=ok?'rok':'rno';
-  $('pq').innerHTML='<span class="rq">'+qH(q.q)+'</span>'+(grund()?qPic(q):'');const t0=performance.now();offer=[{f:()=>{if(performance.now()-t0<350)return;$('pt').className='';go()}}];
-  $('cards').className='cards res';$('cards').innerHTML='<ul class="rans">'+ans.map(a=>`<li class="${a===q.r?'ok':a===mine?'no':''}">${a===q.r?'✓ ':a===mine?'✗ ':''}${esc(frm(a))}${a===mine&&!ok?' <small>deine Antwort</small>':''}</li>`).join('')+'</ul>'
+  $('pq').innerHTML='<span class="rq">'+qH(q.q)+'</span>'+(grund()?q.sl||qPic(q):'');const t0=performance.now();offer=[{f:()=>{if(performance.now()-t0<350)return;$('pt').className='';go()}}];
+  $('cards').className='cards res';$('cards').innerHTML=`<ul class="rans${ans.every(a=>frm(a).length<17)?' kurz':''}">`+ans.map(a=>`<li class="${a===q.r?'ok':a===mine?'no':''}">${a===q.r?'✓ ':a===mine?'✗ ':''}${esc(frm(a))}${a===mine&&!ok?' <small>deine Antwort</small>':''}</li>`).join('')+'</ul>'
     +(wa?`<div class="merke warum"><b>Deine Antwort</b> ${esc(wa)}</div>`:'')+(q.m&&!q.mx?`<div class="merke"><b>${ok?'Merke':'So geht es'}</b> ${esc(q.m)}</div>`:'')+(note?`<p class="rnote">${esc(note)}</p>`:'')+`<button class="card rare go" data-i="0"><kbd>1</kbd><h3>${esc(btn)}</h3></button>`}
 function answer(mine,q,kind,ans){const ok=mine===q.r,rep=q.rep,chg=learn(q,ok),nt=(...a)=>a.filter(Boolean).join('\n'),res=(note,btn,go)=>showResult(ok,q,ans,mine,note,btn,go);save();
   if(kind==='asc'){
@@ -2496,7 +2496,7 @@ const TKN={ord:'Reihenfolge',err:'Fehlersuche',weg:'Weg ablaufen',plat:'Antwort-
 let tk=null,tkForce=null;/* tkForce: nur für Tests, '' = immer Fragen */
 const tkIn=(i,u)=>focusOn()?(C.focus.lb||[]).includes(i)||(C.focus.sub||[]).includes(i+'.'+u):lbAkt(A).includes(i),
   /* mech: eigene Aufgaben des Fachs im Gelände. Der Eintrag sagt, welche Fragen des Pakets dafür taugen. */mech=()=>PAK().mech||{},
-  tkAll=k=>mech()[k]?focusQs().filter(mech()[k]).slice(0,1):k==='strahl'||k==='hol'||k==='versuch'?[]:k==='plat'?(focusQs().filter(kurzQ).length>3?[1]:[]):k==='sam'?PAK().LB.flatMap((l,i)=>l.S.filter(t=>tkIn(i,t.u))):k==='weg'?grund()?[]:WEGE.filter(w=>tkIn(AKT[w.lb],w.u)):PAK().LB.flatMap((l,i)=>l.T.filter(t=>t.k===k&&tkIn(i,t.u)));
+  tkAll=k=>mech()[k]?focusQs().filter(mech()[k]).slice(0,1):k==='strahl'||k==='hol'||k==='versuch'?[]:k==='plat'?(focusQs().filter(kurzQ).length>3?[1]:[]):k==='sam'?PAK().LB.flatMap((l,i)=>l.S.filter(t=>tkIn(i,t.u))):k==='weg'?grund()?/* mech.wege: [Weg, Lernbereich, Unterthema, Stufe] */(mech().wege||[]).filter(([,i,u])=>tkIn(i,u)).map(([w,,u,afb])=>({...WEGE.find(x=>x.id===w),u,afb})):WEGE.filter(w=>tkIn(AKT[w.lb],w.u)):PAK().LB.flatMap((l,i)=>l.T.filter(t=>t.k===k&&tkIn(i,t.u)));
 /* Welche Art ist dran? Der allererste Schrein stellt immer eine Frage. Gibt es zum Thema keinen Weg, kommt etwas zum Ordnen oder Suchen. */
 function tkKind(S){if(S.fails>=2)return '';if(tkForce!==null)return tkForce;if(S.tk!==undefined)return S.tk;if(!C.qN)return '';C.tkN=C.tkN||0;{const q=mech().folge||(A||run.atlas?TKSEQ2:TKSEQ);var k=q[C.tkN++%q.length]}if((k==='sam'||k==='weg'||mech()[k])&&!tkAll(k).length&&tkAll('plat').length)k='plat';
   if(k&&!tkAll(k).length)k=['err','ord'].find(j=>j!==k&&tkAll(j).length&&(k!=='weg'||j===(C.tkN%4===3?'err':'ord')))||['ord','err'].find(j=>tkAll(j).length)||'';return S.tk=k}
@@ -2637,7 +2637,7 @@ function wegTick(dt){const W=enc.walk;if(Math.hypot(P.x-W.cx,P.z-W.cz)>30){const
 /* ---------- Wissen im Gelände: Antwort-Platten und Einsammeln ----------
    Kein Fenster: Die Aufgabe steht oben links, die Antworten liegen rund um den Schrein. Wer richtig liegt, löst eine Druckwelle aus, die die Wächter sofort trifft.
    Beim ersten Fehler gibt es einen zweiten Versuch, danach zeigt ein Fenster die Lösung. */
-const kurzQ=q=>q.q.length<=170&&(q.q.match(/\n/g)||[]).length<3&&[q.r,...q.f].every(a=>a.length<=26);
+/* Roboter-Aufgaben haben ihr eigenes Spielfeld */const kurzQ=q=>!(q.v&&q.v.a==='robo')&&q.q.length<=170&&(q.q.match(/\n/g)||[]).length<3&&[q.r,...q.f].every(a=>a.length<=26);
 const liveOn=()=>!!(enc&&enc.live);let liveMsg=null;
 function liveStart(k){let q,L;run.asked++;
   if(k==='plat'){q=drawQ(stAfb(0),A,false,kurzQ);L=shuffle([q.r,...q.f]).map(a=>({l:frm(a),ok:a===q.r,a}))}
@@ -2719,18 +2719,21 @@ const maPan=V=>`<b>${TKN[V.k]}${V.k==='hol'?' · geholt: '+V.c:''}</b><p class="
 /* ---------- Versuche im Gelände (Physik) ----------
    Eine Frage mit q.v wird als Versuch aufgebaut. hebel, feder, hub, bahn: sechs Platten mit Werten, dahinter das Modell. Wer auf einer Platte stehen bleibt, probiert den Wert aus:
    Der Hebel kippt oder steht waagerecht, die Feder erreicht die Marke, der Block steigt, die Kugel rollt. kreis: Stromkreis am Boden, Schalter stellen, dann einschalten.
-   v={a Art, W Werte, e Einheit, r richtiger Wert, …} oder {a:'kreis', N Schaltung, ziel Lampen}. Fehlversuche laufen wie bei den Antwort-Platten. */
-const PHN={hebel:'Hebel',feder:'Feder',hub:'Block heben',bahn:'Kugelbahn',kreis:'Stromkreis'};
-function phStart(q){run.asked++;const v=q.v,kr=v.a==='kreis',V=enc.live={ph:1,k:'versuch',q,v,L:[],n:0,msg:'',t0:tA,x:new T.Group()};scene.add(V.x);
+   v={a Art, W Werte, e Einheit, r richtiger Wert, …} oder {a:'kreis', N Schaltung, ziel Lampen}. Fehlversuche laufen wie bei den Antwort-Platten.
+   Physik 6: spiegel, waage, zyl (Messzylinder), fahrt, stoff. Informatik: robo {G Raster, P Programm, N Felder A bis D, S Weg, F Gründe}: vier Felder im Raster, danach fährt der Roboter.
+   bits {n Stellen, Z Zahl}: Platten schalten Bits um, dann „Prüfen“. */
+const PHN={hebel:'Hebel',feder:'Feder',hub:'Block heben',bahn:'Kugelbahn',kreis:'Stromkreis',spiegel:'Spiegel',waage:'Waage',zyl:'Messzylinder',fahrt:'Modellauto',stoff:'Aggregatzustand',robo:'Programm-Roboter',bits:'Binär-Schalter'},
+  /* Zahl einer Antwort, auch mit Minus. Buchstaben (Roboter) bleiben, Binärzahlen bleiben Text */phW=(w,e)=>phZ(w).replace('-','−')+(e==='°'?'':' ')+e,phNr=s=>{s=(''+s).replace('−','-').replace(',','.');return /^-?\d/.test(s)&&!/^[01]{4,}$/.test(s)?parseFloat(s):s};
+function phStart(q){run.asked++;const v=q.v,kr=v.a==='kreis',ro=v.a==='robo',bi=v.a==='bits',V=enc.live={ph:1,k:'versuch',q,v,L:[],n:0,msg:'',t0:tA,x:new T.Group()};scene.add(V.x);
   /* Platz suchen: vor der Figur, nichts am Rand, wenig Felsen */
-  const R_=kr?v.N.b.length:0,Pk=kr?[...Array(R_+1).keys()].flatMap(z=>[-8,-4,0,4,8].map(x=>[x,z*4.2,1.4])):[...[...Array(6).keys()].map(i=>[(i-2.5)*3.1,0,1.4]),[-4.4,6.8,.8],[0,6.8,3.4],[4.4,6.8,.8]];let best=null;
-  for(let i=0;i<96;i++){const y=P.yaw+(i%2?1:-1)*((i%48)>>1)*TAU/48,d0=i<48?5:kr?-4:1.5,f=[-Math.sin(y),-Math.cos(y)],rr=[Math.cos(y),-Math.sin(y)],at=(x,d)=>({x:enc.x+f[0]*(d0+d)+rr[0]*x,z:enc.z+f[1]*(d0+d)+rr[1]*x});let s=((i%48)>>1)*.1+(i<48?0:1.5);
+  const R_=kr?v.N.b.length:0,Pk=ro?[0,1,2].flatMap(z=>[-1,0,1].map(x=>[x*RZ*1.7+RZ*1.1,z*RZ*2,RZ])):bi?[...[...Array(v.n).keys()].map(i=>[(i-(v.n-1)/2)*3.2,0,1.4]),[0,-3.8,1.4],[-4,5.5,1],[0,5.5,2],[4,5.5,1]]:kr?[...Array(R_+1).keys()].flatMap(z=>[-8,-4,0,4,8].map(x=>[x,z*4.2,1.4])):[...[...Array(6).keys()].map(i=>[(i-2.5)*3.1,0,1.4]),[-4.4,6.8,.8],[0,6.8,3.4],[4.4,6.8,.8]];let best=null;
+  for(let i=0;i<96;i++){const y=P.yaw+(i%2?1:-1)*((i%48)>>1)*TAU/48,d0=i<48?bi||ro?7:5:ro?-4:kr?-4:1.5,f=[-Math.sin(y),-Math.cos(y)],rr=[Math.cos(y),-Math.sin(y)],at=(x,d)=>({x:enc.x+f[0]*(d0+d)+rr[0]*x,z:enc.z+f[1]*(d0+d)+rr[1]*x});let s=((i%48)>>1)*.1+(i<48?0:1.5);
     for(const [x,d,w] of Pk){const p=at(x,d);s+=8*(Math.max(0,Math.abs(p.x)-(AX-1.8))+Math.max(0,Math.abs(p.z)-(AZ-1.8)))+1.5*evObs(p.x,p.z,w)}if(!best||s<best.s)best={s,y,at}}
-  V.yaw=best.y;V.at=(x,d)=>{const p=best.at(x,d);return {x:clamp(p.x,-AX+1.6,AX-1.6),z:clamp(p.z,-AZ+1.6,AZ-1.6)}};for(const [x,d,w] of kr?Pk:[...Pk,[0,3.4,3],[-4,3.4,2],[4,3.4,2],[0,-3,2.4],[0,6.8,4.5]]){const p=V.at(x,d);evClean(p.x,p.z,w+.6)}
-  if(kr)phKreis(V);else{v.W.forEach((w,i)=>phPlatte(V,V.at((i-2.5)*3.1,0),phZ(w)+' '+v.e,{w}));const m=V.at(0,6.8),B=V.B=new T.Group();B.position.set(m.x,ht(m.x,m.z),m.z);B.rotation.y=V.yaw;V.x.add(B);V.mod=PHM[v.a](V,B,v);V.mod(null,0,0)}
+  V.yaw=best.y;V.at=(x,d)=>{const p=best.at(x,d);return {x:clamp(p.x,-AX+1.6,AX-1.6),z:clamp(p.z,-AZ+1.6,AZ-1.6)}};for(const [x,d,w] of kr||ro||bi?Pk:[...Pk,[0,3.4,3],[-4,3.4,2],[4,3.4,2],[0,-3,2.4],[0,6.8,4.5]]){const p=V.at(x,d);evClean(p.x,p.z,w+.6)}
+  if(kr)phKreis(V);else if(ro)phRobo(V);else if(bi)phBits(V);else{v.W.forEach((w,i)=>phPlatte(V,V.at((i-2.5)*3.1,0),phW(w,v.e),{w}));const m=V.at(0,6.8),B=V.B=new T.Group();B.position.set(m.x,ht(m.x,m.z),m.z);B.rotation.y=V.yaw;V.x.add(B);V.mod=PHM[v.a](V,B,v);V.mod(null,0,0)}
   sfx('nova')}
 function phLab(p,t,c='#ffffff',bg='#0b2740e6'){if(p.txt===t+c)return;if(p.s){p.g.remove(p.s);p.s.material.map.dispose();p.s.material.dispose()}p.txt=t+c;p.s=label(t,c,Math.max(84,t.length*18+34),bg);p.s0=p.s.scale.clone();p.s.position.set(p.x,p.y+1.7,p.z);p.s.renderOrder=6;p.g.add(p.s)}
-function phPlatte(V,o,t,x){const {x:px,z:pz}=o,y=ht(px,pz),g=new T.Group(),r=1.3;scene.add(g);const p={...x,x:px,z:pz,y,g,r,t:0,arm:Math.hypot(P.x-px,P.z-pz)>r};
+function phPlatte(V,o,t,x){const {x:px,z:pz}=o,y=ht(px,pz),g=new T.Group(),r=x.r||1.3;scene.add(g);const p={...x,x:px,z:pz,y,g,r,t:0,arm:Math.hypot(P.x-px,P.z-pz)>r};
   evFlat(g,new T.RingGeometry(r-.14,r,32),x.n==='Q'?0xffd23b:0xffffff,.95,y+.16,px,pz);p.bg=evFlat(g,new T.CircleGeometry(r-.14,32),x.n==='Q'?0xb98a10:0x1f6fb0,.6,y+.12,px,pz);p.fill=evFlat(g,new T.CircleGeometry(r-.14,32),0x8fe6ff,.8,y+.14,px,pz);p.fill.scale.setScalar(.001);phLab(p,t);V.L.push(p);return p}
 /* Schild am Modell */
 const phSchild=(B,t,x,y,z=0,c='#ffffff',k=1.25)=>{const l=label(t,c,Math.max(70,t.length*18+30),'#0b1622d0');l.scale.multiplyScalar(k);l.position.set(x,y,z);l.renderOrder=6;B.add(l);return l};
@@ -2748,7 +2751,39 @@ const phE=k=>k*k*(3-2*k),PHM={
   bahn(V,B,v){const Hh=4.3,X=4.1,c=Hh/(X*X),Yk=Hh/6,y=x=>c*x*x+.35,xs=h=>Math.sqrt(h*Yk/c);const N=22;for(let i=0;i<N;i++){const a=-X-.25+(2*X+.5)*i/N,b=-X-.25+(2*X+.5)*(i+1)/N,m=box(Math.hypot(b-a,y(b)-y(a))+.05,.14,.9,0x8a93b0,(a+b)/2,(y(a)+y(b))/2-.32,0,B);m.rotation.z=Math.atan2(y(b)-y(a),b-a)}
     for(const x of [-X,X])box(.2,y(x)-.4,.2,0x575070,x,(y(x)-.4)/2,-.3,B);for(let h=1;h<=6;h++)phSchild(B,h+' m',-xs(h)-1,y(xs(h)),0,'#ffffff',.85);
     box(.08,1.3,.08,0xffffff,xs(v.H),y(xs(v.H))+.4,-.55,B,1);box(.7,.42,.08,0x5fe08a,xs(v.H)+.38,y(xs(v.H))+.85,-.55,B,1);phSchild(B,'Ziel '+v.H+' m',xs(v.H)+1.5,y(xs(v.H))+.1,0,'#8dffc4',1.05);const b=new T.Mesh(SPHG,mat(0xffd23b,1));b.scale.setScalar(.36);B.add(b);
-    return (w,k)=>{b.visible=w!==null;if(w===null)return;const a=-xs(w),e=xs(Math.max(0,w-v.Q/v.F)),t=clamp((k-.12)/.8,0,1),x=a+(e-a)*(1-Math.cos(t*Math.PI))/2;b.position.set(x,y(x)+.12,0);b.rotation.z=-x*3}}};
+    return (w,k)=>{b.visible=w!==null;if(w===null)return;const a=-xs(w),e=xs(Math.max(0,w-v.Q/v.F)),t=clamp((k-.12)/.8,0,1),x=a+(e-a)*(1-Math.cos(t*Math.PI))/2;b.position.set(x,y(x)+.12,0);b.rotation.z=-x*3}},
+  spiegel(V,B,v){const L=4.4,Y=.5,pos=w=>[Math.sin(w*Math.PI/180)*L,Y+Math.cos(w*Math.PI/180)*L],a=pos(v.r);box(6.4,.16,1.2,0x9fd8ff,0,Y-.12,0,B,1);box(6.6,.3,1.3,0x575070,0,Y-.36,0,B);for(let i=0;i<7;i++)box(.07,.34,.07,0xffffff,0,Y+.4+i*.7,0,B,1);phSchild(B,'Lot',0,Y+5.4,0,'#ffffff',.95);
+    /* Winkelbogen mit Marken alle 10 Grad */for(let i=1;i<9;i++)for(const s of [-1,1]){const [x,y]=pos(i*10);box(.12,.12,.12,0xffffff,x*s*.62,Y+(y-Y)*.62,0,B,1)}
+    const l=new T.Group();l.position.set(-a[0],a[1],0);l.rotation.z=v.r*Math.PI/180;B.add(l);box(.7,1,.7,0xe08a2a,0,.3,0,l);box(.5,.2,.5,0xfff0a0,0,-.25,0,l,1);{const m=(v.s?90+v.r:v.r)/2*Math.PI/180;phSchild(B,(v.s||v.r)+'°',-Math.sin(m)*2.2,Y+Math.cos(m)*2.2+.1,.3,'#ffe58a',1.05)}
+    const st=(x0,y0,x1,y1)=>{const m=box(1,.14,.14,0xffd23b,0,0,0,B,1),d=Math.hypot(x1-x0,y1-y0);m.rotation.z=Math.atan2(y1-y0,x1-x0);return k=>{m.visible=k>0;m.scale.x=Math.max(.01,d*k);m.position.set(x0+(x1-x0)*k/2,y0+(y1-y0)*k/2,0)}},A_=st(-a[0]*.9,Y+(a[1]-Y)*.9,0,Y),B_=st(0,Y,a[0]*1.12,Y+(a[1]-Y)*1.12),K=new T.Group();B.add(K);const kr=box(.75,.75,.75,0xb06bff,0,0,0,K,1);kr.rotation.set(.7,.7,0);const gl=glow(0x7dffb0,3.4,0);K.add(gl);
+    return (w,k)=>{K.visible=w!==null;if(w!==null){const [x,y]=pos(w);K.position.set(x,y,0)}A_(w===null?0:clamp(k/.35,0,1));B_(w===null?0:clamp((k-.35)/.35,0,1));const ok=w===v.r&&k>.68;kr.material=mat(ok?0x7dffb0:0xb06bff,1);gl.material.opacity=ok?.9:0}},
+  waage(V,B,v){const H=3.4;box(.4,H,.4,0x6b6480,0,H/2,0,B);box(2.4,.25,1.3,0x575070,0,.12,0,B);const b=new T.Group();b.position.y=H;B.add(b);box(6.6,.18,.3,0xc9a46a,0,0,0,b);box(.35,.35,.5,0xffd23b,0,0,0,b,1);const S=s=>{const g=new T.Group();g.position.x=s*3.1;b.add(g);for(const x of [-.7,.7])box(.05,1.5,.05,0xffffff,x,-.75,0,g,1);box(2,.12,1.3,0x8a93b0,0,-1.5,0,g);return g},l=S(-1),r_=S(1);
+    box(1.25,1,.9,0x4aa3ff,0,-.94,0,l);phSchild(l,v.n,0,.35,.3,'#8fd0ff',1.05);phSchild(l,v.V+' cm³',0,-.92,.6,'#ffffff',.95);const m=box(.8,.8,.8,0xe08a2a,0,-1.04,0,r_);let s=null;
+    return (w,k)=>{m.visible=w!==null;if(w!==null&&(!s||s.w!==w)){if(s)r_.remove(s);s=phSchild(r_,w+' g',0,-1.02,.6,'#ffd08a',1.1);s.w=w}if(s)s.visible=w!==null;const z=w===null?.26:.26+(clamp((v.r-w)/v.r*.6,-.26,.26)-.26)*phE(k);b.rotation.z=z;l.rotation.z=r_.rotation.z=-z}},
+  zyl(V,B,v){const M=v.v0+Math.max(...v.W),K=4.6/M,G=new T.Mesh(new T.CylinderGeometry(1.05,1.05,5,24,1,true),TMAT(0xbfe6ff,.28));G.position.y=2.75;B.add(G);box(2.7,.25,2.7,0x575070,0,.12,0,B);const W=new T.Mesh(new T.CylinderGeometry(.98,.98,1,24),TMAT(0x2f8fff,.72));B.add(W);
+    for(let i=0;i<=M;i+=10)if(i%20===0||M<80){box(.4,.05,.1,0xffffff,-1.25,.25+i*K,.2,B,1);if(i%20===0)phSchild(B,i+'',-1.95,.25+i*K,0,'#ffffff',.78)}box(1.1,.12,.16,0x5fe08a,1.5,.25+(v.v0+v.r)*K,.2,B,1);phSchild(B,'Ziel '+(v.v0+v.r)+' ml',3.3,.25+(v.v0+v.r)*K,0,'#8dffc4',1.1);
+    const st=new T.Group();B.add(st);const o=box(1,1,1,0x9a8f86,0,0,0,st);o.rotation.set(.3,.5,.2);let s=null;
+    return (w,k)=>{st.visible=w!==null;const t=phE(clamp((k-.3)/.4,0,1)),h=(v.v0+(w||0)*t)*K;W.scale.y=h;W.position.y=.25+h/2;if(w===null)return;const g=.45+w/M*1.5;o.scale.setScalar(g);st.position.y=6.4-(6.4-.3-g*.7)*phE(clamp(k/.6,0,1));if(!s||s.w!==w){if(s)B.remove(s);s=phSchild(B,'Stein '+w+' cm³',-3.4,3.4,0,'#ffd08a',1.05);s.w=w}}},
+  fahrt(V,B,v){const M=6*v.t,K=9.4/M,X=m=>-4.7+m*K;box(10.4,.2,1.8,0x4a4660,.1,.1,0,B);for(let i=0;i<=6;i++)box(.07,.04,1.8,0xffffff,X(i*v.t),.22,0,B,1);phSchild(B,'0 m',X(0),.9,1,'#ffffff',.9);box(.1,2.4,.1,0xffffff,X(v.s),1.2,-.8,B,1);box(.95,.6,.1,0x5fe08a,X(v.s)+.5,2.1,-.8,B,1);phSchild(B,v.s+' m',X(v.s)+.3,3,-.8,'#8dffc4',1.25);
+    const c=new T.Group();B.add(c);box(1.3,.42,.8,0xe0553a,0,.35,0,c);box(.7,.36,.7,0xffd0b8,-.05,.72,0,c);for(const x of [-.42,.42])box(.3,.3,.9,0x20182c,x,.15,0,c);let u=null;
+    return (w,k)=>{const q=w===null?0:clamp(k/.85,0,1);c.position.set(X((w||0)*v.t*q)-.65,.2,0);const t=phZ(Math.round(v.t*q*2)/2)+' s';if(!u||u.t!==t){if(u)B.remove(u);u=phSchild(B,t,0,4.3,0,'#ffe58a',1.25);u.t=t}}},
+  stoff(V,B,v){const zt=w=>w<v.S?'fest':w>v.D?'gasförmig':'flüssig',lo=Math.min(...v.W,v.S),hi=Math.max(...v.W,v.D),Y=t=>.7+(t-lo)/(hi-lo)*4;const G=new T.Mesh(new T.BoxGeometry(4,4.2,1.8),TMAT(0xbfe6ff,.16));G.position.set(-1.6,2.4,0);B.add(G);box(4.3,.25,2,0x575070,-1.6,.15,0,B);
+    box(.55,4.7,.3,0xffffff,2.4,2.7,-.1,B);const q=box(.24,1,.34,0xff5a3a,2.4,1,0,B,1);const b0=new T.Mesh(SPHG,mat(0xff5a3a,1));b0.scale.setScalar(.42);b0.position.set(2.4,.45,0);B.add(b0);for(const [t,n] of [[v.S,'schmilzt'],[v.D,'siedet']]){box(.8,.08,.36,0x5fd0ff,2.5,Y(t),0,B,1);phSchild(B,phZ(t).replace('-','−')+' °C '+n,4.5,Y(t),0,'#9fe3ff',.92)}
+    const N=[...Array(16).keys()].map(i=>{const m=new T.Mesh(SPHG,mat(0x5fd0ff,1));m.scale.setScalar(.3);B.add(m);return m}),f=i=>(Math.sin(i*12.9898)*43758.5453%1+1)%1;let s=null;
+    return (w,k)=>{const z=w===null?null:zt(w),t=tA;N.forEach((m,i)=>{m.visible=w!==null;const a=i%4,b=i>>2;if(z==='fest')m.position.set(-2.6+a*.66+Math.sin(t*9+i)*.03,.62+b*.66,0);else if(z==='flüssig')m.position.set(-3.2+((i*.46+t*.12*(b%2?1:-1)+9)%3.3),.6+b*.36+Math.sin(t*3+i)*.09,(f(i)-.5)*.9);else m.position.set(-1.6+Math.sin(t*(1.1+f(i))+i*2)*1.7,2.4+Math.cos(t*(1.3+f(i+7))+i)*1.7,(f(i+3)-.5)*1.1)});
+      const y=w===null?Y(lo):Y(lo)+(Y(w)-Y(lo))*phE(clamp(k*1.6,0,1));q.scale.y=Math.max(.02,y-.45);q.position.y=.45+(y-.45)/2;const n=w!==null&&k>.45?z:null;if((s&&s.n)!==n){if(s)B.remove(s);s=n?phSchild(B,n,-1.6,5.1,0,n===v.z?'#8dffc4':'#ffb0a0',1.35):null;if(s)s.n=n}}}};
+/* Programm-Roboter: Raster am Boden, vier Felder sind Platten. V.r0 bis V.r1: Stück des Weges, das er gerade fährt */
+const RZ=2.4;
+function phRobo(V){const {G,N,S}=V.v,at=(x,y)=>V.at((x-(G.n-1)/2+1.1)*RZ,y*RZ),F=Object.entries(N);V.r0=0;V.r1=S.length-1;
+  for(let y=0;y<G.n;y++)for(let x=0;x<G.n;x++){const o=at(x,y),w=(G.w||[]).includes(x+','+y),m=box(RZ-.12,w?1.3:.1,RZ-.12,w?0x8a5a4a:(x+y)%2?0x3f3a66:0x4b4578,o.x,ht(o.x,o.z)+(w?.6:.06),o.z,V.x);m.rotation.y=V.yaw}
+  for(const [k,[x,y]] of F)phPlatte(V,at(x,y),k,{w:k,r:1.05});
+  const B=V.bot=new T.Group();V.x.add(B);box(1,.75,.9,0xdfe6ff,0,.65,0,B);box(.75,.5,.7,0x4aa3ff,0,1.3,0,B);for(const x of [-.18,.18])box(.14,.14,.08,0x7dffb0,x,1.34,-.37,B,1);for(const x of [-.5,.5])box(.2,.45,1,0x2a2340,x,.25,0,B);box(.06,.4,.06,0xffffff,0,1.7,0,B,1);box(.16,.16,.16,0xffd23b,0,1.95,0,B,1);{const p=box(.22,.06,.9,0xffd23b,0,.12,-1,B,1),q=box(.6,.06,.22,0xffd23b,0,.12,-1.35,B,1);p.renderOrder=q.renderOrder=3}
+  V.mod=(w,k)=>{const i=w===null?V.r0:V.r0+(V.r1-V.r0)*k,a=Math.floor(i),b=Math.min(a+1,S.length-1),t=phE(i-a),p=at(S[a][0],S[a][1]),q=at(S[b][0],S[b][1]),x=p.x+(q.x-p.x)*t,z=p.z+(q.z-p.z)*t;let dd=(S[b][2]-S[a][2]+4)%4;if(dd===3)dd=-1;B.position.set(x,ht(x,z)+.1,z);B.rotation.y=V.yaw-(S[a][2]+dd*t)*Math.PI/2};V.mod(null,0)}
+/* Binär-Schalter: je Stelle eine Platte mit ihrem Wert, dahinter die Lampen */
+function phBits(V){const n=V.v.n;V.bit=Array(n).fill(0);V.lam=[];for(let i=0;i<n;i++){const X=(i-(n-1)/2)*3.2;phPlatte(V,V.at(X,0),'',{bi:i,wt:2**(n-1-i)});const o=V.at(X*.62,5.5),g=new T.Group();g.position.set(o.x,ht(o.x,o.z),o.z);g.rotation.y=V.yaw;V.x.add(g);box(1.5,.3,1,0x575070,0,.15,0,g);box(.3,1.6,.3,0x6b6480,0,1,0,g);const b=new T.Mesh(SPHG,mat(0x4a4660));b.scale.setScalar(.62);b.position.y=2.3;g.add(b);const l=glow(0xffe07a,4.4,0);l.position.y=2.3;g.add(l);V.lam.push({b,l,g})}
+  phPlatte(V,V.at(0,-3.8),'Prüfen',{n:'Q'});V.mod=()=>{};phBit(V)}
+const phSum=V=>V.bit.reduce((s,b,i)=>s+b*2**(V.v.n-1-i),0);
+function phBit(V){for(const p of V.L)if(p.wt){const o=V.bit[p.bi];phLab(p,p.wt+(o?': 1':': 0'),o?'#8dffc4':'#ffffff');p.bg.material.color.setHex(o?0x1f9a5a:0x1f6fb0)}V.lam.forEach((l,i)=>{const o=V.bit[i];l.b.material=mat(o?0xfff0a0:0x4a4660,o?1:0);l.l.material.opacity=o?.85:0;if(l.s)l.g.remove(l.s);l.s=phSchild(l.g,''+o,0,3.3,0,o?'#8dffc4':'#ffffff',1.5)})}
 /* Stromkreis am Boden: hintere Reihe Quelle und Hauptkreis, davor die Zweige */
 function phKreis(V){const N=V.v.N,n=N.b.length,D=z=>(n-z)*4.2,W=(a,b,z)=>{const p=V.at(...a),q=V.at(...b),L=Math.hypot(q.x-p.x,q.z-p.z),k=Math.max(1,Math.round(L/1.6));for(let i=0;i<k;i++){const u=i/k,w=(i+1)/k,x0=p.x+(q.x-p.x)*u,z0=p.z+(q.z-p.z)*u,x1=p.x+(q.x-p.x)*w,z1=p.z+(q.z-p.z)*w,m=box(L/k+.04,.09,.24,0x8a93b0,(x0+x1)/2,(ht(x0,z0)+ht(x1,z1))/2+.1,(z0+z1)/2,V.x,1);m.rotation.y=-Math.atan2(z1-z0,x1-x0);V.dr.push([m,z])}};V.dr=[];V.la=[];V.zu=new Set();
   for(let z=0;z<=n;z++)W([-8,D(z)],[8,D(z)],z);for(let z=0;z<n;z++)for(const s of [-8,8])W([s,D(z)],[s,D(z+1)],'r');
@@ -2760,26 +2795,34 @@ function phKreis(V){const N=V.v.N,n=N.b.length,D=z=>(n-z)*4.2,W=(a,b,z)=>{const 
 function phStell(V){for(const p of V.L)if(p.a){const z=V.zu.has(p.n);phLab(p,p.n+(z?' zu':' offen'),z?'#8dffc4':'#ffffff');p.bg.material.color.setHex(z?0x1f9a5a:0x1f6fb0);p.zz=z?0:.6}}
 function phLicht(V,an){const N=V.v.N,on=an.size>0,ok=Z=>Z.every(n=>n[0]!=='S'||V.zu.has(n));for(const [m,z] of V.dr)m.material=mat(on&&(z==='r'||z===0||ok(N.b[z-1]))?0xffd23b:0x8a93b0,1);for(const l of V.la){const a=an.has(l.n);l.b.material=mat(a?0xfff0a0:0x4a4660,a?1:0);l.l.material.opacity=a?.85:0}}
 const phLa=(V,an)=>V.la.length===1?an.size?'L1 leuchtet':'L1 bleibt dunkel':kreisLa(V.v.N,an);
-function phFehl(V,mine,txt,wo){sfx('wrong');addShake(.15);if(!V.n)learn(V.q,false);if(V.n++){const S=zone.shr[enc.si],q=V.q,ans=[...new Set([q.r,mine,...q.f])].slice(0,4);if(V.v.W)ans.sort((a,b)=>parseFloat(a)-parseFloat(b));liveClear();S.fails=Math.max(2,S.fails+1);const go=shrFail();wieNeu(V.v.a);document.exitPointerLock?.();if(V.v.a!=='kreis')return showResultLive(q,ans,mine,go,txt);/* Auflösung mit der Aufgabe aus dem Gelände: welche Schalter zu sein müssen */const zu=Z=>{const L=[...Z].sort();return L.length?(L.length===1?'nur ':'')+L.join(' und ')+' zu':'alle Schalter offen'},R_=new Set(V.v.zu);showResultLive({...q,q:phFrage(V),r:zu(R_),svg:kreisSvg(V.v.N,R_,kreisAn(V.v.N,R_)),m:`Strom braucht einen geschlossenen Weg von Pol zu Pol. Auf dem Weg ${R_.size>1?'liegen':'liegt'} ${[...R_].sort().join(' und ')}.`},[zu(R_),zu(V.zu)],zu(V.zu),go,txt);return}
+function phFehl(V,mine,txt,wo){sfx('wrong');addShake(.15);if(!V.n)learn(V.q,false);if(V.n++){const S=zone.shr[enc.si],q=V.q,ans=[...new Set([q.r,mine,...q.f])].slice(0,4);if(V.v.W)ans.sort((a,b)=>phNr(a)-phNr(b));else if(V.v.a==='robo')ans.sort();liveClear();S.fails=Math.max(2,S.fails+1);const go=shrFail();wieNeu(V.v.a);document.exitPointerLock?.();if(V.v.a!=='kreis')return showResultLive(q,ans,mine,go,txt);/* Auflösung mit der Aufgabe aus dem Gelände: welche Schalter zu sein müssen */const zu=Z=>{const L=[...Z].sort();return L.length?(L.length===1?'nur ':'')+L.join(' und ')+' zu':'alle Schalter offen'},R_=new Set(V.v.zu);showResultLive({...q,q:phFrage(V),r:zu(R_),svg:kreisSvg(V.v.N,R_,kreisAn(V.v.N,R_)),m:`Strom braucht einen geschlossenen Weg von Pol zu Pol. Auf dem Weg ${R_.size>1?'liegen':'liegt'} ${[...R_].sort().join(' und ')}.`},[zu(R_),zu(V.zu)],zu(V.zu),go,txt);return}
   V.msg='✗ '+txt+' Du hast noch einen Versuch.';V.mt=tA+10;for(let i=0;i<2;i++){const m=spawn(poolType(),0,false,{x:wo.x+rand(-5,5),z:wo.z+rand(-5,5)});m.add=1}}
 /* Was beim Versuch herauskam, in einem Satz */
-function phWarum(v,w){if(v.a==='hebel'){const a=v.F1*v.l1,b=v.F2*w;return `Links ${v.F1} · ${v.l1} = ${a}, rechts ${v.F2} · ${w} = ${b}. Die ${b>a?'rechte':'linke'} Seite sinkt.`}
+function phWarum(v,w){if(v.a==='robo')return v.F[w]||'';if(v.a==='bits'){const T_=[...''+w].map((b,i,a)=>+b?2**(a.length-1-i):0).filter(Boolean),s=T_.reduce((a,b)=>a+b,0);return `${w} = ${T_.length>1?T_.join(' + ')+' = ':''}${s}. Gesucht ist ${v.Z}, das ist ${s<v.Z?v.Z-s+' mehr':s-v.Z+' weniger'}.`}
+  if(v.a==='spiegel')return w===90-v.r&&v.r!==45?`${w}° ist der Winkel zum Spiegel. Gemessen wird aber zum Lot, der gestrichelten Linie.`:`Der Strahl geht an ${w}° vorbei. Er kommt im gleichen Winkel zum Lot zurück, in dem er auftrifft.`;
+  if(v.a==='waage')return `Links: ${phZ(v.d)} g/cm³ · ${v.V} cm³. Das ist ${w<v.r?'mehr':'weniger'} als ${phZ(w)} g, also sinkt die ${w<v.r?'linke':'rechte'} Seite.`;if(v.a==='zyl')return `${v.v0} ml + ${phZ(w)} ml = ${phZ(v.v0+w)} ml. Das Wasser soll aber bei ${v.v0+v.r} ml stehen.`;
+  if(v.a==='fahrt')return `Mit ${phZ(w)} m/s fährt es in ${v.t} s ${phZ(w)} · ${v.t} = ${phZ(w*v.t)} m weit. Die Fahne steht bei ${v.s} m.`;
+  if(v.a==='stoff'){const m=x=>phZ(x).replace('-','−')+' °C';return `Bei ${m(w)} ist ${v.n} ${w<v.S?'fest, denn das liegt unter der Schmelztemperatur '+m(v.S):w>v.D?'gasförmig, denn das liegt über der Siedetemperatur '+m(v.D):'flüssig, denn das liegt zwischen '+m(v.S)+' und '+m(v.D)}.`}
+  if(v.a==='hebel'){const a=v.F1*v.l1,b=v.F2*w;return `Links ${v.F1} · ${v.l1} = ${a}, rechts ${v.F2} · ${w} = ${b}. Die ${b>a?'rechte':'linke'} Seite sinkt.`}
   if(v.a==='feder'){const s=w*v.s0/v.F0;return `Bei ${w} N wird die Feder ${s<v.s?'nur':'schon'} ${phZ(s)} cm länger. Es sollen ${v.s} cm sein.`}if(v.a==='hub')return `${v.F} N · ${w} m = ${v.F*w} J. Es sollen ${v.E} J sein.`;
   const E=v.F*w,b=Math.max(0,E-v.Q);return v.Q?`Am Start ${v.F} N · ${w} m = ${E} J. Nach der Reibung bleiben ${b} J, das reicht für ${phZ(b/v.F)} m.`:`Ohne Reibung kommt die Kugel wieder ${w} m hoch. Es sollen ${v.H} m sein.`}
-function phTick(dt,V){const frei=P.y<.6&&!(P.dashT>0)&&!P.leap,kr=V.v.a==='kreis';
-  for(const p of V.L){const d=Math.hypot(P.x-p.x,P.z-p.z);p.s.scale.copy(p.s0).multiplyScalar(clamp(d/6.5,.42,2.1));p.s.position.y=p.y+(kr?innerHeight<560?1.1:1.6:.75)+clamp(d-5,0,12)*.06;if(p.a)p.a.rotation.z+=(p.zz-p.a.rotation.z)*Math.min(1,dt*12)}
-  if(V.res){const r=V.res;r.t+=dt;if(!kr)V.mod(r.w,Math.min(1,r.t/1.6),dt);if(r.t<(kr?1.3:2.1))return;V.res=null;
+function phTick(dt,V){const frei=P.y<.6&&!(P.dashT>0)&&!P.leap,kr=V.v.a==='kreis',ro=V.v.a==='robo',bi=V.v.a==='bits',D=ro?.5+(V.r1-V.r0)*.3:1.6;
+  for(const p of V.L){const d=Math.hypot(P.x-p.x,P.z-p.z);p.s.scale.copy(p.s0).multiplyScalar(clamp(d/6.5,.42,2.1));p.s.position.y=p.y+(kr?innerHeight<560?1.1:1.6:V.v.a==='robo'?1.35:.75)+clamp(d-5,0,12)*.06;if(p.a)p.a.rotation.z+=(p.zz-p.a.rotation.z)*Math.min(1,dt*12)}
+  if(V.res){const r=V.res;r.t+=dt;if(!kr)V.mod(r.w,Math.min(1,r.t/D),dt);if(r.t<(kr?1.3:bi?.9:D+.5))return;V.res=null;
     if(r.ok){livePopR(r.p);return liveRight()}if(kr){const an=r.an,z=V.ziel,x=[...z].find(n=>!an.has(n)),y=[...an].find(n=>!z.has(n)),off=x&&[...V.v.N.m,...(V.v.N.b.find(b=>b.includes(x))||[])].filter(n=>n[0]==='S'&&!V.zu.has(n));phLicht(V,new Set());
       return phFehl(V,phLa(V,an),x?`${x} bleibt dunkel. ${off&&off.length?off.join(' und ')+(off.length>1?' sind':' ist')+' auf dem Weg noch offen.':'Es gibt keinen geschlossenen Weg zurück zur Quelle.'}`:`${y} leuchtet auch, denn der Weg durch ${y} ist geschlossen.`,r.p)}
-    phFehl(V,phZ(r.w)+' '+V.v.e,phWarum(V.v,r.w),r.p);if(enc&&enc.live===V)V.mod(null,0,0);return}
-  for(const p of V.L){const on=Math.hypot(P.x-p.x,P.z-p.z)<p.r&&frei,hold=p.a?.3:1;if(!on)p.arm=1;p.t=on&&p.arm?p.t+dt:Math.max(0,p.t-dt*3);p.fill.scale.setScalar(clamp(p.t/hold,.001,1));if(p.t<hold)continue;p.t=0;p.arm=0;V.mt=0;
+    if(ro){/* nach dem ersten Fehler steht der Roboter schon auf halbem Weg: von dort geht es weiter */V.r0=V.r1;V.r1=V.v.S.length-1;return phFehl(V,r.w,V.v.F[r.w]+(V.n?'':' Der Roboter ist jetzt schon bis zur Hälfte gefahren.'),r.p)}
+    phFehl(V,bi?r.w:phW(r.w,V.v.e),phWarum(V.v,r.w),r.p);if(enc&&enc.live===V)V.mod(null,0,0);return}
+  for(const p of V.L){const on=Math.hypot(P.x-p.x,P.z-p.z)<p.r&&frei,hold=p.a||p.wt?.3:1;if(!on)p.arm=1;p.t=on&&p.arm?p.t+dt:Math.max(0,p.t-dt*3);p.fill.scale.setScalar(clamp(p.t/hold,.001,1));if(p.t<hold)continue;p.t=0;p.arm=0;V.mt=0;
     if(p.a){V.zu.has(p.n)?V.zu.delete(p.n):V.zu.add(p.n);phStell(V);sfx('hit');return}
+    if(p.wt){V.bit[p.bi]^=1;phBit(V);sfx('hit');return}
+    if(bi){const w=V.bit.join('');sfx('item');V.res={t:0,w,p,ok:phSum(V)===V.v.Z};return}
     if(kr){const an=kreisAn(V.v.N,V.zu);phLicht(V,an);sfx(an.size?'item':'hit');V.res={t:0,an,p,ok:V.gl(an)};return}
-    sfx('item');V.res={t:0,w:p.w,p,ok:p.w===V.v.r};return}}
-const phFrage=V=>{if(V.v.a!=='kreis')return V.q.q;const t=kreisLa(V.v.N,V.ziel);return V.la.length===1?'Schalte so, dass L1 leuchtet.':t==='beide'?'Schalte so, dass beide Lampen leuchten.':/^nur/.test(t)?`Schalte so, dass ${t} leuchtet.`:`Schalte so, dass nur ${t} leuchten.`},
-  phTxt=V=>V.v.a==='kreis'?'Lauf über die Schalter, um sie umzulegen. Stell dich dann auf „Einschalten“.':'Stell dich auf den passenden Wert und schau dir den Versuch an.',
-  phHilf=v=>v.a==='hebel'?`${v.F1} · ${v.l1} = ${v.F2} · ?`:v.a==='feder'?`${v.F0} N → ${v.s0} cm     ? N → ${v.s} cm`:v.a==='hub'?`${v.F} N · ? = ${v.E} J`:v.a==='bahn'?`Am Ziel: ${v.F} N · ${v.H} m = ${v.F*v.H} J${v.Q?`, dazu ${v.Q} J Reibung`:''}`:'';
-const phPan=V=>`<b>${TKN.versuch}: ${PHN[V.v.a]}</b><p class="tx lq">${esc(phFrage(V))}</p>`+(V.v.a==='kreis'?kreisSvg(V.v.N,V.zu,V.res?V.res.an:new Set()):maHilf(V)?`<p class="phh">${esc(phHilf(V.v))}</p>`:'')+(V.msg&&V.mt>tA?`<p class="${V.msg[0]==='✗'?'no':'tx lh'}">${esc(V.msg)}</p>`:innerHeight<560&&tA>V.t0+8?'':`<p class="tx lh">${esc(phTxt(V))}</p>`);
+    sfx('item');const ok=p.w===V.v.r;if(ro)V.r1=ok||V.n?V.v.S.length-1:V.v.S.length>>1;V.res={t:0,w:p.w,p,ok};return}}
+const phFrage=V=>{if(V.v.a==='bits')return `Stelle die Zahl ${V.v.Z} binär ein.`;if(V.v.a!=='kreis')return V.q.q;const t=kreisLa(V.v.N,V.ziel);return V.la.length===1?'Schalte so, dass L1 leuchtet.':t==='beide'?'Schalte so, dass beide Lampen leuchten.':/^nur/.test(t)?`Schalte so, dass ${t} leuchtet.`:`Schalte so, dass nur ${t} leuchten.`},
+  phTxt=V=>V.v.a==='robo'?'Lies das Programm. Stell dich auf das Feld, auf dem der Roboter am Ende steht.':V.v.a==='bits'?'Lauf über eine Platte, um ihr Bit zu wechseln. Stell dich dann auf „Prüfen“.':V.v.a==='kreis'?'Lauf über die Schalter, um sie umzulegen. Stell dich dann auf „Einschalten“.':'Stell dich auf den passenden Wert und schau dir den Versuch an.',
+  phHilf=v=>v.a==='spiegel'?(v.s?`Winkel zum Lot: 90° − ${v.s}° = ?`:'Einfallswinkel = Reflexionswinkel'):v.a==='waage'?`m = ${phZ(v.d)} · ${v.V}`:v.a==='zyl'?`${v.v0+v.r} ml − ${v.v0} ml = ?`:v.a==='fahrt'?`v = ${v.s} m : ${v.t} s`:v.a==='stoff'?`unter ${phW(v.S,'°C')} fest, über ${phW(v.D,'°C')} gasförmig, dazwischen flüssig`:v.a==='hebel'?`${v.F1} · ${v.l1} = ${v.F2} · ?`:v.a==='feder'?`${v.F0} N → ${v.s0} cm     ? N → ${v.s} cm`:v.a==='hub'?`${v.F} N · ? = ${v.E} J`:v.a==='bahn'?`Am Ziel: ${v.F} N · ${v.H} m = ${v.F*v.H} J${v.Q?`, dazu ${v.Q} J Reibung`:''}`:'';
+const phPan=V=>`<b>${/robo|bits/.test(V.v.a)?'':TKN.versuch+': '}${PHN[V.v.a]}</b><p class="tx lq">${esc(phFrage(V))}</p>`+(V.v.a==='kreis'?kreisSvg(V.v.N,V.zu,V.res?V.res.an:new Set()):V.v.a==='robo'?V.r0?roboSvg(V.v.G,V.v.P,V.v.N,V.v.py,V.v.S.slice(0,V.r0+1),1):V.q.svg:V.v.a==='bits'?`<p class="phb">${V.bit.join(' ')}${maHilf(V)?` <small>= ${phSum(V)}</small>`:''}</p>`:maHilf(V)?`<p class="phh">${esc(phHilf(V.v))}</p>`:'')+(V.msg&&V.mt>tA?`<p class="${V.msg[0]==='✗'?'no':'tx lh'}">${esc(V.msg)}</p>`:innerHeight<560&&tA>V.t0+8?'':`<p class="tx lh">${esc(phTxt(V))}</p>`);
 function livePan(){if(liveOn()&&enc.live.ma)return maPan(enc.live);if(liveOn()&&enc.live.ph)return phPan(enc.live);if(liveOn()){const V=enc.live;return `<b>${TKN[V.k]}${V.k==='sam'?` · ${V.got} von ${V.need} gesammelt`:''}</b><p class="tx lq">${qH(V.q.q)}</p>${V.k==='plat'?qPic(V.q):''}${V.k==='plat'?'<p class="la">'+V.L.map(x=>`<span${x.g?'':' class="x"'}>${esc(x.l)}</span>`).join('')+'</p>':''}`+(V.msg&&V.mt>tA?`<p class="${V.msg[0]==='✓'?'ok':'no'}">${esc(V.msg)}</p>`:`<p class="tx lh">${V.k==='plat'?'Stell dich auf die Platte mit der richtigen Antwort.':'Lauf durch alle Begriffe, die passen. Die anderen lässt du liegen.'}</p>`)}
   if(liveMsg){if(liveMsg.t>tA)return liveMsg.h;liveMsg=null}return ''}
 
@@ -2826,8 +2869,8 @@ const EVS=['sort','dieb','kern','bit','paket'],EVC=0xc58bff,KERN_R=6,KERN_T=20,D
   SEG={wut:['Segen der Wut','+25 % Schaden'],schutz:['Segen des Schutzes','25 % weniger Schaden durch Gegner'],eile:['Segen der Eile','+20 % Tempo'],glueck:['Segen des Glücks','50 % mehr Gold und Funde von Gegnern']};
 let evt=null;
 const EVG={dieb:'Golddieb',kern:'Kristall bewachen',bit:'Plus-Schloss',sort:'Zahlensteine',paket:'Eilpost'},evN=k=>(PAK().EVN||{})[k]||(grund()?EVG:EVN)[k];
-/* Das Zahlenschloss braucht Bits oder Plusaufgaben: In anderen Fächern stehen dort Sortiersteine */
-const evArt=k=>k==='bit'&&grund()&&!PAK().plus?'sort':k;
+/* Das Zahlenschloss braucht Plusaufgaben oder das Thema Binärzahlen (mech.bit): Sonst stehen dort Sortiersteine */
+const evArt=k=>k==='bit'&&grund()&&!PAK().plus&&!(mech().bit||[]).some(([i,u])=>tkIn(i,u))?'sort':k;
 const segOn=k=>!!(zone&&zone.seg===k);
 const evFar=(x,z)=>Math.min(...zone.shr.map(s=>Math.hypot(s.x-x,s.z-z)),Math.hypot(zone.wx-x,zone.wz-z)+4,Math.hypot(P.x-x,P.z-z));
 function evBeam(g,c=EVC){const bm=new T.Mesh(BOX,ADD(c,.32));bm.material.fog=false;bm.scale.set(.35,30,.35);bm.position.y=15;g.add(bm);evt.bm.push({m:bm,g,o:bm.material.opacity});return bm}
@@ -2846,9 +2889,9 @@ function evSpawn(k){let b=null,bs=-1;for(let i=0;i<200;i++){const o={x:rand(-(AX
   evBeam(g);{const l=glow(EVC,4,.7);l.position.y=1.7;g.add(l)}
   if(k==='kern'){box(1.7,.4,1.7,0x3a3550,0,.1,0,g);box(1,1.9,1,0x575070,0,1.1,0,g);evt.top=box(.75,.75,.75,EVC,0,2.6,0,g,1);for(const y of [.7,1.1,1.5])box(1.06,.08,1.06,0x9fe3ff,0,y,0,g,1);
     evFlat(g,new T.RingGeometry(KERN_R-.25,KERN_R,64),0xffffff,.8,.1);evt.fill=evFlat(g,new T.CircleGeometry(KERN_R-.3,48),EVC,.22,.08);evt.fill.scale.setScalar(.001)}
-  if(k==='bit'){const n=evt.n=A<3?4:5,GR=grund();let W=[...Array(n).keys()].map(i=>2**(n-1-i));
+  if(k==='bit'){const n=evt.n=A<3?4:5,GR=!!PAK().plus;let W=[...Array(n).keys()].map(i=>2**(n-1-i));
     if(GR){/* Plus-Schloss: Zahlen bis 10, zwei davon ergeben zusammen das Ziel */const gr=tkIn(0,1)&&(A>0||!tkIn(0,0));do{W=shuffle([1,2,3,4,5,6,7,8,9,10]).slice(0,n);evt.r=W[0]+W[1]}while(gr?evt.r<11:evt.r>10||W.includes(evt.r));W.sort((a,b)=>a-b)}
-    else do evt.r=rint(2**(n-1)-(n===4?5:0),2**n-2);while(!(evt.r&evt.r-1));evt.txt=A>=5&&!GR?'0x'+evt.r.toString(16).toUpperCase():''+evt.r;
+    else do evt.r=rint(2**(n-1)-(n===4?5:0),2**n-2);while(!(evt.r&evt.r-1));evt.txt=A>=5&&!grund()?'0x'+evt.r.toString(16).toUpperCase():''+evt.r;
     box(1.9,1,1.2,0x5a4030,0,.4,-1.5,g);evt.lid=box(2,.4,1.3,0x7a5a3a,0,1.05,-1.5,g);box(.4,.45,.1,EVC,0,.85,-.86,g,1);
     evt.pl=[...Array(n).keys()].map(i=>{const v=W[i],x=(i-(n-1)/2)*3.5,r=1.25,y=ht(evt.x+x,evt.z+2.6)-g.position.y;evClean(evt.x+x,evt.z+2.6,.6);evFlat(g,new T.RingGeometry(r-.15,r,32),0xffffff,.9,y+.13,x,2.6);const f=evFlat(g,new T.CircleGeometry(r-.15,32),0x3a2f5a,.7,y+.11,x,2.6);const s=evSign(g,''+v,x,y+1.7,2.6,1.35);return {v,x:evt.x+x,z:evt.z+2.6,f,s,on:0,in:1}})}
   if(k==='sort'){evt.up=A<3||R()<.5;const hex=A>=5&&!grund(),S=new Set();const MW=(mech().stein||[]).filter(([i,u])=>tkIn(i,u)),M_=MW.length?new Map(shuffle([...pick(MW)[3]]).slice(0,5)):null;while(!M_&&S.size<5)S.add(hex?rint(10,250):klein()?rint(1,A?20:10):rint(10,99));const L=M_?[...M_.keys()]:[...S],o0=R()*TAU;box(1.2,.5,1.2,0x575070,0,.1,0,g);evt.top=box(.6,.6,.6,EVC,0,1.7,0,g,1);
@@ -2863,7 +2906,7 @@ function evPan(){if(!evt||evt.fin)return '';const k=evt.k,d=Math.hypot(P.x-evt.x
   const w=evt.why&&evt.whyT>tA?`<p class="no">${esc(evt.why)}</p>`:'',h=t=>`<b>◆ ${evN(k)}${t?' · '+t:''}</b>`;
   if(k==='dieb')return h(evt.on?'noch '+Math.ceil(DIEB_T-evt.t)+' s':'')+'<p class="tx">Fang ihn, bevor er entkommt! Bei Treffern verliert er Gold.</p>';
   if(k==='kern'){const q=Math.floor(evt.t/KERN_T*100);return h(q+' %')+`<i class="bar"><i style="width:${q}%"></i></i><p class="tx">${d<KERN_R?'Bleib im Kreis und halte die Angreifer auf.':evt.on?'Angehalten! Geh zurück in den Kreis.':'Stell dich in den Kreis'+(grund()?' und bewache den Kristall.':', um die Sicherung zu starten.')}</p>`}
-  if(k==='bit'&&grund()){const on=evt.pl.filter(p=>p.on).map(p=>p.v);return h('Ziel '+evt.txt)+`<p>${on.length>1?on.join(' + ')+' = '+evBits():on.length?on[0]+' + ? = '+evt.txt:'Zusammen sollen es '+evt.txt+' sein.'}</p><p class="tx">Lauf über die Zahlen, die zusammen ${evt.txt} ergeben. Noch einmal darüber schaltet sie aus.</p>`}
+  if(k==='bit'&&PAK().plus){const on=evt.pl.filter(p=>p.on).map(p=>p.v);return h('Ziel '+evt.txt)+`<p>${on.length>1?on.join(' + ')+' = '+evBits():on.length?on[0]+' + ? = '+evt.txt:'Zusammen sollen es '+evt.txt+' sein.'}</p><p class="tx">Lauf über die Zahlen, die zusammen ${evt.txt} ergeben. Noch einmal darüber schaltet sie aus.</p>`}
   if(k==='bit')return h()+`<p>Stelle ${evt.txt} ein: ${evt.pl.map(p=>p.on).join(' ')}${A<2?' = '+evBits():''}</p><p class="tx">Lauf über eine Platte, um ihr Bit umzuschalten. Springen löst nichts aus.</p>`;
   if(k==='sort')return h(5-evt.todo.length+' von 5')+`<p class="tx">Berühre die Steine ${evt.up?'vom kleinsten zum größten':'vom größten zum kleinsten'} Wert${A>=5&&!grund()?' (Hexadezimalzahlen)':''}.</p>${w}`;
   return h(evt.on?`${grund()?'Zeit':'TTL'} ${Math.ceil(evt.ttl-evt.t)} · ${grund()?'Station':'Router'} ${evt.i+1} von 3`:'')+`<p class="tx">${evt.on?'Lauf zum violetten Lichtstrahl, bevor die '+(grund()?'Zeit':'Lebenszeit des Pakets')+' abläuft.':'Nimm das Paket und bring es über drei '+(grund()?'Stationen':'Router')+' ans Ziel.'}</p>${w}`}
@@ -2945,10 +2988,10 @@ const NATTER='https://cdn.jsdelivr.net/npm/@natterjs/web@0.2.0/dist/natter-web.j
 let NAT=null,natP=null,kc=null;
 function loadNatter(){if(NAT)return Promise.resolve(NAT);if(!natP)natP=import(NATTER).then(m=>NAT=m,e=>{natP=null;throw e});return natP}
 function openCode(x,z,si){C.codeDone=C.codeDone||[];
-  const tasks=codeTasks(),open=tasks.filter(t=>!C.codeDone.includes(t.f)),lv=x=>CODE.find(a=>a.includes(x)).indexOf(x),pool=open.length?open:tasks,lo=Math.min(...pool.map(lv)),ls=[...new Set(pool.map(lv))].sort((a,b)=>a-b),want=adj()>0?ls[Math.floor(ls.length/2)]:lo,t=pick(open.length?pool.filter(x=>lv(x)===want):pool); // leichteste offene Aufgabe zuerst, nach fünf richtigen Antworten in Folge eine mittlere
-  kc={t,x,z,si,hints:0,shown:0,runner:null,busy:false,tok:'§'+Math.random().toString(36).slice(2,8)};const tlb=CODE.findIndex(a=>a&&a.includes(t));
+  const tasks=codeTasks(),open=tasks.filter(t=>!C.codeDone.includes(t.f)),CO=PAK().LB.map(l=>l.code),lv=x=>CO.find(a=>a.includes(x)).indexOf(x),pool=open.length?open:tasks,lo=Math.min(...pool.map(lv)),ls=[...new Set(pool.map(lv))].sort((a,b)=>a-b),want=adj()>0?ls[Math.floor(ls.length/2)]:lo,t=pick(open.length?pool.filter(x=>lv(x)===want):pool); // leichteste offene Aufgabe zuerst, nach fünf richtigen Antworten in Folge eine mittlere
+  kc={t,x,z,si,hints:0,shown:0,runner:null,busy:false,tok:'§'+Math.random().toString(36).slice(2,8)};const tlb=CO.findIndex(a=>a.includes(t));
   state='code';document.exitPointerLock?.();$('hint').hidden=true;
-  $('khint').disabled=false;$('kt').textContent='Code-Schrein · '+AREAS[tlb<0?A:tlb].topic;$('ka').textContent=t.a;$('khint').hidden=!(t.h&&t.h.length);$('khint').textContent='Tipp 1 (−25 % Beute)';$('khints').innerHTML='';
+  $('khint').disabled=false;$('kt').textContent='Code-Schrein · '+lbName(Math.max(0,tlb));$('ka').textContent=t.a;$('khint').hidden=!(t.h&&t.h.length);$('khint').textContent='Tipp 1 (−25 % Beute)';$('khints').innerHTML='';
   if(A===0&&!run.atlas&&t.h&&t.h.length){kc.shown=1;$('khints').innerHTML='<p>💡 '+esc(t.h[0])+' <small style="display:inline">(im ersten Akt gratis)</small></p>';$('khint').textContent=t.h.length>1?'Tipp 2 (−25 % Beute)':'Keine weiteren Tipps';$('khint').disabled=t.h.length<2}
   const key='aschenhain-code-'+t.f;{const old=localStorage.getItem(key);$('ked').value=old&&old.trim()!==t.s.trim()?old:t.s+(t.b?'\n# Beispiel zum Ausprobieren\n'+t.b:'')}
   $('kex').innerHTML='<b>Beispiele</b>'+t.t.slice(0,3).map(([c,e])=>`<span>${esc(c)} <i>→ ${esc(e)}</i></span>`).join('');
@@ -3015,7 +3058,7 @@ async function runCode(check){if(!kc||kc.busy)return;let N;try{N=await loadNatte
 function closeCode(){if(kc&&kc.runner)kc.runner.stop();$('code').hidden=true;const k=kc;kc=null;return k}
 function codeWon(){const k=closeCode();if(!k)return;ascRight();C.codeDone=C.codeDone||[];if(!C.codeDone.includes(k.t.f))C.codeDone.push(k.t.f);run.correct++;run.asked++;
   const hk=1-.25*k.hints,g=Math.round(60*GK()*hk),L=lootTrio(()=>k.hints>1&&R()<.5?1:2),gm=randGem(.6),ob=[randOrb(),randOrb(),'sock'].slice(0,3-k.hints);
-  C.xp+=Math.ceil(nextXp(C.lvl)*.25);C.gold+=g;run.gold+=g;sfx('gold');newGem(gm);ob.forEach(o=>C.orbs[o]++);gainStone(A);shrineDone(k.si);/* Jeder Code-Schrein bringt eine Schriftrolle, die ersten beiden sind Beutefilter und Golem */const sr=!hasS('f1')?'f1':!hasS('b1')?'b1':nextScr();if(sr)gainScr(sr);
+  C.xp+=Math.ceil(nextXp(C.lvl)*.25);C.gold+=g;run.gold+=g;sfx('gold');newGem(gm);ob.forEach(o=>C.orbs[o]++);gainStone(A);shrineDone(k.si);/* Jeder Code-Schrein bringt eine Schriftrolle, die ersten beiden sind Beutefilter und Golem */const sr=grund()?null:!hasS('f1')?'f1':!hasS('b1')?'b1':nextScr();if(sr)gainScr(sr);
   burst(new V3(k.x,ht(k.x,k.z)+1,k.z),0x3fe0b0,40,6);
   openPick('Code-Schrein gemeistert!','Alle Tests bestanden'+(k.hints?' (mit '+k.hints+' Tipp'+(k.hints>1?'s':'')+')':'')+'. Belohnung: '+g+' Gold, '+gemName(gm)+', '+ob.map(o=>ORBS[o].n).join(', ')+', einen Wissensstein und viel Erfahrung.'+(sr?'\n\n📜 Neue Schriftrolle für das Python-Labor ('+kn('labor')+'): '+SCRI[sr].n:''),[{n:'Weiter: Gegenstand aussuchen',r:2,f:()=>offerLoot({t:'Beute des Code-Schreins',L})}])}
 function giveCode(){const k=closeCode();if(!k)return;sfx('wrong');const S=zone.shr[k.si],back=()=>{if(S)S.kind='quiz';later.push({t:4,f:()=>spawnShrine('quiz',k.x,k.z,k.si)})};
@@ -4040,7 +4083,7 @@ function vorText(){if(state==='pick'&&!$('pick').hidden){const c=$('cards'),K=[.
     if(liveOn()&&enc.live.ph){const V=enc.live;return ['hl'+V.q.id+V.n+(V.mt>tA?V.msg:''),V.mt>tA?V.msg:phFrage(V)+'\n'+phTxt(V)]}
     if(liveOn()){const V=enc.live;return ['hl'+V.q.id+V.k,vorQ(V.q.q)+'\n'+(V.k==='plat'?vorAnt(V.L.map(x=>x.l))+'\nStell dich auf die Platte mit der richtigen Antwort.':'Lauf durch alles, was passt.')]}
     if(liveMsg&&liveMsg.t>tA)return ['hm'+liveMsg.h,'Richtig! '+liveMsg.h.replace(/<b>.*?<\/b>|<[^>]+>/g,' ').replace(/&[a-z]+;/g,' ')];
-    if(evt){const h=evPan();if(h){const d=document.createElement('div');d.innerHTML=h;return ['he'+evt.k+(evt.on?1:0),(evt.k==='bit'&&grund()?'Plus-Schloss. ':evN(evt.k)+'. ')+txtOf(d.querySelector('.tx'))]}}
+    if(evt){const h=evPan();if(h){const d=document.createElement('div');d.innerHTML=h;return ['he'+evt.k+(evt.on?1:0),(evt.k==='bit'&&PAK().plus?'Plus-Schloss. ':evN(evt.k)+'. ')+txtOf(d.querySelector('.tx'))]}}
     return bannerOn?['hb'+$('bt').textContent,$('bt').textContent+'. '+$('bs').textContent]:null}
   if(state==='dead')return ['d'+$('mtext').textContent,$('dt').textContent+'.\n'+txtOf($('mtext'))];
   if(state==='atlas')return ['a'+asel,txtOf($('adet')||$('apanel'))];
