@@ -33,5 +33,7 @@ Feste Pakete stehen für alle in der Auswahl: Datei in `pakete/` anlegen, `paket
 
 - `inf`: Python-Labor, Code-Schreine, Bit-Schloss, Wege ablaufen, Aufgaben der Atlas-Bosse, geheime Kammern
 - `plus`: Plus-Schloss
+- `mech`: eigene Aufgaben im Gelände, bisher `strahl` (Zahlenstrahl), `hol` (Zehnerfeld ergänzen) und am Boss-Schild `paar` (Zahlenpaare). `folge` und `schild` legen die Reihenfolge fest
+- `orte`, `bosse`: je neun Namen für Gebiete und Akt-Bosse
 - `klein`: kurze Texte und Vorlesen von Anfang an
 - `leicht`: entspannter Modus von Anfang an
