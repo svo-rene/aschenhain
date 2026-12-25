@@ -217,19 +217,6 @@
    "m": "Jeder Übergang q –a→ p wird zur Regel q → a p. Führt er in einen Endzustand, kommt zusätzlich q → a hinzu."
   },
   {
-   "q": "Eine kontextsensitive Grammatik (Typ 1) soll die Regeln S → aS | b | ε haben. Warum ist S → ε hier nach der ε-Sonderregel nicht erlaubt?",
-   "r": "Weil S auf einer rechten Seite vorkommt",
-   "f": [
-    "Weil ε nie zu einer Sprache gehören darf",
-    "Weil S → ε nur bei Typ 2 erlaubt ist",
-    "Weil S kein Terminal erzeugen darf"
-   ],
-   "afb": 2,
-   "u": 0,
-   "thema": "Formale Sprachen & Grammatiken",
-   "m": "Typ 1 erlaubt S → ε nur, wenn S auf keiner rechten Seite steht. Sonst führt man ein neues Startsymbol S' mit S' → S | ε ein."
-  },
-  {
    "q": "Warum kann kein endlicher Automat korrekt geklammerte Ausdrücke beliebiger Tiefe erkennen?",
    "r": "Er kann sich nur endlich viel Vorgeschichte merken",
    "f": [
@@ -237,7 +224,7 @@
     "Er kann keine Sonderzeichen wie ( und ) lesen",
     "Er müsste dafür unbedingt nichtdeterministisch sein"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 1,
    "thema": "Endliche Automaten",
    "m": "Ein endlicher Automat merkt sich nur seinen Zustand. Für beliebig tiefe Klammern müsste er unbegrenzt zählen: nicht regulär."
@@ -250,7 +237,7 @@
     "Ja, mit ε-Übergängen erkennt er mehr",
     "Nein, ein NEA erkennt weniger Sprachen"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 1,
    "thema": "Endliche Automaten",
    "m": "ε-NEA, NEA und DEA erkennen genau die regulären Sprachen. Zu jedem NEA gibt es einen äquivalenten DEA (Potenzmengenkonstruktion)."
@@ -263,23 +250,10 @@
     "Beide erst, wenn die Zeile ausgeführt wird",
     "Keiner von beiden, nur ein Test findet ihn"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 2,
    "thema": "Compiler & Berechenbarkeit",
    "m": "Ein Compiler übersetzt das ganze Programm vor dem Start und meldet Syntaxfehler sofort. Ein reiner Interpreter merkt sie erst beim Ausführen."
-  },
-  {
-   "q": "S → aSb | ab erzeugt {aⁿbⁿ | n ≥ 1}. Welche Aussage über diese Sprache stimmt?",
-   "r": "Sie ist kontextfrei, aber nicht regulär",
-   "f": [
-    "Sie ist regulär, da eine Grammatik sie erzeugt",
-    "Sie ist kontextsensitiv, aber nicht kontextfrei",
-    "Sie ist regulär, da ein NEA sie erkennt"
-   ],
-   "afb": 3,
-   "u": 0,
-   "thema": "Formale Sprachen & Grammatiken",
-   "m": "Links steht immer genau ein Nichtterminal: kontextfrei. Regulär ist aⁿbⁿ nicht, denn ein DEA kann die a nicht beliebig weit zählen."
   },
   {
    "q": "Was ist ein Wort über einem Alphabet Σ?",
@@ -347,19 +321,6 @@
    "m": "Der Scanner zerlegt den Quelltext in Token wie Bezeichner, Zahlen und Operatoren. Der Parser baut daraus den Syntaxbaum."
   },
   {
-   "q": "Ein DEA über {a, b} soll alle Wörter erkennen, die auf b enden. Wie viele Zustände braucht er mindestens?",
-   "r": "2",
-   "f": [
-    "1",
-    "3",
-    "4"
-   ],
-   "afb": 2,
-   "u": 1,
-   "thema": "Endliche Automaten",
-   "m": "Ein Zustand für „zuletzt kein b“ (Start) und ein Endzustand für „zuletzt b“. Mehr muss sich der DEA nicht merken."
-  },
-  {
    "q": "Gegeben ist S → 0S | 1. Welches Wort gehört zu L(G)?",
    "r": "0001",
    "f": [
@@ -371,19 +332,6 @@
    "u": 0,
    "thema": "Formale Sprachen & Grammatiken",
    "m": "S → 0S hängt vorne Nullen an, S → 1 beendet das Wort. Alle Wörter haben also die Form 0…01."
-  },
-  {
-   "q": "Eine Grammatik hat nur die Regeln S → aA und aA → ab. Zu welchem speziellsten Typ gehört sie?",
-   "r": "Typ 1 (kontextsensitiv)",
-   "f": [
-    "Typ 2 (kontextfrei)",
-    "Typ 3 (regulär)",
-    "Typ 0 (unbeschränkt), da links zwei Zeichen stehen"
-   ],
-   "afb": 2,
-   "u": 0,
-   "thema": "Formale Sprachen & Grammatiken",
-   "m": "Bei aA → ab stehen links zwei Zeichen, also nicht kontextfrei. Die Regel ist nicht verkürzend (2 → 2), daher Typ 1."
   },
   {
    "q": "NEA: q0 –a→ q0, q0 –a→ q1, q1 –b→ q2. In welchen Zuständen kann er nach dem Wort ab sein?",
@@ -399,32 +347,6 @@
    "m": "Man verfolgt alle Wege: Nach a ist er in {q0, q1}, nach b nur noch in {q2}, weil q0 keinen b-Übergang hat."
   },
   {
-   "q": "Für E → E + E | E * E | z gibt es zu z + z * z zwei verschiedene Ableitungsbäume. Warum ist das für einen Compiler problematisch?",
-   "r": "Die Rechenreihenfolge ist nicht eindeutig festgelegt",
-   "f": [
-    "Das Wort gehört dann nicht zur Sprache",
-    "Der Compiler kann keine Token bilden",
-    "Die Grammatik wird dadurch regulär"
-   ],
-   "afb": 3,
-   "u": 0,
-   "thema": "Formale Sprachen & Grammatiken",
-   "m": "Eine mehrdeutige Grammatik lässt zwei Bedeutungen zu. Compiler brauchen eindeutige Grammatiken, z. B. mit Punkt vor Strich."
-  },
-  {
-   "q": "Eine Sprache wird von einer kontextfreien Grammatik erzeugt. Kann sie trotzdem regulär sein?",
-   "r": "Ja, wenn es auch eine Typ-3-Grammatik für sie gibt",
-   "f": [
-    "Nein, Typ 2 schließt Typ 3 grundsätzlich aus",
-    "Nein, nur Sprachen mit ε sind regulär",
-    "Ja, jede kontextfreie Sprache ist auch regulär"
-   ],
-   "afb": 3,
-   "u": 0,
-   "thema": "Formale Sprachen & Grammatiken",
-   "m": "Die Chomsky-Typen sind ineinander enthalten: Jede reguläre Sprache ist auch kontextfrei. Entscheidend ist der speziellste Typ."
-  },
-  {
    "q": "Ein Getränkeautomat nimmt 1- und 2-Euro-Münzen und gibt bei genau 3 € ein Getränk aus. Womit lässt er sich gut modellieren?",
    "r": "Mit einem endlichen Automaten, nur der Betrag zählt",
    "f": [
@@ -432,23 +354,10 @@
     "Mit einer kontextsensitiven Grammatik vom Typ 1",
     "Gar nicht, denn Münzen sind keine Zeichen"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 1,
    "thema": "Endliche Automaten",
    "m": "Der Automat muss sich nur den bisherigen Betrag merken: 0, 1, 2 oder 3 €. Endlich viele Zustände reichen also aus."
-  },
-  {
-   "q": "Warum genügt für die lexikalische Analyse ein endlicher Automat, für die Syntaxanalyse aber nicht?",
-   "r": "Token sind regulär, verschachtelte Klammern nicht",
-   "f": [
-    "Token sind länger als ganze Programme",
-    "Die Syntaxanalyse braucht gar keine Grammatik",
-    "Endliche Automaten erkennen nur Zahlen, keine Wörter"
-   ],
-   "afb": 3,
-   "u": 2,
-   "thema": "Compiler & Berechenbarkeit",
-   "m": "Bezeichner oder Zahlen lassen sich mit DEAs erkennen. Für beliebig tiefe Schachtelung braucht man eine kontextfreie Grammatik."
   },
   {
    "q": "Warum eignet sich ein Interpreter gut zum Ausprobieren in einer Lernumgebung?",
@@ -458,7 +367,7 @@
     "Interpretierte Programme laufen immer schneller",
     "Er erzeugt eine eigenständige Programmdatei"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 2,
    "thema": "Compiler & Berechenbarkeit",
    "m": "Ein Interpreter führt Code direkt aus. Das ist bequem zum Testen, kompilierter Code läuft dafür meist schneller."
@@ -471,7 +380,7 @@
     "Ein lexikalischer Fehler, weil \"Haus\" kein Token ist",
     "Kein Fehler, Python gibt einfach 3Haus aus"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 2,
    "thema": "Compiler & Berechenbarkeit",
    "m": "Die Syntax stimmt, aber Zahl und Text lassen sich nicht addieren: ein Semantikfehler. Python bemerkt ihn erst, wenn die Zeile ausgeführt wird."
@@ -484,23 +393,10 @@
     "Der DEA hat danach immer weniger Zustände",
     "Ein NEA kann keine Endzustände haben"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 1,
    "thema": "Endliche Automaten",
    "m": "NEA sind oft leichter zu entwerfen, DEA leichter umzusetzen: In jedem Schritt gibt es genau einen Folgezustand."
-  },
-  {
-   "q": "Mit dem Pumping-Lemma soll gezeigt werden, dass {aⁿbⁿ | n ≥ 1} nicht regulär ist. Wie geht man vor?",
-   "r": "Man zeigt, dass ein langes Wort sich nicht pumpen lässt",
-   "f": [
-    "Man baut für jedes Wort einen eigenen DEA",
-    "Man zeigt, dass ein Wort sich pumpen lässt",
-    "Man gibt eine Typ-3-Grammatik an"
-   ],
-   "afb": 3,
-   "u": 1,
-   "thema": "Endliche Automaten",
-   "m": "Das Pumping-Lemma beweist Nicht-Regularität: Lässt sich ein langes Wort nicht wie gefordert pumpen, ist L nicht regulär."
   },
   {
    "q": "Wie wird ein Endzustand im Zustandsdiagramm gezeichnet?",
@@ -607,19 +503,6 @@
    "m": "In der BNF entstehen Wiederholungen durch Rekursion, z. B. <zahl> ::= <ziffer> | <zahl><ziffer>. Die Klammern [ ] und { } gibt es erst in der EBNF."
   },
   {
-   "q": "Die Grammatik S → aA, A → bA | ε soll ohne ε-Regeln auskommen. Welche Regeln ergeben sich?",
-   "r": "S → aA | a, A → bA | b",
-   "f": [
-    "S → aA, A → bA | b",
-    "S → aA | a, A → bA",
-    "S → a, A → bA | b"
-   ],
-   "afb": 2,
-   "u": 0,
-   "thema": "Formale Sprachen & Grammatiken",
-   "m": "A kann ε erzeugen. Also ergänzt man zu jeder Regel mit A rechts eine Variante ohne A (S → a, A → b) und streicht danach A → ε."
-  },
-  {
    "q": "DEA: Start q0, Endzustand q1, Übergänge q0 –a→ q1 und q1 –b→ q0, fehlende Übergänge führen in den Fangzustand. Welches Wort wird akzeptiert?",
    "r": "aba",
    "f": [
@@ -657,32 +540,6 @@
    "u": 1,
    "thema": "Endliche Automaten",
    "m": "q0 bedeutet „bisher gerade viele Nullen“, q1 „ungerade viele“. Einsen ändern nichts. Akzeptiert wird, wenn am Ende q0 erreicht ist."
-  },
-  {
-   "q": "Ein DEA über {a, b} hat 3 Zustände, bei 2 Paaren (Zustand, Zeichen) fehlt ein Übergang. Wie viele Tabelleneinträge hat er nach dem Ergänzen eines Fangzustands?",
-   "r": "8",
-   "f": [
-    "6",
-    "7",
-    "5"
-   ],
-   "afb": 2,
-   "u": 1,
-   "thema": "Endliche Automaten",
-   "m": "Mit dem Fangzustand ⊥ gibt es 4 Zustände, jeder braucht für 2 Zeichen einen Eintrag: 4 · 2 = 8. Die Sprache bleibt dieselbe."
-  },
-  {
-   "q": "Eine reguläre Grammatik enthält die Regel A → b. Was entsteht daraus im endlichen Automaten?",
-   "r": "Ein Übergang A –b→ E in den neuen Endzustand E",
-   "f": [
-    "Ein Übergang E –b→ A aus dem neuen Endzustand",
-    "Eine Schleife A –b→ A am Zustand A",
-    "A selbst wird zum Endzustand, ohne Übergang"
-   ],
-   "afb": 2,
-   "u": 1,
-   "thema": "Endliche Automaten",
-   "m": "Grammatik → Automat: A → aB wird A –a→ B. Eine Regel A → a beendet die Ableitung und wird zu einem Übergang in den neuen Endzustand E."
   },
   {
    "q": "Wofür eignen sich Grammatiken, wofür endliche Automaten am besten?",

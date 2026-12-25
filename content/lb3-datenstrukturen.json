@@ -263,7 +263,7 @@
     "Python-Liste, weil der Indexzugriff O(1) ist",
     "Verkettete Liste, weil der Indexzugriff O(1) ist"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 0,
    "thema": "Listen, Stapel & Schlangen",
    "m": "Python-Liste: Einfügen am Anfang kostet O(n), da alles verschoben wird. Verkettete Liste: neuer Kopf in O(1), Indexzugriff aber O(n)."
@@ -276,23 +276,10 @@
     "Er wird zu einem vollständigen Binärbaum",
     "Alle Werte landen im linken Teilbaum von 1"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 1,
    "thema": "Bäume",
    "m": "Jeder neue Wert ist größer als alle bisherigen und hängt rechts an. Der Baum wird zur Kette. Nur ausgeglichene Suchbäume erreichen O(log n)."
-  },
-  {
-   "q": "Ein Straßennetz hat sehr viele Knoten, aber jeder hat nur wenige Nachbarn. Wie speichert man den Graphen sinnvoll?",
-   "r": "Als Adjazenzliste, Speicher wächst mit Knoten + Kanten",
-   "f": [
-    "Als Adjazenzmatrix, sie braucht stets weniger Speicher",
-    "Als Adjazenzmatrix, n² Einträge sind hier wenige",
-    "Als Adjazenzliste, da sie keine Gewichte speichert"
-   ],
-   "afb": 3,
-   "u": 2,
-   "thema": "Graphen & Suche",
-   "m": "Die Adjazenzmatrix braucht immer n² Einträge. Für Graphen mit wenigen Kanten ist die Adjazenzliste viel sparsamer."
   },
   {
    "q": "Ein Navi sucht die kürzeste Fahrzeit, die Kanten tragen Minuten. Warum genügt die Breitensuche dafür nicht?",
@@ -302,23 +289,10 @@
     "Sie funktioniert nur in gerichteten Graphen",
     "Sie benötigt negative Kantengewichte"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 2,
    "thema": "Graphen & Suche",
    "m": "Die Breitensuche findet Wege mit den wenigsten Kanten. Für Gewichte wie Minuten braucht man z. B. den Dijkstra-Algorithmus."
-  },
-  {
-   "q": "Warum ist Backtracking beim Sudoku meist viel schneller als das Ausprobieren aller vollständigen Belegungen?",
-   "r": "Es verwirft Äste früh, sobald eine Regel verletzt ist",
-   "f": [
-    "Es probiert jede vollständige Belegung genau einmal durch",
-    "Es nutzt eine Breitensuche statt einer Tiefensuche",
-    "Es findet die Lösung stets ohne Zurückgehen"
-   ],
-   "afb": 3,
-   "u": 2,
-   "thema": "Graphen & Suche",
-   "m": "Backtracking nimmt einen Schritt zurück, sobald eine Regel verletzt ist. So werden ganze Äste ungeprüft übersprungen."
   },
   {
    "q": "Wie heißt der oberste Knoten eines Baums?",
@@ -471,7 +445,7 @@
     "Binärer Suchbaum, sortiert nach der Uhrzeit",
     "Adjazenzliste, eine Änderung pro Knoten"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 0,
    "thema": "Listen, Stapel & Schlangen",
    "m": "Rückgängig machen folgt LIFO: Was zuletzt geschah, wird zuerst zurückgenommen. Das ist genau ein Stapel."
@@ -484,7 +458,7 @@
     "Binärer Suchbaum, sortiert nach Dateigröße",
     "Adjazenzmatrix, ein Eintrag pro Drucker"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 0,
    "thema": "Listen, Stapel & Schlangen",
    "m": "Faire Warteschlangen arbeiten nach FIFO: Was zuerst kommt, wird zuerst bearbeitet. Dafür nutzt man eine Schlange."
@@ -497,36 +471,10 @@
     "Backtracking, da es nie zurückgehen muss",
     "In-Order-Traversierung des Labyrinths"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 2,
    "thema": "Graphen & Suche",
    "m": "In ungewichteten Graphen findet die Breitensuche den Weg mit den wenigsten Kanten. Die Tiefensuche findet nur irgendeinen."
-  },
-  {
-   "q": "Eine Schlange wird mit einer Python-Liste umgesetzt, dequeue nutzt pop(0). Was ist bei sehr vielen Elementen problematisch?",
-   "r": "pop(0) verschiebt alle übrigen Elemente: O(n)",
-   "f": [
-    "pop(0) entfernt das hinterste Element",
-    "Listen fassen höchstens 1000 Elemente",
-    "pop(0) liefert immer None zurück"
-   ],
-   "afb": 3,
-   "u": 0,
-   "thema": "Listen, Stapel & Schlangen",
-   "m": "Entfernen am Anfang einer Python-Liste kostet O(n). Eine verkettete Liste oder collections.deque schafft das in O(1)."
-  },
-  {
-   "q": "Eine Telefonliste wird sehr oft durchsucht und ständig ergänzt. Warum ist ein ausgeglichener Suchbaum günstiger als eine sortierte Python-Liste?",
-   "r": "Suchen und Einfügen gelingen beide in O(log n)",
-   "f": [
-    "Er braucht weniger Speicher als jede Liste",
-    "Eine Liste kann man nicht binär durchsuchen",
-    "Im Baum ist der Indexzugriff stets in O(1) möglich"
-   ],
-   "afb": 3,
-   "u": 1,
-   "thema": "Bäume",
-   "m": "Die sortierte Liste sucht in O(log n), muss beim Einfügen aber verschieben: O(n). Ein ausgeglichener Baum schafft beides in O(log n)."
   },
   {
    "q": "Warum lassen sich Baumtraversierungen besonders elegant rekursiv programmieren?",
@@ -536,23 +484,10 @@
     "Rekursion ist stets schneller als Schleifen",
     "Bäume dürfen keine Blätter enthalten"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 1,
    "thema": "Bäume",
    "m": "Ein Baum ist rekursiv aufgebaut: Jeder Teilbaum ist wieder ein Baum. Der Basisfall ist der leere Teilbaum."
-  },
-  {
-   "q": "In einem Graphen gibt es negative Kantengewichte, aber keine negativen Zyklen. Welches Verfahren wählt man für kürzeste Wege?",
-   "r": "Moore-Bellman-Ford statt Dijkstra",
-   "f": [
-    "Dijkstra, unverändert wie in jedem Fall",
-    "Die Breitensuche ohne Gewichte",
-    "Alle Gewichte auf 1 setzen"
-   ],
-   "afb": 3,
-   "u": 2,
-   "thema": "Graphen & Suche",
-   "m": "Dijkstra kann bei negativen Gewichten falsche Distanzen festlegen. Moore-Bellman-Ford kommt damit zurecht."
   },
   {
    "q": "Ein Programm greift sehr oft auf das 5000. Element einer Folge zu. Welche Wahl ist günstiger?",
@@ -562,23 +497,10 @@
     "Verkettete Liste, sie braucht keinen Index",
     "Stapel, das Element liegt immer oben"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 0,
    "thema": "Listen, Stapel & Schlangen",
    "m": "Die Python-Liste springt direkt zum Index: O(1). Die verkettete Liste hangelt sich Knoten für Knoten vor: O(n)."
-  },
-  {
-   "q": "Backtracking meldet für ein Sudoku: „keine Lösung“. Was folgt daraus?",
-   "r": "Es gibt keine, denn alle Möglichkeiten wurden geprüft",
-   "f": [
-    "Ein anderer Startplatz liefert vielleicht doch eine",
-    "Backtracking hat abgebrochen, weil es nicht zurückgehen kann",
-    "Das Sudoku hat genau eine Lösung, die übersehen wurde"
-   ],
-   "afb": 3,
-   "u": 2,
-   "thema": "Graphen & Suche",
-   "m": "Backtracking sucht systematisch: Es nimmt Schritte in Sackgassen zurück und probiert die nächste Möglichkeit, bis eine Lösung gefunden oder ausgeschlossen ist."
   },
   {
    "q": "Nach welchem Prinzip arbeitet ein Stapel (Stack)?",
@@ -718,7 +640,7 @@
     "Ja, Git löscht Passwörter automatisch aus allen Ständen",
     "Nein, aber es genügt, die Datei umzubenennen"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 0,
    "thema": "Listen, Stapel & Schlangen",
    "m": "Was einmal committet wurde, bleibt in der Historie. Ein versehentlich veröffentlichtes Passwort gilt als bekannt und muss sofort geändert werden."

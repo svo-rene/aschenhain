@@ -243,19 +243,6 @@
    "m": "HTTPS nutzt Port 443, HTTP Port 80, DNS Port 53 und SMTP Port 25. Der Port legt fest, welcher Dienst auf dem Server antwortet."
   },
   {
-   "q": "Wie viele nutzbare Hostadressen hat ein Transfernetz mit der Maske 255.255.255.252?",
-   "r": "2",
-   "f": [
-    "4",
-    "1",
-    "6"
-   ],
-   "afb": 2,
-   "u": 1,
-   "thema": "IP-Adressen & Subnetze",
-   "m": "255.255.255.252 entspricht /30: 2 Bit Hostanteil, also 4 Adressen. Ohne Netz- und Broadcast-Adresse bleiben genau 2 – eine pro Router."
-  },
-  {
    "q": "Zwei Firmenstandorte 20 km entfernt sollen mit sehr hoher Datenrate verbunden werden. Was ist die beste Wahl?",
    "r": "Glasfaser",
    "f": [
@@ -263,7 +250,7 @@
     "Kupferkabel (Twisted Pair)",
     "Mobilfunk"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 0,
    "thema": "Aufbau & Geräte",
    "m": "Glasfaser ist die bevorzugte Wahl für große Datenmengen über weite Strecken. Funk passt für mobile Geräte, teilt sich aber die Datenrate."
@@ -276,7 +263,7 @@
     "TCP, da nur TCP Ports verwendet",
     "UDP, da es die richtige Reihenfolge garantiert"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 2,
    "thema": "Protokolle & Dienste",
    "m": "TCP sendet verlorene Daten erneut, das kostet Zeit. Bei Live-Video ist ein altes Bild nutzlos, daher passt das schlanke UDP besser."
@@ -289,7 +276,7 @@
     "Ein Cloud-Dienst eines großen Anbieters",
     "Ein zentraler Dienst mit schnellerem Server"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 0,
    "thema": "Aufbau & Geräte",
    "m": "Ein zentraler Server ist ein Single Point of Failure, und der Betreiber sieht alle Daten. Dezentrale Dienste vermeiden beides."
@@ -302,7 +289,7 @@
     "Ziel-IP- und Ziel-MAC-Adresse",
     "Keine der beiden Adressen"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 1,
    "thema": "IP-Adressen & Subnetze",
    "m": "Die IP-Adresse bleibt vom Sender bis zum Empfänger erhalten. Die MAC-Adresse gilt nur bis zum nächsten Router und wird bei jedem Abschnitt neu gesetzt."
@@ -315,7 +302,7 @@
     "/26",
     "/25"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 1,
    "thema": "IP-Adressen & Subnetze",
    "m": "25 Geräte + Gateway + Netz- und Broadcast-Adresse = 28 Adressen. /28 hat nur 16, /27 hat 32 Adressen und reicht."
@@ -471,7 +458,7 @@
     "Der zentrale Switch",
     "Das Standard-Gateway"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 2,
    "thema": "Protokolle & Dienste",
    "m": "Feste Adressen brauchen kein DHCP. Funktionieren nur sie noch, vergibt der DHCP-Server keine Adressen mehr."
@@ -484,7 +471,7 @@
     "Bei der MAC-Adresse der Netzwerkkarte",
     "Beim TCP-Handshake des Servers"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 2,
    "thema": "Protokolle & Dienste",
    "m": "Klappt der Zugriff per IP, funktionieren Gateway und Verbindung. Nur die Übersetzung von Namen in Adressen fehlt: DNS."
@@ -497,7 +484,7 @@
     "Beim Stern fällt das ganze Netz aus",
     "Bei beiden fällt das ganze Netz aus"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 0,
    "thema": "Aufbau & Geräte",
    "m": "Beim Bus teilen sich alle ein Kabel. Beim Stern hat jedes Gerät eine eigene Leitung, nur der zentrale Verteiler ist kritisch."
@@ -510,7 +497,7 @@
     "Das Internet wird für alle schneller",
     "Ein DNS-Server wird überflüssig"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 1,
    "thema": "IP-Adressen & Subnetze",
    "m": "Subnetze trennen den Datenverkehr. Der Router dazwischen kann Zugriffe filtern, z. B. auf die Notenverwaltung."
@@ -523,7 +510,7 @@
     "UDP, da es jede Nachricht einzeln bestätigt",
     "TCP, da es keine Ports braucht"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 2,
    "thema": "Protokolle & Dienste",
    "m": "Wenn alles vollständig ankommen muss, ist TCP die Wahl. UDP passt, wenn Tempo wichtiger ist als Vollständigkeit."
@@ -536,7 +523,7 @@
     "DHCP kann Druckern keine Adressen geben",
     "So brauchen sie kein Standard-Gateway"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 1,
    "thema": "IP-Adressen & Subnetze",
    "m": "Dienste wie Drucker oder Server müssen dauerhaft erreichbar sein. Feste Adressen oder DHCP-Reservierungen sorgen dafür."
@@ -549,7 +536,7 @@
     "Jedes Gerät braucht 32 IPv4-Adressen",
     "Router verwalten nur 256 Adressen"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 1,
    "thema": "IP-Adressen & Subnetze",
    "m": "2^32 ≈ 4,3 Milliarden Adressen reichen für heutige Geräte nicht. Abhilfe schaffen NAT und IPv6 mit 128 Bit."
@@ -562,7 +549,7 @@
     "Peer-to-Peer komprimiert Dateien automatisch",
     "Peer-to-Peer nutzt ausschließlich UDP"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 0,
    "thema": "Aufbau & Geräte",
    "m": "Bei P2P sind Nutzende zugleich Anbieter. Je mehr mitmachen, desto mehr Kapazität, statt einen Server zu überlasten."
@@ -575,7 +562,7 @@
     "Die Schichten machen Router überflüssig",
     "Nur so passen Pakete durch das Kabel"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 2,
    "thema": "Protokolle & Dienste",
    "m": "Jede Schicht bietet der darüber einen Dienst. Ob WLAN oder Kabel: HTTP funktioniert darüber unverändert."
@@ -748,32 +735,6 @@
    "u": 2,
    "thema": "Protokolle & Dienste",
    "m": "Ein DHCP-Server weist für eine begrenzte Zeit (Lease) IP-Adresse, Subnetzmaske, Standard-Gateway und DNS-Server zu."
-  },
-  {
-   "q": "Welche DHCP-Nachrichten sendet der Client per Broadcast?",
-   "r": "Discover und Request",
-   "f": [
-    "Offer und Acknowledgement",
-    "Nur Discover",
-    "Alle vier Nachrichten"
-   ],
-   "afb": 2,
-   "u": 2,
-   "thema": "Protokolle & Dienste",
-   "m": "Der Client hat bei Discover und Request noch keine gültige Adresse. Außerdem sollen alle DHCP-Server erfahren, welches Angebot er gewählt hat."
-  },
-  {
-   "q": "Ein Resolver hat die Antwort für www.beispiel.de mit TTL 3600 gespeichert. 10 Minuten später fragt ein anderer Rechner denselben Namen an. Was passiert?",
-   "r": "Der Resolver antwortet direkt aus dem Cache",
-   "f": [
-    "Er fragt erneut bei den Root-Servern nach",
-    "Er fragt sofort den autoritativen Nameserver",
-    "Die Anfrage scheitert, weil der Name gesperrt ist"
-   ],
-   "afb": 2,
-   "u": 2,
-   "thema": "Protokolle & Dienste",
-   "m": "Resolver speichern Antworten für die Dauer der TTL (hier 3600 s = 1 h). Solange die TTL läuft, kommt die Antwort aus dem Cache."
   },
   {
    "q": "Mit welchem Befehl prüft man in Filius, ob ein anderer Rechner erreichbar ist?",

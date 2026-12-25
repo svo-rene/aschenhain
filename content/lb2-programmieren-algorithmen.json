@@ -113,19 +113,6 @@
    "m": "Divide and Conquer: Problem in kleinere gleichartige Teilprobleme teilen, diese rekursiv lösen (herrschen) und die Teillösungen kombinieren."
   },
   {
-   "q": "Beim Sportfest wird nach Punkten sortiert. Bei Punktgleichheit soll die Meldereihenfolge erhalten bleiben. Welches Verfahren ist ungeeignet?",
-   "r": "Selectionsort, da er nicht stabil ist",
-   "f": [
-    "Bubblesort, da er nur Nachbarn vertauscht",
-    "Insertionsort, da er Elemente einfügt",
-    "Mergesort mit <= beim Zusammenführen"
-   ],
-   "afb": 3,
-   "u": 1,
-   "thema": "Suchen & Sortieren",
-   "m": "Ein stabiles Verfahren lässt Elemente mit gleichem Schlüssel in ihrer Reihenfolge. Bubblesort, Insertionsort und Mergesort (mit <=) sind stabil, Selectionsort nicht."
-  },
-  {
    "q": "liste = [4, 8, 15, 16, 23]. Was liefert liste[len(liste) - 2]?",
    "r": "16",
    "f": [
@@ -228,84 +215,6 @@
    "u": 2,
    "thema": "Rekursion & Laufzeit",
    "m": "f(3) = 2 · f(2) = 2 · 2 · f(1) = 2 · 2 · 2 · f(0) = 8 · 1 = 8. Der Basisfall f(0) = 1 beendet die Rekursion."
-  },
-  {
-   "q": "Mergesort halbiert eine Liste mit 1024 Elementen immer weiter. Wie viele Halbierungsebenen gibt es bis zu Einzelelementen?",
-   "r": "10",
-   "f": [
-    "512",
-    "32",
-    "1023"
-   ],
-   "afb": 2,
-   "u": 1,
-   "thema": "Suchen & Sortieren",
-   "m": "Beim Halbieren entstehen etwa log₂ n Ebenen: log₂ 1024 = 10. Auf jeder Ebene werden n Elemente bewegt, daher O(n · log n)."
-  },
-  {
-   "q": "Quicksort nimmt immer das erste Element als Pivot. Bei welcher Eingabe ist er am langsamsten?",
-   "r": "Bei einer bereits sortierten Liste",
-   "f": [
-    "Bei einer zufällig gemischten Liste",
-    "Bei einer Liste mit nur zwei Elementen",
-    "Bei einer Liste aus lauter verschiedenen Zahlen"
-   ],
-   "afb": 3,
-   "u": 1,
-   "thema": "Suchen & Sortieren",
-   "m": "Ist die Liste sortiert, ist das erste Element immer das kleinste. Ein Teil bleibt leer, der andere schrumpft nur um 1: Es entsteht der schlechteste Fall O(n²)."
-  },
-  {
-   "q": "Eine Liste ist fast sortiert, nur zwei Nachbarn sind vertauscht. Welches Verfahren ist am besten geeignet?",
-   "r": "Insertionsort, es braucht hier fast nur O(n)",
-   "f": [
-    "Selectionsort, es tauscht höchstens n − 1-mal",
-    "Quicksort mit erstem Element als Pivot",
-    "Bubblesort ohne Abbruch bei fehlendem Tausch"
-   ],
-   "afb": 3,
-   "u": 1,
-   "thema": "Suchen & Sortieren",
-   "m": "Insertionsort ist bei fast sortierten Daten schnell (bester Fall O(n)). Quicksort mit erstem Pivot läuft hier nahe O(n²)."
-  },
-  {
-   "q": "Für ein Problem lässt sich eine vorgeschlagene Lösung schnell prüfen, ein schneller Lösungsweg ist unbekannt. Was folgt sicher?",
-   "r": "Das Problem liegt in NP",
-   "f": [
-    "Das Problem ist unentscheidbar",
-    "Das Problem liegt sicher nicht in P",
-    "Das Problem ist praktisch nie lösbar"
-   ],
-   "afb": 3,
-   "u": 2,
-   "thema": "Rekursion & Laufzeit",
-   "m": "NP heißt: Eine Lösung lässt sich in polynomialer Zeit überprüfen. Jedes Problem aus P liegt auch in NP, NP schließt also einen schnellen Lösungsweg nicht aus."
-  },
-  {
-   "q": "Ein Würfelprogramm liefert beim gleichen Start verschiedene Zahlen. Welche Eigenschaft ist hier bewusst gelockert?",
-   "r": "Determiniertheit",
-   "f": [
-    "Terminierung",
-    "Finitheit",
-    "Ausführbarkeit"
-   ],
-   "afb": 3,
-   "u": 0,
-   "thema": "Algorithmen & Python-Grundlagen",
-   "m": "Determiniertheit heißt: gleiche Eingabe, gleiches Ergebnis. Ein Würfelprogramm lockert sie bewusst. Das gehört zum erweiterten Algorithmusbegriff."
-  },
-  {
-   "q": "A liegt in O(n log n), B in O(n²). Für n = 10 ist B gemessen schneller. Was gilt für sehr große n?",
-   "r": "A wird ab einem gewissen n schneller als B",
-   "f": [
-    "B bleibt für jedes n schneller als A",
-    "Beide werden irgendwann gleich schnell",
-    "Das hängt allein vom verwendeten Rechner ab"
-   ],
-   "afb": 3,
-   "u": 2,
-   "thema": "Rekursion & Laufzeit",
-   "m": "Für kleine n können konstante Faktoren entscheiden. n² wächst aber schneller als n log n, daher überholt A irgendwann B."
   },
   {
    "q": "Welche drei Kontrollstrukturen unterscheidet man in Algorithmen?",
@@ -451,32 +360,6 @@
    "m": "Jeder Schritt halbiert den Suchbereich. Wegen 2^10 = 1024 reichen höchstens 10 Prüfungen für 1000 Elemente."
   },
   {
-   "q": "Eine unsortierte Liste mit einer Million Einträgen wird genau einmal durchsucht. Lohnt es sich, sie vorher für die binäre Suche zu sortieren?",
-   "r": "Nein, Sortieren kostet mehr als einmal linear suchen",
-   "f": [
-    "Ja, die binäre Suche ist immer schneller",
-    "Ja, Sortieren kostet nur O(log n)",
-    "Nein, binäre Suche geht nur bei Zahlen"
-   ],
-   "afb": 3,
-   "u": 1,
-   "thema": "Suchen & Sortieren",
-   "m": "Sortieren kostet z. B. mit Mergesort O(n · log n), einmal linear suchen nur O(n). Sortieren lohnt sich erst, wenn man danach oft sucht."
-  },
-  {
-   "q": "Eine rekursive Summenfunktion bricht bei n = 100 000 mit RecursionError ab. Was ist die beste Lösung?",
-   "r": "Die Summe mit einer Schleife berechnen",
-   "f": [
-    "Den Basisfall aus der Funktion entfernen",
-    "Die Variable n als global deklarieren",
-    "Den Parameter n als float übergeben"
-   ],
-   "afb": 3,
-   "u": 2,
-   "thema": "Rekursion & Laufzeit",
-   "m": "Jeder rekursive Aufruf belegt Platz auf dem Aufrufstapel. Bei großer Tiefe ist eine Schleife die bessere Lösung."
-  },
-  {
    "q": "Die rekursive Funktion fib(n) = fib(n − 1) + fib(n − 2) wird schon für n = 40 sehr langsam. Warum?",
    "r": "Dieselben Teilprobleme werden immer wieder neu berechnet",
    "f": [
@@ -484,23 +367,10 @@
     "Python kann keine großen Zahlen speichern",
     "Jeder Aufruf kopiert die ganze Liste"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 2,
    "thema": "Rekursion & Laufzeit",
    "m": "Die naive Fibonacci-Rekursion berechnet fib(38), fib(37) usw. viele Male. Die Zahl der Aufrufe wächst exponentiell."
-  },
-  {
-   "q": "Eine Funktion prüft mit zwei verschachtelten Schleifen, ob eine Liste doppelte Werte enthält. Wie ist das bei einer Million Einträgen zu beurteilen?",
-   "r": "Zu langsam, O(n²) heißt rund eine Billion Vergleiche",
-   "f": [
-    "Unproblematisch, zwei Schleifen brauchen nur 2 · n Schritte",
-    "Gut, verschachtelte Schleifen laufen in O(log n)",
-    "Unmöglich, Python erlaubt nur eine Schleifenebene"
-   ],
-   "afb": 3,
-   "u": 2,
-   "thema": "Rekursion & Laufzeit",
-   "m": "Zwei verschachtelte Schleifen über n Elemente brauchen etwa n² Schritte. Bei einer Million Einträgen sind das rund 10¹² Vergleiche."
   },
   {
    "q": "Eine Liste mit einer Million Zahlen soll sortiert werden. Welche Wahl ist sinnvoll?",
@@ -510,7 +380,7 @@
     "Selectionsort, da er wenig tauscht",
     "Bubblesort, da er bei großen n wieder aufholt"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 1,
    "thema": "Suchen & Sortieren",
    "m": "Für große n zählt das Wachstum: n² sind bei einer Million rund 10¹² Schritte, n · log n nur etwa 2 · 10⁷."
@@ -523,7 +393,7 @@
     "Gut, weil globale Variablen schneller sind",
     "Unmöglich, Python verbietet globale Variablen in Funktionen"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 0,
    "thema": "Algorithmen & Python-Grundlagen",
    "m": "Globale Variablen machen Programme schwer nachvollziehbar. Werte besser über Parameter übergeben und mit return zurückgeben."
@@ -536,36 +406,10 @@
     "Git macht Python-Programme beim Ausführen schneller",
     "Git ersetzt das Testen des Codes"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 0,
    "thema": "Algorithmen & Python-Grundlagen",
    "m": "Versionsverwaltung speichert jeden Stand mit Nachricht. So lässt sich nachvollziehen und zurückholen, was wann geändert wurde."
-  },
-  {
-   "q": "Ein Algorithmus mit O(2ⁿ) braucht für n = 30 eine Sekunde. Was ist für n = 40 zu erwarten?",
-   "r": "Etwa 1000-mal so lange, rund 17 Minuten",
-   "f": [
-    "Etwa doppelt so lange, also rund 2 Sekunden",
-    "Etwa 10 Sekunden, da n um 10 wächst",
-    "Etwa 2 Sekunden, da n² gilt"
-   ],
-   "afb": 3,
-   "u": 2,
-   "thema": "Rekursion & Laufzeit",
-   "m": "Bei O(2ⁿ) verdoppelt jedes weitere n die Laufzeit. 10 mehr bedeuten 2^10 ≈ 1000-mal so lange."
-  },
-  {
-   "q": "Wie lässt sich der schlechteste Fall von Quicksort bei bereits sortierten Eingaben meist vermeiden?",
-   "r": "Das Pivot zufällig oder aus der Mitte wählen",
-   "f": [
-    "Immer das erste Element als Pivot wählen",
-    "Die Liste vorher einmal mit Bubblesort sortieren",
-    "Nur Listen mit gerader Länge sortieren"
-   ],
-   "afb": 3,
-   "u": 1,
-   "thema": "Suchen & Sortieren",
-   "m": "Ein zufälliges oder mittleres Pivot teilt auch sortierte Listen gut. Dann bleibt Quicksort meist bei O(n · log n)."
   },
   {
    "q": "Wie geht die lineare Suche vor?",
@@ -696,19 +540,6 @@
    "u": 0,
    "thema": "Algorithmen & Python-Grundlagen",
    "m": "Ein Werteparameter erhält eine Kopie. Änderungen im Unterprogramm wirken nicht beim Aufrufer. Ein Referenzparameter verweist dagegen auf die Variable des Aufrufers."
-  },
-  {
-   "q": "Was zeigt das Halteproblem?",
-   "r": "Manche Probleme kann kein Algorithmus lösen",
-   "f": [
-    "Jedes Programm hält irgendwann von selbst an",
-    "Schnellere Rechner lösen jedes Problem",
-    "Rekursion ohne Basisfall endet trotzdem"
-   ],
-   "afb": 1,
-   "u": 2,
-   "thema": "Rekursion & Laufzeit",
-   "m": "Es gibt keinen Algorithmus, der für jedes Programm und jede Eingabe entscheidet, ob es anhält. Das Halteproblem ist unentscheidbar, auch mit mehr Rechenleistung."
   },
   {
    "q": "Wie arbeitet Mergesort?",
@@ -913,7 +744,7 @@
     "len(noten) zählt eine Note zu wenig",
     "Die Schleife lässt die letzte Note aus"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 0,
    "thema": "Algorithmen & Python-Grundlagen",
    "m": "Richtig ist summe = summe + n. So wie es dasteht, enthält summe am Ende nur die letzte Note."
@@ -926,7 +757,7 @@
     "[0, 4, -1]",
     "[7, 7, 7]"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 0,
    "thema": "Algorithmen & Python-Grundlagen",
    "m": "Sind alle Werte negativ, bleibt g bei 0, obwohl 0 gar nicht in der Liste steht. Besser: g = liste[0]."
@@ -939,7 +770,7 @@
     "Es endet mit x = 1 nach zwei Durchläufen",
     "Python meldet sofort einen Syntaxfehler"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 0,
    "thema": "Algorithmen & Python-Grundlagen",
    "m": "x wird 3, 1, −1, −3 … und trifft die 0 nie. Mit while x > 0 würde die Schleife enden."
@@ -952,7 +783,7 @@
     "Sie gibt immer True zurück",
     "Sie endet bei keiner Liste"
    ],
-   "afb": 3,
+   "afb": 2,
    "u": 0,
    "thema": "Algorithmen & Python-Grundlagen",
    "m": "return beendet die Funktion sofort. Das return False gehört hinter die Schleife."
