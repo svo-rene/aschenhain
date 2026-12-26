@@ -1269,7 +1269,7 @@ function pzHeal(S,c){const e=S.e;sfx('wrong');addShake(.2);flash(c,0xff3f7a,3,.4
 /* Aufgabe gelöst: Schild weg, Boss betäubt (oder weiter mit S.fin) */
 function pzDone(S,w){const e=S.e;spark(chest(e),0x9fe3ff,60,8,{life:.8,size:.2});if(raid)raid.heal=S.heal;pzEnd();if(S.fin){toast(w,'#9ff6ff');S.fin();return}bossStop(e);S.open&&S.open();e.immT=0;e.castT=5;e.stunT=5;banner(S.bt||'Schild zerbrochen!','5 Sekunden lang nimmt der Boss 50 % mehr Schaden');toast(w,'#9ff6ff');flash(chest(e),0x5fd0ff,4,.6);sfx('nova');hiss(3000,700,0,.5,.12,2)}
 /* Läuft jedes Bild. Bei Fragen muss man 1,3 s auf der Platte stehen, sonst kürzer. Wer beim Ausweichen nur darüberläuft, löst nichts aus. Eine Platte zählt erst, wenn man nicht schon beim Erscheinen darauf stand. */
-function pzTick(dt){const S=shd,e=S.e,hold=S.m==='plat'?1.3:S.m==='ord'?1:.75;/* länger als bloßes Darüberlaufen dauert */if(e.dead)return pzEnd();
+function pzTick(dt){const S=shd,e=S.e,hold=(S.m==='plat'?1.3:1)*(P.chill>0?1.4:1);/* länger als bloßes Darüberlaufen dauert, auch wenn man verlangsamt ist */if(e.dead)return pzEnd();
   {const c=chest(e);S.sb.position.copy(c);S.sb.rotation.y+=dt*.6;S.sb.children[1].material.opacity=.3+.25*Math.sin(tA*3)}if(S.wt>0)S.wt-=dt;
   if(S.m==='feld')return feldTick(dt,S);if(S.wait>0){if((S.wait-=dt)<=0)pzTask();return}
   for(const p of S.plates){if(p.done)continue;const d=Math.hypot(P.x-p.x,P.z-p.z),on=d<p.r&&P.dashT<=0;p.lb.scale.copy(p.ls).multiplyScalar(clamp(d/7,1.2,4));p.lb.position.y=2+d*clamp((d-8)/16*.15,-.03,.2);/* ferne Schilder größer und höher, damit nahe sie nicht verdecken */if(!on)p.arm=1;p.t=on&&p.arm?p.t+dt:Math.max(0,p.t-dt*2);p.fill.scale.setScalar(Math.max(.001,Math.min(1,p.t/hold)));
