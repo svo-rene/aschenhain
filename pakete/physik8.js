@@ -230,8 +230,8 @@ const diaSvg=(xl,yl,xm,ym,dx,dy,L,y0=0)=>{const X=v=>44+v/xm*222,Y=v=>128-(v-y0)
       stoff:PAKID.physik6.mech.wie.stoff,
       ohm:{n:'Versuch Widerstand',s:['Die Batterie liefert eine feste Spannung.','Das Messgerät soll genau die grüne Stromstärke zeigen.','Stell dich auf den passenden Widerstand.'],m:'Widerstand = Spannung : Stromstärke',b:'8 V : 2 A = 4 Ω'}},
       folge:['versuch','plat','sam','versuch','','ord','versuch','plat','err'],schild:['plat','sam','paar','ord','plat','sam'],paar:PAAR,stein:STEIN},
-    orte:['Druckwiesen','Taucherwald','Auftriebsnebel','Wärmegrotten','Dampfpass','Klimaburg','Ohmfeste','Leitertiefen','Wattwerk'],
-    bosse:['Der Druckriese','Der Tiefenwächter','Der Auftriebsmeister','Der Glutriese','Die Dampfkönigin','Die Klimahydra','Der Ohmkönig','Der Drahtriese','Der Kilowattjäger'],
+    orte:['Druckwiesen','Wärmewald','Ohmnebel','Tauchergrotten','Dampfpass','Leiterburg','Auftriebsfeste','Klimatiefen','Wattwerk'],
+    bosse:['Der Druckriese','Der Wärmewächter','Der Ohmkönig','Der Tiefenwächter','Der Dampfmeister','Die Drahthydra','Die Auftriebskönigin','Der Klimariese','Der Kilowattjäger'],
     EVN:{sort:'Messwert-Steine'},LB:lb([
     ['Mechanik der Flüssigkeiten und Gase',['Druck','Schweredruck','Auftrieb und Schwimmen','Luftdruck']],
     ['Thermische Energie und Klimaphysik',['Thermische Energie und Kelvin','Wärme berechnen','Schmelzen und Verdampfen','Wärmeübertragung','Strahlung und Klima']],

@@ -206,8 +206,8 @@ const INFWIE={robo:{n:'Programm-Roboter',s:['Oben links steht ein Programm. Der 
   err('block',2,'Die Figur soll ein Quadrat laufen. Welche Zeile ist falsch?',['wenn Flagge angeklickt','wiederhole 3-mal:','  gehe 50 Schritte','  drehe um 90°'],1,'wiederhole 4-mal:',['wiederhole 2-mal:','wiederhole 90-mal:'],'Ein Quadrat hat vier Seiten.');
   paket({id:'inf7',k:'Klasse 7',f:'Informatik',d:'Daten, Informatiksysteme und erste Algorithmen',
     mech:{versuch:q=>!!q.v,wie:INFWIE,bit:[[0,1]],folge:['versuch','plat','sam','ord','','versuch','err','plat'],schild:['plat','sam','ord','plat','sam','ord'],stein:[[0,2,'Datenmengen',INFGR.map(x=>[...x])]]},EVN:INFEV,
-    orte:['Bitwiesen','Datenwald','Zeichennebel','Objektgrotten','Tabellenpass','Folienburg','Hardwarefeste','Dateitiefen','Blockwerk'],
-    bosse:['Der Nullenwächter','Der Datensammler','Der Zeichendreher','Der Klassenkönig','Der Formelmeister','Die Ordnerhydra','Die Prozessorkönigin','Der Dateiriese','Der Blockmeister'],LB:lb([
+    orte:['Bitwiesen','Hardwarewald','Ablaufnebel','Zeichengrotten','Ordnerpass','Blockburg','Tabellenfeste','Dateitiefen','Roboterwerk'],
+    bosse:['Der Nullenwächter','Der Prozessorkönig','Der Schrittzähler','Der Zeichendreher','Der Ordnermeister','Die Blockhydra','Die Tabellenkönigin','Der Dateiriese','Der Robotermeister'],LB:lb([
     ['Informationen und Daten',['Information und Daten','Binärzahlen','Datenmengen und Einheiten','Klasse, Objekt, Attribut','Tabellenkalkulation','Texte und Präsentationen']],['Informatiksysteme',['Hardware','Eingabe, Verarbeitung, Ausgabe','Betriebssystem und Dateien']],['Algorithmen',['Algorithmen im Alltag','Programme aus Blöcken']]])})}
 
 /* ==================== Klasse 8 ==================== */
@@ -346,8 +346,8 @@ const INFWIE={robo:{n:'Programm-Roboter',s:['Oben links steht ein Programm. Der 
   err('info',1,'Welcher Tipp ist falsch?',['Quelle und Autor prüfen','Datum beachten','Alles sofort weiterleiten','Mehrere Seiten vergleichen'],2,'Erst prüfen, dann weiterleiten',['Nur die Überschrift lesen','Nur Bilder ansehen'],'Wer ungeprüft teilt, verbreitet vielleicht Falsches.');
   paket({id:'inf8',k:'Klasse 8',f:'Informatik',d:'Algorithmen und vernetzte Systeme',
     mech:{versuch:q=>!!q.v,wie:{robo:INFWIE.robo},folge:['versuch','plat','sam','ord','','versuch','err','plat'],schild:['plat','sam','ord','plat','sam','ord']},EVN:INFEV,
-    orte:['Schleifenwiesen','Entscheidungswald','Suchnebel','Postgrotten','Passwortpass','Adressburg','Netzfeste','Prüftiefen','Smartwerk'],
-    bosse:['Der Endlosläufer','Der Zweigwächter','Der Suchmeister','Der Postriese','Der Schlüsselmeister','Die Netzhydra','Die Filterkönigin','Der Fälscher','Der Hausherr der Dinge'],LB:lb([
+    orte:['Schleifenwiesen','Adresswald','Entscheidungsnebel','Postgrotten','Suchpass','Passwortburg','Zählerfeste','Netztiefen','Programmwerk'],
+    bosse:['Der Endlosläufer','Der Adresswächter','Der Zweigmeister','Der Postriese','Der Suchmeister','Die Netzhydra','Die Zählkönigin','Der Fälscher','Der Programmwächter'],LB:lb([
     ['Algorithmen',['Eigenschaften von Algorithmen','Sequenz und Wiederholung','Verzweigung','Algorithmen im Alltag']],['Vernetzte Systeme',['Suchen im Internet','E-Mail und Zusammenarbeit','Passwörter und Phishing','Web- und E-Mail-Adressen','Informationen prüfen']]])})}
 
 /* ==================== Klasse 9 ==================== */
@@ -541,8 +541,8 @@ const DB9=[['nr','name','klasse','punkte'],[1,'Mia','9a',12],[2,'Ben','9b',7],[3
   err('back',1,'Welcher Tipp ist falsch?',['Backup regelmäßig machen','Backup am selben Gerät lassen','Updates installieren','Zwei-Faktor-Anmeldung nutzen'],1,'Backup getrennt aufbewahren',['Backup sofort löschen','Backup laut vorlesen'],'Geht das Gerät kaputt, ist sonst auch die Kopie weg.');
   paket({id:'inf9',k:'Klasse 9',f:'Informatik',d:'Datenbanken, künstliche Intelligenz und Netzwerke',
     mech:{wege:[['w50',2,1,2],['w81',1,1,1]],folge:['plat','sam','weg','ord','','plat','err','weg','sam'],schild:['plat','sam','ord','plat','sam','ord']},EVN:INFEV,
-    orte:['Tabellenwiesen','Schlüsselwald','Abfragenebel','Lerngrotten','Musterpass','Routerburg','Serverfeste','Pakettiefen','Datenwerk'],
-    bosse:['Der Tabellenwächter','Der Schlüsselhüter','Der Abfragemeister','Der Mustersucher','Der Datenriese','Die Netzhydra','Die Serverkönigin','Der Paketjäger','Der Verschlüssler'],LB:lb([
+    orte:['Tabellenwiesen','Lernwald','Routernebel','Schlüsselgrotten','Musterpass','Serverburg','Abfragefeste','Trainingstiefen','Paketwerk'],
+    bosse:['Der Tabellenwächter','Der Datenriese','Der Paketjäger','Der Schlüsselhüter','Der Mustersucher','Die Netzhydra','Die Abfragekönigin','Der Trainingsriese','Der Verschlüssler'],LB:lb([
     ['Informationen und Daten',['Datenbanksysteme','Tabellen und Schlüssel','Abfragen mit SQL','Auswerten und verbinden','Datenschutz und Big Data']],['Künstliche Intelligenz',['KI im Alltag','Maschinelles Lernen','Ergebnisse bewerten']],['Netzwerke',['Geräte und Netze','Pakete, Protokolle, Adressen','Verschlüsselung','Datensicherheit']]])})}
 
 /* ==================== Klasse 10 ==================== */
@@ -713,6 +713,6 @@ const DB9=[['nr','name','klasse','punkte'],[1,'Mia','9a',12],[2,'Ben','9b',7],[3
     code([1,2,3],'zaehle_a','text','Schreibe die Funktion §(text). Sie zählt, wie oft der Buchstabe „a“ im Text vorkommt.','print(§("Banane"))  # erwartet: 2\n',[['"Banane"','2'],['"Anna"','1'],['"Hund"','0'],['""','0']],['Gehe mit for z in text alle Zeichen durch.','Lege vorher n = 0 an. In der Schleife: if z == "a": n = n + 1.'])];
   paket({id:'inf10',k:'Klasse 10',f:'Informatik',d:'Programmieren in Python und Sprachen',
     mech:{versuch:q=>!!q.v,wie:{robo:{...INFWIE.robo,s:['Oben links steht ein Python-Programm. Der Roboter führt es Zeile für Zeile aus.',...INFWIE.robo.s.slice(1)],m:'vor(2) sind zwei Schritte. rechts() und links() drehen den Roboter auf der Stelle.',b:'„for i in range(3): vor(1)“ sind drei Schritte.'}},folge:['versuch','plat','sam','ord','','versuch','err','plat','ord'],schild:['plat','sam','ord','plat','sam','ord']},EVN:INFEV,
-    orte:['Variablenwiesen','Bedingungswald','Schleifennebel','Funktionsgrotten','Musterpass','Syntaxburg','Regexfeste','Tagtiefen','Quellwerk'],
-    bosse:['Der Variablendieb','Der Bedingungswächter','Der Endlosdreher','Der Funktionsmeister','Der Mustersucher','Die Syntaxhydra','Die Klammerkönigin','Der Tagriese','Der Quellenhüter'],LB:lb([
+    orte:['Variablenwiesen','Musterwald','Bedingungsnebel','Syntaxgrotten','Schleifenpass','Regexburg','Funktionsfeste','Tagtiefen','Programmwerk'],
+    bosse:['Der Variablendieb','Der Mustersucher','Der Bedingungswächter','Der Syntaxriese','Der Endlosdreher','Die Klammerhydra','Die Funktionskönigin','Der Tagriese','Der Codemeister'],LB:lb([
     ['Algorithmen',['Variablen und Datentypen','Bedingungen und Verzweigungen','Schleifen','Unterprogramme und Bibliotheken','Maschinelle Entscheidungen'],CODE10],['Sprachen',['Syntax und Semantik','Reguläre Ausdrücke','HTML und Markdown','Verweise und Ausgabe']]])})}

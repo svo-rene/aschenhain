@@ -2,7 +2,7 @@
    Nur Standardaufgaben. Lernbereich 5 (Physikalisches Praktikum) und Wahlbereiche sind nicht dabei.
    v: Versuch im Gelände: kraft (F = m · a), brems (Bremsweg), pendel, welle, grav (Gravitation), brech (Brechung), total (Totalreflexion) */
 /* Lichtstrahl von einem Stoff (oben) in einen anderen (unten): a Einfallswinkel, b Winkel unten, t Beschriftung unten */
-const brechSvg=(a,b,o,u,t='?')=>{const p=(w,r)=>[Math.sin(w*Math.PI/180)*r,Math.cos(w*Math.PI/180)*r],A=p(a,70),B=p(b,64),m=p(a/2,46),n=p(b/2,50);return phSvg(300,150,`Lichtstrahl geht von ${o} in ${u}`,`<rect x="20" y="78" width="260" height="68" style="fill:#5fb4ff2e;stroke:none"/><path class="d" d="M20 78H280"/><path class="r" style="stroke:#ffffff88;stroke-dasharray:5 6" d="M150 8V146"/><path class="g2" d="M${(150-A[0]).toFixed(1)} ${(78-A[1]).toFixed(1)}L150 78L${(150+B[0]).toFixed(1)} ${(78+B[1]).toFixed(1)}"/><text x="${(150-m[0]).toFixed(0)}" y="${(78-m[1]+3).toFixed(0)}">${a}°</text><text x="${(150+n[0]+4).toFixed(0)}" y="${(78+n[1]+6).toFixed(0)}">${t}</text><text x="246" y="68">${o}</text><text x="246" y="96">${u}</text><text x="166" y="16">Lot</text>`)};
+const brechSvg=(a,b,o,u,t='?')=>{const p=(w,r)=>[Math.sin(w*Math.PI/180)*r,Math.cos(w*Math.PI/180)*r],A=p(a,70),B=p(b,64),m=p(a/2,46),n=p(b/2,50);return phSvg(300,150,`Lichtstrahl geht von ${o} in ${u}`,`<rect x="20" y="${o==='Luft'?78:6}" width="260" height="${o==='Luft'?68:72}" style="fill:#5fb4ff2e;stroke:none"/><path class="d" d="M20 78H280"/><path class="r" style="stroke:#ffffff88;stroke-dasharray:5 6" d="M150 8V146"/><path class="g2" d="M${(150-A[0]).toFixed(1)} ${(78-A[1]).toFixed(1)}L150 78L${(150+B[0]).toFixed(1)} ${(78+B[1]).toFixed(1)}"/><text x="${(150-m[0]).toFixed(0)}" y="${(78-m[1]+3).toFixed(0)}">${a}°</text><text x="${(150+n[0]+4).toFixed(0)}" y="${(78+n[1]+6).toFixed(0)}">${t}</text><text x="246" y="68">${o}</text><text x="246" y="96">${u}</text><text x="166" y="16">Lot</text>`)};
 {const {q,sam,ord,err,at,fz,Z,lb}=pakBau('ph10',4);
   /* ===== 1 Newtonsche Gesetze ===== */
   at(0,0);
@@ -282,8 +282,8 @@ const brechSvg=(a,b,o,u,t='?')=>{const p=(w,r)=>[Math.sin(w*Math.PI/180)*r,Math.
       brech:{n:'Versuch Brechung',s:['Ein Lichtstrahl geht schräg in einen anderen Stoff.','Unten soll ein Kristall den gebrochenen Strahl auffangen.','Lies die Tabelle und stell dich auf den passenden Winkel.'],m:'Luft → Glas oder Wasser: zum Lot hin. Umgekehrt: vom Lot weg. Gemessen wird immer zum Lot.',b:'In der Tabelle steht 45° → 28°: In Luft 45°, im Glas 28°.'},
       total:{n:'Versuch Totalreflexion',s:['Eine Lampe leuchtet im Glas oder Wasser schräg nach oben.','Das Licht soll nicht in die Luft entkommen.','Stell dich auf den passenden Einfallswinkel.'],m:'Ist der Winkel größer als der Grenzwinkel, wird das ganze Licht zurückgeworfen.',b:'Grenzwinkel 35°: Bei 50° bleibt das Licht drin, bei 20° geht es hinaus.'}},
       folge:['versuch','plat','sam','versuch','','ord','versuch','plat','err'],schild:['plat','sam','paar','ord','plat','sam'],paar:PAAR,stein:STEIN},
-    orte:['Trägheitswiesen','Bremswald','Pendelnebel','Wellengrotten','Echopass','Planetenburg','Sternenfeste','Prismatiefen','Lichtwerk'],
-    bosse:['Der Trägheitsriese','Der Bremsmeister','Der Pendelriese','Die Wellenkönigin','Der Echojäger','Die Sternenhydra','Der Rote Riese','Der Prismakönig','Der Lichtwächter'],
+    orte:['Trägheitswiesen','Pendelwald','Planetennebel','Prismagrotten','Bremspass','Wellenburg','Sternenfeste','Lichttiefen','Schubwerk'],
+    bosse:['Der Trägheitsriese','Der Pendelmeister','Der Rote Riese','Der Prismakönig','Der Bremsmeister','Die Wellenhydra','Die Sternenkönigin','Der Lichtriese','Der Schubwächter'],
     EVN:{sort:'Messwert-Steine'},LB:lb([
     ['Newtonsche Gesetze',['Trägheit und Wechselwirkung','Kraft und Beschleunigung','Bremsen im Straßenverkehr']],
     ['Mechanische Schwingungen und Wellen',['Schwingungen','Pendel und Federschwinger','Resonanz','Wellen','Schall']],

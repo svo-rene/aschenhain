@@ -219,8 +219,8 @@
       beschl:{n:'Versuch Beschleunigung',s:['Das Auto startet aus dem Stand und beschleunigt.','Nach der angegebenen Zeit soll der Tacho genau an der grünen Marke stehen.','Stell dich auf die passende Beschleunigung.'],m:'Beschleunigung = Geschwindigkeit : Zeit',b:'6 m/s in 2 s: 6 : 2 = 3 m/s²'},
       fall:{n:'Versuch freier Fall',s:['Vom Turm fällt ein Stein.','Er soll genau nach der angegebenen Zeit am Boden ankommen.','Stell dich auf die passende Höhe.'],m:'Fallweg = 5 m/s² · Zeit²  (gerechnet mit g ≈ 10 m/s²)',b:'5 s: 5 · 5² = 5 · 25 = 125 m'}},
       folge:['versuch','plat','sam','versuch','','ord','versuch','plat','err'],schild:['plat','sam','paar','ord','plat','sam'],paar:PAAR,stein:STEIN},
-    orte:['Siliciumwiesen','Diodenwald','Transistornebel','Turbinengrotten','Spulenpass','Kernburg','Tempofeste','Schubtiefen','Fallwerk'],
-    bosse:['Der Halbleiterriese','Der Diodenwächter','Der Schaltmeister','Der Turbinenriese','Die Spulenkönigin','Die Kernhydra','Der Tempojäger','Der Schubriese','Der Fallmeister'],
+    orte:['Siliciumwiesen','Turbinenwald','Temponebel','Diodengrotten','Spulenpass','Schubburg','Transistorfeste','Kerntiefen','Fallwerk'],
+    bosse:['Der Halbleiterriese','Der Turbinenwächter','Der Tempojäger','Der Diodenwächter','Der Spulenmeister','Die Schubhydra','Die Transistorkönigin','Der Kernriese','Der Fallmeister'],
     EVN:{sort:'Messwert-Steine'},LB:lb([
     ['Grundlagen der Elektronik',['Halbleiter und Dotierung','Diode, LED und Solarzelle','Transistor und Schaltungen']],
     ['Energieversorgung',['Energie und Kraftwerke','Magnetfeld und Induktion','Generator und Transformator','Atomkern und Radioaktivität','Kernspaltung und Reaktor']],
