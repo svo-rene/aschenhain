@@ -778,14 +778,15 @@ function startArea(ai,short,node,zi){
   ['menu','char','dead','pause','pick','tree','craft','mapov'].forEach(i=>$(i).hidden=true);$('hud').hidden=false;clearLoot();
   enterArea(ai,node?0:zi!==undefined?zi:short?0:ai===C.maxArea?C.zone:0);state='play';tryLock()}
 const INTRO={
-  start:['Willkommen im Aschenhain','{fwd}{left}{back}{right}: laufen. Maus: schauen. Du greifst von selbst an.\n\nFolge dem blauen Lichtstrahl zum Wissensschrein und beantworte die Frage. Sind alle Schreine eines Gebiets gereinigt, erscheint am Ende der Wächter. Hinter ihm öffnet sich das Portal ins nächste Gebiet.\n\nJeder Akt hat fünf kleine Gebiete und am Schluss einen Boss. Die Tasten für Spezialangriff ({act0}), Ausweichen ({dash}) und Heiltrank ({flask}) siehst du unten. Alle Tasten kannst du im Pause-Menü unter „Tastenbelegung“ ändern.'],
+  start:['Willkommen im Aschenhain','{gehen} Du greifst von selbst an.\n\nFolge dem blauen Lichtstrahl zum Wissensschrein und beantworte die Frage. Sind alle Schreine eines Gebiets gereinigt, erscheint am Ende der Wächter. Hinter ihm öffnet sich das Portal ins nächste Gebiet.\n\nJeder Akt hat fünf kleine Gebiete und am Schluss einen Boss. Zum Kämpfen hast du außerdem Spezialangriff ({act0}), Ausweichen ({dash}) und Heiltrank ({flask}). {tasten}'],
   gems:['Neu: Fähigkeiten (Taste {inv})','Auto-Fähigkeiten feuern von selbst, aktive Fähigkeiten löst du mit {act0}, {act1}, {act2} oder {act3} aus. Auren liegen auf denselben Plätzen, wirken aber von selbst.\n\nEin Verstärker ist ein Zusatz, der eine Fähigkeit verändert (zum Beispiel mehr Geschosse). Jede Fähigkeit hat dafür freie Steckplätze, die „Fassungen“.\n\nBeides liegt im Inventar: links deine Plätze, rechts dein Vorrat. Zieh ein Symbol auf einen leuchtenden Platz oder klick doppelt darauf. Jeder Akt-Boss lässt dich eine neue Fähigkeit oder einen Verstärker wählen.'],
   tree:['Neu: Talentbaum (Taste {tree})','Jede Stufe bringt einen Talentpunkt. Dafür wählst du eins von sechs Talenten: Nahkampf, Geschosse, Magie, Verteidigung, Auren und Hilfe oder eins, das allen hilft. 💡 zeigt dir, was gut zu deinen Fähigkeiten passt.\n\nDas gewählte Talent rastet ein. Später kannst du es gegen Gold wechseln.'],
   labor:['Neu: Python-Labor (Taste {labor})','Deine erste Schriftrolle! Im Python-Labor programmierst du dein Spiel selbst, zum Beispiel einen Beutefilter oder einen Begleiter-Golem. Jede Schriftrolle schaltet ein neues Python-Werkzeug frei und erklärt es. Was noch gesperrt ist, kann dein Code noch nicht benutzen.'],
   craft:['Neu: Werkbank (Taste {craft})','Kugeln verändern Ausrüstung, Fähigkeiten und Karten. Bevor eine Kugel wirkt, beantwortest du eine Frage. Ist die Antwort falsch, ist die Kugel verbraucht.']};
-const ktxt=s=>s.replace(/\{(\w+)\}/g,(m,a)=>KDEF[a]?kn(a):m);
+/* Am Handy Daumen statt Tasten */
+const ktxt=s=>(TOU.on&&!PAD.on?s.replace('{gehen}','Linker Daumen: laufen. Rechter Daumen: schauen.').replace('{tasten}','Größe und Seite der Knöpfe änderst du im Pause-Menü.').replace(' (Taste {inv})',' ({inv})').replace(/ \(Taste \{(\w+)\}\)/,' ({$1})'):s.replace('{gehen}',klein()?'Laufen: {fwd}, {left}, {back}, {right}':'{fwd}{left}{back}{right}: laufen. Maus: schauen.').replace('{tasten}','Alle Tasten kannst du im Pause-Menü unter „Tastenbelegung“ ändern.')).replace(/\{(\w+)\}/g,(m,a)=>KDEF[a]?kn(a):m);
 const INTROK={
-  start:['Willkommen!','Lauf zum blauen Licht. Dort wartet eine Aufgabe.\n\nDu kämpfst von selbst. Du musst nur laufen und schauen.\n\nLaufen: {fwd}, {left}, {back}, {right}\nAusweichen: {dash}\nHeilen: {flask}'],
+  start:['Willkommen!','Lauf zum blauen Licht. Dort wartet eine Aufgabe.\n\nDu kämpfst von selbst. Du musst nur laufen und schauen.\n\n{gehen}\nAusweichen: {dash}\nHeilen: {flask}'],
   gems:['Neue Kräfte!','Du hast neue Kräfte. Sie liegen in deinem Rucksack.\n\nZieh eine Kraft auf einen freien Platz. Dann kannst du sie benutzen.'],
   tree:['Du bist stärker!','Such dir etwas aus, das du besser können willst.\n\nDas Zeichen 💡 zeigt dir, was gut passt.'],
   craft:['Die Werkbank','Hier machst du deine Sachen besser. Vorher löst du eine Aufgabe.']};
@@ -1269,7 +1270,7 @@ function pzTick(dt){const S=shd,e=S.e,hold=S.m==='plat'?1.3:S.m==='ord'?1:.75;/*
       if(S.m==='plat')S.why='✗ „'+p.o+'“ ist falsch. Richtig: '+t.r+'. '+t.w+(/[.!?]$/.test(t.w)?'':'.')+hl;else if(S.m==='sam'){S.why='✗ '+p.o+': '+p.y+'.'+hl;p.done=1;pzFree(p)}else{S.why='✗ „'+p.o+'“ '+(t.no?t.no(p.o,S.n):'ist noch nicht dran oder gehört nicht dazu.')+hl;p.t=0;p.arm=0}S.wt=6;
       if(S.m!=='plat'){if(S.m==='sam')S.plates=S.plates.filter(q=>q!==p);return}}
     if(S.n>=S.need)return pzDone(S,S.m==='plat'?S.why:'✓ Geschafft! '+t.w);
-    if(S.m==='plat'){pzClear();S.wait=p.ok?1.2:3;S.wt=S.wait}return}}
+    if(S.m==='plat'){pzClear();S.wait=p.ok?1.2:4.5;S.wt=S.wait}return}}
 /* ================= Atlas-Bosse: eigene Kampfmechanik, ohne die man nicht gewinnt =================
    raid: {e Boss, R Eintrag aus RAID, rd Runde 0..2, heal Heilungen in dieser Runde, obj eigene 3D-Teile, bb Schutzkugeln [Gegner, Kugel]}
    Jeder Boss hat drei Runden (Beginn, zwei Drittel, ein Drittel Leben). In jeder Runde ist er geschützt, bis seine Aufgabe gelöst ist. */
@@ -2429,7 +2430,7 @@ function pickSk(n){const own=owned(),L=shuffle(GEMSK().filter(k=>!own.includes(k
   /* bei der ersten Wahl passt eine Karte sicher zur eigenen Waffe */W=L.some(k=>SKILLS[k].t==='n')&&RT.auto[0]&&RT.auto[0].sk.tags.includes('melee')?'n':'g',at=()=>out.map(k=>SKILLS[k].t);
   for(const r of G_){const ok=k=>SKILLS[k].r===r,q=n>2&&'fe'.includes(r)&&!at().includes(W)?L.findIndex(k=>ok(k)&&SKILLS[k].t===W):-1;let i=q>=0?q:L.findIndex(k=>ok(k)&&!at().includes(SKILLS[k].t));if(i<0)i=L.findIndex(ok);if(i>=0)out.push(L.splice(i,1)[0])}while(out.length<n&&L.length)out.push(L.shift());return out}
 const pillH=(o,x='')=>`<span class="rolle" style="--rc:${o.col||'#d8cfe6'}">${o.ic} ${o.n}${x}</span>`,rolH=K=>K.aura?pillH(ROLLE.a,' · '+K.z):pillH(ART[K.t])+' '+pillH(ROLLE[K.r]);
-const skOpt=(id,f,r)=>{const K=SKILLS[id];return {n:K.n,cls:'skc '+RN[r||0],t:rolH(K)+`<small class="wie">${K.auto?'Greift von selbst an':K.aura?'Wirkt von selbst':'Per Taste'}</small>`,d:K.d,h:K.minus?`<p class="minus">⚠ ${esc(K.minus)}</p>`:'',r,f}};
+const skOpt=(id,f,r)=>{const K=SKILLS[id];return {n:K.n,cls:'skc '+RN[r||0],t:rolH(K)+`<small class="wie">${K.auto?'Greift von selbst an':K.aura?'Wirkt von selbst':TOU.on?'Per Knopf':'Per Taste'}</small>`,d:K.d,h:K.minus?`<p class="minus">⚠ ${esc(K.minus)}</p>`:'',r,f}};
 function offerGem(first){if(state!=='play'||enc){later.push({t:1,f:()=>offerGem(first)});return}const ids=pickSk(first?3:2),sup=first?[]:[pickSup()];
   if(!ids.length&&!sup.length)return;
   openPick(first?'Wähle eine neue Fähigkeit':'Beute des Akt-Bosses: wähle eins','Du darfst eins behalten und setzt es gleich mit '+kn('inv')+' ein. Die anderen findest du später oder kaufst sie beim Händler.',
@@ -2482,7 +2483,7 @@ function actDone(ok){const L=[],first=!!run.gemFirst;
   if(ok&&C.exam[A]===1){C.gold+=150;L.push('✔ Aufstiegsprüfung bestanden: +150 Gold. Den Punkt für Akt '+(A+1)+' hattest du schon.')}
   else if(ok){C.exam[A]=1;L.push('✔ Aufstiegsprüfung bestanden: +1 Aufstiegspunkt. Damit lernst du ein besonders starkes Talent (Talentbaum '+kn('tree')+', „Aufstieg“).')}
   else if(C.exam[A]===1)L.push('✘ Diesmal nicht bestanden. Deinen Aufstiegspunkt für Akt '+(A+1)+' behältst du natürlich.');
-  else{C.exam[A]=-1;L.push('✘ Aufstiegsprüfung nicht bestanden. Der Punkt ist nicht verloren: Schaff ein weiteres Gebiet, dann darfst du sie mit einer neuen Frage wiederholen (Talentbaum '+kn('tree')+', „Aufstieg“).')}
+  else{C.exam[A]=-1;L.push('✘ Aufstiegsprüfung nicht bestanden. Der Punkt ist nicht verloren: Schaff ein weiteres Gebiet, dann darfst du sie wiederholen (Talentbaum '+kn('tree')+', „Aufstieg“).')}
   if(run.stone)L.push('Dazu ein Wissensstein: '+run.stone.t.split('.')[0]+'.');
   const ids=pickSk(first?3:2),sup=first?[]:[pickSup()],fin=()=>{closePick();openPortal();save()};
   if(ids.length)L.push(first?'Wähle deine erste neue Fähigkeit. „Auto“ feuert von selbst, „aktiv“ löst du mit einer Taste aus. Eine Aura belegt einen Tasten-Platz und wirkt dort ohne Tastendruck.'
@@ -2953,7 +2954,7 @@ function evSpawn(k){let b=null,bs=-1;for(let i=0;i<200;i++){const o={x:rand(-(AX
   evClear();evt={k,x:b.x,z:b.z,gs:[],bm:[],on:0,t:0};const g=evt.g=evGrp(b.x,b.z);
   if(k==='dieb'){const e=evt.e=spawn('imp',0,false,{x:b.x,z:b.z});e.g.position.set(b.x,ht(b.x,b.z),b.z);e.thief=e.sleep=e.add=1;e.pk=-7;e.dir=0;e.hp=e.max=e.max*12;e.goldAt=.88;
     const sk=box(.75,.8,.6,0xb08a4a,0,1.25,-.5,e.g);sk.rotation.x=.25;box(.3,.2,.3,0x7a5a2a,0,1.72,-.6,e.g);const l=glow(0xf2c14e,2.4,.6);l.position.y=1.3;e.g.add(l);evBeam(e.g);return}
-  evBeam(g);{const l=glow(EVC,4,.7);l.position.y=1.7;g.add(l)}
+  evBeam(g);/* Der Schein blendet sich aus, wenn man darin steht (wie der Lichtstrahl) */{const l=glow(EVC,4,.7);l.position.y=1.7;g.add(l);evt.bm.push({m:l,g,o:.7})}
   if(k==='kern'){box(1.7,.4,1.7,0x3a3550,0,.1,0,g);box(1,1.9,1,0x575070,0,1.1,0,g);evt.top=box(.75,.75,.75,EVC,0,2.6,0,g,1);for(const y of [.7,1.1,1.5])box(1.06,.08,1.06,0x9fe3ff,0,y,0,g,1);
     evFlat(g,new T.RingGeometry(KERN_R-.25,KERN_R,64),0xffffff,.8,.1);evt.fill=evFlat(g,new T.CircleGeometry(KERN_R-.3,48),EVC,.22,.08);evt.fill.scale.setScalar(.001)}
   if(k==='bit'){const n=evt.n=A<3?4:5,GR=!!PAK().plus;let W=[...Array(n).keys()].map(i=>2**(n-1-i));
@@ -3297,7 +3298,7 @@ let tsel=null,treeFrom='play',ttab='tree',tjust=-1;
 const ascOpen=()=>!!(C&&(Object.keys(C.exam).length||C.ascX||Object.values(C.bossK||{}).some(Boolean)));
 function openTree(from,tab){if(from==='play'&&state!=='play'&&state!=='pick'&&state!=='pause')return;if(locked_('tree'))return;treeFrom=from;if(from!=='char'){state='tree';document.exitPointerLock?.()}
   ttab=tab==='asc'&&ascOpen()?'asc':'tree';tsel=null;['char','pause','pick','craft','inv'].forEach(i=>$(i).hidden=true);$('tree').hidden=false;renderTree();tGo(C.tal.length)}
-function closeTree(){$('tree').hidden=true;aq=null;apk=null;aarm=false;save();if(treeFrom==='char'){renderChar();$('char').hidden=false}else{refreshP();syncMins();state='play';tryLock()}}
+function closeTree(){$('tree').hidden=true;/* Ohne Antwort geschlossen: Die Prüfung bleibt offen, mit derselben Frage */if(aq&&aq.mine===undefined)C.exam[aq.a]=0;aq=null;apk=null;aarm=false;save();if(treeFrom==='char'){renderChar();$('char').hidden=false}else{refreshP();syncMins();state='play';tryLock()}}
 $('tclose').onclick=closeTree;
 function refreshP(){const keep={x:P.x,z:P.z,y:P.y,gy:P.gy||0,yaw:P.yaw,pitch:P.pitch,hp:P.hp/MX(),flask:P.flask,blT:P.blT||0,mkN:P.mkN||0,dmgQ:P.dmgQ||null,hoN:P.hoN||0,Q:P.Q};buildP();Object.assign(P,keep);P.hp=keep.hp*MX();P.flask=Math.min(keep.flask,P.flaskMax)}
 /* Wahl i in die Mitte des Fensters rollen */
@@ -3372,9 +3373,9 @@ function renderAsc(){const ap=ascPts(),W=AWEGE();if(!W.some(w=>w.id===aw))aw=(W.
     w.t.map((t,i)=>{const dn=t.some(n=>C.asc[n.id]),now=!dn&&i===aHas(w)&&!full;return `<div class="ast${dn?' done':now&&ap?' now':''}${i===3?' big':''}"><div class="anr"><b>${i+1}</b><span>${ASTN[i]}</span></div>`+t.map(n=>{const c=aCan(w,i,n),sel=apk===n.id,go=c==='learn'||c==='swap';
       return `<button class="an ${c}${sel?' sel':''}" data-an="${n.id}"><i class="tm">${icoS(n.ic,c==='have'?'#17121f':w.col)}</i><span class="at"><b>${c==='have'?'✔ ':''}${esc(n.n)}</b>${esc(n.p)}</span>${sel&&c==='learn'?'<u>Noch ein Klick: lernen</u>':sel&&c==='swap'?`<u>${C.gold>=RESC()?`Noch ein Klick: tauschen für ${RESC()} Gold`:`Tauschen kostet ${RESC()} Gold, du hast ${C.gold}`}</u>`:sel&&!go&&c!=='have'?`<u class="no">${c==='wait'?'Zuerst Stufe '+(aHas(w)+1)+' lernen':c==='max'?'Höchstens '+ASCMAX+' Wege':'Kein Punkt frei'}</u>`:''}</button>`}).join('')+'</div>'}).join('');
   /* Prüfungen: eine je Akt, dazu die Frage selbst */
-  if(aq){const {q,ans,mine,a}=aq,ok=mine===q.r;$('aex').innerHTML=`<div class="quiz aqz"><h4>Aufstiegsprüfung · Akt ${a+1}</h4><p>${qH(q.q)}</p>`+(mine===undefined?ans.map((x,i)=>`<button class="tg" data-aans="${i}"><b>${i+1}</b> · ${esc(frm(x))}</button>`).join(''):
-      `<ul class="rans">${ans.map(x=>`<li class="${x===q.r?'ok':x===mine?'no':''}">${x===q.r?'✓ ':x===mine?'✗ ':''}${esc(frm(x))}</li>`).join('')}</ul>${q.m?`<div class="merke"><b>Merke</b> ${esc(q.m)}</div>`:''}<p class="aqr">${ok?'<b class="ok">✓ Bestanden: +1 Aufstiegspunkt</b>':'<b class="warn">✗ Noch nicht.</b> Schaff ein weiteres Gebiet, dann bekommst du eine neue Frage.'}</p><button class="mini" data-aqz="1">Weiter</button>`)+'</div>'}
-  else $('aex').innerHTML=`<h4>Aufstiegsprüfungen</h4><p>Jeder Akt hat eine. Bestanden bringt sie einen Punkt.</p><div class="exl">${AREAS.map((x,a)=>{const v=C.exam[a];return v===1?`<div class="ok"><b>Akt ${a+1}</b><span>✔ bestanden</span></div>`:v===0?`<div class="op"><b>Akt ${a+1}</b><button class="mini" data-aex="${a}">Prüfung ablegen</button></div>`:v===-1?`<div><b>Akt ${a+1}</b><span class="warn">nach 1 Gebiet</span></div>`:`<div class="lo"><b>Akt ${a+1}</b><span>nach dem Boss</span></div>`}).join('')}${C.atlas.open?`<div class="${C.ascX>=KAMMER.length?'ok':'lo'}"><b>Atlas</b><span>${C.ascX} von ${KAMMER.length} Kammern</span></div>`:''}</div>${op.length?'<p class="tl2">Eine Frage, eine Antwort. Schließt du das Fenster vorher, gilt sie als verpasst. Verpasste Prüfungen darfst du beliebig oft wiederholen.</p>':''}`}
+  if(aq){const {q,ans,mine,a}=aq,ok=mine===q.r;$('aex').innerHTML=`<div class="quiz aqz"><h4>Aufstiegsprüfung · Akt ${a+1}</h4><p>${qH(q.q)}</p>`+(mine===undefined?ans.map((x,i)=>`<button class="tg" data-aans="${i}"><kbd>${i+1}</kbd> ${esc(frm(x))}</button>`).join(''):
+      `<ul class="rans">${ans.map(x=>`<li class="${x===q.r?'ok':x===mine?'no':''}">${x===q.r?'✓ ':x===mine?'✗ ':''}${esc(frm(x))}</li>`).join('')}</ul>${q.m?`<div class="merke"><b>Merke</b> ${esc(q.m)}</div>`:''}<p class="aqr">${ok?'<b class="ok">✓ Bestanden: +1 Aufstiegspunkt</b>':'<b class="warn">✗ Noch nicht.</b> Schaff ein weiteres Gebiet, dann darfst du es wieder versuchen.'}</p><button class="mini" data-aqz="1">Weiter</button>`)+'</div>'}
+  else $('aex').innerHTML=`<h4>Aufstiegsprüfungen</h4><p>Jeder Akt hat eine. Bestanden bringt sie einen Punkt.</p><div class="exl">${AREAS.map((x,a)=>{const v=C.exam[a];return v===1?`<div class="ok"><b>Akt ${a+1}</b><span>✔ bestanden</span></div>`:v===0?`<div class="op"><b>Akt ${a+1}</b><button class="mini" data-aex="${a}">Prüfung ablegen</button></div>`:v===-1?`<div><b>Akt ${a+1}</b><span class="warn">nach 1 Gebiet</span></div>`:`<div class="lo"><b>Akt ${a+1}</b><span>nach dem Boss</span></div>`}).join('')}${C.atlas.open?`<div class="${C.ascX>=KAMMER.length?'ok':'lo'}"><b>Atlas</b><span>${C.ascX} von ${KAMMER.length} Kammern</span></div>`:''}</div>${op.length?'<p class="tl2">Eine Frage, eine Antwort. War sie falsch, darfst du es nach dem nächsten Gebiet wieder versuchen, so oft du willst.</p>':''}`}
 $('awege').addEventListener('click',e=>{const b=e.target.closest('[data-aw]');if(!b)return;aw=b.dataset.aw;apk=null;aarm=false;sfx('pick');renderTree();$('asc').scrollTop=0});
 $('asc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const w=ASCT.find(x=>x.id===aw);
   if(b.dataset.aback){const k=aHas(w);if(!aarm){aarm=true;return renderTree()}aarm=false;if(C.gold<RESC()*k)return;C.gold-=RESC()*k;for(const n of w.t.flat())delete C.asc[n.id];sfx('gold');save();return renderTree()}
@@ -3383,10 +3384,10 @@ $('asc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   else if(apk===id&&c==='swap'){if(C.gold<RESC())return;C.gold-=RESC();for(const o of w.t[i])delete C.asc[o.id];C.asc[id]=1;apk=null;sfx('gold');save()}
   else{apk=c==='have'?null:id;sfx('pick')}renderTree();$('asc').querySelector(`[data-an="${id}"]`)?.focus({preventScroll:true})});
 /* Prüfung nachholen. Sie zählt schon beim Öffnen als verpasst, damit man sich keine leichtere Frage durch Schließen holt. */
-function exStart(a){if(C.exam[a]!==0||aq)return;const q=drawQ(2,a);C.exam[a]=-1;aq={a,q,ans:shuffle([q.r,...q.f])};save();renderTree();$('aex').scrollIntoView?.({block:'nearest'})}
+function exStart(a){if(C.exam[a]!==0||aq)return;const q=stQs().find(q=>C.exQ&&C.exQ.a===a&&q.id===C.exQ.id)||drawQ(2,a);C.exQ={a,id:q.id};C.exam[a]=-1;aq={a,q,ans:shuffle([q.r,...q.f])};save();renderTree();$('aex').scrollIntoView?.({block:'nearest'})}
 $('aex').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.aex!==undefined)return exStart(+d.aex);if(d.aqz){aq=null;return renderTree()}
-  if(d.aans!==undefined&&aq&&aq.mine===undefined){aq.mine=aq.ans[+d.aans];const ok=aq.mine===aq.q.r;learn(aq.q,ok);if(run){run.asked++;if(ok)run.correct++}if(ok){C.exam[aq.a]=1;sfx('lvl')}else sfx('wrong');save();renderTree()}});
+  if(d.aans!==undefined&&aq&&aq.mine===undefined){aq.mine=aq.ans[+d.aans];C.exQ=null;const ok=aq.mine===aq.q.r;learn(aq.q,ok);if(run){run.asked++;if(ok)run.correct++}if(ok){C.exam[aq.a]=1;sfx('lvl')}else sfx('wrong');save();renderTree()}});
 addEventListener('keydown',e=>{if(!aq||aq.mine!==undefined||$('tree').hidden)return;const m=/^Digit([1-6])$/.exec(e.code);if(m)$('aex').querySelector(`[data-aans="${m[1]-1}"]`)?.click()});
 
 /* ---------- Build-Code: Talente, Aufstieg und Gems zum Teilen ---------- */
@@ -3691,7 +3692,7 @@ function renderAtlas(){const {N,E}=ATLAS,Z=AREAS.length;
   let h=`<h3 style="color:${ev?ev.col:'#'+AREAS[n.z].cry.toString(16).padStart(6,'0')}">${esc(n.name)}</h3><p>${aktThema(n.z,80)?esc(aktThema(n.z,80))+' · ':''}Stufe ${n.r} von 6</p>`+(rb?`<p><b>Atlas-Boss: ${esc(rb.n)}</b><br>${esc(rb.d)}</p><p>Du startest direkt in seiner Arena. Große Beute.</p>`:ev?`<p><b>${esc(ev.n)}:</b> ${esc(ev.d)}</p>`:'')+
     `<p><b>Modifikatoren</b>${mods.length?'':': keine'}</p><ul>${mods.map(m=>`<li>${esc(AMOD[m].n)}: ${esc(AMOD[m].d)} <span style="color:var(--gold)">(+${Math.round(AMOD[m].l*100)} % Beute)</span></li>`).join('')}</ul>`;
   if(aDone(n.id))h+='<p style="color:#7dff7a">Gemeistert. Du kannst den Ort erneut spielen.</p>';
-  if(aquiz)h+=`<div class="quiz"><p>${qH(aquiz.q.q)}</p>${aquiz.ans.map((a,i)=>`<button class="tg" data-aans="${i}"><b>${i+1}</b> · ${esc(a)}</button>`).join('')}</div>`;
+  if(aquiz)h+=`<div class="quiz"><p>${qH(aquiz.q.q)}</p>${aquiz.ans.map((a,i)=>`<button class="tg" data-aans="${i}"><kbd>${i+1}</kbd> ${esc(a)}</button>`).join('')}</div>`;
   else if(aOpen(n.id)||aDone(n.id)){const ex=(n.extra||[]).length;
     h+=`<div class="row" style="justify-content:flex-start"><button class="mini" data-aact="go">Betreten</button><button class="mini ghost" data-aact="mod" ${ex>=Math.min(3,modOk(n).length-n.mods.length)?'disabled':''}>Modifikator per Frage (${ex}/${Math.min(3,modOk(n).length-n.mods.length)})</button></div><p style="font-size:13px;opacity:.75">Jeder zusätzliche Modifikator kostet eine richtige Antwort und macht den Ort schwerer und lohnender.</p>`}
   else h+='<p style="opacity:.75">Noch nicht erreichbar: Meistere zuerst einen Ort, von dem ein Weg hierher führt.</p>';

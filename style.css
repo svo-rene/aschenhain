@@ -631,7 +631,10 @@ body.touch #radar{width:98px;height:98px;top:6px;right:calc(8px + var(--sr))}
 body.touch #topw{top:6px;left:calc(12px + var(--sl));right:calc(270px + var(--sr))}
 body.touch #top{font-size:13px;gap:1px 12px}body.touch #goal{font-size:13px}body.touch #steps{font-size:11.5px}
 
-body.touch #lootside{top:112px;right:calc(8px + var(--sr));width:200px}
+/* Beute auf dem Handy: kleine Karte links neben dem Radar, nie unter den Knöpfen. Werte stehen im Inventar. */
+body.touch #lootside{top:54px;right:calc(114px + var(--sr));width:190px;gap:4px}
+body.touch #loots .lc{grid-template-columns:24px minmax(0,1fr);gap:7px;padding:4px 8px}body.touch .lc .li svg{width:22px;height:22px}body.touch .lc b{font-size:13px}body.touch .lc i{font-size:11px}body.touch .lc p{display:none}body.touch .lc u{margin-top:1px;font-size:12px}body.touch #loots .lc:nth-last-child(n+2){display:none}body.touch .lc b,body.touch .lc i{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.touch #loottip{top:auto;bottom:88px;left:calc(50% - 40px);max-width:min(360px,44vw);font-size:12.5px;padding:4px 10px}body.touch #loottip i{display:none}
 body.touch #toast{font-size:15px}body.touch #banner h2{font-size:28px}
 body.touch .ov{padding-left:calc(12px + var(--sl));padding-right:calc(12px + var(--sr));touch-action:pan-x pan-y}
 body.touch #wnav{padding-left:calc(8px + var(--sl));padding-right:calc(8px + var(--sr))}
@@ -711,3 +714,4 @@ body.touch #ibag .empty{display:none}body.touch #ibag{min-height:46px}
 
 /* Handy: Aufgabenfeld schmal halten, damit die Schilder dahinter zu sehen sind. Bild oder Tabelle links, Antworten rechts daneben */
 @media(max-height:560px){#ptask:not(:has(.pzc)){width:fit-content;min-width:0;max-width:min(330px,42vw)}#ptask:has(.qsvg,.qbild){max-width:min(360px,44vw)}#ptask .qsvg{width:130px}#ptask .qsvg.robo{width:200px}body.shd #ptask:not(:has(.pzc)){min-width:0;max-width:min(350px,44vw)}}
+@media(max-height:560px){#ptask .pzr .pzb{max-width:52%;max-height:118px}}

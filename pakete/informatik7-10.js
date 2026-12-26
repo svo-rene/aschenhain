@@ -31,7 +31,7 @@ function roboFrage(id,G,P,py){G={n:5,...G};const {S,x,y}=roboLauf(G,P),Z=[x,y].j
 /* kleine Tabelle, z: Zeilen aus Zellen, erste Zeile ist der Kopf */
 const tabSvg=(Z,name='Tabelle')=>{const B=Z[0].map((_,i)=>Math.max(...Z.map(z=>String(z[i]).length))*8+16),X=B.map((_,i)=>6+B.slice(0,i).reduce((a,b)=>a+b,0)),W=B.reduce((a,b)=>a+b,12);let h='';Z.forEach((z,j)=>z.forEach((t,i)=>{h+=`<rect class="${j?'fe':'g'}" x="${X[i]}" y="${6+j*22}" width="${B[i]}" height="22"/><text x="${X[i]+B[i]/2}" y="${21+j*22}">${t}</text>`}));return `<svg class="qsvg tab" viewBox="0 0 ${W} ${Z.length*22+12}" role="img" aria-label="${name}">${h}</svg>`};
 const INFWIE={robo:{n:'Programm-Roboter',s:['Oben links steht ein Programm. Der Roboter führt es Zeile für Zeile aus.','Geh es in Gedanken durch: Wo steht er am Ende?','Stell dich auf dieses Feld. Danach läuft der Roboter los.'],m:'Links und rechts gelten immer aus Sicht des Roboters. Eingerückte Zeilen gehören zur Wiederholung.',b:'„wiederhole 3-mal: gehe 1 Schritt“ sind drei Schritte.'},
-  bits:{n:'Binär-Schalter',s:['Oben links steht eine Dezimalzahl.','Lauf über eine Platte, um ihr Bit zwischen 0 und 1 zu wechseln.','Stell dich dann auf „Prüfen“.'],m:'Addiere die Stellenwerte aller Bits, die auf 1 stehen.',b:'0101 = 4 + 1 = 5'}},
+  bits:{n:'Binär-Schalter',s:['Oben links steht eine Dezimalzahl.','Lauf über eine Platte, um ihr Bit zwischen 0 und 1 zu wechseln.','Stell dich dann auf „Prüfen“.'],m:'Addiere die Stellenwerte aller Bits, die auf 1 stehen.',b:'0100 = 4, denn nur die 4 ist an'}},
   INFEV={dieb:'Datendieb',kern:'Datensicherung',bit:'Bit-Schloss',sort:'Sortiersteine',paket:'Eilpaket'},
   INFGR=[[8,'1 Byte'],[1000,'1000 Bit'],[8000,'1 KB'],[4e6,'500 KB'],[8e6,'1 MB'],[4e7,'5 MB'],[1.6e9,'200 MB'],[8e9,'1 GB'],[8e12,'1 TB']];
 
@@ -57,8 +57,8 @@ const INFWIE={robo:{n:'Programm-Roboter',s:['Oben links steht ein Programm. Der 
   q(1,'Welche Stellenwerte hat eine vierstellige Binärzahl von links nach rechts?','8, 4, 2, 1',['4, 3, 2, 1','1000, 100, 10, 1','1, 2, 3, 4'],'Jede Stelle ist doppelt so viel wert wie die rechts daneben.');
   const bin=(n,l=0)=>n.toString(2).padStart(l,'0'),teile=n=>[16,8,4,2,1].filter(w=>n&w).join(' + ');
   for(const n of [5,6,9,10,11,13])q(n<8?1:n===13||n===11?2:1,`Welchen Wert hat die Binärzahl ${bin(n,4)}?`,''+n,fz(n,'',parseInt([...bin(n,4)].reverse().join(''),2)===n?n+3:parseInt([...bin(n,4)].reverse().join(''),2),[...bin(n)].filter(c=>c==='1').length,n+1),`${bin(n,4)}: Stellenwerte 8, 4, 2, 1. ${teile(n)} = ${n}.`);
-  for(const n of [3,5,6,9,10,12,7,14,11,13,8])q(n>8?2:1,`Wie lautet die Dezimalzahl ${n} als vierstellige Binärzahl?`,bin(n,4),[n^1,n^3,n^2,n^6,15-n].filter((x,i,a)=>x>0&&x!==n&&a.indexOf(x)===i).slice(0,3).map(x=>bin(x,4)),`${n} = ${teile(n)}, also ${bin(n,4)}.`,{v:{a:'bits',n:4,Z:n}});
-  for(const n of [18,21,25])q(2,`Wie lautet die Dezimalzahl ${n} als fünfstellige Binärzahl?`,bin(n,5),[n^3,n^4,n^9].map(x=>bin(x,5)),`${n} = ${teile(n)}, also ${bin(n,5)}.`,{v:{a:'bits',n:5,Z:n}});
+  for(const n of [3,5,6,9,10,12,7,14,11,13,8])q(n>8?2:1,`Wie lautet die Dezimalzahl ${n} als vierstellige Binärzahl?`,bin(n,4),[n^1,n^3,n^2,n^6,15-n].filter((x,i,a)=>x>0&&x!==n&&a.indexOf(x)===i).slice(0,3).map(x=>bin(x,4)),`Stellenwerte 8, 4, 2, 1. ${n&(n-1)?n+' = '+teile(n)+': Diese Stellen':'Nur die '+n} ${n&(n-1)?'bekommen':'bekommt'} eine 1, alle anderen eine 0. Das ergibt ${bin(n,4)}.`,{v:{a:'bits',n:4,Z:n}});
+  for(const n of [18,21,25])q(2,`Wie lautet die Dezimalzahl ${n} als fünfstellige Binärzahl?`,bin(n,5),[n^3,n^4,n^9].map(x=>bin(x,5)),`Stellenwerte 16, 8, 4, 2, 1. ${n} = ${teile(n)}: Diese Stellen bekommen eine 1, alle anderen eine 0. Das ergibt ${bin(n,5)}.`,{v:{a:'bits',n:5,Z:n}});
   q(1,'Wie viele verschiedene Werte kann man mit 2 Bit darstellen?','4',['2','3','8'],'00, 01, 10 und 11.');
   q(2,'Wie viele verschiedene Werte kann man mit 3 Bit darstellen?','8',['3','6','9'],'Jedes Bit verdoppelt die Anzahl: 2 · 2 · 2 = 8.');
   q(2,'Ein Schwarz-Weiß-Bild hat 8 mal 8 Pixel. Jedes Pixel braucht 1 Bit. Wie viele Bit sind das?','64 Bit',['16 Bit','8 Bit','128 Bit'],'8 · 8 = 64 Pixel, je 1 Bit.');
@@ -74,7 +74,6 @@ const INFWIE={robo:{n:'Programm-Roboter',s:['Oben links steht ein Programm. Der 
   q(1,'Wie viel Megabyte sind 1 Gigabyte?','1000 MB',['100 MB','10 MB','8 MB'],'Von Stufe zu Stufe mal 1000.');
   q(1,'Was bedeutet das Präfix „Mega“?','eine Million',['tausend','eine Milliarde','hundert'],'Kilo: tausend, Mega: Million, Giga: Milliarde, Tera: Billion.');
   q(1,'Was gibt „50 Mbit/s“ an?','Übertragungsrate',['Speicherkapazität','Bildgröße','Akkulaufzeit'],'Sie sagt, wie viele Daten in jeder Sekunde übertragen werden.');
-  q(2,'Wie viel Byte ist 1 Kibibyte (KiB)?','1024 Byte',['1000 Byte','8 Byte','100 Byte'],'Bei Binärpräfixen (Ki, Mi, Gi) rechnet man mit 1024 = 2¹⁰ statt mit 1000.');
   for(const [n,a,b] of [[3,'GB','MB'],[5,'MB','KB'],[2,'TB','GB']])q(n===3?1:2,`Rechne um: ${n} ${a} = ? ${b}`,n*1000+' '+b,fz(n*1000,b,n*100,n*10,n*10000),`${n} · 1000 = ${n*1000} ${b}.`);
   q(2,'Wie viel Byte sind 40 Bit?','5 Byte',['320 Byte','40 Byte','8 Byte'],'40 : 8 = 5.');
   q(2,'Ein Foto hat 4 MB. Wie viele solche Fotos passen auf 1 GB?','250',['4','400','4000'],'1 GB = 1000 MB. 1000 : 4 = 250.');
