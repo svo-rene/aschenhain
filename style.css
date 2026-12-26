@@ -665,7 +665,7 @@ body.touch #atlas #aside{left:auto;right:calc(8px + var(--sr));top:8px;bottom:au
 body.touch #ibag .empty{display:none}body.touch #ibag{min-height:46px}
 
 /* --- Neuer Charakter: Klassenstufe, Lernbereich, Figur --- */
-.nkopf{display:flex;gap:6px;margin-bottom:8px}.nsteps{display:flex;gap:6px;flex:1;min-width:0}.nst{flex:1 1 0;display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 10px;font:600 15px/1.2 system-ui,sans-serif;text-align:left;background:#1d1629;color:#cfc6de;border:2px solid #3a2f4d;border-radius:8px;box-shadow:none}
+.zwh{display:block;margin-top:6px;font-size:15px;color:#9fe3ff}.nkopf{display:flex;gap:6px;margin-bottom:8px}.nsteps{display:flex;gap:6px;flex:1;min-width:0}.nst{flex:1 1 0;display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 10px;font:600 15px/1.2 system-ui,sans-serif;text-align:left;background:#1d1629;color:#cfc6de;border:2px solid #3a2f4d;border-radius:8px;box-shadow:none}
 .nst i{flex:none;width:24px;height:24px;border-radius:50%;background:#3a2f4d;color:#fff;font:700 14px/24px system-ui,sans-serif;text-align:center}.nst span{min-width:0}.nst small{display:block;font-weight:400;font-size:13px;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nst.on{border-color:var(--gold);color:#fff}.nst.on i{background:var(--gold);color:#1a1424}.nst:disabled{opacity:.6}
 .nq{margin:2px 0 8px;font-size:18px;font-weight:600}.nstufen{display:grid;grid-template-columns:1fr 1fr;gap:10px}.clsb.gr{padding:14px 16px;gap:4px}.clsb.gr b{font-size:26px}.clsb.gr em{font:600 17px system-ui,sans-serif;color:#9fe3ff}.clsb.gr span{font-size:14px}
