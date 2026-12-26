@@ -60,7 +60,7 @@ const wegSvg=L=>{const X=n=>40+n*38,Y=c=>126-c*4.5;let h='';for(let n=0;n<=6;n++
   q(1,'Wo wird Licht gebrochen?','an der Grenze zweier Stoffe',['mitten in der Luft','nur im Weltall','nur an Spiegeln'],'Zum Beispiel beim Übergang von Luft in Wasser oder Glas.');
   q(1,'Licht geht schräg von Luft in Wasser. Wohin wird es gebrochen?','zum Lot hin',['vom Lot weg','gar nicht','zurück in die Luft'],'Beim Übergang von Luft in Wasser oder Glas wird Licht zum Lot hin gebrochen.');
   q(1,'Licht geht schräg von Glas in Luft. Wohin wird es gebrochen?','vom Lot weg',['zum Lot hin','gar nicht','genau am Lot entlang'],'Beim Übergang von Glas oder Wasser in Luft wird Licht vom Lot weg gebrochen.');
-  q(1,'Licht trifft senkrecht auf eine Wasseroberfläche. Was passiert?','Es wird nicht gebrochen',['Es wird zum Lot gebrochen','Es wird vom Lot gebrochen','Es kommt nicht hinein'],'Senkrecht einfallendes Licht geht gerade weiter.');
+  q(1,'Licht trifft senkrecht auf eine Wasseroberfläche. Was passiert?','Es wird nicht gebrochen',['Es wird zum Lot hin gebrochen','Es wird vom Lot weg gebrochen','Es kommt nicht hinein'],'Senkrecht einfallendes Licht geht gerade weiter.');
   q(1,'Ein Strohhalm im Wasserglas sieht geknickt aus. Warum?','wegen der Lichtbrechung',['wegen der Reibung','Er ist wirklich geknickt','wegen des Schattens'],'Das Licht wird an der Wasseroberfläche gebrochen.');
   q(2,'Ein Fisch im Teich scheint höher zu schwimmen, als er wirklich ist. Warum?','Licht wird vom Lot weg gebrochen',['Licht wird im Wasser schneller','Der Fisch spiegelt sich am Grund','Das Wasser vergrößert den Fisch'],'Das Auge verlängert den Lichtstrahl geradlinig. So erscheint der Fisch höher.');
   q(2,'Der Einfallswinkel in Luft ist 40°. Welcher Winkel passt in Glas?','25°',['40°','55°','90°'],'Zum Lot hin gebrochen heißt: Der Winkel im Glas ist kleiner als 40°.');
@@ -283,8 +283,8 @@ const wegSvg=L=>{const X=n=>40+n*38,Y=c=>126-c*4.5;let h='';for(let n=0;n<=6;n++
       stoff:{n:'Versuch Aggregatzustand',s:['Oben links stehen Schmelz- und Siedetemperatur.','Du bestimmst die Temperatur.','Stell dich auf die Temperatur, bei der der Stoff den gesuchten Zustand hat.'],m:'Unter der Schmelztemperatur fest, über der Siedetemperatur gasförmig, dazwischen flüssig.',b:'Wasser bei 50 °C: flüssig'},
       kreis:PAKID.physik7.mech.wie.kreis},
       folge:['versuch','plat','sam','versuch','','ord','versuch','plat','err'],schild:['plat','sam','paar','ord','plat','sam'],paar:PAAR,stein:STEIN},
-    orte:['Lichtwiesen','Schattenwald','Spiegelnebel','Linsengrotten','Dichtepass','Tempoburg','Wärmefeste','Dampftiefen','Schalterwerk'],
-    bosse:['Der Schattenriese','Der Spiegelmeister','Der Prismakönig','Der Schwergewichtler','Der Tempojäger','Die Frosthydra','Die Dampfkönigin','Der Glutriese','Der Kurzschließer'],
+    orte:['Lichtwiesen','Dichtewald','Wärmenebel','Stromgrotten','Spiegelpass','Tempoburg','Dampffeste','Schaltertiefen','Linsenwerk'],
+    bosse:['Der Schattenriese','Der Schwergewichtler','Der Glutriese','Der Kurzschließer','Der Spiegelmeister','Die Tempohydra','Die Dampfkönigin','Der Schalterriese','Der Prismakönig'],
     EVN:{sort:'Messwert-Steine'},LB:lb([
     ['Licht und seine Eigenschaften',['Lichtquellen und Ausbreitung','Schatten, Mond, Finsternisse','Reflexion','Brechung','Linsen und optische Geräte']],
     ['Eigenschaften und Bewegungen von Körpern',['Teilchenmodell','Volumen und Masse','Dichte','Bewegungen','Geschwindigkeit']],

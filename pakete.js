@@ -73,7 +73,7 @@ function paketAus(R,o={}){const err=[],K={},add=(i,t)=>err.push('Zeile '+(i+1)+'
   return {p,err,n:pakZahl(p),a:pakAufg(p)}}
 /* ---------- Paket → Tabelle (CSV für Excel). Fehlersuche und Programmieraufgaben passen nicht in die Tabelle und fehlen. ---------- */
 function paketCsv(p){const z=s=>{s=String(s===undefined?'':s);return /[";\n]/.test(s)||/^\s|\s$/.test(s)?'"'+s.replace(/"/g,'""')+'"':s},L=[['Klasse',p.k],['Fach',p.f],['Beschreibung',p.d||''],['Vorlesen',p.klein?'ja':'nein'],['Entspannt',p.leicht?'ja':'nein'],[],['Lernbereich','Thema','Art','Stufe','Frage','Richtig','Falsch 1','Falsch 2','Falsch 3','Merksatz','Bild']];
-  for(const l of p.LB){for(const q of l.Q)L.push([l.n,l.subs[q.u],'Frage',q.afb,q.q,q.r,q.f[0],q.f[1],q.f[2],q.mx?'':q.m,q.b]);for(const s of l.S)L.push([l.n,l.subs[s.u],'Sammeln',s.afb,s.q,s.r.join(' | '),...[0,1,2].map(i=>s.f[i]?s.f[i].join(' | '):''),s.m]);
+  for(const l of p.LB){/* Roboterfragen brauchen ihre Zeichnung, die passt in keine Tabelle */for(const q of l.Q)if(!q.v||q.v.a!=='robo')L.push([l.n,l.subs[q.u],'Frage',q.afb,q.q,q.r,q.f[0],q.f[1],q.f[2],q.mx?'':q.m,q.b]);for(const s of l.S)L.push([l.n,l.subs[s.u],'Sammeln',s.afb,s.q,s.r.join(' | '),...[0,1,2].map(i=>s.f[i]?s.f[i].join(' | '):''),s.m]);
     for(const t of l.T)if(t.k==='ord'&&!t.alt)L.push([l.n,l.subs[t.u],t.c?'Ordnen (Code)':'Ordnen',t.afb,t.q,t.z.join(' | '),'','','',t.m])}
   return '\uFEFF'+L.map(r=>r.map(z).join(';')).join('\r\n')+'\r\n'}
 
