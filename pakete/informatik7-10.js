@@ -36,7 +36,7 @@ const INFWIE={robo:{n:'Programm-Roboter',s:['Oben links steht ein Programm. Der 
   INFGR=[[8,'1 Byte'],[1000,'1000 Bit'],[8000,'1 KB'],[4e6,'500 KB'],[8e6,'1 MB'],[4e7,'5 MB'],[1.6e9,'200 MB'],[8e9,'1 GB'],[8e12,'1 TB']];
 
 /* ==================== Klasse 7 ==================== */
-{const {q,sam,ord,err,at,fz,lb}=pakBau('i7',3),robo=(n,afb,G,P)=>q(afb,`Programm ${n}: Auf welchem Feld steht der Roboter am Ende?`,0,0,'Geh Zeile für Zeile vor. Links und rechts gelten aus Sicht des Roboters.',roboFrage('i7r'+n,G,P));
+{const {q,sam,ord,err,at,fz,lb}=pakBau('i7',3),robo=(n,afb,G,P)=>q(afb,`Programm lesen: Auf welchem Feld steht der Roboter am Ende?`,0,0,'Geh Zeile für Zeile vor. Links und rechts gelten aus Sicht des Roboters.',roboFrage('i7r'+n,G,P));
   at(0,0);/* Information und Daten */
   q(1,'Was sind Daten?','Zeichen, die etwas darstellen',['immer nur Zahlen','die Bedeutung einer Nachricht','nur Dateien im Internet'],'Daten stellen Informationen dar, zum Beispiel als Text, Zahl, Bild oder Ton. Computer verarbeiten Daten.');
   q(1,'Wie wird aus Daten eine Information?','Jemand deutet sie',['Man speichert sie zweimal','Man löscht sie','Man druckt sie aus'],'Erst die Bedeutung macht Daten zur Information: „37“ allein sagt wenig, „37 °C Körpertemperatur“ schon.');
@@ -57,7 +57,7 @@ const INFWIE={robo:{n:'Programm-Roboter',s:['Oben links steht ein Programm. Der 
   q(1,'Welche Stellenwerte hat eine vierstellige Binärzahl von links nach rechts?','8, 4, 2, 1',['4, 3, 2, 1','1000, 100, 10, 1','1, 2, 3, 4'],'Jede Stelle ist doppelt so viel wert wie die rechts daneben.');
   const bin=(n,l=0)=>n.toString(2).padStart(l,'0'),teile=n=>[16,8,4,2,1].filter(w=>n&w).join(' + ');
   for(const n of [5,6,9,10,11,13])q(n<8?1:n===13||n===11?2:1,`Welchen Wert hat die Binärzahl ${bin(n,4)}?`,''+n,fz(n,'',parseInt([...bin(n,4)].reverse().join(''),2)===n?n+3:parseInt([...bin(n,4)].reverse().join(''),2),[...bin(n)].filter(c=>c==='1').length,n+1),`${bin(n,4)}: Stellenwerte 8, 4, 2, 1. ${teile(n)} = ${n}.`);
-  for(const n of [3,5,6,9,10,12,7,14])q(n>8?2:1,`Wie lautet die Dezimalzahl ${n} als vierstellige Binärzahl?`,bin(n,4),[n^1,n^3,n^2,n^6,15-n].filter((x,i,a)=>x>0&&x!==n&&a.indexOf(x)===i).slice(0,3).map(x=>bin(x,4)),`${n} = ${teile(n)}, also ${bin(n,4)}.`,{v:{a:'bits',n:4,Z:n}});
+  for(const n of [3,5,6,9,10,12,7,14,11,13,8])q(n>8?2:1,`Wie lautet die Dezimalzahl ${n} als vierstellige Binärzahl?`,bin(n,4),[n^1,n^3,n^2,n^6,15-n].filter((x,i,a)=>x>0&&x!==n&&a.indexOf(x)===i).slice(0,3).map(x=>bin(x,4)),`${n} = ${teile(n)}, also ${bin(n,4)}.`,{v:{a:'bits',n:4,Z:n}});
   for(const n of [18,21,25])q(2,`Wie lautet die Dezimalzahl ${n} als fünfstellige Binärzahl?`,bin(n,5),[n^3,n^4,n^9].map(x=>bin(x,5)),`${n} = ${teile(n)}, also ${bin(n,5)}.`,{v:{a:'bits',n:5,Z:n}});
   q(1,'Wie viele verschiedene Werte kann man mit 2 Bit darstellen?','4',['2','3','8'],'00, 01, 10 und 11.');
   q(2,'Wie viele verschiedene Werte kann man mit 3 Bit darstellen?','8',['3','6','9'],'Jedes Bit verdoppelt die Anzahl: 2 · 2 · 2 = 8.');
@@ -82,10 +82,10 @@ const INFWIE={robo:{n:'Programm-Roboter',s:['Oben links steht ein Programm. Der 
   ord('gr',1,'Ordne die Einheiten. Die kleinste kommt zuerst.',['Bit','Byte','Kilobyte','Megabyte','Gigabyte','Terabyte'],'Ab Byte geht es immer mit dem Faktor 1000 weiter.');
   ord('dat',1,'Ordne nach dem Speicherbedarf. Der kleinste kommt zuerst.',['ein Buchstabe','eine Seite Text','ein Handyfoto','ein Spielfilm'],'Etwa 1 Byte, 3 KB, 4 MB und mehrere GB.');
   sam('mb',2,'Sammle alles, was genau so groß ist wie 1 MB.',['1000 KB','1 000 000 Byte','8 000 000 Bit','0,001 GB'],[['100 KB','Das ist nur ein Zehntel'],['1000 Byte','Das ist 1 KB'],['1000 GB','Das ist 1 TB']],'1 MB = 1000 KB = 1 000 000 Byte.');
-  err('einh',2,'Welche Zeile ist falsch?',['1 Byte = 8 Bit','1 KB = 1000 Byte','1 MB = 1000 GB','1 TB = 1000 GB'],2,'1 GB = 1000 MB',['1 MB = 8 GB','1 MB = 100 GB'],'Megabyte ist kleiner als Gigabyte.');
+  err('einh',2,'Speichergrößen umrechnen: Welche Zeile ist falsch?',['1 Byte = 8 Bit','1 KB = 1000 Byte','1 MB = 1000 GB','1 TB = 1000 GB'],2,'1 GB = 1000 MB',['1 MB = 8 GB','1 MB = 100 GB'],'Megabyte ist kleiner als Gigabyte.');
 
   at(0,3);/* Klasse, Objekt */
-  q(1,'Was ist eine Klasse in der Informatik?','ein Bauplan für Objekte',['eine Gruppe von Dateien','ein einzelnes Objekt','ein Unterrichtsraum'],'Die Klasse legt fest, welche Attribute und Methoden ihre Objekte haben.');
+  q(1,'Was ist eine Klasse in der Informatik?','ein Bauplan für Objekte',['eine Gruppe von Dateien','ein einzelnes Objekt','eine Liste von Befehlen'],'Die Klasse legt fest, welche Attribute und Methoden ihre Objekte haben.');
   q(1,'Was sind Attribute?','Eigenschaften eines Objekts',['Befehle, die ein Objekt ausführt','Fehler im Text','Namen von Klassen'],'Zum Beispiel Farbe, Größe oder Position.');
   q(1,'Was sind Methoden?','Fähigkeiten eines Objekts',['Eigenschaften eines Objekts','Farben eines Objekts','Dateinamen'],'Methoden sagen, was ein Objekt tun kann, zum Beispiel drehen oder verschieben.');
   q(1,'Ein Kreis in einem Zeichenprogramm ist rot. Was ist „Farbe“?','ein Attribut',['ein Attributwert','eine Methode','eine Klasse'],'Farbe ist das Attribut, „rot“ der Attributwert.');
@@ -96,10 +96,10 @@ const INFWIE={robo:{n:'Programm-Roboter',s:['Oben links steht ein Programm. Der 
   q(1,'Woraus besteht eine Pixelgrafik?','aus Bildpunkten',['aus Linien und Formeln','aus Buchstaben','aus Tönen'],'Beim Vergrößern werden die einzelnen Bildpunkte sichtbar.');
   q(1,'Welche Grafik bleibt beim Vergrößern scharf?','Vektorgrafik',['Pixelgrafik','Foto','Screenshot'],'Vektorgrafiken beschreiben Objekte wie Linien und Kreise mit Zahlen. Sie werden beim Vergrößern neu gezeichnet.');
   q(2,'Für ein Vereinslogo auf Stift und Plakat: Welche Grafikart passt?','Vektorgrafik',['Pixelgrafik','Foto','Video'],'Sie lässt sich ohne Verlust auf jede Größe bringen.');
-  sam('attr',1,'Sammle alle Attribute eines Kreises im Zeichenprogramm.',['Radius','Füllfarbe','Linienstärke','Position'],[['drehen()','Das ist eine Methode'],['rot','Das ist ein Attributwert'],['löschen()','Das ist eine Methode']],'Attribute sind Eigenschaften, Methoden sind Tätigkeiten.');
+  sam('attr',1,'Sammle alle Attribute (Eigenschaften) eines Kreises im Zeichenprogramm.',['Radius','Füllfarbe','Linienstärke','Position'],[['drehen()','Das ist eine Methode'],['rot','Das ist ein Attributwert'],['löschen()','Das ist eine Methode']],'Attribute sind Eigenschaften, Methoden sind Tätigkeiten.');
   sam('meth',1,'Sammle alle Methoden.',['verschieben()','drehen()','löschen()','kopieren()'],[['Farbe','Das ist ein Attribut'],['blau','Das ist ein Attributwert'],['Breite','Das ist ein Attribut']],'Methoden sagen, was man mit dem Objekt tun kann.');
   ord('klasse',2,'Vom Allgemeinen zum Genauen: Ordne.',['Klasse HUND','Objekt bello','Attribut Farbe','Attributwert braun'],'Die Klasse ist der Bauplan. Das Objekt hat Attribute mit Werten.');
-  err('klasse',1,'Welche Zeile ist falsch?',['Klasse: AUTO','Objekt: meinAuto','Attribut: blau','Methode: bremsen()'],2,'Attribut: Farbe',['Attribut: hupen()','Attribut: AUTO'],'„blau“ ist ein Attributwert, das Attribut heißt Farbe.');
+  err('klasse',1,'Ein Auto in Klasse, Objekt, Attribut und Methode zerlegt: Welche Zeile ist falsch?',['Klasse: AUTO','Objekt: meinAuto','Attribut: blau','Methode: bremsen()'],2,'Attribut: Farbe',['Attribut: hupen()','Attribut: AUTO'],'„blau“ ist ein Attributwert, das Attribut heißt Farbe.');
 
   at(0,4);/* Tabellenkalkulation */
   const T1=[['','A','B','C'],['1','Ware','Preis','Anzahl'],['2','Heft','2','5'],['3','Stift','1','10'],['4','Mappe','4','3']];
@@ -111,7 +111,7 @@ const INFWIE={robo:{n:'Programm-Roboter',s:['Oben links steht ein Programm. Der 
   q(1,'Welche Funktion liefert die größte Zahl?','MAX',['MIN','SUMME','ANZAHL'],'MAX liefert den größten, MIN den kleinsten Wert.');
   q(2,'Welches Ergebnis hat =SUMME(C2:C4)?','18',['15','13','8'],'5 + 10 + 3 = 18.',{svg:tabSvg(T1)});
   q(2,'Welches Ergebnis hat =B2*C2?','10',['7','3','25'],'2 · 5 = 10.',{svg:tabSvg(T1)});
-  q(2,'Welche Formel berechnet den Gesamtpreis der Mappen?','=B4*C4',['=B4+C4','=A4*B4','=SUMME(B4:C4)'],'Preis mal Anzahl: 4 · 3 = 12.',{svg:tabSvg(T1)});
+  q(2,'Welche Formel berechnet den Gesamtpreis der Mappen?','=B4*C4',['=B4+C4','=A4*B4','=SUMME(B4:C4)'],'Preis mal Anzahl: 4 · 3 = 12. SUMME würde Preis und Anzahl zusammenzählen: 4 + 3 = 7.',{svg:tabSvg(T1)});
   q(2,'In D2 steht =B2*C2. Du ziehst die Formel eine Zeile nach unten. Was steht in D3?','=B3*C3',['=B2*C2','=C2*D2','=B2*C3'],'Relative Bezüge wandern mit: Aus Zeile 2 wird Zeile 3.');
   q(2,'In A1 steht 10. In B1 steht =A1*2. Du änderst A1 auf 7. Was zeigt B1?','14',['20','17','7'],'Die Tabelle rechnet automatisch neu.');
   q(2,'Was bedeutet das Dollarzeichen in $B$1?','Der Bezug bleibt beim Kopieren gleich',['Der Wert wird in Dollar umgerechnet','Die Zelle wird vor dem Drucken gelöscht','Die Zelle enthält immer einen Text'],'$ macht aus einem relativen einen absoluten Bezug.');
@@ -144,7 +144,7 @@ const INFWIE={robo:{n:'Programm-Roboter',s:['Oben links steht ein Programm. Der 
   q(2,'Viele Programme sind gleichzeitig offen und der Computer wird langsam. Was hilft am ehesten?','mehr Arbeitsspeicher',['größerer Bildschirm','neue Maus','lautere Boxen'],'Laufende Programme liegen im Arbeitsspeicher. Ist er voll, wird der Computer langsam.');
   sam('ein',1,'Sammle alle Eingabegeräte.',['Tastatur','Maus','Mikrofon','Scanner','Kamera'],[['Drucker','Ausgabegerät'],['Lautsprecher','Ausgabegerät'],['Beamer','Ausgabegerät']],'Eingabegeräte liefern Daten an den Computer.');
   sam('aus',1,'Sammle alle Ausgabegeräte.',['Drucker','Bildschirm','Lautsprecher','Beamer','Kopfhörer'],[['Maus','Eingabegerät'],['Scanner','Eingabegerät'],['Mikrofon','Eingabegerät']],'Ausgabegeräte zeigen oder spielen das Ergebnis ab.');
-  err('hard',1,'Welche Zeile ist falsch?',['Prozessor: führt Befehle aus','SSD: speichert dauerhaft','RAM: speichert dauerhaft','Maus: Eingabegerät'],2,'RAM: speichert nur bei Strom',['RAM: druckt Dateien','RAM: zeigt Bilder an'],'Der Arbeitsspeicher verliert beim Ausschalten seinen Inhalt.');
+  err('hard',1,'Bauteile im Computer: Welche Zeile ist falsch?',['Prozessor: führt Befehle aus','SSD: speichert dauerhaft','RAM: speichert dauerhaft','Maus: Eingabegerät'],2,'RAM: speichert nur bei Strom',['RAM: druckt Dateien','RAM: zeigt Bilder an'],'Der Arbeitsspeicher verliert beim Ausschalten seinen Inhalt.');
 
   at(1,1);/* EVA */
   q(1,'Wofür steht EVA?','Eingabe, Verarbeitung, Ausgabe',['Einschalten, Verbinden, Ausschalten','Erstellen, Verschicken, Ansehen','Eingabe, Verschlüsselung, Ausdruck'],'Jedes Informatiksystem nimmt Daten auf, verarbeitet sie und gibt ein Ergebnis aus.');
@@ -178,7 +178,7 @@ const INFWIE={robo:{n:'Programm-Roboter',s:['Oben links steht ein Programm. Der 
 
   at(2,0);/* Algorithmen im Alltag */
   q(1,'Was ist ein Algorithmus?','eine eindeutige Schrittfolge',['ein besonders schneller Computer','eine schwere Rechenaufgabe','ein Fehler im Programm'],'Er beschreibt Schritt für Schritt, wie man ein Problem löst.');
-  q(1,'Was ist im Alltag ein Algorithmus?','ein Kochrezept',['ein Foto','eine Wolke','ein Schulhof'],'Ein Rezept beschreibt klare Schritte in fester Reihenfolge.');
+  q(1,'Was ist im Alltag ein Algorithmus?','ein Kochrezept',['ein Urlaubsfoto','ein Einkaufskorb','eine Uhrzeit'],'Ein Rezept beschreibt klare Schritte in fester Reihenfolge.');
   q(1,'Warum ist „Nimm etwas Salz“ für einen Computer ungeeignet?','Es ist nicht eindeutig',['Es ist für ein Programm zu lang','Salz schadet dem Computer','Es ist viel zu genau'],'Jeder Schritt muss eindeutig sein, zum Beispiel „Nimm 5 g Salz“.');
   q(1,'Was ist ein Programm?','ein Algorithmus für den Computer',['ein Ordner mit vielen Bildern darin','ein Teil des Bildschirms','ein Kabel für den Strom'],'Es ist in einer Sprache geschrieben, die der Computer ausführen kann.');
   q(2,'„Gehe zur Tür. Öffne sie. Gehe hindurch.“ Du vertauschst die ersten beiden Schritte. Was passiert?','Es klappt nicht mehr',['Es geht dann viel schneller','Es ändert sich gar nichts','Die Tür wird größer'],'Die Reihenfolge gehört zum Algorithmus.');
@@ -211,7 +211,7 @@ const INFWIE={robo:{n:'Programm-Roboter',s:['Oben links steht ein Programm. Der 
     ['Informationen und Daten',['Information und Daten','Binärzahlen','Datenmengen und Einheiten','Klasse, Objekt, Attribut','Tabellenkalkulation','Texte und Präsentationen']],['Informatiksysteme',['Hardware','Eingabe, Verarbeitung, Ausgabe','Betriebssystem und Dateien']],['Algorithmen',['Algorithmen im Alltag','Programme aus Blöcken']]])})}
 
 /* ==================== Klasse 8 ==================== */
-{const {q,sam,ord,err,at,lb}=pakBau('i8',2),robo=(n,afb,G,P,m)=>q(afb,`Programm ${n}: Auf welchem Feld steht der Roboter am Ende?`,0,0,m||'Eingerückte Zeilen gehören zur Schleife oder zur Bedingung. Links und rechts gelten aus Sicht des Roboters.',roboFrage('i8r'+n,G,P));
+{const {q,sam,ord,err,at,lb}=pakBau('i8',2),robo=(n,afb,G,P,m)=>q(afb,`Programm lesen: Auf welchem Feld steht der Roboter am Ende?`,0,0,m||'Eingerückte Zeilen gehören zur Schleife oder zur Bedingung. Links und rechts gelten aus Sicht des Roboters.',roboFrage('i8r'+n,G,P));
   at(0,0);/* Eigenschaften */
   q(1,'Was bedeutet „Endlichkeit“ bei Algorithmen?','Er hört nach endlich vielen Schritten auf',['Er läuft immer weiter, bis jemand abschaltet','Er besteht aus genau zehn Schritten','Er liefert jedes Mal ein anderes Ergebnis'],'Ein Algorithmus muss irgendwann fertig sein.');
   q(1,'Was bedeutet „Eindeutigkeit“ bei Algorithmen?','Jeder Schritt ist klar festgelegt',['Es gibt immer nur einen einzigen Schritt','Jeder darf ihn anders verstehen','Er darf nur einmal laufen'],'Es bleibt nie offen, was als Nächstes zu tun ist.');
@@ -297,7 +297,7 @@ const INFWIE={robo:{n:'Programm-Roboter',s:['Oben links steht ein Programm. Der 
   q(2,'Du klickst bei einer Klassenmail auf „Allen antworten“. Wer liest die Antwort?','alle Empfänger der Mail',['nur der Absender','nur die Schulleitung','niemand'],'Oft reicht „Antworten“, dann liest nur der Absender mit.');
   sam('mail',1,'Sammle alles, was zu einer guten E-Mail gehört.',['Betreff','Anrede','klares Anliegen','Gruß und Name'],[['nur Großbuchstaben','Das wirkt wie Schreien'],['Passwort im Text','Passwörter verschickt man nie'],['20 Emojis','Das passt nicht']],'So wird sie gelesen und verstanden.');
   ord('mail',1,'Eine E-Mail mit Foto schreiben: Ordne die Schritte.',['Empfänger eintragen','Betreff schreiben','Text mit Anrede und Gruß schreiben','Foto anhängen','noch einmal prüfen','senden'],'Vor dem Senden prüft man Empfänger und Anhang.');
-  err('cc',1,'Welche Zeile ist falsch?',['An: Hauptempfänger','CC: Kopie, für alle sichtbar','BCC: Kopie, für alle sichtbar','Betreff: Thema der Mail'],2,'BCC: Kopie, für andere unsichtbar',['BCC: Anhang der Mail','BCC: Name des Absenders'],'Das B steht für „blind“.');
+  err('cc',1,'Adressfelder einer E-Mail: Welche Zeile ist falsch?',['An: Hauptempfänger','CC: Kopie, für alle sichtbar','BCC: Kopie, für alle sichtbar','Betreff: Thema der Mail'],2,'BCC: Kopie, für andere unsichtbar',['BCC: Anhang der Mail','BCC: Name des Absenders'],'Das B steht für „blind“.');
 
   at(1,2);/* Passwörter und Phishing */
   q(1,'Welches Passwort ist am sichersten?','Tr7!kaBlau#Mond92',['12345678','passwort','Lina2011'],'Lang, mit verschiedenen Zeichen und ohne persönliche Daten.');
@@ -546,7 +546,7 @@ const DB9=[['nr','name','klasse','punkte'],[1,'Mia','9a',12],[2,'Ben','9b',7],[3
     ['Informationen und Daten',['Datenbanksysteme','Tabellen und Schlüssel','Abfragen mit SQL','Auswerten und verbinden','Datenschutz und Big Data']],['Künstliche Intelligenz',['KI im Alltag','Maschinelles Lernen','Ergebnisse bewerten']],['Netzwerke',['Geräte und Netze','Pakete, Protokolle, Adressen','Verschlüsselung','Datensicherheit']]])})}
 
 /* ==================== Klasse 10 ==================== */
-{const {q,sam,ord,err,at,lb}=pakBau('i10',2),robo=(n,afb,G,P,m)=>q(afb,`Programm ${n}: Auf welchem Feld steht der Roboter am Ende?`,0,0,m||'Eingerückte Zeilen gehören zur Schleife oder zur Bedingung darüber.',roboFrage('i10r'+n,G,P,1)),
+{const {q,sam,ord,err,at,lb}=pakBau('i10',2),robo=(n,afb,G,P,m)=>q(afb,`Programm lesen: Auf welchem Feld steht der Roboter am Ende?`,0,0,m||'Eingerückte Zeilen gehören zur Schleife oder zur Bedingung darüber.',roboFrage('i10r'+n,G,P,1)),
    /* Was gibt das Programm aus? Die richtige Antwort wird in tools/pakettest.js nachgerechnet */py=(afb,code,r,f,m)=>q(afb,'Was gibt das Programm aus?\n'+code,r,f,m,{py:1});
   at(0,0);/* Variablen und Datentypen */
   q(1,'Was ist eine Variable?','ein Speicherplatz mit Namen',['eine Zahl, die immer gleich bleibt','ein Fehler im Programm','eine Taste'],'Unter dem Namen kann man einen Wert speichern, lesen und ändern.');
