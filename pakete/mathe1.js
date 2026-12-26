@@ -1,7 +1,7 @@
 /* Fachpaket Mathematik, Klasse 1: Addition der Zahlen 1 bis 10. Die Aufgaben werden hier ausgerechnet statt einzeln aufgeschrieben. */
 /* Klasse 1: alle Aufgaben a + b mit a und b von 1 bis 10. z: die beiden Zahlen, daraus entsteht das Punktebild */
 {const sam=[],ord=[],sum=[];
-  const merk=(a,b)=>{const s=a+b;return `${a} + ${b} = ${s}`+(s>10&&a<10&&b<10?`. Erst bis zur 10: ${a} + ${10-a} = 10. Dann noch ${s-10} dazu.`:s<=10?`. Starte bei der ${Math.max(a,b)} und zähle ${Math.min(a,b)} weiter: ${Array.from({length:Math.min(a,b)},(_,i)=>Math.max(a,b)+i+1).join(', ')}.`:'')};
+  const merk=(a,b)=>{const s=a+b;return `${a} + ${b} = ${s}`+(s>10&&a<10&&b<10?`. Erst bis zur 10: ${a} + ${10-a} = 10. Dann noch ${s-10} dazu.`:s>10?a===10&&b===10?'. Zwei Zehner sind 20.':`. Denk an die Zehn: 10 und ${s-10} ist ${s}.`:s<=10?`. Starte bei der ${Math.max(a,b)} und zähle ${Math.min(a,b)} weiter: ${Array.from({length:Math.min(a,b)},(_,i)=>Math.max(a,b)+i+1).join(', ')}.`:'')};
   for(let a=1;a<=10;a++)for(let b=1;b<=10;b++){const s=a+b,f=[s+1,s-1,s+2,s-2,s+3,s-3].filter(x=>x>0&&x<=20).slice(0,3);
     sum.push({id:'p'+a+'_'+b,q:`${a} + ${b} = ?`,r:''+s,f:f.map(String),afb:s>10?2:1,u:s>10?1:0,m:merk(a,b),z:[a,b]})}
   const paare=s=>{const P=[];for(let a=1;a<=10;a++)if(s-a>=1&&s-a<=10)P.push([a,s-a]);return P};

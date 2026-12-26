@@ -31,7 +31,7 @@ function roboFrage(id,G,P,py){G={n:5,...G};const {S,x,y}=roboLauf(G,P),Z=[x,y].j
 /* kleine Tabelle, z: Zeilen aus Zellen, erste Zeile ist der Kopf */
 const tabSvg=(Z,name='Tabelle')=>{const B=Z[0].map((_,i)=>Math.max(...Z.map(z=>String(z[i]).length))*8+16),X=B.map((_,i)=>6+B.slice(0,i).reduce((a,b)=>a+b,0)),W=B.reduce((a,b)=>a+b,12);let h='';Z.forEach((z,j)=>z.forEach((t,i)=>{h+=`<rect class="${j?'fe':'g'}" x="${X[i]}" y="${6+j*22}" width="${B[i]}" height="22"/><text x="${X[i]+B[i]/2}" y="${21+j*22}">${t}</text>`}));return `<svg class="qsvg tab" viewBox="0 0 ${W} ${Z.length*22+12}" role="img" aria-label="${name}">${h}</svg>`};
 const INFWIE={robo:{n:'Programm-Roboter',s:['Oben links steht ein Programm. Der Roboter führt es Zeile für Zeile aus.','Geh es in Gedanken durch: Wo steht er am Ende?','Stell dich auf dieses Feld. Danach läuft der Roboter los.'],m:'Links und rechts gelten immer aus Sicht des Roboters. Eingerückte Zeilen gehören zur Wiederholung.',b:'„wiederhole 3-mal: gehe 1 Schritt“ sind drei Schritte.'},
-  bits:{n:'Binär-Schalter',s:['Oben links steht eine Dezimalzahl.','Lauf über eine Platte, um ihr Bit zwischen 0 und 1 zu wechseln.','Stell dich dann auf „Prüfen“.'],m:'Addiere die Stellenwerte aller Bits, die auf 1 stehen.',b:'0101 = 4 + 1 = 5'}},
+  bits:{n:'Binär-Schalter',s:['Oben links steht eine Dezimalzahl.','Lauf über eine Platte, um ihr Bit zwischen 0 und 1 zu wechseln.','Stell dich dann auf „Prüfen“.'],m:'Addiere die Stellenwerte aller Bits, die auf 1 stehen.',b:'0100 = 4, denn nur die 4 ist an'}},
   INFEV={dieb:'Datendieb',kern:'Datensicherung',bit:'Bit-Schloss',sort:'Sortiersteine',paket:'Eilpaket'},
   INFGR=[[8,'1 Byte'],[1000,'1000 Bit'],[8000,'1 KB'],[4e6,'500 KB'],[8e6,'1 MB'],[4e7,'5 MB'],[1.6e9,'200 MB'],[8e9,'1 GB'],[8e12,'1 TB']];
 
@@ -42,9 +42,9 @@ const INFWIE={robo:{n:'Programm-Roboter',s:['Oben links steht ein Programm. Der 
   q(1,'Wie wird aus Daten eine Information?','Jemand deutet sie',['Man speichert sie zweimal','Man löscht sie','Man druckt sie aus'],'Erst die Bedeutung macht Daten zur Information: „37“ allein sagt wenig, „37 °C Körpertemperatur“ schon.');
   q(1,'Womit beschäftigt sich die Informatik?','automatische Verarbeitung von Informationen',['Reparieren von Kabeln und Bildschirmen','möglichst schnelles Schreiben auf Tastaturen','Geschichte des Telefons und Fernsehens'],'Informatik ist die Wissenschaft von der automatischen Verarbeitung von Informationen.');
   q(1,'Auf einem Zettel steht „14 7 22“. Was sind das ohne weitere Erklärung?','Daten',['eine Information','ein Programm','ein Algorithmus'],'Ohne Bedeutung sind es nur Daten. Erst „Lottozahlen“ oder „Temperaturen“ macht daraus eine Information.');
-  q(1,'Welche Darstellung zeigt den Weg zur Schule am besten?','Kartenausschnitt',['Tabelle','Tonaufnahme','Zahlenliste'],'Zu jeder Information gibt es besser und schlechter passende Darstellungen.');
-  q(1,'Welche Darstellung passt am besten für einen Stundenplan?','Tabelle',['Video','Tonaufnahme','Foto'],'In Zeilen und Spalten findet man Tag und Stunde sofort.');
-  q(2,'Du willst zeigen, wie sich die Temperatur an einem Tag ändert. Was passt am besten?','Liniendiagramm',['Tonaufnahme','Fließtext','Foto vom Thermometer'],'Ein Liniendiagramm zeigt Veränderungen über die Zeit.');
+  q(1,'Welche Darstellung zeigt den Weg zur Schule am besten?','Kartenausschnitt',['Tabelle','Säulendiagramm','Zahlenliste'],'Zu jeder Information gibt es besser und schlechter passende Darstellungen.');
+  q(1,'Welche Darstellung passt am besten für einen Stundenplan?','Tabelle',['Säulendiagramm','Fließtext','Foto'],'In Zeilen und Spalten findet man Tag und Stunde sofort.');
+  q(2,'Du willst zeigen, wie sich die Temperatur an einem Tag ändert. Was passt am besten?','Liniendiagramm',['Kreisdiagramm','Fließtext','Foto vom Thermometer'],'Ein Liniendiagramm zeigt Veränderungen über die Zeit.');
   q(2,'Eine Ampel zeigt Rot. Was ist hier die Information?','Du musst anhalten',['die Farbe Rot','die Lampe','der Strom'],'Rot ist das Zeichen, „Anhalten“ seine Bedeutung.');
   q(2,'Ein Messgerät speichert „12, 14, 13“. Wann ist das eine Information?','wenn klar ist, was gemessen wurde',['wenn die Zahlen gerundet sind','wenn man sie ausdruckt','wenn es mehr als drei Zahlen sind'],'Mit „Temperaturen in °C am Montag“ bekommen die Zahlen eine Bedeutung.');
   sam('daten',1,'In welcher Form können Daten vorliegen?',['Text','Tabelle','Bild','Ton','Video'],[['Gefühl','Gefühle sind keine Daten'],['Bildschirm','Das ist ein Gerät'],['Tastatur','Das ist ein Gerät']],'Daten gibt es als Text, Zahl, Tabelle, Bild, Ton und Video.');
@@ -57,12 +57,12 @@ const INFWIE={robo:{n:'Programm-Roboter',s:['Oben links steht ein Programm. Der 
   q(1,'Welche Stellenwerte hat eine vierstellige Binärzahl von links nach rechts?','8, 4, 2, 1',['4, 3, 2, 1','1000, 100, 10, 1','1, 2, 3, 4'],'Jede Stelle ist doppelt so viel wert wie die rechts daneben.');
   const bin=(n,l=0)=>n.toString(2).padStart(l,'0'),teile=n=>[16,8,4,2,1].filter(w=>n&w).join(' + ');
   for(const n of [5,6,9,10,11,13])q(n<8?1:n===13||n===11?2:1,`Welchen Wert hat die Binärzahl ${bin(n,4)}?`,''+n,fz(n,'',parseInt([...bin(n,4)].reverse().join(''),2)===n?n+3:parseInt([...bin(n,4)].reverse().join(''),2),[...bin(n)].filter(c=>c==='1').length,n+1),`${bin(n,4)}: Stellenwerte 8, 4, 2, 1. ${teile(n)} = ${n}.`);
-  for(const n of [3,5,6,9,10,12,7,14,11,13,8])q(n>8?2:1,`Wie lautet die Dezimalzahl ${n} als vierstellige Binärzahl?`,bin(n,4),[n^1,n^3,n^2,n^6,15-n].filter((x,i,a)=>x>0&&x!==n&&a.indexOf(x)===i).slice(0,3).map(x=>bin(x,4)),`${n} = ${teile(n)}, also ${bin(n,4)}.`,{v:{a:'bits',n:4,Z:n}});
-  for(const n of [18,21,25])q(2,`Wie lautet die Dezimalzahl ${n} als fünfstellige Binärzahl?`,bin(n,5),[n^3,n^4,n^9].map(x=>bin(x,5)),`${n} = ${teile(n)}, also ${bin(n,5)}.`,{v:{a:'bits',n:5,Z:n}});
+  for(const n of [3,5,6,9,10,12,7,14,11,13,8])q(n>8?2:1,`Wie lautet die Dezimalzahl ${n} als vierstellige Binärzahl?`,bin(n,4),[n^1,n^3,n^2,n^6,15-n].filter((x,i,a)=>x>0&&x!==n&&a.indexOf(x)===i).slice(0,3).map(x=>bin(x,4)),`Stellenwerte 8, 4, 2, 1. ${n&(n-1)?n+' = '+teile(n)+': Diese Stellen':'Nur die '+n} ${n&(n-1)?'bekommen':'bekommt'} eine 1, alle anderen eine 0. Das ergibt ${bin(n,4)}.`,{v:{a:'bits',n:4,Z:n}});
+  for(const n of [18,21,25])q(2,`Wie lautet die Dezimalzahl ${n} als fünfstellige Binärzahl?`,bin(n,5),[n^3,n^4,n^9].map(x=>bin(x,5)),`Stellenwerte 16, 8, 4, 2, 1. ${n} = ${teile(n)}: Diese Stellen bekommen eine 1, alle anderen eine 0. Das ergibt ${bin(n,5)}.`,{v:{a:'bits',n:5,Z:n}});
   q(1,'Wie viele verschiedene Werte kann man mit 2 Bit darstellen?','4',['2','3','8'],'00, 01, 10 und 11.');
   q(2,'Wie viele verschiedene Werte kann man mit 3 Bit darstellen?','8',['3','6','9'],'Jedes Bit verdoppelt die Anzahl: 2 · 2 · 2 = 8.');
   q(2,'Ein Schwarz-Weiß-Bild hat 8 mal 8 Pixel. Jedes Pixel braucht 1 Bit. Wie viele Bit sind das?','64 Bit',['16 Bit','8 Bit','128 Bit'],'8 · 8 = 64 Pixel, je 1 Bit.');
-  q(1,'Wie speichert ein Computer Buchstaben?','als Zahlen in einem Code',['als kleine Fotos der Buchstaben','als Tonaufnahme','gar nicht'],'Jedes Zeichen hat eine Nummer, zum Beispiel A = 65 im ASCII-Code.');
+  q(1,'Wie speichert ein Computer Buchstaben?','als Zahlen in einem Code',['als kleine Fotos der Buchstaben','als Buchstaben, ohne Zahlen','als Farben der Bildpunkte'],'Jedes Zeichen hat eine Nummer, zum Beispiel A = 65 im ASCII-Code.');
   sam('bin',2,'Sammle alle Binärzahlen mit einem geraden Wert.',['0110','1010','1000','0010','1100'],[['0111','Letztes Bit 1: ungerade'],['1001','Letztes Bit 1: ungerade'],['0101','Letztes Bit 1: ungerade']],'Endet eine Binärzahl auf 0, ist sie gerade.');
   ord('bin',1,'Ordne die Binärzahlen. Die kleinste kommt zuerst.',['0010','0101','0110','1000','1011'],'2, 5, 6, 8 und 11.');
   err('bin',2,'Die Binärzahl 1101 wird umgerechnet. Welche Zeile ist falsch?',['Stellenwerte: 8, 4, 2, 1','Einsen bei 8, 4 und 2','8 + 4 + 1 = 13','Ergebnis: 13'],1,'Einsen bei 8, 4 und 1',['Einsen bei 8, 2 und 1','Einsen bei 4, 2 und 1'],'1101: Die dritte Stelle ist 0, dort steht der Wert 2.');
@@ -74,7 +74,6 @@ const INFWIE={robo:{n:'Programm-Roboter',s:['Oben links steht ein Programm. Der 
   q(1,'Wie viel Megabyte sind 1 Gigabyte?','1000 MB',['100 MB','10 MB','8 MB'],'Von Stufe zu Stufe mal 1000.');
   q(1,'Was bedeutet das Präfix „Mega“?','eine Million',['tausend','eine Milliarde','hundert'],'Kilo: tausend, Mega: Million, Giga: Milliarde, Tera: Billion.');
   q(1,'Was gibt „50 Mbit/s“ an?','Übertragungsrate',['Speicherkapazität','Bildgröße','Akkulaufzeit'],'Sie sagt, wie viele Daten in jeder Sekunde übertragen werden.');
-  q(2,'Wie viel Byte ist 1 Kibibyte (KiB)?','1024 Byte',['1000 Byte','8 Byte','100 Byte'],'Bei Binärpräfixen (Ki, Mi, Gi) rechnet man mit 1024 = 2¹⁰ statt mit 1000.');
   for(const [n,a,b] of [[3,'GB','MB'],[5,'MB','KB'],[2,'TB','GB']])q(n===3?1:2,`Rechne um: ${n} ${a} = ? ${b}`,n*1000+' '+b,fz(n*1000,b,n*100,n*10,n*10000),`${n} · 1000 = ${n*1000} ${b}.`);
   q(2,'Wie viel Byte sind 40 Bit?','5 Byte',['320 Byte','40 Byte','8 Byte'],'40 : 8 = 5.');
   q(2,'Ein Foto hat 4 MB. Wie viele solche Fotos passen auf 1 GB?','250',['4','400','4000'],'1 GB = 1000 MB. 1000 : 4 = 250.');
@@ -141,7 +140,7 @@ const INFWIE={robo:{n:'Programm-Roboter',s:['Oben links steht ein Programm. Der 
   q(1,'Welches Gerät ist ein Ausgabegerät?','Drucker',['Maus','Mikrofon','Scanner'],'Ausgabegeräte zeigen das Ergebnis.');
   q(1,'Welches Gerät ist Ein- und Ausgabegerät zugleich?','Touchscreen',['Maus','Drucker','Mikrofon'],'Er zeigt etwas an und nimmt Berührungen auf.');
   q(1,'Wo bleiben Dateien dauerhaft gespeichert?','auf der SSD',['im Arbeitsspeicher','im Prozessor','im Bildschirm'],'SSD, Festplatte und USB-Stick behalten Daten auch ohne Strom.');
-  q(2,'Viele Programme sind gleichzeitig offen und der Computer wird langsam. Was hilft am ehesten?','mehr Arbeitsspeicher',['größerer Bildschirm','neue Maus','lautere Boxen'],'Laufende Programme liegen im Arbeitsspeicher. Ist er voll, wird der Computer langsam.');
+  q(2,'Viele Programme sind gleichzeitig offen und der Computer wird langsam. Was hilft am ehesten?','mehr Arbeitsspeicher',['größerer Bildschirm','schnellerer Drucker','mehr Platz auf der Festplatte'],'Laufende Programme liegen im Arbeitsspeicher. Ist er voll, wird der Computer langsam.');
   sam('ein',1,'Sammle alle Eingabegeräte.',['Tastatur','Maus','Mikrofon','Scanner','Kamera'],[['Drucker','Ausgabegerät'],['Lautsprecher','Ausgabegerät'],['Beamer','Ausgabegerät']],'Eingabegeräte liefern Daten an den Computer.');
   sam('aus',1,'Sammle alle Ausgabegeräte.',['Drucker','Bildschirm','Lautsprecher','Beamer','Kopfhörer'],[['Maus','Eingabegerät'],['Scanner','Eingabegerät'],['Mikrofon','Eingabegerät']],'Ausgabegeräte zeigen oder spielen das Ergebnis ab.');
   err('hard',1,'Bauteile im Computer: Welche Zeile ist falsch?',['Prozessor: führt Befehle aus','SSD: speichert dauerhaft','RAM: speichert dauerhaft','Maus: Eingabegerät'],2,'RAM: speichert nur bei Strom',['RAM: druckt Dateien','RAM: zeigt Bilder an'],'Der Arbeitsspeicher verliert beim Ausschalten seinen Inhalt.');
@@ -169,11 +168,11 @@ const INFWIE={robo:{n:'Programm-Roboter',s:['Oben links steht ein Programm. Der 
   q(1,'Welche Datei ist ein Bild?','urlaub.jpg',['urlaub.mp3','urlaub.docx','urlaub.mp4'],'.jpg und .png sind Bilder, .mp3 Ton, .mp4 Video, .docx Text.');
   q(1,'Welche Datei enthält Musik?','song.mp3',['song.png','song.pdf','song.xlsx'],'.mp3 und .wav sind Tondateien.');
   q(1,'Welche Datei gehört zu einer Tabellenkalkulation?','kosten.xlsx',['kosten.png','kosten.mp4','kosten.txt'],'.xlsx und .ods sind Tabellen.');
-  q(2,'Welcher Dateiname ist am besten?','Referat_Vulkane_Kl7.pptx',['neu.pptx','asdf.pptx','Dokument1.pptx'],'Ein guter Name sagt, was drin ist.');
+  q(2,'Welcher Dateiname ist am besten?','Referat_Vulkane_Kl7.pptx',['neu.pptx','Referat_neu2.pptx','Dokument1.pptx'],'Ein guter Name sagt, was drin ist.');
   q(2,'Eine Datei liegt unter Schule/Kl7/Bio/zelle.pdf. In welchem Ordner liegt sie direkt?','Bio',['Schule','Kl7','zelle'],'Der letzte Ordner vor dem Dateinamen ist Bio.');
   sam('os',1,'Sammle alle Betriebssysteme.',['Windows','macOS','Linux','Android','iOS'],[['Word','Das ist Anwendersoftware'],['Firefox','Das ist ein Browser'],['Scratch','Das ist eine Programmierumgebung']],'Betriebssysteme verwalten das Gerät.');
   sam('bild',1,'Sammle alle Bilddateien.',['foto.jpg','logo.png','karte.gif','zeichnung.svg'],[['lied.mp3','Das ist Ton'],['film.mp4','Das ist Video'],['brief.docx','Das ist Text']],'Die Dateiendung verrät den Dateityp.');
-  ord('pfad',2,'Ordne vom größten Ordner zur Datei.',['Laufwerk C','Ordner Schule','Ordner Klasse 7','Ordner Informatik','eva.docx'],'C:/Schule/Klasse 7/Informatik/eva.docx');
+  ord('pfad',2,'eva.docx liegt im Ordner Informatik. Er liegt im Ordner Klasse 7. Ordne von außen nach innen.',['Laufwerk C','Ordner Schule','Ordner Klasse 7','Ordner Informatik','eva.docx'],'C:/Schule/Klasse 7/Informatik/eva.docx');
   err('typ',1,'Welche Zuordnung ist falsch?',['.jpg: Bild','.mp3: Musik','.mp4: Tabelle','.docx: Text'],2,'.mp4: Video',['.mp4: Ordner','.mp4: Bild'],'Tabellen haben die Endung .xlsx oder .ods.');
 
   at(2,0);/* Algorithmen im Alltag */
@@ -231,7 +230,7 @@ const INFWIE={robo:{n:'Programm-Roboter',s:['Oben links steht ein Programm. Der 
   q(1,'Was ist eine Sequenz?','Schritte der Reihe nach',['eine Entscheidung mit Bedingung','eine Wiederholung','ein Fehler im Programm'],'Die Anweisungen werden nacheinander ausgeführt.');
   q(1,'Was ist eine Zählschleife?','Wiederholung mit fester Anzahl',['Wiederholung, die niemals endet','eine Entscheidung mit zwei Wegen','eine einzelne Anweisung'],'Zum Beispiel „wiederhole 10-mal“.');
   q(1,'Wann nimmt man eine Schleife mit Bedingung?','wenn die Anzahl unbekannt ist',['wenn die Anzahl feststeht','wenn nichts wiederholt wird','wenn es schnell gehen soll'],'Zum Beispiel „solange vorne frei: gehe weiter“.');
-  q(1,'Wo prüft die kopfgesteuerte Schleife ihre Bedingung?','vor jedem Durchlauf',['nach jedem Durchlauf','nur ganz am Ende','gar nicht'],'Ist die Bedingung gleich am Anfang falsch, läuft die Schleife kein einziges Mal.');
+  q(1,'Wo prüft die kopfgesteuerte Schleife ihre Bedingung?','vor jedem Durchlauf',['nach jedem Durchlauf','nur ganz am Ende','nur beim ersten Durchlauf'],'Ist die Bedingung gleich am Anfang falsch, läuft die Schleife kein einziges Mal.');
   q(1,'Wie oft läuft eine fußgesteuerte Schleife mindestens?','einmal',['keinmal','zweimal','zehnmal'],'Die Bedingung wird erst nach dem Durchlauf geprüft.');
   q(2,'wiederhole 4-mal:\n  gehe 3 Schritte\nWie viele Schritte sind das zusammen?','12',['7','4','3'],'4 · 3 = 12.');
   q(2,'wiederhole 3-mal:\n  gehe 2 Schritte\ngehe 1 Schritt\nWie viele Schritte sind das zusammen?','7',['9','6','5'],'3 · 2 + 1 = 7. Die letzte Zeile gehört nicht zur Schleife.');
