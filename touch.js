@@ -22,7 +22,7 @@ const touZeig=(i,x,y)=>{const e=tid(i);e.firstChild.style.transform=`translate($
 const touSpiel=()=>PAD.api&&PAD.api.state()==='play';
 const touHoch=()=>innerHeight>innerWidth;
 /* Knopf unter dem Finger → Aktion */
-function touAkt(e){const k=e&&e.closest&&e.closest('.sk,#tj,#tm button');if(!k)return null;if(k.dataset.t)return [k,k.dataset.t];if(k.id==='tj')return [k,'jump'];if(k.id==='skd')return [k,'dash'];if(k.id==='skf')return [k,'flask'];const m=/^skq(\d)$/.exec(k.id);return m?[k,'act'+m[1]]:null}
+function touAkt(e){const k=e&&e.closest&&e.closest('.sk,#tj,#tm button,#vorp');if(!k)return null;if(k.dataset.t)return [k,k.dataset.t];if(k.id==='tj')return [k,'jump'];if(k.id==='skd')return [k,'dash'];if(k.id==='skf')return [k,'flask'];const m=/^skq(\d)$/.exec(k.id);return m?[k,'act'+m[1]]:null}
 addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;touSwitch(true);if(!touSpiel()||e.target.closest('.ov'))return;
   const b=touAkt(e.target);if(b){const [k,a]=b;k.classList.add('tdr');if(a==='jump')PAD.held={jump:true};else PAD.api.act(a);if(!touSpiel()){TOU.eat=performance.now()+500;return touLos()}TOU.f[e.pointerId]={k,a,x:e.clientX,y:e.clientY,w:0};return}
   const x=e.clientX,y=e.clientY,r=tid('tr').getBoundingClientRect(),rx=r.left+r.width/2,ry=r.top+r.height/2;

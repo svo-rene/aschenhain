@@ -11,8 +11,8 @@
    [[5,6],[6,7],[7,8],[9,9]],[[10,1],[4,8],[9,5],[8,8]],[[3,9],[7,6],[10,5],[8,9]],[[6,6],[9,4],[8,7],[10,8]],[[2,9],[5,8],[7,9],[10,10]]].forEach((z,i)=>{const g=i>4?1:0;
     ord.push({k:'ord',id:'po'+i,u:g,afb:g+1,q:'Rechne alle Aufgaben aus. Das kleinste Ergebnis kommt zuerst.',z:z.map(([a,b])=>`${a} + ${b}`),m:'Rechne zuerst alle aus: '+z.map(([a,b])=>`${a} + ${b} = ${a+b}`).join(', ')+'.'})});
   paket({id:'mathe1',k:'Klasse 1',f:'Mathematik',d:'Plusaufgaben mit den Zahlen 1 bis 10',klein:1,leicht:1,plus:1,
-    /* eigene Aufgaben im Gelände: strahl Zahlenstrahl, hol Zehnerfeld ergänzen (höchstens sechs Kristalle holen). folge: Reihenfolge an den Schreinen, schild: Boss-Schilde, paar Zahlenpaare */
-    mech:{strahl:q=>!!q.z,hol:q=>!!q.z&&q.z[1]<=6,folge:['strahl','plat','hol','','strahl','sam','hol','ord'],schild:['paar','plat','paar','ord','paar','sam']},
+    /* eigene Aufgaben im Gelände: hol Zehnerfeld ergänzen (höchstens sechs Kristalle holen). folge: Reihenfolge an den Schreinen, schild: Boss-Schilde, paar Zahlenpaare */
+    mech:{hol:q=>!!q.z&&q.z[1]<=6,folge:['plat','hol','','sam','plat','hol','ord'],schild:['paar','plat','paar','ord','paar','sam']},
     orte:['Zahlenwiesen','Zählwald','Zehnernebel','Rechengrotten','Pluspass','Rätselburg','Punktefeste','Würfeltiefen','Wurzelwerk'],
     bosse:['Der Zusammenzähler','Der Endloszähler','Der Zahlenverdreher','Der Zehnerfresser','Der Summenwächter','Die Zahlenhydra','Die Rechenkönigin','Der Würfelriese','Der Wurzelriese'],LB:[{n:'Addition der Zahlen 1 bis 10',subs:['Ergebnis bis 10','Ergebnis von 11 bis 20'],Q:sum,S:sam,T:ord}]})}
 /* Punktebild: Zehnerreihen mit Lücke nach fünf, erste Zahl blau, zweite gelb */

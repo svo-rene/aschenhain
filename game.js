@@ -2509,7 +2509,7 @@ function actDone(ok){const L=[],first=!!run.gemFirst;
 /* ---------- Schreine zum Anfassen: Zeilen ordnen, Fehler suchen, einen Weg ablaufen ----------
    Sie ersetzen etwa jede zweite erste Frage. Wagnisse bleiben Fragen. Inhalte: TASKS in data.js, die Wege werden hier jedes Mal neu ausgewürfelt.
    Wie bei den Fragen gibt es einen zweiten Versuch. Wer auch den verpasst, bekommt danach eine Frage zum Grundwissen. */
-const TKN={ord:'Reihenfolge',err:'Fehlersuche',weg:'Weg ablaufen',plat:'Antwort-Platten',sam:'Einsammeln',strahl:'Zahlenstrahl',hol:'Zehnerfeld',versuch:'Versuch'},
+const TKN={ord:'Reihenfolge',err:'Fehlersuche',weg:'Weg ablaufen',plat:'Antwort-Platten',sam:'Einsammeln',hol:'Zehnerfeld',versuch:'Versuch'},
   /* Akt 1 mischt Fenster und Aufgaben im Gelände, ab Akt 2 laufen fünf von acht Schreinen im Gelände (weg, plat, sam) */
   TKSEQ=['ord','plat','weg','','sam','err'],TKSEQ2=['plat','ord','sam','weg','','plat','err','sam'];
 let tk=null,tkForce=null;/* tkForce: nur für Tests, '' = immer Fragen */
@@ -2518,7 +2518,7 @@ const themaAn=(i,u)=>focusOn()?(C.focus.lb||[]).includes(i)||(C.focus.sub||[]).i
   plus10=()=>!!PAK().plus&&themaAn(0,0)&&((C.hist||[]).slice(-1)[0]===0||PAK().LB[0].Q.filter(q=>!q.u&&C.box[q.id]>0).length<8),
   tkIn=(i,u)=>themaAn(i,u)&&!(u===1&&plus10()),
   /* mech: eigene Aufgaben des Fachs im Gelände. Der Eintrag sagt, welche Fragen des Pakets dafür taugen. */mech=()=>PAK().mech||{},
-  tkAll=k=>mech()[k]?focusQs().filter(mech()[k]).slice(0,1):k==='strahl'||k==='hol'||k==='versuch'?[]:k==='plat'?(focusQs().filter(kurzQ).length>3?[1]:[]):k==='sam'?PAK().LB.flatMap((l,i)=>l.S.filter(t=>tkIn(i,t.u))):k==='weg'?grund()?/* mech.wege: [Weg, Lernbereich, Unterthema, Stufe] */(mech().wege||[]).filter(([,i,u])=>tkIn(i,u)).map(([w,,u,afb])=>({...WEGE.find(x=>x.id===w),u,afb})):WEGE.filter(w=>tkIn(AKT[w.lb],w.u)):PAK().LB.flatMap((l,i)=>l.T.filter(t=>t.k===k&&tkIn(i,t.u)));
+  tkAll=k=>mech()[k]?focusQs().filter(mech()[k]).slice(0,1):k==='hol'||k==='versuch'?[]:k==='plat'?(focusQs().filter(kurzQ).length>3?[1]:[]):k==='sam'?PAK().LB.flatMap((l,i)=>l.S.filter(t=>tkIn(i,t.u))):k==='weg'?grund()?/* mech.wege: [Weg, Lernbereich, Unterthema, Stufe] */(mech().wege||[]).filter(([,i,u])=>tkIn(i,u)).map(([w,,u,afb])=>({...WEGE.find(x=>x.id===w),u,afb})):WEGE.filter(w=>tkIn(AKT[w.lb],w.u)):PAK().LB.flatMap((l,i)=>l.T.filter(t=>t.k===k&&tkIn(i,t.u)));
 /* Welche Art ist dran? Der allererste Schrein stellt immer eine Frage. Gibt es zum Thema keinen Weg, kommt etwas zum Ordnen oder Suchen. */
 const phArten=()=>new Set(focusQs().filter(mech().versuch).map(q=>q.v.a));
 function tkKind(S){if(S.fails>=2)return '';if(tkForce!==null)return tkForce;if(S.tk!==undefined)return S.tk;if(!C.qN)return '';C.tkN=C.tkN||0;{const q=mech().folge||(A||run.atlas?TKSEQ2:TKSEQ);var k=q[C.tkN++%q.length]}if((k==='sam'||k==='weg'||mech()[k])&&!tkAll(k).length&&tkAll('plat').length)k='plat';
@@ -2534,7 +2534,6 @@ const WIE={plat:{n:'Antwort-Platten',s:['Oben links steht die Frage.','Rund um d
   sam:{n:'Einsammeln',s:['Oben links steht, was du suchst.','Lauf nur durch die Würfel, die dazu passen.','Lass die falschen liegen.']},
   ord:{n:'Reihenfolge',s:['Tippe die Teile in der richtigen Reihenfolge an.','Mit einem Klick nimmst du ein Teil wieder zurück.','Ist etwas falsch, bleibt der richtige Anfang stehen.']},
   err:{n:'Fehlersuche',s:['In einer Zeile steckt ein Fehler. Klick sie an.','Wähle danach, wie die Zeile richtig heißt.']},
-  strahl:{n:'Zahlenstrahl',s:['Stell dich auf die erste Zahl.','Geh so viele Schritte weiter, wie dazukommen.','Bleib dort stehen.']},
   hol:{n:'Zehnerfeld',s:['Blaue Felder sind schon da.','Hol so viele gelbe Kristalle, wie dazukommen.','Bleib dann im gelben Kreis stehen, bis er voll ist.']}},
   WIES={plat:'Stell dich auf die Platte mit der richtigen Antwort.',sam:'Bleib kurz auf allem stehen, was passt.',ord:'Lauf die Platten in der richtigen Reihenfolge ab.',paar:'Stell dich nacheinander auf zwei Werte, die zusammen das Ziel ergeben.'};
 let wieAn=true;
@@ -2696,20 +2695,12 @@ function liveWrong(p){const V=enc.live,q=V.q;wieNeu(V.k);if(V.k==='plat'){const 
   liveClear();tkDone(q,false,'<p class="rq">'+esc(q.q)+'</p>'+h,{q:q.q,r:q.r.slice(0,4).join(', '),m:q.m})}
 function showResultLive(q,ans,mine,go,wa){$('pick').hidden=false;$('hint').hidden=true;showResult(false,q,ans,mine,klein()?'Der Schrein leuchtet gleich noch einmal. Dann kommt eine neue Aufgabe.':'Der Schrein erlischt kurz und leuchtet gleich wieder auf, dann mit einer Frage zum Grundwissen (★). Ein paar Gegner kriechen heraus.','Kämpfen',go,wa||warum(q,mine))}
 /* ---------- Rechnen im Gelände (Mathematik) ----------
-   strahl: Zahlenstrahl aus elf Platten. Auf die erste Zahl stellen, so viele Schritte weiterlaufen, wie dazukommen, dort stehen bleiben.
    hol: Zehnerfeld in der Mitte. Es fehlen Kristalle bis zum Ergebnis, die holt man rundherum und bringt sie zurück.
-   Beide benutzen die Fragen des Pakets (q.z=[a,b]). Fehlversuche, Merksatz und „Noch üben“ laufen wie bei den Antwort-Platten.
+   Benutzt die Fragen des Pakets (q.z=[a,b]). Fehlversuche, Merksatz und „Noch üben“ laufen wie bei den Antwort-Platten.
    Ab Akt 3 fehlen die Zählhilfen, nach dem ersten Fehler kommen sie wieder. */
-const maHilf=V=>A<2&&!run.atlas||V.n>0,maN=(n,w)=>n===1?'einen '+w:n+' '+w+(w==='Schritt'?'e':'');
+const maHilf=V=>A<2&&!run.atlas||V.n>0;
 function maStart(k){run.asked++;const q=drawQ(stAfb(0),A,false,mech()[k]),[a,b]=q.z,V=enc.live={ma:1,k,q,a,b,s:a+b,L:[],n:0,c:0,msg:'',t:0,t0:tA,x:new T.Group()};scene.add(V.x);
-  if(k==='strahl'){/* Zahlen von 0 bis 10 oder ab a. Vor der Figur, von links nach rechts, mit möglichst wenig Felsen */const v0=V.s>10?a:0,D=2.5;V.v0=v0;let best=null;
-    for(let i=0;i<48;i++){const y=P.yaw+(i%2?1:-1)*(i>>1)*TAU/24*(i<24?1:.5),r=i<24?6.5:9,fx=-Math.sin(y),fz=-Math.cos(y),rx=Math.cos(y),rz=-Math.sin(y),pos=[...Array(11).keys()].map(j=>({x:enc.x+fx*r+rx*(j-5)*D,z:enc.z+fz*r+rz*(j-5)*D}));let s=(i>>1)*.12+(i<24?0:.4);
-      for(const p of pos)s+=8*(Math.max(0,Math.abs(p.x)-(AX-2.5))+Math.max(0,Math.abs(p.z)-(AZ-2.5)))+2.5*evObs(p.x,p.z,1.3);if(!best||s<best.s)best={s,pos}}
-    best.pos.forEach((o,j)=>{const x=clamp(o.x,-AX+2,AX-2),z=clamp(o.z,-AZ+2,AZ-2),v=v0+j,y=ht(x,z),g=new T.Group(),r=1.12;evClean(x,z,1.25);scene.add(g);const st=v===a,p={v,l:''+v,x,z,y,g,r,t:0,arm:Math.hypot(P.x-x,P.z-z)>r};
-      evFlat(g,new T.RingGeometry(r-.13,r,32),st?0xffd23b:0xffffff,.95,y+.14,x,z);p.bg=evFlat(g,new T.CircleGeometry(r-.13,32),st?0xb98a10:0x1f6fb0,.6,y+.1,x,z);p.fill=evFlat(g,new T.CircleGeometry(r-.13,32),0x8fe6ff,.8,y+.12,x,z);p.fill.scale.setScalar(.001);
-      if(j){const q=V.L[j-1],w=Math.hypot(x-q.x,z-q.z)-2*r,m=box(Math.max(.1,w),.08,.3,0xf3ecff,(x+q.x)/2,(y+q.y)/2+.12,(z+q.z)/2,g,1);m.rotation.y=-Math.atan2(z-q.z,x-q.x)}
-      p.s=label(p.l,st?'#ffd23b':'#ffffff',80,'#0b2740e6');p.s0=p.s.scale.clone();p.s.position.set(x,y+1.7,z);p.s.renderOrder=6;g.add(p.s);V.L.push(p)})}
-  else{/* Tafel mit Feldern, dreht sich zur Figur */const x=enc.x,z=enc.z,y=ht(x,z),B=V.bd=new T.Group(),two=V.s>10,C_=.62;B.position.set(x,y,z);V.x.add(B);box(5*C_+.5,(two?4.3:2.2)*C_+.3,.16,0x241a33,0,two?2.5:2.2,-.12,B);V.cel=[...Array(two?20:10).keys()].map(i=>{const row=Math.floor(i/5);return box(.46,.46,.2,i<a?0x4aa3ff:0x3f3654,(i%5-2)*C_,(two?2.5:2.2)+((two?1.5:.5)-row)*C_+(two?row>1?-.1:.1:0),.04,B,i<a?1:0)});
+  {/* Tafel mit Feldern, dreht sich zur Figur */const x=enc.x,z=enc.z,y=ht(x,z),B=V.bd=new T.Group(),two=V.s>10,C_=.62;B.position.set(x,y,z);V.x.add(B);box(5*C_+.5,(two?4.3:2.2)*C_+.3,.16,0x241a33,0,two?2.5:2.2,-.12,B);V.cel=[...Array(two?20:10).keys()].map(i=>{const row=Math.floor(i/5);return box(.46,.46,.2,i<a?0x4aa3ff:0x3f3654,(i%5-2)*C_,(two?2.5:2.2)+((two?1.5:.5)-row)*C_+(two?row>1?-.1:.1:0),.04,B,i<a?1:0)});
     V.r=2.3;evFlat(V.x,new T.RingGeometry(V.r-.18,V.r,44),0xffd23b,.95,y+.14,x,z);V.fill=evFlat(V.x,new T.CircleGeometry(V.r-.2,40),0xffd23b,.35,y+.11,x,z);V.fill.scale.setScalar(.001);
     const N=b+3,a0=R()*TAU;for(let i=0;i<N;i++){let bst=null;for(let j=0;j<14;j++){const w=a0+(i+(R()-.5)*.35)/N*TAU,d=6+R()*4.5,px=clamp(x+Math.sin(w)*d,-AX+2.5,AX-2.5),pz=clamp(z+Math.cos(w)*d,-AZ+2.5,AZ-2.5),s=evObs(px,pz,1.2)*3+V.L.reduce((n,q)=>n+(Math.hypot(q.x-px,q.z-pz)<3?2:0),0)+(Math.hypot(px-x,pz-z)<4.2?6:0)+j*.01;if(!bst||s<bst.s)bst={s,x:px,z:pz}}
       evClean(bst.x,bst.z,1.1);V.L.push({x:bst.x,z:bst.z,y:ht(bst.x,bst.z),r:1.25})}maKrist(V);maFeld(V)}
@@ -2718,17 +2709,9 @@ function maStart(k){run.asked++;const q=drawQ(stAfb(0),A,false,mech()[k]),[a,b]=
 function maKrist(V){V.c=0;for(const p of V.L){if(p.g)continue;const g=p.g=new T.Group();scene.add(g);p.arm=Math.hypot(P.x-p.x,P.z-p.z)>p.r;p.orb=box(.55,.8,.55,0xffd23b,p.x,p.y+.85,p.z,g,1);const l=glow(0xffd23b,2.2,.55);l.position.set(p.x,p.y+.9,p.z);g.add(l);evFlat(g,new T.RingGeometry(.75,.9,28),0xffffff,.7,p.y+.1,p.x,p.z)}}
 /* Felder färben: blau ist schon da, gelb getragen, hell umrandet fehlt noch (nur mit Hilfe) */
 function maFeld(V){V.cel.forEach((m,i)=>{const w=i<V.a?0:i<V.a+V.c?1:i<V.s&&maHilf(V)?2:3;m.material=mat([0x4aa3ff,0xffd23b,0xa79cc4,0x3f3654][w],w<2?1:0);m.position.z=w<2?.1:.04})}
-function maFehl(V,mine,txt,wo){sfx('wrong');addShake(.15);if(!V.n)learn(V.q,false);if(V.n++){const S=zone.shr[enc.si],q=V.q,ans=[...new Set([q.r,...q.f.slice(0,2),''+mine])].sort((a,b)=>a-b);liveClear();S.fails=Math.max(2,S.fails+1);const go=shrFail();document.exitPointerLock?.();wieNeu(V.k);V.k==='hol'?showResultLive({...q,q:`${V.a} + ? = ${V.s}`,r:''+V.b,m:`${V.a} + ${V.b} = ${V.s}. Es fehlten also ${V.b}.`},[...new Set([V.b,mine-V.a,V.b+1,V.b+2])].slice(0,4).sort((a,b)=>a-b).map(String),''+(mine-V.a),go,txt):showResultLive(V.s>10?q:{...q,m:`${V.a} + ${V.b} = ${V.s}. Starte bei der ${V.a} und geh ${maN(V.b,'Schritt')} weiter.`},ans,''+mine,go,txt);return}
+function maFehl(V,mine,txt,wo){sfx('wrong');addShake(.15);if(!V.n)learn(V.q,false);if(V.n++){const S=zone.shr[enc.si],q=V.q;liveClear();S.fails=Math.max(2,S.fails+1);const go=shrFail();document.exitPointerLock?.();wieNeu(V.k);showResultLive({...q,q:`${V.a} + ? = ${V.s}`,r:''+V.b,m:`${V.a} + ${V.b} = ${V.s}. Es fehlten also ${V.b}.`},[...new Set([V.b,mine-V.a,V.b+1,V.b+2])].slice(0,4).sort((a,b)=>a-b).map(String),''+(mine-V.a),go,txt);return}
   V.msg='✗ '+txt+' Du hast noch einen Versuch.';V.mt=tA+9;for(let i=0;i<2;i++){const m=spawn(poolType(),0,false,{x:wo.x+rand(-5,5),z:wo.z+rand(-5,5)});m.add=1}}
 function maTick(dt,V){const frei=P.y<.6&&!(P.dashT>0)&&!P.leap;
-  if(V.k==='strahl'){for(const p of V.L){const d=Math.hypot(P.x-p.x,P.z-p.z),on=d<p.r&&frei;p.s.scale.copy(p.s0).multiplyScalar(clamp(d/6.5,1.1,2.1));p.s.position.y=p.y+(innerHeight<560?1.1:1.6)+clamp(d-5,0,12)*.06;
-      if(!on){p.arm=1;p.t=Math.max(0,p.t-dt*3)}else if(!p.arm&&!V.st&&V.mt>tA)V.mt=Math.max(V.mt,tA+2);else if(p.arm){
-        if(V.at!==p.v){V.at=p.v;if(p.v===V.a&&!V.st){V.st=1;sfx('item');ring(p.x,p.z,2.6,0xffd23b,.4,true);dmgNum(new V3(p.x,p.y+1.6,p.z),'Start','#ffd23b',24)}else if(V.st&&p.v>V.a&&maHilf(V)){sfx('hit');dmgNum(new V3(p.x,p.y+1.6,p.z),'+'+(p.v-V.a),'#8fe6ff',26)}}
-        if(!(p.v===V.a))p.t+=dt}
-      const hold=1.1;p.fill.scale.setScalar(clamp(p.t/hold,.001,1));if(p.t<hold)continue;p.t=0;p.arm=0;
-      if(p.v===V.s){livePopR(p);return liveRight()}
-      if(!V.st){V.msg='✗ Du stehst auf der '+p.v+'. Geh zuerst zur '+V.a+', dem gelben Kreis. Dort geht es los.';V.mt=tA+9;sfx('hit');return}
-      return maFehl(V,p.v,p.v<V.a?'Beim Plusrechnen geht es nach rechts weiter, zu den größeren Zahlen.':`Von ${V.a} bis ${p.v} ${p.v-V.a===1?'ist es 1 Schritt':'sind es '+(p.v-V.a)+' Schritte'}. Es sollen ${V.b} sein.`,p)}return}
   V.bd.rotation.y=Math.atan2(P.x-enc.x,P.z-enc.z);const d=Math.hypot(P.x-enc.x,P.z-enc.z);
   for(const p of V.L){if(!p.g)continue;p.orb.rotation.y+=dt*2;p.orb.position.y=p.y+.85+Math.sin(tA*2.5+p.x)*.12;const on=Math.hypot(P.x-p.x,P.z-p.z)<p.r&&frei;if(!on){p.arm=1;continue}if(!p.arm)continue;
     evFree(p.g);p.g=null;V.c++;V.weg=1;sfx('item');ring(p.x,p.z,2.2,0xffd23b,.35,true);dmgNum(new V3(p.x,p.y+1.7,p.z),''+V.c,'#ffd23b',30);maFeld(V)}
@@ -2736,11 +2719,8 @@ function maTick(dt,V){const frei=P.y<.6&&!(P.dashT>0)&&!P.leap;
   if(n===V.s){livePopR({x:enc.x,z:enc.z,y:ht(enc.x,enc.z)});return liveRight()}
   const t=`${V.a} + ${V.c} = ${n}. Es sollen ${V.s} sein, das ${n<V.s?'reicht noch nicht':'ist zu viel'}.${V.n?'':' Die Kristalle liegen wieder da.'}`;maFehl(V,n,t,enc);if(enc&&enc.live===V){maKrist(V);maFeld(V)}}
 const livePopR=p=>{flash(new V3(p.x,p.y+1,p.z),0x7dffb0,3,.35);ring(p.x,p.z,4,0x7dffb0,.45,true)};
-const maTxt=V=>V.k==='strahl'?`Stell dich auf die ${V.a}. Geh dann ${maN(V.b,'Schritt')} weiter und bleib stehen.`:`${V.a===1?'Hier ist 1 Kristall':'Hier sind '+V.a+' Kristalle'}. Es sollen ${V.s} sein. Hol, was fehlt, und bleib dann im gelben Kreis stehen.`;
-/* Zahlenstrahl für die Aufgabe oben links: Start gelb, mit Hilfe ein Bogen je Schritt */
-function maStrahl(V){const X=v=>14+(v-V.v0)*24,at=V.st&&V.at>V.a?V.at:V.a;let h='<path class="ax" d="M6 34H262"/>';for(let i=0;i<11;i++){const v=V.v0+i;h+=`<path class="ax" d="M${X(v)} 29v10"/><text x="${X(v)}" y="54"${v===V.a?' class="s"':''}>${v}</text>`}
-  if(maHilf(V))for(let v=V.a;v<at;v++)h+=`<path class="bo" d="M${X(v)} 28Q${X(v)+12} 6 ${X(v)+24} 28"/>`;return `<svg class="zst" viewBox="0 0 268 60" aria-hidden="true">${h}<circle cx="${X(V.a)}" cy="34" r="5"/></svg>`}
-const maPan=V=>`<b>${TKN[V.k]}${V.k==='hol'?' · geholt: '+V.c:''}</b><p class="tx lq"><span class="gross">${V.k==='strahl'?V.a+' + '+V.b+' = ?':V.a+' + ? = '+V.s}</span></p>${V.k==='strahl'?maStrahl(V):maHilf(V)?plusBild([V.a,Math.min(V.c,20-V.a)],V.s>10?20:10):''}`+(V.msg&&V.mt>tA?`<p class="${V.msg[0]==='✗'?'no':'tx lh'}">${esc(V.msg)}</p>`:/* auf kleinen Bildschirmen nur kurz erklären, sonst verdeckt das Feld die Zahlen */innerHeight<560&&tA>V.t0+8?'':`<p class="tx lh">${esc(maTxt(V))}</p>`);
+const maTxt=V=>`${V.a===1?'Hier ist 1 Kristall':'Hier sind '+V.a+' Kristalle'}. Es sollen ${V.s} sein. Hol, was fehlt, und bleib dann im gelben Kreis stehen.`;
+const maPan=V=>`<b>${TKN[V.k]} · geholt: ${V.c}</b><p class="tx lq"><span class="gross">${V.a+' + ? = '+V.s}</span></p>${maHilf(V)?plusBild([V.a,Math.min(V.c,20-V.a)],V.s>10?20:10):''}`+(V.msg&&V.mt>tA?`<p class="${V.msg[0]==='✗'?'no':'tx lh'}">${esc(V.msg)}</p>`:/* auf kleinen Bildschirmen nur kurz erklären, sonst verdeckt das Feld die Zahlen */innerHeight<560&&tA>V.t0+8?'':`<p class="tx lh">${esc(maTxt(V))}</p>`);
 /* ---------- Versuche im Gelände (Physik) ----------
    Eine Frage mit q.v wird als Versuch aufgebaut. hebel, feder, hub, bahn: sechs Platten mit Werten, dahinter das Modell. Wer auf einer Platte stehen bleibt, probiert den Wert aus:
    Der Hebel kippt oder steht waagerecht, die Feder erreicht die Marke, der Block steigt, die Kugel rollt. kreis: Stromkreis am Boden, Schalter stellen, dann einschalten.
@@ -3475,7 +3455,7 @@ const WIN={inv:[()=>openInv('play'),()=>closeInv()],tree:[()=>openTree('play'),(
 const NAVW=[['inv','Inventar'],['map','Karte'],['tree','Talente'],['craft','Werkbank'],['labor','Python-Labor'],['kodex','Kodex']],navOk=k=>k==='map'||UNL[k]===undefined||unl(k);
 let noLock=false;
 function switchWin(k){if(!WIN[state]||!WIN[k]||k===state||!navOk(k)||state==='craft'&&cquiz)return false;noLock=true;try{WIN[state][1]();WIN[k][0]()}finally{noLock=false}return true}
-function renderNav(){$('vorb').hidden=$('vorn').hidden=!sprOk();const on=!!WIN[state];$('wnav').hidden=!on;document.body.classList.toggle('nav',on);if(!on)return;
+function renderNav(){document.body.classList.toggle('nospr',!sprOk());const on=!!WIN[state];$('wnav').hidden=!on;document.body.classList.toggle('nav',on);if(!on)return;
   $('wtabs').innerHTML=NAVW.filter(([k])=>navOk(k)).map(([k,n])=>`<button class="wt${k===state?' on':''}" data-win="${k}"><kbd>${esc(ks(k))}</kbd> ${n}${k==='tree'&&treePts()+ascPts()>0?' <em>'+(treePts()+ascPts())+'</em>':''}</button>`).join('')}
 $('wtabs').addEventListener('click',e=>{const b=e.target.closest('[data-win]');if(b)switchWin(b.dataset.win)});
 $('wback').onclick=()=>{if(WIN[state])WIN[state][1]()};
@@ -3483,7 +3463,7 @@ $('wback').onclick=()=>{if(WIN[state])WIN[state][1]()};
 function aktion(a){if(a.startsWith('act'))castAct(+a[3]);else if(a==='dash')dash();else if(a==='flask')flask();else if(a==='pause')pause();else if(a==='vor')sprKnopf();else if(WIN[a])WIN[a][0]();else return false;return true}
 function press(c){const a=actOf(c);
   if(state==='play')return aktion(c==='Escape'&&!locked?'pause':a)||!!a;
-  if(a==='vor'&&!['menu','char','keys','code','labor'].includes(state)){sprKnopf();return true}
+  /* nicht beim Tippen und nicht beim Belegen der Tasten */if(a==='vor'&&state!=='keys'&&!(document.activeElement&&document.activeElement.matches('textarea,input[type=text]'))){sprKnopf();return true}
   if(state==='pause'&&a==='pause'){$('resume').click();return true}
   if(state==='keys'&&c==='Escape'){closeKeys();return true}
   if(WIN[state]&&(a===state||c==='Escape')&&!(state==='labor'&&a===state)){WIN[state][1]();return true}
@@ -3949,7 +3929,8 @@ const artKx=i=>C.seen['a_'+GART[i]]?`<div class="kx"><b>Gegnerart: ${artN(GART[i
 const TMR={};function after(k,s,f){TMR[k]={t:s,f}}
 /* Pause: Solange ein Fenster oder Dialog über dem laufenden Spiel offen ist, steht alles still. Einzige Stelle, die das entscheidet. */
 const paused=()=>!['play','menu','char','dead','atlas'].includes(state);
-function toast(s,col){const el=$('toast');el.textContent=s;el.style.color=col||'#fff';el.style.opacity=1;after('toast',2.8,()=>el.style.opacity=0)}
+let toastS='';
+function toast(s,col){const el=$('toast');toastS=''+s;el.textContent=s;el.style.color=col||'#fff';el.style.opacity=1;after('toast',2.8,()=>{el.style.opacity=0;toastS=''})}
 function banner(a,b){$('bt').textContent=a;$('bs').textContent=b||'';$('banner').style.opacity=1;bannerOn=1;after('banner',3.2,()=>{$('banner').style.opacity=0;bannerOn=0})}
 let bannerOn=0,bossHint=null,campMsg='';
 const rc=$('radar').getContext('2d');
@@ -3972,7 +3953,7 @@ function hud(){
   if(fewLeft())for(const m of enc.mobs)if(!m.dead&&!m.mark){m.mark=glow(0x5fd0ff,1.4,.95);m.mark.position.y=m.h+1.3;m.g.add(m.mark)}
   $('goal').textContent=enc&&enc.active?`Schrein ${done+1}${enc.stage>1?' · Wagnis '+(enc.stage-1):''}: ${enc.mobs.filter(m=>!m.dead).length} Wächter übrig · Schatz ${enc.gold} Gold`
     :wegOn()?'Lauf über die Platten · '+TKN.weg:liveOn()?'Löse die Aufgabe rund um den Schrein':phase==='zone'?(zone.arena?'Der Boss erwacht …':'Folge dem '+(shrines[0]&&shrines[0].kind==='code'?'grünen Lichtstrahl zum Code-Schrein':'blauen Lichtstrahl zum Wissensschrein')+` · Gegner ${zone.dead}/${zone.total}`):phase==='boss'&&bossHint&&tA<bossHint.t?'⚠ '+batN(bossHint.k)+': '+batH(bossHint.k):phase==='boss'?(zone.arena?shd?'🛡 Der Boss ist geschützt. Löse die Aufgabe, dann zerbricht der Schild':raid?raid.R.n+(raid.f?raid.lk?raid.rd===2&&!shd?': lösche zuerst BESTELLUNG':': geschützt. Löse zuerst die Aufgabe':raid.rd===2?': lösche beide Tabellen in der richtigen Reihenfolge':': jetzt angreifbar!':raid.e.immT>1e6?': geschützt. Löse zuerst die Aufgabe':': jetzt angreifbar!'):'Boss: '+bossNm()+' · weiche den Markierungen am Boden aus':`Besiege den Wächter am Ende des Gebiets (roter Punkt) · Gegner ${zone.dead}/${zone.total}`):phase==='asc'?'Lege am goldenen Schrein die '+(kamOn()?'Meisterprüfung':'Aufstiegsprüfung')+' ab':'Betritt das Portal';
-  {const h=shd?`<b>${shd.hd?shd.hd+(shd.need>1?` · ${shd.n} von ${shd.need}`:''):`🛡 Phase ${shd.e.ph+1} · Schild: ${shd.m==='plat'&&shd.need<2?'Löse die Aufgabe':shd.n+' von '+shd.need+' '+(shd.m==='plat'?'Aufgaben gelöst':shd.m==='sam'?'gesammelt':shd.m==='paar'?'Paaren':'Schritten')}`}</b>${shd.why&&shd.wait>0?'':(shd.t.abc||shd.t.pic?`<div class="pzr"><p>${esc(shd.t.q)}</p>${shd.t.pic||''}</div>${shd.t.abc?'<p class="abc">'+shd.t.abc.map(([b,x])=>`<span><b>${b}</b> ${esc(x)}</span>`).join('')+'</p>':''}`:shd.t.svg?`<div class="pzr"><p>${esc(shd.t.q)}</p>${shd.t.svg}</div>`:/^class /.test(shd.t.q)?`<div class="pzc">${shd.t.q.split('\n\n')[0].split(/\n(?=class )/).map(c=>`<p>${esc(c)}</p>`).join('')}</div><p>${esc(shd.t.q.split('\n\n')[1])}</p>`:`<p>${esc(shd.t.q)}</p>`)}${shd.m==='plat'&&!shd.t.abc&&!(shd.why&&shd.wait>0)&&shd.plates.every(p=>p.o!==undefined&&(p.o+'').length<40)?'<p class="la">'+shd.plates.map(p=>`<span${p.done?' class="x"':''}>${esc(p.o)}</span>`).join('')+'</p>':''}${shd.why&&shd.wt>0?`<p class="${shd.why[0]==='✓'?'ok':shd.why[0]==='✗'?'no':'lh'}">${esc(shd.why)}</p>`:shd.wait>0?'':`<p class="lh">${shd.hint||PZT[shd.m]}${shd.way?' · bisher: '+esc(shd.way.join(' → ')):''}</p>`}`:raid&&raidPan()||wegPan()||livePan()||evPan();if(h!==hud.p){$('ptask').innerHTML=hud.p=h;$('ptask').hidden=!h;$('ptask').classList.toggle('evp',!shd&&!raid&&!wegOn()&&!liveOn()&&!liveMsg);document.body.classList.toggle('weg',wegOn());document.body.classList.toggle('shd',!!h&&!wegOn())}}
+  {const h=shd?`<b>${shd.hd?shd.hd+(shd.need>1?` · ${shd.n} von ${shd.need}`:''):`🛡 Phase ${shd.e.ph+1} · Schild: ${shd.m==='plat'&&shd.need<2?'Löse die Aufgabe':shd.n+' von '+shd.need+' '+(shd.m==='plat'?'Aufgaben gelöst':shd.m==='sam'?'gesammelt':shd.m==='paar'?'Paaren':'Schritten')}`}</b>${shd.why&&shd.wait>0?'':(shd.t.abc||shd.t.pic?`<div class="pzr"><p>${esc(shd.t.q)}</p>${shd.t.pic||''}</div>${shd.t.abc?'<p class="abc">'+shd.t.abc.map(([b,x])=>`<span><b>${b}</b> ${esc(x)}</span>`).join('')+'</p>':''}`:shd.t.svg?`<div class="pzr"><p>${esc(shd.t.q)}</p>${shd.t.svg}</div>`:/^class /.test(shd.t.q)?`<div class="pzc">${shd.t.q.split('\n\n')[0].split(/\n(?=class )/).map(c=>`<p>${esc(c)}</p>`).join('')}</div><p>${esc(shd.t.q.split('\n\n')[1])}</p>`:`<p>${esc(shd.t.q)}</p>`)}${shd.m==='plat'&&!shd.t.abc&&!(shd.why&&shd.wait>0)&&shd.plates.every(p=>p.o!==undefined&&(p.o+'').length<40)?'<p class="la">'+shd.plates.map(p=>`<span${p.done?' class="x"':''}>${esc(p.o)}</span>`).join('')+'</p>':''}${shd.why&&shd.wt>0?`<p class="${shd.why[0]==='✓'?'ok':shd.why[0]==='✗'?'no':'lh'}">${esc(shd.why)}</p>`:shd.wait>0?'':`<p class="lh">${shd.hint||PZT[shd.m]}${shd.way?' · bisher: '+esc(shd.way.join(' → ')):''}</p>`}`:raid&&raidPan()||wegPan()||livePan()||evPan();if(h!==hud.p){$('ptask').innerHTML=hud.p=h;$('ptask').hidden=!h;$('vorp').hidden=!h;$('vorp').innerHTML='🔊'+(ks('vor')&&!TOU.on?' <kbd>'+esc(ks('vor'))+'</kbd>':'');$('ptask').classList.toggle('evp',!shd&&!raid&&!wegOn()&&!liveOn()&&!liveMsg);document.body.classList.toggle('weg',wegOn());document.body.classList.toggle('shd',!!h&&!wegOn())}}
   $('goal').classList.toggle('warn',phase==='boss'&&!!bossHint&&tA<bossHint.t);
   /* Die drei Schritte eines Gebiets, damit immer klar ist, was als Nächstes kommt */
   {const st=zone.arena||enc&&enc.active?-1:phase==='zone'?0:phase==='boss'?1:phase==='portal'?2:-1,h=st<0?'':[`Schreine ${done}/${zone.shr.length}`,'Wächter','Portal'].map((t,i)=>`<span class="${i<st?'fe':i===st?'on':''}">${i<st?'✓':i+1} ${t}</span>`).join('')+(st>=0&&evt?`<span class="ev${evt.on?' on':''}">◆ ${evN(evt.k)}</span>`:'');if(h!==hud.s)$('steps').innerHTML=hud.s=h}
@@ -4158,27 +4139,49 @@ buildWorld(0);
    [Kennung, Text] zu dem, was gerade zu lesen ist: Fenster mit Karten, Aufgabe oben am Bildschirm oder die Erklärung im offenen Fenster */
 const vorAn=()=>!!C&&(C.vor===undefined?klein():!!C.vor),txtOf=e=>e?(e.innerText||e.textContent||'').trim():'';
 /* Antworten: kurze in einem Satz, lange einzeln */
-const vorAnt=L=>L.every(x=>x.length<=22)?'Ist es '+L.slice(0,-1).join(', ')+' oder '+L[L.length-1]+'?':L.map((x,i)=>'Antwort '+(i+1)+': '+x+'.').join('\n'),vorQ=q=>{const [a,...b]=q.split('\n');return b.length&&!grund()?a+'\nDer Text dazu steht auf dem Bildschirm.':q};
-function vorText(){if(state==='menu'){const p=$('np'+NEU.s);return ['n'+NEU.s+NEU.pk,NEU.s===3?'Such dir eine Figur aus und drück dann auf Erstellen. '+[...p.querySelectorAll('.clsb b')].map(txtOf).join(', ')+'.':NEU.s===2?'Was hattet ihr schon? Schalte ab, was noch nicht dran war. Drück dann auf Weiter.':'In welcher Klasse bist du? '+[...p.querySelectorAll('.clsb')].map(b=>txtOf(b.querySelector('b'))+', '+txtOf(b.querySelector('em'))).join('. ')+'.']}if(state==='pick'&&!$('pick').hidden){const c=$('cards'),K=[...c.querySelectorAll('.card')],t=$('pt').textContent,p=$('pq'),gr=p.querySelector('.gross'),w=c.querySelector('.rans .ok');let x;
-    if(w)x=t.replace(/[✓✗]/g,'')+'.\n'+(grund()||!p.querySelector('code')?txtOf(p.querySelector('.rq')).replace(/\?$/,'')+' ':'Richtige Antwort: ')+w.textContent.replace('✓','')+'.\n'+(p.querySelector('.plus')?'':txtOf(c.querySelector('.merke')).replace(/^Merke:?\s*/,'Merke: '));
-    else if(K.length&&K.every(k=>k.classList.contains('ans')))x=(gr?gr.textContent:vorQ(txtOf(p)))+'\n'+vorAnt(K.map(k=>txtOf(k.querySelector('h3'))));
-    else if(c.classList.contains('task'))x=t+'.\n'+txtOf(p)+'\n'+[...c.querySelectorAll('.tkl:not(.code) span')].map(txtOf).join('.\n')+'\n'+txtOf(c.querySelector('.merke'));
-    else x=t+'.\n'+txtOf(p)+'\n'+K.map((k,i)=>txtOf(k.querySelector('h3'))+(k.classList.contains('loot')?', '+txtOf(k.querySelector('u')):K.length>1&&k.querySelector('p')?': '+txtOf(k.querySelector('p')):'')+'.').join('\n');
-    return ['p'+t+'|'+p.textContent+'|'+(c.classList.contains('task')&&tk?'':c.textContent.length),x]}
-  if(state==='play'){if(shd&&shd.t&&!(shd.wait>0)){const t=shd.t;return ['hs'+t.q+(t.abc?t.abc.join():'')+shd.m,vorQ(t.q)+'\n'+(shd.m==='plat'?vorAnt(t.abc?t.abc.map(x=>x.join(', ')):shd.plates.map(p=>p.o))+'\n':'')+(shd.hint||PZT[shd.m])+'.']}
-    if(wegOn())return ['hw'+enc.walk.w.q,vorQ(enc.walk.w.q)];
-    if(liveOn()&&enc.live.ma){const V=enc.live;return ['hl'+V.q.id+V.k+V.n+(V.mt>tA?V.msg:''),(V.mt>tA?V.msg:(V.k==='strahl'?`${V.a} + ${V.b} = ?`:`${V.a} + wie viel = ${V.s}?`)+'\n'+maTxt(V))]}
-    if(liveOn()&&enc.live.ph){const V=enc.live;return ['hl'+V.q.id+V.n+(V.mt>tA?V.msg:''),V.mt>tA?V.msg:phFrage(V)+'\n'+phTxt(V)]}
-    if(liveOn()){const V=enc.live;return ['hl'+V.q.id+V.k,vorQ(V.q.q)+'\n'+(V.k==='plat'?vorAnt(V.L.map(x=>x.l))+'\nStell dich auf die Platte mit der richtigen Antwort.':'Lauf durch alles, was passt.')]}
-    if(liveMsg&&liveMsg.t>tA)return ['hm'+liveMsg.h,'Richtig! '+liveMsg.h.replace(/<b>.*?<\/b>|<[^>]+>/g,' ').replace(/&[a-z]+;/g,' ')];
-    if(evt){const h=evPan();if(h){const d=document.createElement('div');d.innerHTML=h;return ['he'+evt.k+(evt.on?1:0),(evt.k==='bit'&&PAK().plus?'Plus-Schloss. ':evN(evt.k)+'. ')+txtOf(d.querySelector('.tx'))]}}
-    return bannerOn?['hb'+$('bt').textContent,$('bt').textContent+'. '+$('bs').textContent]:null}
-  if(state==='dead')return ['d'+$('mtext').textContent,$('dt').textContent+'.\n'+txtOf($('mtext'))];
-  if(state==='atlas')return ['a'+asel,txtOf($('adet')||$('apanel'))];
-  const e={inv:'idet',tree:'tdet',map:'mdet',craft:'cmsg'}[state],n=e&&$(e);return n&&n.offsetParent?['w'+state+n.textContent,txtOf(n)]:null}
-SPR.api={an:vorAn,klein,text:vorText};
+const vorAnt=L=>L.every(x=>x.length<=22)?'Ist es '+L.slice(0,-1).join(', ')+' oder '+L[L.length-1]+'?':L.map((x,i)=>'Antwort '+(i+1)+': '+x+'.').join('\n');
+/* Bild als Text: Tabellen zeilenweise, sonst die Beschreibung */
+function vorBild(v){if(!v||v.getAttribute('aria-hidden')==='true')return '';const n=v.getAttribute('aria-label')||'';if(!v.classList.contains('tab'))return n&&'Im Bild: '+n+'.';
+  const Z={};for(const t of v.querySelectorAll('text'))(Z[t.getAttribute('y')]=Z[t.getAttribute('y')]||[]).push(t.textContent);return n+'.\n'+Object.keys(Z).sort((a,b)=>a-b).map((y,i)=>(i?'Zeile '+i:'Spalten')+': '+Z[y].join(', ')+'.').join('\n')}
+/* HTML-Text der Aufgabenfelder, ohne dass er im Bild stehen muss */
+function vorHtml(h){const d=document.createElement('div');d.innerHTML=h||'';for(const v of d.querySelectorAll('svg'))v.replaceWith('\n'+vorBild(v)+'\n');for(const e of d.querySelectorAll('p,b,div,li,small'))e.append('\n');return d.textContent}
+/* Alles, was in einem Fenster gerade zu sehen ist, von oben nach unten. Tastenkürzel, Eingabefelder und Schmuck bleiben weg. */
+function vorLies(el){let s='';(function go(n){if(n.nodeType===3){s+=/^pre/.test(getComputedStyle(n.parentNode).whiteSpace)?n.data:n.data.replace(/\s+/g,' ');return}
+    if(n.nodeType!==1||n.matches('kbd,script,style,textarea,input,.vor,[aria-hidden="true"]')||!(n.checkVisibility?n.checkVisibility({checkVisibilityCSS:true}):n.getClientRects().length))return;
+    if(n.matches('svg')&&!n.querySelector('[role=button]')){s+='\n'+vorBild(n)+'\n';return}if(n.matches('select')){s+=' '+(n.selectedOptions[0]?n.selectedOptions[0].textContent:'')+'\n';return}
+    if(n.matches('button,[role=button]')&&n.getAttribute('aria-label')){s+='\n'+n.getAttribute('aria-label')+'\n';return}
+    const b=n.matches('button,label,text')||!/^inline|^contents/.test(getComputedStyle(n).display);if(b)s+='\n';for(const k of n.childNodes)go(k);s+=b?'\n':n.nextSibling&&n.nextSibling.nodeType===1?' ':''})(el);return s.split('\n').map(x=>x.trim()).filter(Boolean).join('\n')}
+/* Fenster im Ganzen, für den Knopf 🔊 */
+const VORW={menu:'menu',char:'char',pick:'pick',pause:'pause',keys:'keysov',code:'code',dead:'dead',atlas:'atlas',inv:'inv',tree:'tree',craft:'craft',kodex:'kodex',labor:'labor',map:'mapov'},vorFen=()=>VORW[state]?['w'+state,()=>vorLies($(VORW[state]))]:null;
+/* wie: 0 von selbst (nur das Wichtige), 1 Taste, 2 Knopf im Fenster (alles). Der Text ist eine Funktion, weil die Kennung achtmal je Sekunde gebraucht wird. */
+function vorText(wie=0){if(state==='menu'){if(wie===2)return vorFen();const p=$('np'+NEU.s);return ['n'+NEU.s+NEU.pk,()=>NEU.s===3?'Such dir eine Figur aus und drück dann auf Erstellen. '+[...p.querySelectorAll('.clsb b')].map(txtOf).join(', ')+'.':NEU.s===2?'Was hattet ihr schon? Schalte ab, was noch nicht dran war. Drück dann auf Weiter.':'In welcher Klasse bist du? '+[...p.querySelectorAll('.clsb')].map(b=>txtOf(b.querySelector('b'))+', '+txtOf(b.querySelector('em'))).join('. ')+'.']}
+  if(state==='pick'&&!$('pick').hidden){const c=$('cards'),t=$('pt').textContent,p=$('pq');
+    return ['p'+t+'|'+p.textContent+'|'+(c.classList.contains('task')&&tk?'':c.textContent.length),()=>{const K=[...c.querySelectorAll('.card')],gr=p.querySelector('.gross'),w=c.querySelector('.rans .ok');
+      if(w){const no=c.querySelector('.rans .no');return t.replace(/[✓✗]/g,'')+'.\n'+(grund()||!p.querySelector('code')?txtOf(p.querySelector('.rq')).replace(/\?$/,'')+' ':'Richtige Antwort: ')+w.textContent.replace('✓','')+'.\n'+(p.querySelector('.plus')&&!no?'':[...c.querySelectorAll('.merke')].map(m=>txtOf(m).replace(/^(Merke|Deine Antwort|So geht es):?\s*/,'$1: ')).join('\n'))+(wie?'\n'+txtOf(c.querySelector('.rnote')):'')}
+      if(K.length&&K.every(k=>k.classList.contains('ans')))return (gr?gr.textContent:vorLies(p))+'\n'+vorAnt(K.map(k=>txtOf(k.querySelector('h3'))));
+      if(c.classList.contains('task'))return t+'.\n'+vorLies(p)+'\n'+[...c.querySelectorAll('.tkl span')].map(txtOf).join('.\n')+'\n'+txtOf(c.querySelector('.merke'));
+      if(wie)return vorLies($('pick'));
+      return t+'.\n'+vorLies(p)+'\n'+K.map(k=>txtOf(k.querySelector('h3'))+(k.classList.contains('loot')?', '+txtOf(k.querySelector('u')):K.length>1&&k.querySelector('p')?': '+txtOf(k.querySelector('p')):'')+'.').join('\n')}]}
+  if(state==='play'){/* Kennung hy: Rückmeldung zu einer Aufgabe. Danach wird die Aufgabe nicht noch einmal gelesen. */const hy=m=>['hy'+m,vorHtml(esc(m))];
+    if(shd&&shd.t){const t=shd.t;if(shd.why&&(shd.wait>0||shd.wt>0))return hy(shd.why);
+      if(!(shd.wait>0))return ['hs'+t.q+(t.abc?t.abc.join():'')+shd.m,()=>t.q+'\n'+vorHtml(t.svg||t.pic&&!PAK().plus&&t.pic||'')+'\n'+(shd.m==='plat'?vorAnt(t.abc?t.abc.map(x=>x.join(', ')):shd.plates.map(p=>p.o)):shd.plates.some(p=>p.o)?'Auf den Platten steht: '+shd.plates.filter(p=>p.o&&!p.done).map(p=>p.o).join(', ')+'.':'')+'\n'+(shd.hint||PZT[shd.m])+'.']}
+    if(raid){const h=raidPan();if(h)return ['hr'+h.replace(/<[^>]+>|\d/g,''),()=>vorHtml(h)]}
+    if(wegOn()){const W=enc.walk;return W.msgT>tA&&W.msg?hy(W.msg):['hw'+W.w.q,()=>{const h=vorHtml(wegPan());return h.includes(W.w.q)?h:W.w.q+'\n'+h}]}
+    if(liveOn()){const V=enc.live;if(V.msg&&V.mt>tA)return hy(V.msg);return ['hl'+V.q.id+V.k,()=>V.ma?`${V.a} + wie viel = ${V.s}?\n`+maTxt(V):V.ph?phFrage(V)+'\n'+phTxt(V):V.q.q+'\n'+vorHtml(V.k==='plat'&&!PAK().plus?qPic(V.q):'')+'\n'+(V.k==='plat'?vorAnt(V.L.map(x=>x.l))+'\nStell dich auf die Platte mit der richtigen Antwort.':'Zur Wahl stehen: '+V.L.filter(x=>x.g).map(x=>x.l).join(', ')+'.\nLauf durch alles, was passt.')]}
+    if(liveMsg&&liveMsg.t>tA)return ['hm'+liveMsg.h,()=>vorHtml(liveMsg.h)];
+    if(evt){const h=evPan();if(h)return evt.why&&evt.whyT>tA?hy(evt.why):['he'+evt.k+(evt.on?1:0),()=>evt.k==='bit'&&PAK().plus?'Plus-Schloss. '+vorHtml(evPan().replace(/<b>.*?<\/b>/,'')):vorHtml(evPan())]}
+    if(bannerOn)return ['hb'+$('bt').textContent,$('bt').textContent+'. '+$('bs').textContent+(wie?'.\n'+$('goal').textContent:'')];
+    if(toastS.split(' ').length>2)return ['ht'+toastS,toastS];
+    /* sonst liest die Taste, was als Nächstes zu tun ist */return wie?['hz',$('goal').textContent]:null}
+  if(wie===2)return vorFen();
+  if(state==='dead')return ['d'+$('mtext').textContent,()=>wie?vorLies($('dead')):$('dt').textContent+'.\n'+txtOf($('mtext'))];
+  if(state==='atlas')return ['a'+asel,()=>txtOf($('adet')||$('apanel'))];
+  const e={inv:'idet',tree:'tdet',map:'mdet',craft:'cmsg'}[state],n=e&&$(e);return n&&n.offsetParent&&n.textContent.trim()?['w'+state+n.textContent,()=>vorLies(n)]:wie?vorFen():null}
+SPR.api={an:vorAn,klein,text:vorText,st:()=>state};
+/* jedes Fenster ohne eigenen Knopf bekommt einen neben der Überschrift */
+for(const [id,vor] of [['menu','h1'],['char','h2'],['pause','h2'],['dead','h2'],['keysov','#kbclose'],['code','h2'],['atlas','#aclose']]){const b=document.createElement('button'),h=$(id).querySelector(vor);b.className='vor'+(vor[0]==='h'?' vorr':'');b.textContent='🔊';b.setAttribute('aria-label','Vorlesen');b.title='Alles in diesem Fenster vorlesen';b.onclick=()=>sprKnopf(2);h.before(b)}
 $('vorAn').addEventListener('change',()=>{C.vor=$('vorAn').checked;save();if(C.vor)sprSag('Ich lese dir jetzt vor.');else sprStop()});
-for(const b of ['vorb','vorn','vorm'])$(b).onclick=e=>{e.stopPropagation();sprKnopf()};
+for(const [b,w] of [['vorb',1],['vorn',2],['vorm',1],['vorp',1]])$(b).onclick=e=>{e.stopPropagation();sprKnopf(w)};
 $('pvor').onclick=()=>{C.vor=!vorAn();save();$('pvor').textContent='Vorlesen: '+(C.vor?'an':'aus');C.vor?sprSag('Ich lese dir jetzt vor.'):sprStop()};
 
 /* ================= Fachpakete laden (Startmenü) ================= */
