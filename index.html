@@ -36,6 +36,7 @@
   <canvas id="radar" width="130" height="130"></canvas>
   <div id="toast"></div>
   <div id="banner"><h2 id="bt"></h2><div id="bs"></div></div>
+  <div id="flh" hidden></div>
   <div id="hint" hidden>Ins Bild klicken, um die Maus zu fangen<br>(oder mit gedrückter Maustaste umsehen)</div>
   <div id="bottom">
     <div id="ubuf" hidden></div>
@@ -61,7 +62,7 @@
         <h3>Charaktere</h3>
         <div class="chars" id="chars"></div>
         <h3>Neuer Charakter</h3>
-        <div id="neu"><div class="nsteps" id="nsteps"></div><div class="npane" id="np1"></div><div class="npane" id="np2" hidden></div><div class="npane" id="np3" hidden><div class="clsp" id="clsp"></div>
+        <div id="neu"><div class="nkopf"><div class="nsteps" id="nsteps"></div><button id="vorm" class="vor" aria-label="Vorlesen">🔊</button></div><div class="npane" id="np1"></div><div class="npane" id="np2" hidden></div><div class="npane" id="np3" hidden><div class="clsp" id="clsp"></div>
         <div class="newc"><input type="text" id="nn" maxlength="20" placeholder="Name des neuen Charakters" aria-label="Name des neuen Charakters"><button id="mk" class="mini">Erstellen</button></div></div></div>
       </div>
     </div>
@@ -111,7 +112,7 @@
           <p style="font-size:15px;margin-top:6px"><span id="focusInfo"></span></p>
         </details>
         <div class="cbtns"><button id="invBtn">Inventar und Fähigkeiten</button><button id="shopBtn">Händler</button><button id="treeBtn">Talentbaum</button><button id="craftBtn">Werkbank</button><button id="laborBtn">Python-Labor</button><button id="kodexBtn">Kodex</button><button id="atlasBtn" hidden>Atlas</button><button class="ghost" id="back">Hauptmenü</button></div>
-        <label class="opt"><input type="checkbox" id="easy"> Entspannter Modus: 30 % weniger Schaden, mit jeder Niederlage 2 % weniger (bis 60 %)</label>
+        <label class="opt"><input type="checkbox" id="easy"> Entspannter Modus: Gegner tun dir 30 % weniger weh, nach jeder Niederlage noch etwas weniger</label>
         <label class="opt"><input type="checkbox" id="vorAn"> Vorlesen: Aufgaben, Antworten und Erklärungen <span id="vorHin" hidden>(dieser Browser hat keine deutsche Stimme)</span></label>
         <label class="opt"><input type="checkbox" id="short"> Kurzrunde (ca. 15 Min.): Gebiet 1, Gebiet 3<span id="shortCode"> mit Code-Schrein</span> und der Boss eines Akts, danach Auswertung. Jeder Akt wählbar.</label>
         <details class="build"><summary>Build-Code teilen und ansehen</summary>

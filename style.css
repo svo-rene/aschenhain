@@ -234,7 +234,7 @@ body.ovl #loottip,body.ovl #banner,body.ovl #toast,body.ovl #dn,body.ovl #hint,b
 #bossbar{position:relative;top:auto;left:auto;transform:none;width:min(520px,100%);height:20px;margin-top:3px}
 #bossbar[hidden]{display:none}
 #bossbar span{line-height:16px}
-#toast{top:17%}#banner{top:36%}
+#toast{top:17%}body:not(.touch):has(#ptask:not([hidden])) #toast{top:37%}#banner{top:36%}
 /* Dialog mit nur einer Wahl: eine schmale Karte statt einer breiten Leiste */
 .cards.one{grid-template-columns:minmax(0,440px);justify-content:center}.cards.one .card{min-height:0}
 #pausetag{top:0;left:4px;bottom:auto;transform:none;font-size:11px;line-height:14px;padding:0 9px;opacity:.8;border-top:0;border-radius:0 0 8px 8px}
@@ -665,13 +665,14 @@ body.touch #atlas #aside{left:auto;right:calc(8px + var(--sr));top:8px;bottom:au
 body.touch #ibag .empty{display:none}body.touch #ibag{min-height:46px}
 
 /* --- Neuer Charakter: Klassenstufe, Lernbereich, Figur --- */
-.nsteps{display:flex;gap:6px;margin-bottom:8px}.nst{flex:1 1 0;display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 10px;font:600 15px/1.2 system-ui,sans-serif;text-align:left;background:#1d1629;color:#cfc6de;border:2px solid #3a2f4d;border-radius:8px;box-shadow:none}
+.nkopf{display:flex;gap:6px;margin-bottom:8px}.nsteps{display:flex;gap:6px;flex:1;min-width:0}.nst{flex:1 1 0;display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 10px;font:600 15px/1.2 system-ui,sans-serif;text-align:left;background:#1d1629;color:#cfc6de;border:2px solid #3a2f4d;border-radius:8px;box-shadow:none}
 .nst i{flex:none;width:24px;height:24px;border-radius:50%;background:#3a2f4d;color:#fff;font:700 14px/24px system-ui,sans-serif;text-align:center}.nst span{min-width:0}.nst small{display:block;font-weight:400;font-size:13px;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nst.on{border-color:var(--gold);color:#fff}.nst.on i{background:var(--gold);color:#1a1424}.nst:disabled{opacity:.6}
 .nq{margin:2px 0 8px;font-size:18px;font-weight:600}.nstufen{display:grid;grid-template-columns:1fr 1fr;gap:10px}.clsb.gr{padding:14px 16px;gap:4px}.clsb.gr b{font-size:26px}.clsb.gr em{font:600 17px system-ui,sans-serif;color:#9fe3ff}.clsb.gr span{font-size:14px}
 .nlb{display:grid;grid-template-columns:1fr 1fr;gap:6px}.nlb .clsb{padding:8px 12px;min-height:44px;font-size:13.5px;justify-content:center}.nlb .clsb b{font-size:16px}.nlb .al{grid-column:1/-1}.nlb .on b::before{content:'✓ ';color:var(--gold)}
 .nend{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}.nend small{margin:0}
 /* Klasse 1: große Aufgabe mit Punktebild */
+body.grund #ptask p{font-family:system-ui,sans-serif}/* Fadenkreuz nicht zwischen den Punkten zeigen */body:has(#pick:not([hidden])) #cross{visibility:hidden}.card.tkl .plus{width:150px;margin:0 0 0 auto}
 .plus{display:block;width:min(420px,80%);margin:12px auto 0}.plus .a{fill:#5fb4ff}.plus .b{fill:#ffd23b}.plus .l{fill:none;stroke:#ffffff40;stroke-width:1.5}
 #pq .gross{display:block;font:700 44px/1.1 system-ui,sans-serif}#pick:has(.plus) .card.ans h3{font-size:30px;text-align:center}#pick:has(.plus) .rans li{font-size:20px}
 #ptask .plus{width:210px;margin:6px 0 4px}#ptask .pzr .plus{flex:none;margin:0}#ptask:has(.plus) .lq,#ptask .pzr:has(.plus) p{font-size:26px;font-weight:700}
@@ -715,3 +716,9 @@ body.touch #ibag .empty{display:none}body.touch #ibag{min-height:46px}
 /* Handy: Aufgabenfeld schmal halten, damit die Schilder dahinter zu sehen sind. Bild oder Tabelle links, Antworten rechts daneben */
 @media(max-height:560px){#ptask:not(:has(.pzc)){width:fit-content;min-width:0;max-width:min(330px,42vw)}#ptask:has(.qsvg,.qbild){max-width:min(360px,44vw)}#ptask .qsvg{width:130px}#ptask .qsvg.robo{width:200px}body.shd #ptask:not(:has(.pzc)){min-width:0;max-width:min(350px,44vw)}}
 @media(max-height:560px){#ptask .pzr .pzb{max-width:52%;max-height:118px}}
+/* Erinnerung an den Heiltrank */
+#flh{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);background:#3a0d18e8;border:2px solid #ff6a5e;border-radius:10px;padding:6px 16px;font:700 18px system-ui,sans-serif;color:#fff;white-space:nowrap}#flh[hidden]{display:none}body.ovl #flh{visibility:hidden}
+#skf.not{border-color:#ff6a5e;box-shadow:0 0 0 3px #ff6a5e80,0 0 18px #ff6a5e;animation:skn .7s ease-in-out infinite alternate}@keyframes skn{to{box-shadow:0 0 0 5px #ff6a5e30,0 0 26px #ff6a5e}}
+@media(max-height:560px){#flh{bottom:96px;font-size:14px;padding:3px 12px}}body.touch #flh{left:calc(50% - 50px)}@media(prefers-reduced-motion:reduce){#skf.not{animation:none}}
+.lootc .kno{min-height:0;background:#10233a;border-color:#5fd0ff}.lootc .kno h3{color:#9fe3ff}.lootc .kno p{font-size:14px;margin-bottom:3px}.lootc .kno small{display:inline;margin:0;opacity:.75}.lootc:has(.kno){grid-template-columns:repeat(12,minmax(0,1fr))}.lootc:has(.kno) .loot{grid-column:span 4}.lootc:has(.kno) .no{grid-column:span 2}.lootc:has(.kno) .kno{grid-column:span 4}.lootc:has(.kno) .wag{grid-column:span 6}
+@media(max-width:640px){.lootc:has(.kno){grid-template-columns:1fr}.lootc:has(.kno) .card{grid-column:auto}}
