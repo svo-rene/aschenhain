@@ -275,7 +275,7 @@ const messSvg=(v,max,e)=>{const P=(f,r)=>{const w=Math.PI*(1-f);return [150+Math
   lb=2;u=1;q(2,'Ein Stein hat die Gewichtskraft 30 N und liegt 4 m hoch. Er fällt auf 1 m Höhe. Wie viel potentielle Energie gibt er ab?','90 J',['120 J','30 J','150 J'],'Erst der Höhenunterschied: 4 − 1 = 3 m. Dann die Energie: 30 · 3 = 90 J.',{zw:1});
   lb=2;u=2;q(2,'Ein Ball hat oben 20 J potentielle und 5 J kinetische Energie. Weiter unten sind es noch 8 J potentielle. Wie viel kinetische Energie hat er dort (ohne Reibung)?','17 J',['25 J','12 J','33 J'],'Erst die gesamte Energie: 20 + 5 = 25 J. Sie bleibt gleich. Dann: 25 − 8 = 17 J.',{zw:1});
   lb=2;u=3;q(2,'Ein Motor bekommt 500 J. Sein Wirkungsgrad ist 60 %. Wie viel Energie wird nicht genutzt?','200 J',['300 J','440 J','60 J'],'Erst die nutzbare Energie: 0,6 · 500 = 300 J. Dann der Rest: 500 − 300 = 200 J.',{zw:1});
-  lb=2;u=4;q(2,'Ein Motor mit 200 W läuft 2 Minuten. Wie viel Energie wandelt er um?','24 000 J',['400 J','12 000 J','120 J'],'Erst die Zeit in Sekunden: 2 · 60 = 120 s. Dann die Energie: 200 · 120 = 24 000 J.',{zw:1});
+  lb=2;u=4;q(2,'Ein Motor mit 100 W läuft 2 Minuten. Wie viel Energie wandelt er um?','12 000 J',['200 J','6000 J','120 J'],'Erst die Zeit in Sekunden: 2 · 60 = 120 s. Dann die Energie: 100 · 120 = 12 000 J.',{zw:1});
   paket({id:'physik7',k:'Klasse 7',f:'Physik',d:'Kräfte, Stromkreise und Energie',
     mech:{versuch:q=>!!q.v,
     /* Einführung, wenn ein Versuch zum ersten Mal kommt */
