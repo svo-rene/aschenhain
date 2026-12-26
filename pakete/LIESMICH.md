@@ -29,13 +29,14 @@ Fragen allein reichen, mindestens vier. Fehlen Aufgaben zum Sammeln und Ordnen, 
 
 ## Fest eingebautes Paket mit eigenen Mechaniken
 
-Feste Pakete stehen für alle in der Auswahl: Datei in `pakete/` anlegen, `paket({…})` aufrufen und die Datei in `index.html` eintragen. Vorbilder sind `informatik.js`, `mathe1.js` und `physik7.js`. Schalter bestimmen, welche Mechaniken ein Fach mitbringt:
+Feste Pakete stehen für alle in der Auswahl: Datei in `pakete/` anlegen, `paket({…})` aufrufen und die Datei in `index.html` eintragen. Vorbilder sind `informatik.js`, `informatik7-10.js`, `mathe1.js`, `physik6.js` und `physik7.js`. Die Schreibhilfe `pakBau` steht in `pakete.js`. Schalter bestimmen, welche Mechaniken ein Fach mitbringt:
 
 - `inf`: Python-Labor, Code-Schreine, Bit-Schloss, Wege ablaufen, Aufgaben der Atlas-Bosse, geheime Kammern
 - `plus`: Plus-Schloss
-- `mech`: eigene Aufgaben im Gelände, bisher `strahl` (Zahlenstrahl), `hol` (Zehnerfeld ergänzen) , `versuch` (Hebel, Feder, Block heben, Kugelbahn, Stromkreis) und am Boss-Schild `paar` (Zahlen- oder Wertepaare). `folge` und `schild` legen die Reihenfolge fest, `stein` die Werte für das Ereignis „Steine sortieren“
+- `mech`: eigene Aufgaben im Gelände, bisher `strahl` (Zahlenstrahl), `hol` (Zehnerfeld ergänzen), `versuch` (Hebel, Feder, Block heben, Kugelbahn, Stromkreis, Spiegel, Waage, Messzylinder, Modellauto, Aggregatzustand, Programm-Roboter, Binär-Schalter) und am Boss-Schild `paar` (Zahlen- oder Wertepaare). `folge` und `schild` legen die Reihenfolge fest, `stein` die Werte für das Ereignis „Steine sortieren“. `wege` gibt Wege zum Ablaufen frei (`[Weg, Lernbereich, Unterthema, Stufe]`), `bit` die Themen, bei denen das Bit-Schloss kommt (`[Lernbereich, Unterthema]`)
+- Lernbereiche dürfen `code` enthalten: Funktionen für den Code-Schrein, siehe `inf10`
 - `mech.wie`: Einführung, wenn eine Mechanik zum ersten Mal kommt: `{n:'Name', s:['Schritt 1', 'Schritt 2'], m:'Regel', b:'Beispiel'}`
-- Fragen dürfen `svg` (Zeichnung) und `v` (Daten für einen Versuch) enthalten, siehe Kopf von `physik7.js`
+- Fragen dürfen `svg` (Zeichnung), `sl` (Zeichnung zur Lösung) und `v` (Daten für einen Versuch) enthalten, siehe Kopf von `physik6.js` und `physik7.js`
 - `orte`, `bosse`: je neun Namen für Gebiete und Akt-Bosse
 - `klein`: kurze Texte und Vorlesen von Anfang an
 - `leicht`: entspannter Modus von Anfang an
