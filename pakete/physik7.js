@@ -7,15 +7,16 @@ const phSvg=(w,h,t,x)=>`<svg class="qsvg" viewBox="0 0 ${w} ${h}" role="img" ari
 /* Schaltplan: N={m:[Teile im Hauptkreis], b:[[Teile je Zweig]]}, zu: geschlossene Schalter, an: leuchtende Lampen, t: Beschriftung statt der Namen.
    kreisPos liefert dieselben Plätze (x von 0 bis 1, Zeile) auch für die Landschaft. */
 const kreisPos=N=>[['Q',...N.m],...N.b].flatMap((Z,z)=>Z.map((n,i)=>({n,z,x:(i+1)/(Z.length+1)})));
-function kreisAn(N,zu){const ok=Z=>Z.every(n=>n[0]!=='S'||zu.has(n)),b=N.b.filter(ok),an=new Set();if(ok(N.m)&&b.length)for(const n of [...N.m,...b.flat()])if(n[0]==='L')an.add(n);return an}
+function kreisAn(N,zu){const /* Dioden: Dv lässt durch (Spitze von Plus nach Minus), Dr sperrt */ok=Z=>Z.every(n=>n[0]==='S'?zu.has(n):n!=='Dr'),b=N.b.filter(ok),an=new Set();if(ok(N.m)&&b.length)for(const n of [...N.m,...b.flat()])if(n[0]==='L')an.add(n);return an}
 const kreisLa=(N,an)=>{const L=kreisPos(N).filter(p=>p.n[0]==='L').map(p=>p.n).sort(),a=[...an].sort();return !a.length?'keine':a.length===L.length&&a.length>1?(a.length===2?'beide':'alle drei'):a.length===1?'nur '+a[0]:a.join(' und ')};
 function kreisSvg(N,zu=new Set(),an=new Set(),t={}){const X=x=>20+x*260,Y=z=>24+z*52,H=Y(N.b.length)+20;let h=`<path d="M20 24V${Y(N.b.length)}M280 24V${Y(N.b.length)}"/>`;for(let z=0;z<=N.b.length;z++)h+=`<path d="M20 ${Y(z)}H280"/>`;
   for(const p of kreisPos(N)){const x=X(p.x),y=Y(p.z),k=p.n[0],T=t[p.n]===undefined?(k==='Q'?'':p.n):t[p.n];
     if(k==='Q')h+=`<rect class="w" x="${x-4}" y="${y-3}" width="8" height="6"/><path d="M${x-4} ${y-11}V${y+11}"/><path class="d" d="M${x+4} ${y-6}V${y+6}"/>`;
     else if(k==='L')h+=`<circle class="l${an.has(p.n)?' an':''}" cx="${x}" cy="${y}" r="10"/><path d="M${x-7} ${y-7}L${x+7} ${y+7}M${x-7} ${y+7}L${x+7} ${y-7}"/>`;
+    else if(k==='D'){const s=p.n[1]==='v'?1:-1;h+=`<rect class="w" x="${x-10}" y="${y-3}" width="20" height="6"/><path style="fill:#b06bff" d="M${x-s*9} ${y-9}V${y+9}L${x+s*9} ${y}Z"/><path class="d" d="M${x+s*9} ${y-10}V${y+10}"/>`;continue}
     else h+=`<rect class="w" x="${x-13}" y="${y-9}" width="26" height="14"/><path class="s${zu.has(p.n)?' zu':''}" d="M${x-13} ${y}L${zu.has(p.n)?`${x+13} ${y}`:`${x+10} ${y-12}`}"/><circle class="p" cx="${x-13}" cy="${y}" r="2.5"/><circle class="p" cx="${x+13}" cy="${y}" r="2.5"/>`;
     if(T)h+=`<text x="${x+(k==='Q'?12:0)}" y="${k==='Q'?y-8:y+(k==='L'?-13:17)}"${k==='Q'?' style="text-anchor:start"':''}>${T}</text>`}
-  return phSvg(300,H,'Schaltplan',h)}
+  if(kreisPos(N).some(p=>p.n[0]==='D'))h+=`<text x="136" y="12">+</text><text x="164" y="12">−</text>`;return phSvg(300,H,'Schaltplan',h)}
 /* Hebel mit Lasten: [Kraft, Abstand in cm] links, rechts */
 const hebelSvg=([F1,a],[F2,b])=>{const X=s=>150+s*2,l=X(-a),r=b?X(b):null;return phSvg(300,92,'Hebel',`<path class="d" d="M26 40H274"/><path class="f" d="M150 42L138 72H162Z"/><path d="M${l} 40V52${r?`M${r} 40V52`:''}"/><rect class="g" x="${l-17}" y="52" width="34" height="22"/><text x="${l}" y="68">${F1} N</text>${r?`<rect class="g" x="${r-17}" y="52" width="34" height="22"/><text x="${r}" y="68">${F2} N</text>`:''}<text x="${(l+150)/2}" y="30">${a} cm</text><text x="${r?(r+150)/2:210}" y="30">${r?b+' cm':'? cm'}</text>`)};
 const pfeilSvg=L=>phSvg(300,24+L.length*26,'Kraftpfeile',L.map(([t,a,b],i)=>{const y=28+i*26,s=b>a?-1:1;return `<path class="d" d="M${a} ${y}H${b}M${b+s*9} ${y-6}L${b} ${y}L${b+s*9} ${y+6}"/><circle class="p" cx="${a}" cy="${y}" r="3"/><text x="${(a+b)/2}" y="${y-7}">${t}</text>`}).join(''));

@@ -2,8 +2,8 @@
 //  Klasse 7/8/10: Roboter-Aufgaben (vier verschiedene Felder, kein Anstoßen, richtige Antwort stimmt)
 //  Klasse 9: jede SQL-Abfrage läuft in SQLite. Klasse 10: Programme, reguläre Ausdrücke, Ordnen, Fehlersuche und Code-Aufgaben laufen in Python.
 const fs=require('fs'),path=require('path'),vm=require('vm'),{execFileSync}=require('child_process'),W=path.join(__dirname,'..'),c={console,TextDecoder};vm.createContext(c);
-for(const f of ['data.js','pakete.js','pakete/informatik.js','pakete/mathe1.js','pakete/physik7.js','pakete/physik6.js','pakete/informatik7-10.js'])vm.runInContext(fs.readFileSync(path.join(W,f),'utf8'),c,{filename:f});
-const {PAKETE,roboLauf,DB9,RAUM9}=vm.runInContext('({PAKETE,roboLauf,DB9,RAUM9})',c),bad=[],J={sql:[],py:[],re:[],prog:[],code:[],syn:[]},perms=a=>a.length<2?[a]:a.flatMap((x,i)=>perms([...a.slice(0,i),...a.slice(i+1)]).map(p=>[x,...p]));let n=0;
+for(const f of ['data.js','pakete.js','pakete/informatik.js','pakete/mathe1.js','pakete/physik7.js','pakete/physik6.js','pakete/physik8.js','pakete/physik9.js','pakete/physik10.js','pakete/informatik7-10.js'])vm.runInContext(fs.readFileSync(path.join(W,f),'utf8'),c,{filename:f});
+const {PAKETE,roboLauf,DB9,RAUM9,kreisAn}=vm.runInContext('({PAKETE,roboLauf,DB9,RAUM9,kreisAn})',c),bad=[],J={sql:[],py:[],re:[],prog:[],code:[],syn:[]},perms=a=>a.length<2?[a]:a.flatMap((x,i)=>perms([...a.slice(0,i),...a.slice(i+1)]).map(p=>[x,...p]));let n=0;
 const zahl=s=>parseFloat(String(s).replace('−','-').replace(',','.'));
 /* Lösungen der Code-Aufgaben */const LOES={flaeche:'return a * b',volljaehrig:'return alter >= 18',gerade:'return zahl % 2 == 0',groesser:'return a if a > b else b',preis:'return 0 if alter < 6 else 5 if alter < 18 else 9',im_bereich:'return x >= 1 and x <= 6',summe_bis:'s = 0\n    for i in range(1, n + 1):\n        s = s + i\n    return s',zaehle_a:'n = 0\n    for z in text:\n        if z == "a":\n            n = n + 1\n    return n'};
 for(const p of PAKETE)p.LB.forEach((l,i)=>{const wo=p.id+' '+i;
@@ -11,6 +11,10 @@ for(const p of PAKETE)p.LB.forEach((l,i)=>{const wo=p.id+' '+i;
     if(v&&v.a==='robo'){n++;const e=roboLauf(v.G,v.P),A=Object.values(v.N).map(String);if(e.stoss)bad.push(wo+' Anstoßen: '+q.q);if(new Set(A).size!==4||q.f.length!==3)bad.push(wo+' Felder: '+q.q);if(String(v.N[q.r])!==e.x+','+e.y)bad.push(wo+' falsches Ziel: '+q.q);if(A.some(a=>(v.G.w||[]).includes(a)||a.split(',').some(z=>z<0||z>=v.G.n)))bad.push(wo+' Feld ungültig: '+q.q)}
     if(v&&v.a==='bits'){n++;if(parseInt(q.r,2)!==v.Z||q.r.length!==v.n)bad.push(wo+' Bits: '+q.q)}
     if(v&&v.W){n++;if(zahl(q.r)!==v.r||!v.W.includes(v.r)||new Set(v.W).size!==6)bad.push(wo+' Versuch: '+q.q)}
+    if(new Set([q.r,...q.f]).size!==4)bad.push(wo+' Antworten nicht verschieden: '+q.q);
+    /* Physik: Ergebnis aus den Versuchsdaten neu ausrechnen */const R=v&&{tauch:v=>v.r,boot:v=>v.V*10,heiz:v=>4.2*v.m*v.T,ohm:v=>v.U/v.I,trafo:v=>v.N1*v.U2/v.U1,beschl:v=>v.v/v.t,fall:v=>5*v.t**2,kraft:v=>v.m*v.z,brems:v=>(v.v/10)**2,pendel:v=>(v.T/2)**2,welle:v=>v.v/v.f,grav:v=>v.r}[v.a];if(R&&Math.abs(R(v)-v.r)>1e-9)bad.push(wo+' Rechnung: '+q.q);
+    /* Brechungsgesetz auf ein Grad genau, Grenzwinkel */const N={Luft:1,Wasser:1.333,Glas:1.5,Diamant:2.42},S=x=>Math.sin(x*Math.PI/180);if(v&&v.a==='brech'&&Math.abs(Math.asin(Math.min(1,N[v.o]*S(v.a1)/N[v.u]))*180/Math.PI-v.r)>1.1)bad.push(wo+' Brechung: '+q.q);if(v&&v.a==='total'&&(Math.abs(Math.asin(1/N[v.o])*180/Math.PI-v.G)>1||v.W.filter(w=>w>v.G).length!==1))bad.push(wo+' Grenzwinkel: '+q.q);
+    if(v&&v.a==='kreis'){const an=new Set(v.zu),z=kreisAn(v.N,an);if([...z].sort().join()!==[...v.ziel].sort().join())bad.push(wo+' Schaltung: '+q.q)}
     if(q.sql)J.sql.push({w:q.q,s:q.sql,r:q.r,top:/ganz oben/.test(q.q),n:/Wie viele Zeilen/.test(q.q)});if(q.py)J.py.push({w:q.q,s:q.q.slice(q.q.indexOf('\n')+1),r:q.r});if(q.re)J.re.push({w:q.q,p:q.re,ja:[q.r],nein:q.f})}
   for(const s of l.S){const m=/passen ganz auf (.+)\?$/.exec(s.q);if(m)J.re.push({w:s.q,p:m[1],ja:s.r,nein:s.f.map(f=>f[0])});if(/Syntaxfehler/.test(s.q))J.syn.push({w:s.q,ja:s.r,nein:s.f.map(f=>f[0])});
     const b=/^SELECT/.test((s.q.split('liefert: ')[1]||''))&&s.q.split('liefert: ')[1];if(b)J.sql.push({w:s.q,s:b,ja:s.r,nein:s.f.map(f=>f[0])})}
