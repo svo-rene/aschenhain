@@ -158,7 +158,7 @@ const wegSvg=L=>{const X=n=>40+n*38,Y=c=>126-c*4.5;let h='';for(let n=0;n<=6;n++
   q(1,'Wie sieht das s-t-Diagramm einer gleichförmigen Bewegung aus?','Gerade durch den Ursprung',['Kreis','waagerechte Gerade','Zickzacklinie'],'Weg und Zeit sind proportional: doppelte Zeit, doppelter Weg.');
   q(1,'Was ist schneller als alles andere?','Licht',['Schall','ein Flugzeug','ein Gepard'],'Licht legt rund 300 000 km in jeder Sekunde zurück.');
   q(2,'Wie rechnest du 10 m/s in km/h um?','10 · 3,6 = 36 km/h',['10 : 3,6 = 2,8 km/h','10 · 60 = 600 km/h','10 · 10 = 100 km/h'],'1 m/s = 3,6 km/h.');
-  q(2,'Wie viel m/s sind 72 km/h?','20 m/s',['259 m/s','72 m/s','7,2 m/s'],'72 : 3,6 = 20.');
+  q(2,'Wie viel m/s sind 72 km/h? (10 m/s = 36 km/h)','20 m/s',['259 m/s','72 m/s','7,2 m/s'],'72 : 3,6 = 20. Im Kopf: 72 ist das Doppelte von 36, also 2 · 10 m/s.');
   const W6=[1,2,3,4,5,6];
   for(const [s,t,k] of [[20,4,1],[12,4,1],[12,2,1],[15,5,1],[10,5,1],[8,2,1]])q(s===20||s===10?1:2,`Ein Modellauto soll in ${t} s genau ${s} m weit fahren. Welche Geschwindigkeit braucht es?`,s/t+' m/s',fz(s/t,'m/s',s*t,s-t,s+t),`v = s : t = ${s} m : ${t} s = ${s/t} m/s.`,{v:{a:'fahrt',W:W6,e:'m/s',r:s/t,s,t}});
   for(const [s,t] of [[100,2],[240,3],[150,3],[20,2],[45,3]])q(t===2?1:2,`Ein Fahrzeug fährt ${s} km in ${t} Stunden. Wie groß ist die Durchschnittsgeschwindigkeit?`,s/t+' km/h',fz(s/t,'km/h',s*t,s-t,s+t),`v = s : t = ${s} km : ${t} h = ${s/t} km/h.`);

@@ -3,7 +3,7 @@
    von Knopf zu Knopf, A klickt. game.js meldet sich mit PAD.api = {…} an und ruft padTick(dt) in jedem Bild auf. */
 const PAD={on:false,mx:0,my:0,lx:0,ly:0,held:{},api:null,el:null,sig:null,rect:null,st:'',wait:0,rep:0,old:[],typ:'xbox',id:''};
 /* Knopf → Aktion im Kampf (Standardbelegung der Browser, bei allen Herstellern gleich angeordnet) */
-const PADMAP={0:'jump',1:'dash',2:'flask',3:'inv',6:'act0',4:'act1',5:'act2',7:'act3',8:'map',9:'pause',12:'map',13:'craft',14:'kodex',15:'tree'};
+const PADMAP={0:'jump',1:'dash',2:'flask',3:'inv',6:'act0',4:'act1',5:'act2',7:'act3',8:'map',9:'pause',10:'vor',12:'map',13:'craft',14:'kodex',15:'tree'};
 const PADN={xbox:['A','B','X','Y','LB','RB','LT','RT','Ansicht','Menü','L3','R3','↑','↓','←','→'],
   ps:['✕','○','□','△','L1','R1','L2','R2','Create','Options','L3','R3','↑','↓','←','→'],
   nin:['B','A','Y','X','L','R','ZL','ZR','−','+','L3','R3','↑','↓','←','→']};

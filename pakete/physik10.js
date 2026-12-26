@@ -275,11 +275,11 @@ const brechSvg=(a,b,o,u,t='?')=>{const p=(w,r)=>[Math.sin(w*Math.PI/180)*r,Math.
   /* ===== Aufgaben mit zwei Schritten (zw): kommen, wenn es gerade gut läuft. Der Merksatz nennt erst den Zwischenschritt, dann das Ergebnis ===== */
   at(0,1);q(2,'Ein Wagen mit 2 kg wird aus dem Stand in 4 s auf 12 m/s beschleunigt. Welche Kraft wirkt?','6 N',['24 N','3 N','1,5 N'],'Erst die Beschleunigung: 12 : 4 = 3 m/s². Dann die Kraft: 2 · 3 = 6 N.',{zw:1});
   at(0,1);q(2,'Auf einen Wagen mit 5 kg wirken 20 N. Er startet aus dem Stand. Wie schnell ist er nach 3 s?','12 m/s',['4 m/s','60 m/s','7 m/s'],'Erst die Beschleunigung: 20 : 5 = 4 m/s². Dann die Geschwindigkeit: 4 · 3 = 12 m/s.',{zw:1});
-  at(0,2);q(2,'Ein Auto mit 1200 kg bremst in 5 s von 25 m/s bis zum Stehen. Wie groß ist die Bremskraft?','6000 N',['30 000 N','240 N','1205 N'],'Erst die Verzögerung: 25 : 5 = 5 m/s². Dann die Kraft: 1200 · 5 = 6000 N.',{zw:1});
+  at(0,2);q(2,'Ein Auto mit 1000 kg bremst in 5 s von 25 m/s bis zum Stehen. Wie groß ist die Bremskraft?','5000 N',['25 000 N','200 N','1005 N'],'Erst die Verzögerung: 25 : 5 = 5 m/s². Dann die Kraft: 1000 · 5 = 5000 N.',{zw:1});
   at(0,2);q(2,'Faustregel: Bei 50 km/h ist der Reaktionsweg 15 m, der Bremsweg ist 5 · 5 m. Wie lang ist der Anhalteweg?','40 m',['25 m','75 m','10 m'],'Erst der Bremsweg: 5 · 5 = 25 m. Dann der Reaktionsweg dazu: 15 + 25 = 40 m.',{zw:1});
-  at(1,0);q(2,'5 Schwingungen dauern 2 s. Wie viele Schwingungen sind es in einer Minute?','150',['60','24','300'],'Erst die Frequenz: 5 : 2 = 2,5 Hz. Dann für 60 s: 2,5 · 60 = 150.',{zw:1});
+  at(1,0);q(2,'10 Schwingungen dauern 5 s. Wie viele Schwingungen sind es in einer Minute?','120',['50','30','600'],'Erst die Frequenz: 10 : 5 = 2 Hz. Dann für 60 s: 2 · 60 = 120.',{zw:1});
   at(1,3);q(2,'Eine Welle ist 3 m lang. Die Periodendauer ist 0,5 s. Wie schnell breitet sie sich aus?','6 m/s',['1,5 m/s','2 m/s','3,5 m/s'],'Erst die Frequenz: 1 : 0,5 = 2 Hz. Dann die Geschwindigkeit: 3 · 2 = 6 m/s.',{zw:1});
-  at(2,0);q(2,'Der Mars ist gerade 90 Mio. km entfernt. Ein Funksignal schafft 0,3 Mio. km je Sekunde. Wie viele Minuten braucht es?','5 min',['300 min','27 min','3 min'],'Erst die Zeit in Sekunden: 90 : 0,3 = 300 s. Dann in Minuten: 300 : 60 = 5 min.',{zw:1});
+  at(2,0);q(2,'Ein Funksignal braucht bis zum Mars 300 s. Nach wie vielen Minuten kann frühestens eine Antwort da sein?','10 min',['5 min','600 min','20 min'],'Erst Hinweg und Rückweg: 2 · 300 = 600 s. Dann in Minuten: 600 : 60 = 10 min.',{zw:1});
   at(2,2);q(2,'Ein Körper wiegt auf der Erde 600 N (g ≈ 10 N/kg). Wie groß ist seine Gewichtskraft auf dem Mars (g ≈ 4 N/kg)?','240 N',['60 N','150 N','2400 N'],'Erst die Masse: 600 : 10 = 60 kg. Dann die Gewichtskraft: 60 · 4 = 240 N.',{zw:1});
   paket({id:'physik10',k:'Klasse 10',f:'Physik',d:'Newtonsche Gesetze, Schwingungen und Wellen, Kosmos, Licht',
     mech:{versuch:q=>!!q.v,wie:{
