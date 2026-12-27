@@ -2461,7 +2461,7 @@ const frm=s=>s.replace(/ ([∧∨⊕=]) /g,'\u00a0$1\u00a0');
 /* Bild zur Frage: Punktebild (Klasse 1) oder Bild aus dem Paket */
 const qPic=q=>q.svg?q.svg:q.z?plusBild(q.z):q.b?`<img class="qbild" src="${esc(q.b)}" alt="" referrerpolicy="no-referrer">`:'';
 const qBig=q=>q.z?'<span class="gross">'+esc(q.q)+'</span>':qH(q.q);
-function openQuiz(kind){const wa=kind==='wacht',S=enc&&zone.shr[enc.si],st_=enc&&!wa?enc.stage:0,afb=kind==='asc'?2:S&&S.fails>=2&&!st_?1:enc&&enc.kn?Math.min(maxAfb(),stAfb(st_)+1):stAfb(st_),/* mitten im Kampf nur Fragen mit einem Schritt */q=drawQ(afb,A,st_>0,wa?q=>!q.zw:undefined);run.asked++;
+function openQuiz(kind){const wa=kind==='wacht',S=enc&&zone.shr[enc.si],st_=enc&&!wa?enc.stage:0,afb=kind==='asc'?2:S&&S.fails>=2&&!st_?1:stAfb(st_),/* mitten im Kampf nur Fragen mit einem Schritt */q=drawQ(afb,A,st_>0,wa?q=>!q.zw:undefined);run.asked++;
   const st=kind==='asc'?'Aufstiegsprüfung':wa?`Frage ${enc.wa.q} von 2`:(st_?'Schrein':'Wissensschrein')+(zone.shr.length>1?' '+Math.min(done+1,zone.shr.length)+' von '+zone.shr.length:'')+(st_?' · Wagnis '+st_:'');
   const ans=q.v&&q.v.a==='robo'?[q.r,...q.f].sort():shuffle([q.r,...q.f]);openPick(st+(q.afb?' · '+afbT(q.afb):''),q.q,ans.map(a=>({n:frm(a),cls:'ans',f:()=>answer(a,q,kind,ans)})));
   $('pq').innerHTML=(q.rep?'<span class="rep">↻ Zweiter Versuch: '+(q.fuer?'So eine Aufgabe hattest du schon einmal falsch. Jetzt mit neuen Zahlen.':'Diese Frage hattest du schon einmal falsch.')+'</span>':'')+qBig(q)+(q.zw?'<span class="zwh">'+ZWT+'</span>':'')+signs(q);if(kind==='quiz'||wa)gewinn()}
@@ -2488,7 +2488,7 @@ function answer(mine,q,kind,ans){const ok=mine===q.r,rep=q.rep,chg=learn(q,ok),n
   if(kind==='asc'){
     if(ok){run.correct++;ascRight();sfx('lvl');C.xp+=Math.ceil(nextXp(C.lvl)*.15)}else sfx('wrong');return res(chg,'Weiter zur Belohnung',()=>actDone(ok))}
   if(kind==='wacht'){if(ok){run.correct++;ascRight();C.xp+=Math.ceil(nextXp(C.lvl)*.05);save();closePick();return wachtGut(q,chg)}sfx('wrong');return res(nt('Der Schrein lädt normal weiter. Halte durch!','Die Frage kommt später noch einmal.',chg),'Weiter verteidigen',()=>{closePick();P.inv=Math.max(P.inv,1.5)})}
-  if(ok){run.correct++;ascRight();sfx('lvl');C.xp+=Math.ceil(nextXp(C.lvl)*.05);if(enc.kn&&enc.stage)return res(chg,'Weiter zur Beute',()=>{enc.stage++;closePick();waveCleared()});const up=enc.stage>0?heatUp():'';return res(nt(rep&&'Beim zweiten Versuch gewusst: Die Frage ist aus „Noch üben“ gestrichen.',up,chg),'Weiter: '+(enc.stage?'stärkere Wächter':'Wächter')+' besiegen',()=>{closePick();startWave()})}
+  if(ok){run.correct++;ascRight();sfx('lvl');C.xp+=Math.ceil(nextXp(C.lvl)*.05);const up=enc.stage>0?heatUp():'';return res(nt(rep&&'Beim zweiten Versuch gewusst: Die Frage ist aus „Noch üben“ gestrichen.',up,chg),'Weiter: '+(enc.stage?'stärkere Wächter':'Wächter')+' besiegen',()=>{closePick();startWave()})}
   sfx('wrong');const later_='Die Frage kommt später noch einmal. Bis dahin steht sie im Kodex unter „Noch üben“.';
   const S=zone.shr[enc.si];if(!enc.stage){S.fails++;S.phq=S.plq=0}
   if(enc.stage===0&&!enc.retry){enc.retry=1;return res(nt('Der Schrein gibt dir eine zweite Chance mit einer anderen Frage'+(S.fails>=2?' (★ Grundwissen)':'')+'.',later_,chg),'Zweite Frage',()=>openQuiz('quiz'))}
@@ -2892,14 +2892,14 @@ function lootTrio(rar,uq=0){const L=[],used=()=>L.map(c=>c.it.slot);
   return shuffle(L)}
 /* ---------- Gewinn vorher zeigen ----------
    Vor jeder Schrein-Frage steht fest, aus welchen drei Teilen man danach wählt: meist eins für Schaden, eins zum Überleben, eins zum Ausprobieren.
-   Sie bleiben am Schrein, bis man ihn schafft (zone.shr[i].pr). Beim Wagnis zeigt jeder Weg seine eigenen drei (enc.pv): kn Knobeln, ka Kämpfen, ex was beim Kampf dazukommt. */
+   Sie bleiben am Schrein, bis man ihn schafft (zone.shr[i].pr). Beim Wagnis genauso: enc.pv.L sind die drei Teile, enc.pv.ex ist, was dazukommt. */
 const rarS=s=>hRar([R()<.3?1:0,R()<.6?1:2,R()<.35?1:2,2,2][s-1]);
 function preisWag(s){const n=s+1,ex={gems:[],orbs:[]};if(n===3)ex.gems.push(randGem(.5));else if(n===4){ex.orbs.push(randOrb());if(R()<.5)ex.orbs.push(randOrb())}else if(n===5){ex.gems.push(randGem(.6));ex.orbs.push('map')}
-  return {ka:lootTrio(()=>Math.max(rarS(n),rarS(n)),n===5&&R()<.5?1:0),kn:lootTrio(()=>rarS(n)),ex}}
+  return {L:lootTrio(()=>rarS(n),n===5&&R()<.5?1:0),ex}}
 /* die zwei wichtigsten Verbesserungen eines Teils in Worten */
 function plusTxt(it){const W=affW(),a=istats(it),cur=curOf(it),b=cur?istats(cur):{},rk=ringK(it.slot);return Object.keys(a).map(k=>[k,rnd(k,(a[k]-(b[k]||0))*rk)]).filter(x=>x[1]>0).sort((x,y)=>y[1]*(W[y[0]]||0)-x[1]*(W[x[0]]||0)).slice(0,2).map(([k,v])=>affTxt(k,v)).join(', ')}
 const gwHtml=L=>`<span class="gws">${L.map(({it})=>`<span class="gw"><span class="li">${ico(icoKey(it),RC[it.rar])}</span><span><b style="color:${RC[it.rar]}">${esc(klein()&&!it.uid?cap1(itype(it)):it.name)}</b>${klein()?'':`<small>${esc(it.uid?'★ Einzigartig':plusTxt(it)||RARN[it.rar]+' · '+itype(it))}</small>`}</span></span>`).join('')}</span>`,
-  shrPreis=()=>{const S=enc&&zone.shr[enc.si];return S?enc.stage>0&&!enc.wa&&enc.pv?enc.kn?enc.pv.kn:enc.pv.ka:S.pr||(S.pr=lootTrio(()=>rarS(1))):null};
+  shrPreis=()=>{const S=enc&&zone.shr[enc.si];return S?enc.stage>0&&!enc.wa&&enc.pv?enc.pv.L:S.pr||(S.pr=lootTrio(()=>rarS(1))):null};
 function gewinn(){const L=shrPreis(),e=$('pgw');e.hidden=!L;if(L)e.innerHTML='<i>🎁 Richtig: Nimm eins davon mit</i>'+gwHtml(L)}
 /* Eine Karte: Rolle, Werte gegenüber jetzt und was dafür abgelegt wird */
 const cap1=s=>s[0].toUpperCase()+s.slice(1);
@@ -3049,11 +3049,11 @@ function wachtTick(dt){const W=enc.wa,{x,z,si}=enc,weg=()=>{for(const m of enc.m
   if(W.q<2&&W.t>=W.T*WAQ[W.q]){W.q++;W.mt=0;openQuiz('wacht');offer.t0=performance.now()+350}}
 function wachtPan(){const W=enc&&enc.wa;if(!W||W.fin)return '';const n=W.q<2?Math.ceil(W.T*WAQ[W.q]-W.t):0,bar=(t,v,c)=>`<p class="tx wab"><span>${t}</span><i class="bar"><i style="width:${Math.round(v)}%${c?';background:'+c:''}"></i></i></p>`;
   return '<b>Schrein verteidigen</b>'+bar('Geladen',W.t/W.T*100)+bar('Kraft',W.hp,W.hp<35?'#ff7a5a':'#5fe08a')+(W.msg&&W.mt>tA?`<p class="ok tx">${esc(W.msg)}</p>`:`<p class="tx${n&&n<4?' wq':''}">${n&&n<4?'Gleich kommt eine Frage: '+n:'Besiege die Gegner, bevor sie den Schrein erreichen.'}</p>`)+(shrPreis()?`<p class="tx gwp">🎁 Zur Wahl: ${gwHtml(shrPreis())}</p>`:'')}
-function waveCleared(){const s=enc.stage,kn_=enc.kn;enc.kn=0;enc.active=false;sfx('item');if(s===1&&keepP()){saveProg(enc.si);save()}/* gereinigt bleibt gereinigt, auch wenn das Wagnis danach tödlich endet */
-  enc.gold+=Math.round((8+4*s*s)*GK()*(kn_?.6:1));
+function waveCleared(){const s=enc.stage;enc.active=false;sfx('item');if(s===1&&keepP()){saveProg(enc.si);save()}/* gereinigt bleibt gereinigt, auch wenn das Wagnis danach tödlich endet */
+  enc.gold+=Math.round((8+4*s*s)*GK());
   /* Beute-Treppe: Jede Stufe legt drei neue, bessere Gegenstände zur Wahl hin. Fähigkeiten und Kugeln sammeln sich im Schatz. */
-  const rar=()=>rarS(s),S_=zone.shr[enc.si],pv=enc.pv;/* genau die drei Teile, die vorher zu sehen waren */enc.L=(s===1?S_&&S_.pr:pv&&(kn_?pv.kn:pv.ka))||lootTrio(rar);if(s<MAXST&&!klein())enc.pv=preisWag(s);
-  /* Fähigkeiten und Kugeln gibt es nur für den Weg mit Kampf */if(!kn_&&s>1&&pv){enc.gems.push(...pv.ex.gems);enc.orbs.push(...pv.ex.orbs)}
+  const rar=()=>rarS(s),S_=zone.shr[enc.si],pv=enc.pv;/* genau die drei Teile, die vorher zu sehen waren */enc.L=(s===1?S_&&S_.pr:pv&&pv.L)||lootTrio(rar);if(s<MAXST&&!klein())enc.pv=preisWag(s);
+  if(s>1&&pv){enc.gems.push(...pv.ex.gems);enc.orbs.push(...pv.ex.orbs)}
   const src={},t0=performance.now(),first=s<MAXST&&!C.seen.heat&&!klein(),h=zone.heat;if(first)C.seen.heat=1;
   const take=c=>{C.gold+=enc.gold;run.gold+=enc.gold;lootGold(enc.gold);enc.gems.forEach(newGem);enc.orbs.forEach(k=>C.orbs[k]++);
     shrineDone(enc.si);if(enc.gems.length)toast('Neu im Vorrat: '+enc.gems.map(gemName).join(', ')+(unl('gems')?' · '+kn('inv')+' zum Einsetzen':''),'#3fe0b0');
@@ -3061,10 +3061,10 @@ function waveCleared(){const s=enc.stage,kn_=enc.kn;enc.kn=0;enc.active=false;sf
   const rl=Math.round((A?LEXP[A-1]:1)+Z*.6+1.5*(s-1)),risk=C.lvl<rl?`<em>⚠ Für deine Stufe ${C.lvl} gefährlich (empfohlen ab Stufe ${rl})</em>`:'';
   const exN_=(g,o)=>[...g.map(gemName),...[...new Set(o)].map(k=>{const n=o.filter(x=>x===k).length;return (n>1?n+'× ':'')+ORBS[k].n})].join(', '),exT=enc.pv?exN_(enc.pv.ex.gems,enc.pv.ex.orbs):'';
   const draw=()=>{const opts=enc.L.map(c=>lootOpt(c,take));opts.push({n:'Nichts davon',d:'Dafür +'+noGold(enc.L)+' Gold extra',cls:'no',f:()=>take(null)});
-    if(s<MAXST&&!klein())opts.push({n:'Knobeln: ohne Kampf',cls:'rare kno',f:()=>{enc.kn=1;openQuiz('quiz')},h:`<p><b>Richtig:</b> Du wählst daraus.</p>${gwHtml(enc.pv.kn)}<p><b>Falsch:</b> Alles weg. <small>Frage: ${AFBN[Math.min(maxAfb(),stAfb(s)+1)]}</small></p>`},{n:'Kämpfen: stärkere Gegner',cls:'rare wag',f:()=>{enc.kn=0;openQuiz('quiz')},h:`<p><b>Richtig:</b> Du wählst daraus${exT?`, dazu <b>${esc(exT)}</b>`:''}.</p>${gwHtml(enc.pv.ka)}${h<HEATM?`<p><b>Gefahr ${h+1} ${flames(h+1)}</b>: ${esc(heatTxt(h+1))}</p>`:''}<p><b>Falsch:</b> Alles weg. <small>Frage: ${stAfb(s)>1?'bis ':''}${AFBN[stAfb(s)]}</small></p>${risk}`});
+    if(s<MAXST&&!klein())opts.push({n:'🔥 Weitermachen: erst Frage, dann Kampf',cls:'rare wag',f:()=>openQuiz('quiz'),h:`<p><b>Beides geschafft:</b> Du wählst daraus${exT?` und bekommst dazu <b>${esc(exT)}</b>`:''}.</p>${gwHtml(enc.pv.L)}${h<HEATM?`<p><b>Gefahr ${h+1} ${flames(h+1)}</b>: ${esc(heatTxt(h+1))}</p>`:''}<p><b>Nicht geschafft:</b> Die Beute ist weg. <small>Frage: ${stAfb(s)>1?'bis ':''}${AFBN[stAfb(s)]}</small></p>${risk}`});
     openPick(s===1?'Schrein gereinigt!':'Wagnis '+(s-1)+' bestanden','',opts);$('cards').className='cards lootc';offer.src=src;offer.t0=t0;
     const ex=[enc.gold+' Gold',exN_(enc.gems,enc.orbs)].filter(Boolean).join(', ');
-    $('pq').innerHTML='Nimm eins davon mit, dazu bekommst du '+esc(ex)+'.'+(h?` <span class="hn">Gefahr im Gebiet: ${h} ${flames(h)}</span>`:'')+(first?`<span class="hexp"><b>Eine Frage reicht.</b> Wer noch eine wagt, sieht vorher, was es dafür gibt: beim <b>Knobeln</b> ohne Kampf, beim <b>Kämpfen</b> mit stärkeren Gegnern (<b>Gefahr 🔥</b>) und meist besserer Beute.</span>`:'')};
+    $('pq').innerHTML='Nimm eins davon mit, dazu bekommst du '+esc(ex)+'.'+(h?` <span class="hn">Gefahr im Gebiet: ${h} ${flames(h)}</span>`:'')+(first?`<span class="hexp"><b>Eine Frage reicht.</b> Nimm deine Beute, oder mach mit Risiko weiter: Du siehst vorher, was du gewinnen kannst. Dafür müssen Frage und Kampf klappen, und die Gegner werden stärker (<b>Gefahr 🔥</b>).</span>`:'')};
   draw();filterCards(enc.L,rar,draw)}
 
 /* ---------- Code-Schrein: echte Python-Aufgabe, ausgeführt mit Natter ---------- */
