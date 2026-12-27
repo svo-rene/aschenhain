@@ -13,8 +13,6 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Aschenhain</title>
 <meta name="claude:search" content="A first-person auto-shooter in the style of an action RPG, with blocky voxel graphics and a learning campaign through computer-science topics. Saved characters collect skill gems and support gems with sockets, gear and gold; auto-attacks fire on their own while active skills with drawbacks sit on keys. Knowledge shrines ask quiz questions and reward waves of guardians with loot, push-your-luck style.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -33,7 +31,7 @@
   </div>
   <div id="loottip" hidden></div>
   <div id="lootside" aria-live="polite"><div id="lootgold"></div><div id="loots"></div></div>
-  <canvas id="radar" width="130" height="130"></canvas>
+  <canvas id="radar" width="260" height="260"></canvas><div id="arand" aria-hidden="true"></div>
   <div id="toast"></div>
   <div id="banner"><h2 id="bt"></h2><div id="bs"></div></div>
   <div id="flh" hidden></div>
@@ -111,11 +109,13 @@
           <div id="focusLb" class="focuslb"></div>
           <p style="font-size:15px;margin-top:6px"><span id="focusInfo"></span></p>
         </details>
-        <div class="cbtns"><button id="invBtn">Inventar und Fähigkeiten</button><button id="shopBtn">Händler</button><button id="treeBtn">Talentbaum</button><button id="craftBtn">Werkbank</button><button id="laborBtn">Python-Labor</button><button id="kodexBtn">Kodex</button><button id="atlasBtn" hidden>Atlas</button><button class="ghost" id="back">Hauptmenü</button></div>
-        <label class="opt"><input type="checkbox" id="easy"> Entspannter Modus: Gegner tun dir 30 % weniger weh, nach jeder Niederlage noch etwas weniger</label>
-        <label class="opt"><input type="checkbox" id="rastAn"> Nach jedem Gebiet fragen, ob ich Neues anziehen und Punkte verteilen will</label>
-        <label class="opt"><input type="checkbox" id="vorAn"> Vorlesen: Aufgaben, Antworten und Erklärungen <span id="vorHin" hidden>(dieser Browser hat keine deutsche Stimme)</span></label>
+        <div class="cbtns"><button id="invBtn">Inventar</button><button id="gemBtn">Fähigkeiten</button><button id="shopBtn">Händler</button><button id="treeBtn">Talentbaum</button><button id="craftBtn">Werkbank</button><button id="laborBtn">Python-Labor</button><button id="kodexBtn">📖 Kodex</button><button id="atlasBtn" hidden>🌌 Atlas</button><button class="ghost" id="back">Hauptmenü</button></div>
         <label class="opt"><input type="checkbox" id="short"> Kurzrunde (ca. 15 Min.): Gebiet 1, Gebiet 3<span id="shortCode"> mit Code-Schrein</span> und der Boss eines Akts, danach Auswertung. Jeder Akt wählbar.</label>
+        <details class="build"><summary>⚙ Einstellungen</summary>
+        <label class="opt"><input type="checkbox" id="easy"> Entspannter Modus: Gegner tun dir 30 % weniger weh, nach jeder Niederlage noch etwas weniger</label>
+        <label class="opt">Neue Ausrüstung und Talente nach jedem Gebiet: <select id="rastAn"><option value="frag">Ich wähle selbst</option><option value="auto">Das Spiel macht das für mich</option><option value="nie">Nicht fragen</option></select></label>
+        <label class="opt"><input type="checkbox" id="vorAn"> Vorlesen: Aufgaben, Antworten und Erklärungen <span id="vorHin" hidden>(dieser Browser hat keine deutsche Stimme)</span></label>
+        </details>
         <details class="build"><summary>Build-Code teilen und ansehen</summary>
           <p style="font-size:15px">Der Build-Code enthält Talente, Aufstieg, Fähigkeiten und einzigartige Gegenstände. Kopiere deinen Code oder füge den Code einer Mitschülerin oder eines Mitschülers ein.</p>
           <div class="row" style="justify-content:flex-start"><button class="mini" id="bcopy">Meinen Code kopieren</button><button class="mini" id="bshow">Eingefügten Code ansehen</button></div>
@@ -124,7 +124,7 @@
         </details>
       </div>
       <div>
-        <div id="campmap"><div id="wmap"><svg id="wsvg" viewBox="0 0 1000 600" role="group" aria-label="Weltkarte mit neun Akten"></svg><div id="mdet"></div></div></div>
+        <div id="campmap"><div id="wmap"><div id="mlist"></div><svg id="wsvg" viewBox="0 0 1000 600" role="group" aria-label="Weltkarte mit neun Akten"></svg><div id="mdet"></div></div></div>
       </div>
     </div>
   </div>
@@ -193,7 +193,7 @@
     <p id="pq"></p>
     <div id="pgw" hidden></div>
     <div class="cards" id="cards"></div>
-    <div id="rastb" hidden><p id="rasth"></p><label class="opt"><input type="checkbox" id="rastx"> Nicht mehr nach jedem Gebiet fragen</label></div>
+    <div id="rastb" hidden><p id="rasth"></p></div>
   </div>
 </div>
 
@@ -227,7 +227,7 @@
 
 <div class="ov center" id="pause" hidden>
   <div class="panel"><h2>Pausiert</h2><p style="margin-inline:auto">Die Gegner warten. Beute und Erfahrung sind schon gespeichert.</p>
-    <div class="row"><button id="resume">Weiter</button><button class="ghost" id="pinv">Inventar</button><button class="ghost" id="pmap">Karte</button><button class="ghost" id="ptree">Talente</button><button class="ghost" id="pcraft">Werkbank</button><button class="ghost" id="plabor">Labor</button><button class="ghost" id="pkodex">Kodex</button><button class="ghost" id="pkeys">Tastenbelegung</button><button class="ghost" id="pvor">Vorlesen: aus</button><button class="ghost" id="quit">Ins Lager (Händler)</button></div></div>
+    <div class="row"><button id="resume">Weiter</button><button class="ghost" id="pinv">Inventar</button><button class="ghost" id="pmap">Karte</button><button class="ghost" id="ptree">Talente</button><button class="ghost" id="pcraft">Werkbank</button><button class="ghost" id="plabor">Labor</button><button class="ghost" id="pkodex">Kodex</button><button class="ghost" id="pkeys">Tastenbelegung</button><button class="ghost" id="phalt">Nach dem Gebiet</button><button class="ghost" id="pvor">Vorlesen: aus</button><button class="ghost" id="quit">Ins Lager (Händler)</button></div></div>
 </div>
 
 <div class="ov" id="inv" hidden>
@@ -238,24 +238,27 @@
         <div id="ichar">
           <div id="ihead"></div>
           <div class="dollrow"><div id="idoll"></div><div id="istats"></div></div>
-          <div id="igems"></div>
         </div>
+        <div id="igemp" hidden><p class="wtip" id="igtip"></p><div id="igems"></div></div>
         <div id="ipet" hidden></div>
         <div id="ishop" hidden>
-          <div class="shop" id="trader"></div>
-          <h4 id="shoph">Kugeln und Zufallsware</h4>
-          <div class="shop" id="shop"></div>
-          <small id="shopm"></small>
+          <p id="shopm" aria-live="polite"></p>
+          <div id="trader"></div>
+          <div class="wkh" id="shoph"><h4>Kugeln und Überraschungen</h4></div>
+          <div class="wks" id="shop"></div>
         </div>
+        <div id="isell" hidden></div>
       </div>
       <div id="iright">
-        <div class="ibar"><h3>Rucksack <span id="ibagn" class="num"></span></h3><span><button class="mini ghost" id="isellall" hidden>Alles ohne ★ verkaufen</button> <button class="mini ghost" id="ifeedall" hidden>Alles ohne ★ verfüttern</button> <button class="mini ghost" id="isort">Sortieren</button></span></div>
-        <div id="ibag"></div>
-        <h3 class="sth">Fähigkeiten und Verstärker <span id="istashn" class="num"></span></h3>
-        <div id="istash"></div>
-        <div id="icur"></div>
-        <label class="opt" id="iautol" title="Betrifft Waffen anderer Art und Nebenhände, die du mit deiner Waffe nicht führen kannst. Einzigartiges bleibt immer."><input type="checkbox" id="iauto"> Unpassende Waffen und Nebenhände gleich zu Gold machen</label>
-        <label class="opt" title="Verglichen wird, was zu deinen Fähigkeiten passt. Freie Plätze werden immer gefüllt, Einzigartiges legst du selbst ab."><input type="checkbox" id="iwear"> Bessere Ausrüstung gleich anlegen</label>
+        <div class="ibar" data-nur="bag"><h3>Rucksack <span id="ibagn" class="num"></span></h3><span><button class="mini" id="ibest" hidden></button> <button class="mini ghost" id="itosell" hidden>Verkaufen …</button> <button class="mini ghost" id="ifeedall" hidden>Alles ohne ★ verfüttern</button> <button class="mini ghost" id="isort">Sortieren</button></span></div>
+        <div id="ibag" data-nur="bag"></div>
+        <h3 class="sth" data-nur="gem">Dein Vorrat <span id="istashn" class="num"></span></h3>
+        <div id="istash" data-nur="gem"></div>
+        <details id="iopt" data-nur="bag"><summary>Kugeln und Einstellungen</summary>
+          <div id="icur"></div>
+          <label class="opt" id="iautol" title="Betrifft Waffen anderer Art und Nebenhände, die du mit deiner Waffe nicht führen kannst. Einzigartiges bleibt immer."><input type="checkbox" id="iauto"> Unpassende Waffen und Nebenhände gleich zu Gold machen</label>
+          <label class="opt" title="Verglichen wird, was zu deinen Fähigkeiten passt. Freie Plätze werden immer gefüllt, Einzigartiges legst du selbst ab."><input type="checkbox" id="iwear"> Bessere Ausrüstung gleich anlegen</label>
+        </details>
         <div id="idet"></div>
         <p id="imsg" aria-live="polite"></p>
       </div>
@@ -296,6 +299,9 @@
 <script src="sprache.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="look.js"></script>
+<script src="stil.js"></script>
+<script src="ruest.js"></script>
+<script src="karte.js"></script>
 <script src="atlas.js"></script>
 <script src="pad.js"></script>
 <script src="touch.js"></script>
