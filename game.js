@@ -4312,7 +4312,7 @@ const ELR={fk:{n:'Dampfstoß',c:'#ffffff',p:'Feuer trifft auf Kälte. Der Dampf 
 function elem(e,g){const t=g.sk&&g.sk.tags||[],m=g.m||{},L=[];if(t.includes('cold')||m.chill)L.push('k');if(t.includes('fire')||m.burn)L.push('f');if(t.includes('chain'))L.push('b');if(L.length)elAn(e,L)}
 function elAn(e,L){const E=e.el||(e.el={});for(const a of L){if(!(e.elI>tA))for(const b of ['k','f','b'])if(b!==a&&E[b]>tA){elLos(e,a,b);e.el={};e.elI=tA+2.5;return}E[a]=tA+3}}
 function elLos(e,a,b){const Q=P.Q;if(Q.u_eB>tA&&(Q.u_eZ||0)>=6)return;if(!(Q.u_eB>tA)){Q.u_eB=tA+1;Q.u_eZ=0}Q.u_eZ++;const k=[a,b].sort().join(''),E=ELR[k],p=chest(e);
-  dmgNum(p.clone().setY(p.y+1),E.n+'!',E.c,20);if(!C.seen['el_'+k]){C.seen['el_'+k]=1;toast(E.n+'! '+E.p,E.c)}
+  dmgNum(p.clone().setY(p.y+1.7),E.n+'!',E.c,27);if(!C.seen['el_'+k]){C.seen['el_'+k]=1;toast(E.n+'! '+E.p,E.c)}
   later.push({t:.05,f:()=>{if(k==='bk'){spark(p,0xdff6ff,16,6,{grav:9,life:.5,size:.16});ring(p.x,p.z,1.8,0x9fe3ff,.35,true);sfx('nova');if(!e.dead){hit(e,dmgOf(uG('area'),50),'#9fe3ff',null);if(!e.dead)halt(e,1)}return}
     const r=k==='fk'?3:3.5;sfx('fire');puff(p,k==='fk'?0xeef6ff:0xffd23b,r*1.6,.45);ring(p.x,p.z,r,k==='fk'?0xeef6ff:0xffd23b,.4,true);spark(p,k==='fk'?0xffffff:0xffb03a,16,k==='fk'?2.5:7,{up:k==='fk'?3:1,grav:k==='fk'?-1:6,life:.6,size:.18});
     inR(r,o=>{hit(o,dmgOf(uG('area'),k==='fk'?32:27),E.c,null);if(k==='bf'&&!o.dead)push(o,2.2,p)},p.x,p.z)}})}
