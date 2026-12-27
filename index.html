@@ -113,6 +113,7 @@
         </details>
         <div class="cbtns"><button id="invBtn">Inventar und Fähigkeiten</button><button id="shopBtn">Händler</button><button id="treeBtn">Talentbaum</button><button id="craftBtn">Werkbank</button><button id="laborBtn">Python-Labor</button><button id="kodexBtn">Kodex</button><button id="atlasBtn" hidden>Atlas</button><button class="ghost" id="back">Hauptmenü</button></div>
         <label class="opt"><input type="checkbox" id="easy"> Entspannter Modus: Gegner tun dir 30 % weniger weh, nach jeder Niederlage noch etwas weniger</label>
+        <label class="opt"><input type="checkbox" id="rastAn"> Nach jedem Gebiet fragen, ob ich Neues anziehen und Punkte verteilen will</label>
         <label class="opt"><input type="checkbox" id="vorAn"> Vorlesen: Aufgaben, Antworten und Erklärungen <span id="vorHin" hidden>(dieser Browser hat keine deutsche Stimme)</span></label>
         <label class="opt"><input type="checkbox" id="short"> Kurzrunde (ca. 15 Min.): Gebiet 1, Gebiet 3<span id="shortCode"> mit Code-Schrein</span> und der Boss eines Akts, danach Auswertung. Jeder Akt wählbar.</label>
         <details class="build"><summary>Build-Code teilen und ansehen</summary>
@@ -190,7 +191,9 @@
     <button id="vorb" class="vor" aria-label="Vorlesen">🔊</button>
     <h2 id="pt"></h2>
     <p id="pq"></p>
+    <div id="pgw" hidden></div>
     <div class="cards" id="cards"></div>
+    <div id="rastb" hidden><p id="rasth"></p><label class="opt"><input type="checkbox" id="rastx"> Nicht mehr nach jedem Gebiet fragen</label></div>
   </div>
 </div>
 

@@ -290,7 +290,7 @@ const brechSvg=(a,b,o,u,t='?')=>{const p=(w,r)=>[Math.sin(w*Math.PI/180)*r,Math.
       grav:{n:'Versuch Gravitation',s:['Der Planet zieht eine Sonde an. 1 R ist der Abstand Mitte bis Oberfläche.','Der Kraftmesser soll genau die grüne Marke zeigen.','Stell dich auf den passenden Abstand zur Mitte.'],m:'Doppelter Abstand: ein Viertel der Kraft. Dreifacher Abstand: ein Neuntel.',b:'400 N bei 1 R: Bei 2 R sind es noch 400 : 4 = 100 N.'},
       brech:{n:'Versuch Brechung',s:['Ein Lichtstrahl geht schräg in einen anderen Stoff.','Unten soll ein Kristall den gebrochenen Strahl auffangen.','Lies die Tabelle und stell dich auf den passenden Winkel.'],m:'Luft → Glas oder Wasser: zum Lot hin. Umgekehrt: vom Lot weg. Gemessen wird immer zum Lot.',b:'In der Tabelle steht 45° → 28°: In Luft 45°, im Glas 28°.'},
       total:{n:'Versuch Totalreflexion',s:['Eine Lampe leuchtet im Glas oder Wasser schräg nach oben.','Das Licht soll nicht in die Luft entkommen.','Stell dich auf den passenden Einfallswinkel.'],m:'Ist der Winkel größer als der Grenzwinkel, wird das ganze Licht zurückgeworfen.',b:'Grenzwinkel 35°: Bei 50° bleibt das Licht drin, bei 20° geht es hinaus.'}},
-      folge:['versuch','plat','sam','versuch','','ord','versuch','plat','err'],schild:['plat','sam','paar','ord','plat','sam'],paar:PAAR,stein:STEIN},
+      schild:['plat','sam','paar','ord','plat','sam'],paar:PAAR,stein:STEIN},
     orte:['Trägheitswiesen','Pendelwald','Planetennebel','Prismagrotten','Bremspass','Wellenburg','Sternenfeste','Lichttiefen','Schubwerk'],
     bosse:['Der Trägheitsriese','Der Pendelmeister','Der Rote Riese','Der Prismakönig','Der Bremsmeister','Die Wellenhydra','Die Sternenkönigin','Der Lichtriese','Der Schubwächter'],
     EVN:{sort:'Messwert-Steine'},LB:lb([

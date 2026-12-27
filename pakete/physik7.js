@@ -284,7 +284,7 @@ const messSvg=(v,max,e)=>{const P=(f,r)=>{const w=Math.PI*(1-f);return [150+Math
       hub:{n:'Versuch Block heben',s:['Der Block bekommt Energie, wenn er gehoben wird.','Die grüne Marke zeigt, wie viel Joule es werden sollen.','Stell dich auf die passende Höhe.'],m:'Potentielle Energie = Gewichtskraft · Höhe',b:'10 N · 2 m = 20 J'},
       bahn:{n:'Versuch Kugelbahn',s:['Die Kugel rollt links los und rechts wieder hoch.','Sie soll genau bis zur Fahne kommen.','Stell dich auf die passende Starthöhe.'],m:'Energie geht nicht verloren. Durch Reibung wird aber ein Teil zu Wärme. Diesen Teil braucht die Kugel am Start zusätzlich.',b:'Ziel 20 J und Reibung 10 J: Am Start sind 30 J nötig.'},
       kreis:{n:'Versuch Stromkreis',s:['Oben links steht, welche Lampen leuchten sollen.','Lauf über einen Schalter, um ihn zu öffnen oder zu schließen.','Stell dich dann auf „Einschalten“.'],m:'Strom fließt nur, wenn der Weg von einem Pol der Quelle durch die Lampe bis zum anderen Pol geschlossen ist.'}},
-   folge:['versuch','plat','sam','versuch','','ord','versuch','plat'],schild:['paar','plat','sam','plat','paar','ord'],paar:PAAR,stein:STEIN},
+   schild:['paar','plat','sam','plat','paar','ord'],paar:PAAR,stein:STEIN},
     orte:['Kraftwiesen','Stromwald','Energienebel','Hebelgrotten','Spannungspass','Turbinenburg','Magnetfeste','Lampentiefen','Pendelwerk'],
     bosse:['Der Kraftprotz','Der Kurzschließer','Der Energiefresser','Der Hebelriese','Der Spannungswächter','Die Turbinenhydra','Die Magnetkönigin','Der Kabelriese','Der Pendelriese'],
     EVN:{sort:'Messwert-Steine'},LB:[

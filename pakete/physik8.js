@@ -241,7 +241,7 @@ const diaSvg=(xl,yl,xm,ym,dx,dy,L,y0=0)=>{const X=v=>44+v/xm*222,Y=v=>128-(v-y0)
       heiz:{n:'Versuch Wasser erwärmen',s:['Im Topf ist Wasser. Du bestimmst, wie viel Energie die Platte liefert.','Das Thermometer soll genau bis zur grünen Marke steigen.','Stell dich auf die passende Energie.'],m:'Wärme = Masse · 4,2 kJ/(kg · K) · Temperaturänderung',b:'1 kg um 5 K: 1 · 4,2 · 5 = 21 kJ'},
       stoff:PAKID.physik6.mech.wie.stoff,
       ohm:{n:'Versuch Widerstand',s:['Die Batterie liefert eine feste Spannung.','Das Messgerät soll genau die grüne Stromstärke zeigen.','Stell dich auf den passenden Widerstand.'],m:'Widerstand = Spannung : Stromstärke',b:'8 V : 2 A = 4 Ω'}},
-      folge:['versuch','plat','sam','versuch','','ord','versuch','plat','err'],schild:['plat','sam','paar','ord','plat','sam'],paar:PAAR,stein:STEIN},
+      schild:['plat','sam','paar','ord','plat','sam'],paar:PAAR,stein:STEIN},
     orte:['Druckwiesen','Wärmewald','Ohmnebel','Tauchergrotten','Dampfpass','Leiterburg','Auftriebsfeste','Klimatiefen','Wattwerk'],
     bosse:['Der Druckriese','Der Wärmewächter','Der Ohmkönig','Der Tiefenwächter','Der Dampfmeister','Die Drahthydra','Die Auftriebskönigin','Der Klimariese','Der Kilowattjäger'],
     EVN:{sort:'Messwert-Steine'},LB:lb([

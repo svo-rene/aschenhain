@@ -12,7 +12,7 @@
     ord.push({k:'ord',id:'po'+i,u:g,afb:g+1,q:'Rechne alle Aufgaben aus. Das kleinste Ergebnis kommt zuerst.',z:z.map(([a,b])=>`${a} + ${b}`),m:'Rechne zuerst alle aus: '+z.map(([a,b])=>`${a} + ${b} = ${a+b}`).join(', ')+'.'})});
   paket({id:'mathe1',k:'Klasse 1',f:'Mathematik',d:'Plusaufgaben mit den Zahlen 1 bis 10',klein:1,leicht:1,plus:1,
     /* eigene Aufgaben im Gelände: hol Zehnerfeld ergänzen (höchstens sechs Kristalle holen). folge: Reihenfolge an den Schreinen, schild: Boss-Schilde, paar Zahlenpaare */
-    mech:{hol:q=>!!q.z&&q.z[1]<=6,folge:['plat','hol','','sam','plat','hol','ord'],schild:['paar','plat','paar','ord','paar','sam']},
+    mech:{hol:q=>!!q.z&&q.z[1]<=6,schild:['paar','plat','paar','ord','paar','sam']},
     orte:['Zahlenwiesen','Zählwald','Zehnernebel','Rechengrotten','Pluspass','Rätselburg','Punktefeste','Würfeltiefen','Wurzelwerk'],
     bosse:['Der Zusammenzähler','Der Endloszähler','Der Zahlenverdreher','Der Zehnerfresser','Der Summenwächter','Die Zahlenhydra','Die Rechenkönigin','Der Würfelriese','Der Wurzelriese'],LB:[{n:'Addition der Zahlen 1 bis 10',subs:['Ergebnis bis 10','Ergebnis von 11 bis 20'],Q:sum,S:sam,T:ord}]})}
 /* Punktebild: Zehnerreihen mit Lücke nach fünf, erste Zahl blau, zweite gelb */

@@ -292,7 +292,7 @@ const wegSvg=L=>{const X=n=>40+n*38,Y=c=>126-c*4.5;let h='';for(let n=0;n<=6;n++
       fahrt:{n:'Versuch Modellauto',s:['Das Auto fährt gleichförmig und stoppt nach der angegebenen Zeit.','Es soll genau an der Fahne stehen bleiben.','Stell dich auf die passende Geschwindigkeit.'],m:'Geschwindigkeit = Weg : Zeit',b:'10 m : 2 s = 5 m/s'},
       stoff:{n:'Versuch Aggregatzustand',s:['Oben links stehen Schmelz- und Siedetemperatur.','Du bestimmst die Temperatur.','Stell dich auf die Temperatur, bei der der Stoff den gesuchten Zustand hat.'],m:'Unter der Schmelztemperatur fest, über der Siedetemperatur gasförmig, dazwischen flüssig.',b:'Wasser bei 50 °C: flüssig'},
       kreis:PAKID.physik7.mech.wie.kreis},
-      folge:['versuch','plat','sam','versuch','','ord','versuch','plat','err'],schild:['plat','sam','paar','ord','plat','sam'],paar:PAAR,stein:STEIN},
+      schild:['plat','sam','paar','ord','plat','sam'],paar:PAAR,stein:STEIN},
     orte:['Lichtwiesen','Dichtewald','Wärmenebel','Stromgrotten','Spiegelpass','Tempoburg','Dampffeste','Schaltertiefen','Linsenwerk'],
     bosse:['Der Schattenriese','Der Schwergewichtler','Der Glutriese','Der Kurzschließer','Der Spiegelmeister','Die Tempohydra','Die Dampfkönigin','Der Schalterriese','Der Prismakönig'],
     EVN:{sort:'Messwert-Steine'},LB:lb([
