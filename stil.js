@@ -1,10 +1,10 @@
 /* Neuer Stil: weiche und geschliffene Formen statt Würfel.
-   Zuerst nur für Akt 1 (Aussehen 0). Abschalten zum Vergleichen: ?alt=1 in der Adresse.
+   Hier stehen die Formen, Akt 1 und die häufigen Gegner. Akt 2 bis 9, Kopfschmuck, Sondergegner und Bosse stehen in stil2.js. Abschalten zum Vergleichen: ?alt=1 in der Adresse.
    Ein Teil ist wie in look.js [Breite, Höhe, Tiefe, Farbe, x, y, z, {…}]. Zusätzlich gibt es hier in {…}:
    f  Form: fehlt = Quader mit runden Kanten, k = Kugel, i = grob geschliffener Stein, z = Säule, r = feine Scheibe, e = Säule mit sechs Kanten, o = Kristall
    t  Breite oben im Verhältnis zu unten (0 = Spitze), b  Rundung der Kanten von 0 bis 1, s  Zufallszahl für die Form von Steinen */
 const STIL=(()=>{
-const AUS=/[?&]alt=1/.test(typeof location==='undefined'?'':location.search),an=a=>!AUS&&a===0;
+const AUS=/[?&]alt=1/.test(typeof location==='undefined'?'':location.search),an=()=>!AUS;
 const {mx,dk}=LOOK,rz=s=>{const v=Math.sin(s*127.1+311.7)*43758.5453;return v-Math.floor(v)};
 /* ---------- Grundformen: p Punkte, n Richtungen, i Dreiecke, h Richtungen für den Umriss ---------- */
 const FC={};
@@ -39,7 +39,9 @@ function quader(w,h,d,t,b){const e=Math.min(Math.min(w,h,d)*(b===undefined?.3:b*
     p.push(v[0]*k,v[1],v[2]*k);const N=[0,0,0];N[a]=g[a];if(a===0)N[1]=sx;if(a===2)N[1]=sz;const l=Math.hypot(...N);n.push(N[0]/l,N[1]/l,N[2]/l);hh.push(g[0]*.75,g[1]*.75,g[2]*.75)}
   return {p,n,i:QI,h:hh}}
 /* ---------- Farben je Aussehen ---------- */
-const PAL={0:{fog:0x9cc6cf,top:0x2c6fae,g:['#5f8f30','#6fa238','#527f2e','#86ad42'],leaf:[0x5fa23c,0x79b542,0x4c8f47,0x9cc04a],rock:[0x9aa0a8,0x86909c,0xaaa498],calm:[1.08,.9,1.1],weg:[1.75,1.12,.95],sonne:0xffe6b0,licht:[.66,.98],scheibe:0xfff2c0}};
+const PAL={0:{fog:0x9cc6cf,top:0x2c6fae,g:['#5f8f30','#6fa238','#527f2e','#86ad42'],leaf:[0x5fa23c,0x79b542,0x4c8f47,0x9cc04a],rock:[0x9aa0a8,0x86909c,0xaaa498],calm:[1.08,.9,1.1],weg:[1.75,1.12,.95],sonne:0xffe6b0,licht:[.66,.98],scheibe:0xfff2c0,mo:0x6f9f3a,mo2:0x7dae46}};
+/* Gegnerfarben je Aussehen, bewusst anders als der Boden: z Mooslinge, zh ihre Hüte, s Hölzlinge, t Tücher, i Flatterlinge, h Kapuzenmagier, b Felsriesen, g Leuchten in den Fugen, bl Blätter */
+const FARB={0:{z:[0x6fae4a,0x4fa07a,0x8fb03e,0x5a9ab0],zh:[0xd8503a,0xe08a3a,0x8a5ad0,0x3a8ad8],s:[0x9a6a42,0x7a5a4a,0xa87a4a,0x6a5a52],t:[0xd8503a,0x3a7ad8,0xe0a83a,0x4aa06a],i:[0xe0584a,0xd87a2a,0xb04ad0,0x3a9ac8],h:[0x4a4a9a,0x2f7a8a,0x7a3f8a,0x3f5fae],b:[0x8f8b92,0x7f8a96,0x9a8a7a,0x858f86],g:0x5ff2e6,bl:[0x7fb544,0x9cc04a],mo:0x7da544}};
 /* ---------- Landschaft ---------- */
 const kugel=(p,w,h,d,c,x,y,z,s,ry=0)=>p(w,h,d,c,x,y,z,0,{f:'i',s:s*7|0,ry});
 function baum(p,x,y,z,A_,R){const r=(l,h)=>l+R()*(h-l),pk=l=>l[R()*l.length|0],k=R(),a0=R()*6.28,st=(w,h,yy,c,t)=>p(w,h,w,c,x,y+yy,z,0,{f:'e',t,ry:a0});
@@ -69,23 +71,23 @@ function ferne(F,A_,hor,mix,R){const r=(l,h)=>l+R()*(h-l);
   for(let i=0;i<15;i++){const a=R()*6.2832,d=r(120,195),x=Math.cos(a)*d,z=Math.sin(a)*d,y=r(46,86),w=r(12,22),q=a+1.57;for(const [k,g,u] of [[0,1,.12],[-.62,.72,0],[.66,.78,.02],[-1.15,.45,-.06],[1.2,.5,-.05],[.25,.7,.3]])F.push([w*g,w*g*.62,w*g*.8,0xffffff,x+Math.cos(q)*k*w*.72,y+u*w,z+Math.sin(q)*k*w*.72,{f:'k',wo:1}])}}
 /* ---------- Gegner ----------
    Gelenke wie in look.js: Beine (±0,2 | 0,8), Arme (±s | 1,6), Hand bei y = -0,75 */
-function gegner(type,v,o){const D=o.D,B=[],L=[[],[]],A=[[],[]],eye=o.eye,b=(...a)=>B.push(a),K=(w,h,d,c,x,y,z,m)=>b(w,h,d,c,x,y,z,{f:'k',...m}),Z=(l,w,h,d,c,x,y,z,m)=>l.push([w,h,d,c,x,y,z,{f:'z',...m}]);let s=.55;
+function gegner(type,v,o){const D=o.D,B=[],L=[[],[]],A=[[],[]],eye=o.eye,b=(...a)=>B.push(a),lk=o.look||0,FA=FARB[lk]||FARB[0],akt=o.boss==='act'&&lk,K=(w,h,d,c,x,y,z,m)=>b(w,h,d,c,x,y,z,{f:'k',...m}),Z=(l,w,h,d,c,x,y,z,m)=>l.push([w,h,d,c,x,y,z,{f:'z',...m}]);let s=.55;
   const auge=(y,z,dx,w=.17,h=.2,wut=0)=>{for(const q of [-1,1]){K(w*1.5,h*1.45,.1,0x1a1626,q*dx,y,z);K(w,h,.12,eye,q*dx,y,z+.025,{g:1});K(w*.3,h*.3,.05,0xffffff,q*dx+w*.18,y+h*.2,z+.09,{g:1});if(wut)b(w*1.7,.07,.1,wut,q*dx,y+h*.72,z+.03,{rz:q*.34})}};
   const blatt=(l,c,x,y,z,h,rz,rx=0,w=.2)=>l.push([w,h,.07,c,x,y,z,{f:'o',rz,rx}]);
   if(type==='zombie'){/* Moosling: dicker Waldgeist mit kleinem Kopf, langen Armen und Blättern im Haar */
-    const M=[0x6fae4a,0x4fa07a,0x8fb03e,0x5a9ab0][v%4],d=dk(M,.72),bauch=mx(M,0xfff2c0,.5),hut=[0xd8503a,0xe08a3a,0x8a5ad0,0x3a8ad8][v%4];s=.6;
+    const M=FA.z[v%4],d=dk(M,.72),bauch=mx(M,0xfff2c0,.5),hut=FA.zh[v%4];s=.6;
     K(1.22,1.25,1.02,M,0,1.12,0);K(.86,.86,.4,bauch,0,1.02,.36);K(.98,.72,.86,mx(M,0xffffff,.07),0,1.72,.03);auge(1.82,.4,.2,.19,.23);b(.34,.07,.08,0x24301e,0,1.52,.44,{b:.9});K(.1,.12,.08,0xfff4dc,-.1,1.52,.46);K(.1,.12,.08,0xfff4dc,.1,1.52,.46);
     for(const q of [-1,1])K(.3,.26,.26,d,q*.45,1.5,.1);
-    if(v===0||v===3){b(.16,.34,.16,0xf4ead6,0,2.12,-.02,{f:'z'});K(.92,.5,.92,hut,0,2.32,-.02);for(const [x,z] of [[.2,.28],[-.26,.2],[0,-.3],[.3,-.12]])K(.17,.1,.17,0xfff4dc,x,2.48-Math.abs(x)*.2,z)}
+    if(lk){}else if(v===0||v===3){b(.16,.34,.16,0xf4ead6,0,2.12,-.02,{f:'z'});K(.92,.5,.92,hut,0,2.32,-.02);for(const [x,z] of [[.2,.28],[-.26,.2],[0,-.3],[.3,-.12]])K(.17,.1,.17,0xfff4dc,x,2.48-Math.abs(x)*.2,z)}
     else{for(let i=0;i<5;i++)blatt(B,i%2?0x9cc04a:0x5fa23c,(i-2)*.13,2.2-Math.abs(i-2)*.05,-.02,.52-Math.abs(i-2)*.07,-(i-2)*.42);if(v===2)K(.2,.2,.2,0xff7ab8,.2,2.16,.16)}
-    if(v===1)for(let i=0;i<4;i++)K(.24,.2,.24,0x9cc04a,-.36+i*.24,1.5+(i%2)*.12,-.42);
+    if(v===1&&!lk)for(let i=0;i<4;i++)K(.24,.2,.24,0x9cc04a,-.36+i*.24,1.5+(i%2)*.12,-.42);
     L.forEach(l=>{Z(l,.36,.55,.36,d,0,-.4,0,{t:1.15});l.push([.44,.22,.56,dk(M,.55),0,-.69,.07,{f:'k'}])});
     A.forEach(a=>{Z(a,.26,.5,.26,M,0,-.22,0,{t:1.25});a.push([.42,.46,.42,mx(M,0xffffff,.05),0,-.58,0,{f:'k'}]);for(const q of [-1,0,1])a.push([.13,.2,.13,d,q*.12,-.8,.05,{f:'z',t:1.5}])})}
   if(type==='skel'){/* Hölzling: schlanke Holzfigur mit heller Maske */
-    const H=[0x9a6a42,0x7a5a4a,0xa87a4a,0x6a5a52][v%4],d=dk(H,.7),mk=0xf4ead6,tu=[0xd8503a,0x3a7ad8,0xe0a83a,0x4aa06a][v%4];s=.44;
+    const H=FA.s[v%4],d=dk(H,.7),mk=0xf4ead6,tu=FA.t[v%4];s=.44;
     b(.5,.62,.34,H,0,1.38,0,{t:1.35});b(.4,.26,.3,d,0,.92,0,{f:'z',t:1.2});for(let i=0;i<3;i++)b(.56-i*.07,.05,.38-i*.03,d,0,1.56-i*.17,.0,{b:1});K(.16,.16,.1,eye,0,1.42,.2,{g:1});
     b(.16,.2,.16,d,0,1.76,0,{f:'z'});K(.66,.74,.6,H,0,2.08,-.03);K(.58,.68,.3,mk,0,2.06,.2);auge(2.1,.32,.13,.13,.17);b(.05,.2,.05,tu,0,2.33,.32,{b:1});for(const q of [-1,1])b(.05,.16,.04,tu,q*.17,1.9,.32,{rz:q*.4,b:1});
-    if(v!==2)for(const q of [-1,1]){b(.12,.5,.12,d,q*.3,2.5,-.05,{f:'e',t:.4,rz:-q*.45});b(.09,.3,.09,d,q*.5,2.6,-.05,{f:'e',t:.2,rz:-q*1.1});blatt(B,0x7fb544,q*.42,2.78,-.05,.3,-q*.2,0,.18)}
+    if(lk){}else if(v!==2)for(const q of [-1,1]){b(.12,.5,.12,d,q*.3,2.5,-.05,{f:'e',t:.4,rz:-q*.45});b(.09,.3,.09,d,q*.5,2.6,-.05,{f:'e',t:.2,rz:-q*1.1});blatt(B,0x7fb544,q*.42,2.78,-.05,.3,-q*.2,0,.18)}
     else for(let i=0;i<6;i++)blatt(B,i%2?0x7fb544:0x9cc04a,Math.cos(i*1.05)*.2,2.42,Math.sin(i*1.05)*.2-.05,.4,-Math.cos(i*1.05)*.6,Math.sin(i*1.05)*.6,.2);
     b(.72,.14,.44,tu,0,1.68,0,{b:1});b(.18,.5,.06,tu,-.22,1.4,-.26,{rx:.25,b:1});
     L.forEach(l=>{Z(l,.17,.36,.17,H,0,-.18,0);l.push([.2,.18,.2,d,0,-.38,0,{f:'k'}]);Z(l,.13,.34,.13,H,0,-.56,0,{t:1.3});l.push([.22,.12,.36,d,0,-.74,.06,{b:.8}])});
@@ -94,7 +96,7 @@ function gegner(type,v,o){const D=o.D,B=[],L=[[],[]],A=[[],[]],eye=o.eye,b=(...a
     if(v===1){hold(.07,1.7,.07,0x8a5a36,0,-.74,.3,{f:'z',rx:1.57});hold(.2,.46,.07,0xdfe8f2,0,-.74,1.32,{f:'o',rx:1.57})}
     if(v===2){A[0].push([.62,.12,.62,0x8a5a36,-.12,-.55,.05,{f:'z',rz:1.57}],[.3,.16,.3,0xe0b04a,-.18,-.55,.05,{f:'k'}],[.66,.06,.66,0xe0b04a,-.1,-.55,.05,{f:'z',rz:1.57}]);hold(.09,.5,.09,0x8a5a36,0,-.74,.2,{f:'z',rx:1.57});hold(.34,.34,.3,0x8a8f9a,0,-.74,.52,{f:'i'})}}
   if(type==='imp'){/* Flatterling: runder Kobold, fast nur Kopf, mit großen Ohren und Flügeln */
-    const F=[0xe0584a,0xd87a2a,0xb04ad0,0x3a9ac8][v%4],d=dk(F,.68),h=mx(F,0xffe0a0,.45);s=.5;
+    const F=FA.i[v%4],d=dk(F,.68),h=mx(F,0xffe0a0,.45);s=.5;
     K(1.2,1.1,1.06,F,0,1.72,0);K(.74,.6,.3,h,0,1.52,.4);auge(1.86,.42,.25,.24,.28,d);b(.44,.11,.1,0x3a1220,0,1.46,.53,{b:1});for(const q of [-1,1]){b(.09,.14,.07,0xffffff,q*.13,1.44,.56,{f:'e',t:.2,rx:Math.PI});
       b(.3,.72,.12,F,q*.72,2.06,-.05,{f:'e',t:.1,rz:-q*1});b(.17,.5,.06,h,q*.7,2.05,.03,{f:'e',t:.1,rz:-q*1});b(.2,.42,.2,0xfff0d0,q*.3,2.36,.06,{f:'e',t:0,rz:-q*.35});
       b(.62,.95,.06,mx(F,0x2a1a4a,.35),q*.82,1.55,-.42,{f:'o',rz:-q*.95,ry:q*.4});b(.5,.7,.06,mx(F,0x2a1a4a,.2),q*.92,1.2,-.4,{f:'o',rz:-q*1.7,ry:q*.4})}
@@ -102,16 +104,16 @@ function gegner(type,v,o){const D=o.D,B=[],L=[[],[]],A=[[],[]],eye=o.eye,b=(...a
     L.forEach(l=>{Z(l,.2,.62,.2,d,0,-.26,0);l.push([.28,.16,.42,dk(F,.5),0,-.7,.08,{f:'k'}])});A.forEach(a=>{Z(a,.15,.5,.15,d,0,-.3,0);a.push([.28,.28,.28,F,0,-.64,0,{f:'k'}])});
     if(v===1){A[1].push([.06,1.3,.06,0x6b4a34,0,-.66,.25,{f:'z',rx:1.57}]);for(const x of [-.15,0,.15])A[1].push([.08,.36,.06,0xdfe8f2,x,-.66,1.05,{f:'o',rx:1.57}])}}
   if(type==='hexer'){/* Kapuzenmagier: Glockenmantel und schwebende Kugel */
-    const C_=[0x4a4a9a,0x2f7a8a,0x7a3f8a,0x3f5fae][v%4],lt=mx(C_,0xffffff,.22),g=0xffd86a;s=.52;
+    const C_=FA.h[v%4],lt=mx(C_,0xffffff,.22),g=0xffd86a;s=.52;
     b(1.3,1.25,1.2,C_,0,.72,0,{f:'z',t:.52});b(1.34,.12,1.24,g,0,.16,0,{f:'z'});b(.8,.6,.62,C_,0,1.52,0,{t:.8});K(.94,.3,.8,lt,0,1.74,0);K(.86,.92,.86,C_,0,2.06,-.05);b(.5,.7,.5,C_,0,2.55,-.24,{f:'z',t:.05,rx:-.55});K(.6,.62,.4,0x16122a,0,2.02,.26);auge(2.06,.4,.14,.15,.12);b(.16,.95,.06,lt,0,.75,.55,{rx:-.23,b:1});b(.24,.24,.1,g,0,1.68,.4,{f:'o'});
     A.forEach(a=>{Z(a,.52,.66,.52,C_,0,-.34,0,{t:.5});a.push([.56,.08,.56,g,0,-.66,0,{f:'z'}],[.24,.24,.24,0x8a7a9a,0,-.76,0,{f:'k'}])});
     A[1].push([.09,2,.09,0x7a5236,0,-.75,.05,{f:'z',rx:.9}],[.34,.44,.34,eye,0,-.02,.95,{f:'o',g:1,rx:.9}]);for(const q of [-1,1])A[1].push([.08,.46,.08,0x7a5236,q*.2,-.12,.84,{f:'e',t:.4,rx:.9,rz:-q*.4}])}
-  if(type==='brute'){/* Felsriese: Körper aus Steinen, Moos auf den Schultern, Leuchten in den Fugen */
-    const S_=[0x8f8b92,0x7f8a96,0x9a8a7a,0x858f86][v%4],d=dk(S_,.72),l_=mx(S_,0xffffff,.14),g=0x5ff2e6;s=.86;
+  if(type==='brute'&&!akt){/* Felsriese: Körper aus Steinen, Moos auf den Schultern, Leuchten in den Fugen */
+    const S_=FA.b[v%4],d=dk(S_,.72),l_=mx(S_,0xffffff,.14),g=FA.g;s=.86;
     const st=(l,w,h,t,c,x,y,z,m)=>l.push([w,h,t,c,x,y,z,{f:'i',...m}]);
     st(B,1.62,1.2,1.12,S_,0,1.52,0,{s:v});st(B,1.1,.75,.9,d,0,.92,0,{s:v+1});K(.42,.42,.3,g,0,1.45,.46,{g:1});for(const [x,y,h,r] of [[-.32,1.62,.3,.8],[.34,1.3,.32,.7],[.28,1.72,.24,-.7],[-.26,1.2,.24,-.6]])b(.07,h,.06,g,x,y,.5,{g:.9,rz:r,b:1});
     st(B,.74,.66,.72,l_,0,2.16,.12,{s:v+3});b(.7,.14,.2,d,0,2.3,.42,{b:.8});auge(2.16,.45,.17,.16,.13);b(.48,.18,.28,d,0,1.94,.36,{b:.6});
-    for(const q of [-1,1]){st(B,.78,.66,.8,l_,q*.8,1.92,-.02,{s:v+q+2});K(.62,.22,.62,0x7da544,q*.8,2.2,-.02);for(let i=0;i<2;i++)blatt(B,0x9cc04a,q*(.7+i*.2),2.4,-.05,.34,-q*(.1+i*.5),0,.16)}
+    for(const q of [-1,1]){st(B,.78,.66,.8,l_,q*.8,1.92,-.02,{s:v+q+2});K(.62,.22,.62,FA.mo,q*.8,2.2,-.02);if(!lk)for(let i=0;i<2;i++)blatt(B,0x9cc04a,q*(.7+i*.2),2.4,-.05,.34,-q*(.1+i*.5),0,.16)}
     L.forEach(l=>{st(l,.52,.5,.52,d,0,-.22,0,{s:1});st(l,.6,.46,.66,S_,0,-.6,.05,{s:4})});
     A.forEach(a=>{st(a,.46,.56,.46,S_,0,-.2,0,{s:2});a.push([.34,.12,.34,g,0,-.46,0,{f:'z',g:.8}]);st(a,.72,.66,.72,l_,0,-.74,.02,{s:5})});
     if(v===2)for(const q of [-1,1])b(.2,.62,.2,0xf4ead6,q*.34,2.56,.05,{f:'e',t:0,rz:-q*.5});if(v===3)for(const [x,h,r] of [[-.4,.9,.4],[0,1.15,0],[.4,.8,-.4]])b(.3,h,.3,g,x,2,-.5,{f:'o',g:.6,rz:r,rx:-.35})}
@@ -119,11 +121,12 @@ function gegner(type,v,o){const D=o.D,B=[],L=[[],[]],A=[[],[]],eye=o.eye,b=(...a
     const c=0x4a78d0,h=0xeef2fa,d=dk(c,.6);s=.72;b(1.16,1.06,1.02,h,0,1.34,0,{b:.95});b(1.2,.34,1.06,c,0,1.06,0,{b:.9});b(.9,.7,.1,0x101a30,0,1.46,.48,{b:.9});auge(1.52,.51,.2,.2,.24);b(.3,.06,.06,eye,0,1.26,.54,{g:1,b:1});
     for(const q of [-1,1]){b(.36,.18,.36,c,q*.6,1.5,0,{f:'z',rz:1.57});K(.2,.2,.2,0xffc84a,q*.7,1.5,0)}b(.34,.12,.34,c,0,1.92,0,{f:'z'});b(.08,.4,.08,0x8a94a8,.05,2.12,0,{f:'z',rz:-.35});K(.24,.24,.24,0x5ff2e6,.12,2.34,0,{g:1});
     L.forEach(l=>{Z(l,.2,.4,.2,0x8a94a8,0,-.3,0);l.push([.46,.3,.56,c,0,-.64,.05,{b:.9}])});A.forEach(a=>{Z(a,.16,.4,.16,0x8a94a8,0,-.38,0);a.push([.34,.34,.34,c,0,-.66,0,{f:'k'}])})}
+  /* stil2.js: Sondergegner und Bosse ab Akt 2, Kopfschmuck je Akt */const X=STIL.mehr?STIL.mehr(type,v,o,lk,{B,L,A,FA,auge,blatt}):null;if(X&&X.s)s=X.s;
   if(!B.length)return null;
-  const hy={zombie:2.3,skel:2.4,imp:2.36,hexer:2.6,brute:2.5}[type]||2.3;
+  const hy=X&&X.hy||{zombie:2.3,skel:2.4,imp:2.36,hexer:2.6,brute:2.5}[type]||2.3;
   if(o.elite&&!o.boss){/* seltene Gegner: leuchtende Krone */b(.78,.14,.78,eye,0,hy,0,{f:'z',g:.7});for(let i=0;i<6;i++){const q=i*1.047;b(.16,.38,.12,eye,Math.cos(q)*.34,hy+.2,Math.sin(q)*.34,{f:'o',g:.9})}if(o.elite===2)for(const q of [-1,1])b(.3,.7,.14,0xffd23b,q*(s+.12),1.95,-.1,{f:'o',g:.6,rz:-q*.5})}
   if(o.boss==='mini'){/* Wächter: Helm mit Busch und Hellebarde */K(.95,.62,.92,0x3a5ab8,0,hy-.1,0);b(1.04,.1,1,0xe0b04a,0,hy-.24,0,{f:'z'});b(.14,.44,.7,0xd8503a,0,hy+.3,-.06,{b:1});b(1.1,1.15,.09,0xd8503a,0,1.2,-.62,{rx:.14,t:.75,b:.6});A[1].push([.1,2.5,.1,0x8a5a36,0,-.74,.3,{f:'z',rx:1.57}],[.5,.6,.08,0xdfe8f2,0,-.55,1.3,{f:'o'}],[.2,.7,.08,0xf4f8ff,0,-.74,1.75,{f:'o',rx:1.57}])}
-  if(o.boss==='act'){/* Boss von Akt 1: Felsriese mit Kristallkrone, großen Fäusten und Kristallen auf dem Rücken */const g=0x5ff2e6;
+  if(o.boss==='act'&&!lk){/* Boss von Akt 1: Felsriese mit Kristallkrone, großen Fäusten und Kristallen auf dem Rücken */const g=0x5ff2e6;
     for(let i=0;i<5;i++){const q=(i-2)*.42;b(.24,.62+.3*(2-Math.abs(i-2))*.5,.22,g,Math.sin(q)*.42,2.68-Math.abs(i-2)*.07,.08,{f:'o',g:.85,rz:-q})}b(.92,.2,.84,0xe0b04a,0,2.42,.1,{f:'e'});
     for(const [x,y,h,r] of [[-.62,2.3,1.5,.5],[-.24,2.55,1.9,.16],[.24,2.55,1.8,-.16],[.62,2.3,1.4,-.5]])b(.42,h,.4,i_(g,x),x,y,-.62,{f:'o',g:.45,rz:r,rx:-.4});
     b(1.3,.24,1,0xe0b04a,0,1.02,.02,{f:'e'});K(.3,.3,.2,g,0,1.02,.5,{g:1});A.forEach(a=>a.push([.98,.86,.98,0x8f8b92,0,-.8,.02,{f:'i',s:3}],[.8,.16,.8,0xe0b04a,0,-.44,0,{f:'e'}],...[-1,0,1].map(q=>[.2,.42,.2,g,q*.26,-.95,.46,{f:'o',g:.8,rx:1.3}])))}
@@ -150,4 +153,4 @@ const SYM={
   gloves:(a,b)=>fl('M12 40V26l-6-8c-1-3 2-5 5-2l4 4V9c0-4 5-4 5 0V6c0-4 6-4 6 0v3c0-4 5-4 5 0v3c1-3 5-2 5 1v17l-4 10z',a)+`<path d="M20 9v11M26 9v11M31 12v9" stroke="#0006" stroke-width="1.6" stroke-linecap="round"/>`+fl('M10 35h24v8H10z',b),
   ring:(a,b)=>`<circle cx="24" cy="30" r="12" fill="none" stroke="#0008" stroke-width="8.4"/><circle cx="24" cy="30" r="12" fill="none" stroke="${a}" stroke-width="5.6"/><path d="M14 24a12 12 0 0 1 6-5" fill="none" stroke="#fff8" stroke-width="2" stroke-linecap="round"/>`+fl('M17 5h14l5 6-12 12L12 11z',b)+W_+'M17 5h7v18L12 11z"/>',
   amulet:(a,b)=>ln('M9 4c0 14 6 20 15 22 9-2 15-8 15-22',a,3)+fl('M24 22l9 9-9 14-9-14z',b)+W_+'M24 22v23l-9-14z"/>'+fl('M19 20h10v5H19z',a)};
-return {an,AUS,form,PAL,baum,fels,klein,rand:rand_,ferne,gegner,SYM,mx,dk}})();
+return {an,AUS,form,PAL,FARB,kugel,baum,fels,klein,rand:rand_,ferne,gegner,SYM,mx,dk}})();
