@@ -752,3 +752,7 @@ body.nospr .vor{display:none!important}.vorr{float:right;margin:0 0 4px 10px}#pt
 #arand span{background:#0a1526e6;border:3px solid;border-radius:9px;padding:4px 10px;font-size:20px;font-weight:700;color:#fff;max-width:230px;line-height:1.15;text-shadow:0 1px 2px #000}#arand b{margin:0 6px 0 0;font-size:16px}#arand .anr b{margin:0 0 0 8px}
 #radar{transform-origin:100% 0;transition:transform .2s}body.antw #radar{transform:scale(1.4)}
 @media(max-height:560px){#ptask .la span{font-size:13px}#arand>div{top:34%;gap:4px}#arand .anl{top:56%}#arand .anl{left:calc(8px + var(--sl,0px))}#arand .anr{right:calc(8px + var(--sr,0px))}#arand span{font-size:14px;padding:2px 7px;border-width:2px;max-width:150px}#arand b{font-size:11px}body.antw #radar{transform:scale(1.15)}}
+
+/* Bilder der Ausrüstung: Schein in der Farbe der Seltenheit */
+.tb{width:100%;height:100%;display:block;object-fit:contain;border-radius:6px;filter:drop-shadow(0 2px 2px #0009)}.tb1{background:radial-gradient(circle,#4a78ff55,#0000 68%)}.tb2{background:radial-gradient(circle,#ffce4a66,#0000 70%)}.tb3{background:repeating-conic-gradient(from 8deg,#ff9a3a2e 0 14deg,#0000 14deg 30deg),radial-gradient(circle,#ff8a2a66,#0000 72%)}
+.gb .tb{width:88px;height:88px}@media(max-height:560px){.gb .tb{width:64px;height:64px}}body.touch .lc .li .tb{width:24px;height:24px}.it .tb{border-radius:4px}

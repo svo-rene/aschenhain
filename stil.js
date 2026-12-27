@@ -132,23 +132,6 @@ const i_=(g,x)=>Math.abs(x)>.4?0x3fc8d8:g;
 /* ---------- Waffen und Beutestücke: Teile um den Mittelpunkt, Griff bei y = 0 ---------- */
 const HO=0x8a5a36,GO_=0xe8b84a,ST=0xc8d2e0,HE=0xf4f8ff;
 const klinge=(l,w,c=ST)=>[[w,l*.84,w*.26,c,0,.03+l*.42,0,{t:.78,b:.9}],[w*.8,w*2.6,w*.26,c,0,.03+l*.84,0,{f:'o'}],[w*.2,l*.74,w*.32,0xf4f8ff,0,.05+l*.38,0,{t:.6,b:1,g:.3}]];
-const WAF={
-  schwert:()=>[[.06,.2,.06,0x5a3426,0,-.11,0,{f:'z'}],[.1,.1,.1,GO_,0,-.23,0,{f:'k'}],[.3,.06,.09,GO_,0,.01,0,{b:1}],[.08,.08,.11,0x5fd0ff,0,.01,0,{f:'k',g:.6}],...klinge(.86,.15)],
-  zweihand:()=>[[.07,.42,.07,0x5a3426,0,-.16,0,{f:'z'}],[.13,.13,.13,GO_,0,-.4,0,{f:'k'}],[.46,.08,.12,GO_,0,.08,0,{b:1}],[.12,.12,.15,0xff6a4a,0,.08,0,{f:'k',g:.6}],...klinge(1.3,.22).map(q=>(q[5]+=.06,q))],
-  hand:()=>[[.16,.3,.16,0x5a4a9a,0,-.18,0,{f:'z',t:.8}],[.2,.05,.2,GO_,0,-.03,0,{f:'z'}],[.14,.15,.12,0xe8b898,0,.05,0,{f:'k'}],...[-1,0,1].map(i=>[.035,.11,.035,0xe8b898,i*.045,.14,0,{f:'z',rz:-i*.2}])],
-  stab:()=>[[.065,1.05,.065,HO,0,-.05,0,{f:'z',t:.8}],[.1,.08,.1,GO_,0,.32,0,{f:'z'}],...[0,1,2].map(i=>[.05,.3,.05,GO_,Math.cos(i*2.09)*.1,.48,Math.sin(i*2.09)*.1,{f:'e',t:.4,rz:-Math.cos(i*2.09)*.35,rx:Math.sin(i*2.09)*.35}])],
-  zauberstab:()=>[[.05,.42,.05,0x4a3040,0,-.02,0,{f:'z',t:.7}],[.075,.1,.075,GO_,0,-.2,0,{f:'z'}],[.08,.05,.08,GO_,0,.18,0,{f:'z',t:1.4}]],
-  schild:()=>[[.62,.05,.62,GO_,0,0,-.012,{f:'r',rx:1.57}],[.54,.08,.54,0x2f5fc0,0,0,.012,{f:'r',rx:1.57}],[.4,.09,.4,0x3f78e0,0,0,.016,{f:'r',rx:1.57}],[.13,.13,.1,GO_,0,0,.06,{f:'k'}],...[0,1,2,3].map(i=>[.07,.18,.05,HE,Math.sin(i*1.57)*.15,Math.cos(i*1.57)*.15,.05,{f:'o',rz:-i*1.57}])],
-  koecher:()=>[[.17,.46,.17,HO,0,0,0,{f:'z',t:1.15}],[.21,.05,.21,GO_,0,.2,0,{f:'z'}],...[[-.04,.02],[.04,-.02],[0,.05]].flatMap(([x,z])=>[[.014,.2,.014,0xd8b07a,x,.3,z,{f:'z'}],[.05,.12,.014,0x9dff8a,x,.4,z,{f:'o',g:.6}]])],
-  bogen:()=>[[.06,.24,.08,0x5a3426,0,0,0,{f:'z'}],...[1,-1].flatMap(s=>[[.05,.46,.06,HO,0,.31*s,-.06,{f:'z',rx:.28*s}],[.04,.18,.05,GO_,0,.55*s,-.17,{f:'e',rx:.65*s}]])],
-  armbrust:()=>[[.09,.62,.1,HO,0,0,0,{b:.7,rx:1.57}],[.07,.16,.1,0x5a3426,0,-.09,.2,{b:.8,rx:-.3}],[.12,.1,.06,GO_,0,.02,-.29,{b:.8}],...[1,-1].map(s=>[.05,.38,.06,ST,.18*s,.02,-.25,{f:'e',t:.6,rz:-s*1.57,ry:s*.25}])],
-  helm:()=>[[.5,.48,.5,ST,0,.05,0,{f:'k'}],[.54,.08,.54,GO_,0,-.04,0,{f:'z'}],[.07,.24,.06,GO_,0,-.08,.25,{b:.8}],[.08,.24,.4,0xd8503a,0,.3,-.02,{b:1}]],
-  chest:()=>[[.5,.5,.28,ST,0,0,0,{t:1.25}],[.24,.2,.3,GO_,0,.06,.02,{f:'o'}],[.22,.16,.28,ST,-.33,.22,0,{f:'k'}],[.22,.16,.28,ST,.33,.22,0,{f:'k'}],[.5,.07,.3,GO_,0,-.24,0,{b:.8}]],
-  boots:()=>[-1,1].flatMap(s=>[[.17,.32,.19,HO,s*.14,.06,-.04,{f:'z',t:1.15}],[.19,.14,.34,dk(HO,.8),s*.14,-.12,.05,{b:.9}],[.21,.06,.23,GO_,s*.14,.2,-.04,{f:'z'}]]),
-  legs:()=>[[.42,.16,.26,GO_,0,.22,0,{b:.7}],[.19,.44,.22,ST,-.12,-.06,0,{t:1.1}],[.19,.44,.22,ST,.12,-.06,0,{t:1.1}],[.14,.14,.1,GO_,-.12,-.04,.1,{f:'k'}],[.14,.14,.1,GO_,.12,-.04,.1,{f:'k'}]],
-  gloves:()=>[[.26,.26,.17,ST,0,-.02,0,{f:'k'}],[.3,.14,.24,GO_,0,-.2,0,{f:'z',t:.8}],...[-1.5,-.5,.5,1.5].map(i=>[.065,.2,.08,ST,i*.07,.15,0,{b:1}]),[.07,.18,.08,ST,.17,.02,0,{rz:-.8,b:1}]],
-  ring:()=>[...[...Array(10).keys()].map(i=>[.1,.15,.09,GO_,Math.cos(i*.628)*.19,Math.sin(i*.628)*.19-.05,0,{b:1,rz:i*.628}]),[.2,.26,.2,0x5fd0ff,0,.24,0,{f:'o',g:.7}]],
-  amulet:()=>[...[...Array(9).keys()].map(i=>{const q=-.4+i*.49;return [.06,.12,.05,GO_,Math.cos(q)*.21,Math.sin(q)*.2+.12,0,{b:1,rz:q}]}),[.2,.3,.12,0xff6a8a,0,-.2,0,{f:'o',g:.6}],[.24,.07,.13,GO_,0,-.1,0,{b:1}]]};
 /* ---------- Symbole für Ausrüstung: weiche Zeichnung statt Bildpunkte. a Grundfarbe, b Farbe der Seltenheit ---------- */
 const S1='stroke="#0008" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"',W_='<path fill="#fff" fill-opacity=".35" d="',ln=(d,c,w)=>`<path d="${d}" fill="none" stroke="#0008" stroke-width="${w+2.6}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,fl=(d,c)=>`<path d="${d}" fill="${c}" ${S1}/>`;
 const SYM={
@@ -167,4 +150,4 @@ const SYM={
   gloves:(a,b)=>fl('M12 40V26l-6-8c-1-3 2-5 5-2l4 4V9c0-4 5-4 5 0V6c0-4 6-4 6 0v3c0-4 5-4 5 0v3c1-3 5-2 5 1v17l-4 10z',a)+`<path d="M20 9v11M26 9v11M31 12v9" stroke="#0006" stroke-width="1.6" stroke-linecap="round"/>`+fl('M10 35h24v8H10z',b),
   ring:(a,b)=>`<circle cx="24" cy="30" r="12" fill="none" stroke="#0008" stroke-width="8.4"/><circle cx="24" cy="30" r="12" fill="none" stroke="${a}" stroke-width="5.6"/><path d="M14 24a12 12 0 0 1 6-5" fill="none" stroke="#fff8" stroke-width="2" stroke-linecap="round"/>`+fl('M17 5h14l5 6-12 12L12 11z',b)+W_+'M17 5h7v18L12 11z"/>',
   amulet:(a,b)=>ln('M9 4c0 14 6 20 15 22 9-2 15-8 15-22',a,3)+fl('M24 22l9 9-9 14-9-14z',b)+W_+'M24 22v23l-9-14z"/>'+fl('M19 20h10v5H19z',a)};
-return {an,AUS,form,PAL,baum,fels,klein,rand:rand_,ferne,gegner,WAF,SYM,mx,dk}})();
+return {an,AUS,form,PAL,baum,fels,klein,rand:rand_,ferne,gegner,SYM,mx,dk}})();
