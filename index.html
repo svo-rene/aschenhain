@@ -20,11 +20,11 @@
 <div id="dn"></div>
 <div id="hud" hidden>
   <div id="vig"></div>
-  <div id="cross"></div>
+  <div id="cross"></div><div id="lad" hidden></div><div id="atkh" hidden></div>
   <div id="topw">
-    <div id="top"><span id="area"></span><span>Stufe <b id="lv">1</b></span><span><span id="kln">Besiegt (Akt)</span> <b id="kl">0</b></span><span>Gold <b id="gd">0</b></span><span id="ptsh" hidden></span></div>
+    <div id="tk"><div id="top"><span id="area"></span><span>Stufe <b id="lv">1</b></span><span><span id="kln">Besiegt (Akt)</span> <b id="kl">0</b></span><span>Gold <b id="gd">0</b></span><span id="ptsh" hidden></span></div>
     <div id="goal"></div>
-    <div id="steps"></div>
+    <div id="steps"></div></div>
     <div id="bossbar" hidden><i></i><span id="bossname"></span></div>
     <div id="bossbar2" class="bb2" hidden><i></i><span id="bossname2"></span></div>
     <div id="ptaskw"><div id="ptask" hidden></div><button id="vorp" class="vor" data-t="vor" aria-label="Aufgabe vorlesen" hidden>🔊</button></div>
@@ -33,6 +33,7 @@
   <div id="lootside" aria-live="polite"><div id="lootgold"></div><div id="loots"></div></div>
   <canvas id="radar" width="260" height="260"></canvas><div id="arand" aria-hidden="true"></div>
   <div id="toast"></div>
+  <div id="serie" hidden aria-hidden="true"><b></b><span>Siegesserie</span><i><u></u></i><em></em></div>
   <div id="banner"><h2 id="bt"></h2><div id="bs"></div></div>
   <div id="flh" hidden></div>
   <div id="hint" hidden>Ins Bild klicken, um die Maus zu fangen<br>(oder mit gedrückter Maustaste umsehen)</div>
@@ -52,7 +53,7 @@
     <div class="mcols">
       <div>
         <h1>Aschenhain</h1>
-        <p>Ein Action-Rollenspiel aus der Ich-Perspektive: Deine Angriffe feuern von selbst, du läufst, weichst aus und setzt Fähigkeiten ein. Neun Akte mit je fünf kleinen Gebieten und einem Boss führen durch deine Lernbereiche. Wissensschreine stellen Fragen, richtige Antworten bringen gute Beute.</p>
+        <p class="intro">Lauf durch neun Welten, weiche Gegnern aus und sammle Beute. Greif mit deiner Waffe an und halte die Taste einfach gedrückt. Richtige Antworten an den Schreinen machen dich stärker.</p>
         <div class="keys" id="keyhelp"></div>
         <p style="margin:8px 0 0"><button class="mini ghost" id="mkeys">⌨ Tastenbelegung ändern</button></p>
       </div>
@@ -68,7 +69,8 @@
       <summary>Grafik und Code-Schreine</summary>
       <label><input type="checkbox" id="gfxLow"> Schnelle Grafik für ältere Rechner (ohne Schatten und Gras, weniger Funken)</label>
       <label><input type="checkbox" id="shakeOff"> Bildschirm-Wackeln aus</label>
-      <label><input type="checkbox" id="sndOff"> Töne aus</label>
+      <label><input type="checkbox" id="musOff"> Musik aus</label>
+      <label><input type="checkbox" id="sndOff"> Ton ganz aus (auch Musik)</label>
       <label><input type="checkbox" id="codeOn"> Code-Schreine mit echtem Python (einmal pro Akt)</label>
     </details>
     <details id="pakbox">
@@ -110,17 +112,17 @@
           <p style="font-size:15px;margin-top:6px"><span id="focusInfo"></span></p>
         </details>
         <div class="cbtns"><button id="invBtn">Inventar</button><button id="gemBtn">Fähigkeiten</button><button id="shopBtn">Händler</button><button id="treeBtn">Talentbaum</button><button id="craftBtn">Werkbank</button><button id="laborBtn">Python-Labor</button><button id="kodexBtn">📖 Kodex</button><button id="atlasBtn" hidden>🌌 Atlas</button><button class="ghost" id="back">Hauptmenü</button></div>
-        <label class="opt"><input type="checkbox" id="short"> Kurzrunde (ca. 15 Min.): Gebiet 1, Gebiet 3<span id="shortCode"> mit Code-Schrein</span> und der Boss eines Akts, danach Auswertung. Jeder Akt wählbar.</label>
+        <label class="opt"><input type="checkbox" id="short"> Kurzrunde: ein Akt deiner Wahl in etwa 15 Minuten</label><p class="shh" id="shorth" hidden>Zwei Gebiete<span id="shortCode"> (eins mit Code-Schrein)</span> und der Boss, danach eine Auswertung. Such dir auf der Karte einen Akt aus.</p>
         <details class="build"><summary>⚙ Einstellungen</summary>
         <label class="opt"><input type="checkbox" id="easy"> Entspannter Modus: Gegner tun dir 30 % weniger weh, nach jeder Niederlage noch etwas weniger</label>
         <label class="opt">Neue Ausrüstung und Talente nach jedem Gebiet: <select id="rastAn"><option value="frag">Ich wähle selbst</option><option value="auto">Das Spiel macht das für mich</option><option value="nie">Nicht fragen</option></select></label>
         <label class="opt"><input type="checkbox" id="vorAn"> Vorlesen: Aufgaben, Antworten und Erklärungen <span id="vorHin" hidden>(dieser Browser hat keine deutsche Stimme)</span></label>
-        </details>
-        <details class="build"><summary>Build-Code teilen und ansehen</summary>
-          <p style="font-size:15px">Der Build-Code enthält Talente, Aufstieg, Fähigkeiten und einzigartige Gegenstände. Kopiere deinen Code oder füge den Code einer Mitschülerin oder eines Mitschülers ein.</p>
+        <details class="build"><summary>Spielfigur mit anderen vergleichen</summary>
+          <p style="font-size:15px">Dein Code enthält Talente, Aufstieg, Fähigkeiten und einzigartige Gegenstände. Kopiere deinen Code oder füge den Code einer Mitschülerin oder eines Mitschülers ein.</p>
           <div class="row" style="justify-content:flex-start"><button class="mini" id="bcopy">Meinen Code kopieren</button><button class="mini" id="bshow">Eingefügten Code ansehen</button></div>
           <textarea id="bcode" spellcheck="false" placeholder="AH1-…" aria-label="Build-Code"></textarea>
           <div id="bview"></div>
+        </details>
         </details>
       </div>
       <div>
@@ -140,7 +142,7 @@
       <div class="tabs" id="ttabs"></div>
       <span id="tpts" class="num"></span>
       <span id="tres"></span>
-      <button id="tclose">Fertig</button>
+      <button id="tclose">Schließen</button>
     </div>
     <div class="tbody" id="tpane">
       <div class="tmain"><div id="tlanes"></div><div id="tscroll" tabindex="-1"></div></div>
@@ -166,7 +168,7 @@
       <div><h3 id="ctt">Ziel</h3><div id="ctgt"></div></div>
     </div>
     <p id="cmsg" style="margin:12px auto 0;color:var(--gold);font-weight:600;min-height:24px"></p>
-    <div class="row" style="margin-top:10px"><button id="cclose">Fertig</button></div>
+    <div class="row" style="margin-top:10px"><button id="cclose">Schließen</button></div>
   </div>
 </div>
 
@@ -227,7 +229,7 @@
 
 <div class="ov center" id="pause" hidden>
   <div class="panel"><h2>Pausiert</h2><p style="margin-inline:auto">Die Gegner warten. Beute und Erfahrung sind schon gespeichert.</p>
-    <div class="row"><button id="resume">Weiter</button><button class="ghost" id="pinv">Inventar</button><button class="ghost" id="pmap">Karte</button><button class="ghost" id="ptree">Talente</button><button class="ghost" id="pcraft">Werkbank</button><button class="ghost" id="plabor">Labor</button><button class="ghost" id="pkodex">Kodex</button><button class="ghost" id="pkeys">Tastenbelegung</button><button class="ghost" id="phalt">Nach dem Gebiet</button><button class="ghost" id="pvor">Vorlesen: aus</button><button class="ghost" id="quit">Ins Lager (Händler)</button></div></div>
+    <div class="row"><button id="resume">Weiter</button><button class="ghost" id="pinv">Inventar</button><button class="ghost" id="pmap">Karte</button><button class="ghost" id="ptree">Talente</button><button class="ghost" id="pcraft">Werkbank</button><button class="ghost" id="plabor">Labor</button><button class="ghost" id="pkodex">Kodex</button><button class="ghost" id="pkeys">Tastenbelegung</button><button class="ghost" id="phalt">Nach dem Gebiet</button><button class="ghost" id="pziel">Zielhilfe: stark</button><button class="ghost" id="pmus">Musik: an</button><button class="ghost" id="pvor">Vorlesen: aus</button><button class="ghost" id="quit">Ins Lager (Händler)</button></div></div>
 </div>
 
 <div class="ov" id="inv" hidden>
@@ -281,6 +283,7 @@
 
 <div class="ov center" id="dead" hidden>
   <div class="panel"><h2 id="dt">Diesmal nicht geschafft</h2>
+    <div id="trf" hidden></div>
     <div id="mentor" hidden><div class="mface" aria-hidden="true"><i></i><i></i></div><div><h4>Archivarin Lumen</h4><div id="mtext"></div></div></div>
     <div class="stats" id="final"></div>
     <div class="row"><button id="again">Gebiet neu starten</button><button class="ghost" id="tochar">Ins Lager</button><button class="ghost" id="easyOn" hidden>Entspannten Modus einschalten</button></div><small id="best2"></small></div>
@@ -306,6 +309,7 @@
 <script src="atlas.js"></script>
 <script src="pad.js"></script>
 <script src="touch.js"></script>
+<script src="musik.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

@@ -811,3 +811,49 @@ body.touch #inv[data-tab=gem] #iright #idet{flex:none!important;overflow:visible
 @media(min-height:561px) and (min-width:901px){.gs{grid-template-columns:48px minmax(0,1fr) auto;padding:4px 10px 4px 5px}#igems .it{width:46px;height:46px}#igems .it span{height:30px}.gs>.gf{grid-column:3;grid-row:1/3;max-width:215px;justify-content:flex-end}#igems{gap:8px}#igems h4{margin-bottom:4px}.gr{gap:5px}#igemp .wtip{margin-bottom:7px;padding:6px 12px}}
 .mzb.dran small{white-space:nowrap}.mzb{gap:7px;padding:5px 7px}
 .wkh[hidden]{display:none}
+
+/* --- Bedienung, zweiter Durchgang --- */
+/* Anzeige im Spiel: alles auf dunklen Feldern, damit es auch auf Schnee und Sand lesbar ist */
+#tk{display:flex;flex-direction:column;align-items:flex-start;gap:5px;max-width:100%;box-sizing:border-box;background:#0d0a16c4;border-radius:12px;padding:8px 14px 9px}
+#tk #top{font-size:15px;gap:3px 16px;color:#d9cfe6;text-shadow:none}#tk #top>span:first-child{color:#fff}#tk #top span:has(#kl){display:none}
+#tk #goal{font-size:18px;font-weight:700;color:#9fe9ff;text-shadow:none}#tk #goal.warn{color:#ffd0f2}#tk #steps span{color:#ffffffb8}#tk #steps .on{color:#fff}#tk #steps .fe{color:#8fe8bd}#tk #steps .ev{color:#dcb8ff}
+#radar{background:#0d0a16b8;border-color:#ffffff45}
+#tabh div{opacity:1;justify-self:start;color:#ece5f5;background:#0d0a16c4;border-radius:8px;padding:2px 9px 2px 3px;text-shadow:none}
+body:not(.touch) .sk[title="leer"]{border-style:dashed;opacity:.6}
+.bar{box-shadow:0 0 0 1px #0d0a16c4}
+body.touch #tk{padding:4px 9px 5px;gap:2px;border-radius:9px;background:#0d0a16a8}body.touch #tk #top{font-size:12.5px;gap:1px 11px}body.touch #tk #goal{font-size:13.5px}
+body.shd #tk #steps:empty{display:none}
+/* Lager */
+#cinfo{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}#cinfo span{background:#1d1629d9;border-radius:9px;padding:3px 11px;font-size:15px}#cinfo b{color:var(--gold)}.shh{margin:2px 0 6px 32px;font-size:14px;opacity:.85}.shh[hidden]{display:none}
+/* Inventar: Figur und Rucksack nutzen den ganzen Platz */
+.wgr small{display:block;margin:0;font:500 12.5px/1.3 system-ui,sans-serif;opacity:.7}
+@media(min-width:1150px) and (min-height:690px){body:not(.touch) #inv .dollrow{grid-template-columns:auto minmax(0,1fr);gap:18px}body:not(.touch) #idoll{width:236px;zoom:1.38}body:not(.touch) #ibag{grid-template-columns:repeat(auto-fill,62px);gap:7px;max-height:290px}body:not(.touch) #ibag .it{width:62px;height:62px}body:not(.touch) #idet .dkopf .row{flex-wrap:nowrap;justify-content:flex-start;gap:7px}body:not(.touch) #idet .dkopf .mini{white-space:nowrap}body:not(.touch) #idet .dkopf .mini.ghost{padding-left:9px;padding-right:9px;font-size:14px}}
+body.touch .wgr small{display:none}
+/* Startbildschirm */
+.intro{font-size:18px;line-height:1.45}.keys details.mehrk{display:block;grid-column:1/-1;margin:6px 0 0;padding:4px 10px}.mehrk summary{font:600 15px system-ui,sans-serif}.mehrk>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:2px 0;border-bottom:1px dotted #352c44}
+#clsp .clsb{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;align-content:center}#clsp .clsi{grid-row:1/3;display:flex;width:84px;justify-content:center;align-self:center}#clsp .clsi img,#clsp .clsi svg{width:58px;height:58px;margin:0 -8px;filter:drop-shadow(0 3px 4px #000a)}#clsp .clsb b{align-self:end}
+@media(max-height:560px){#clsp .clsi{width:56px}#clsp .clsi img,#clsp .clsi svg{width:40px;height:40px;margin:0 -7px}.intro{font-size:15px}}
+.clsb span,.clsb.gr span{font-family:system-ui,sans-serif;font-weight:500}#clsp .clsb span{font-size:14px;line-height:1.35}
+
+/* Siegesserie */
+#serie{--c:#7fe0ff;position:absolute;right:26px;top:44%;display:grid;justify-items:center;gap:2px;min-width:96px;padding:6px 12px 8px;border-radius:14px;background:#120d1ab8;color:#fff;text-align:center;pointer-events:none}#serie[hidden]{display:none}
+#serie b{font:700 40px/1 Fredoka,sans-serif;color:var(--c);text-shadow:0 3px 0 #0008}#serie span{font:600 13px Fredoka,sans-serif}#serie em{font:600 13px system-ui,sans-serif;color:var(--c)}#serie em:empty{display:none}
+#serie i{display:block;width:100%;height:5px;border-radius:3px;background:#ffffff26;overflow:hidden}#serie u{display:block;height:100%;background:var(--c);transform-origin:0 0}
+#serie.puls b{animation:serp .22s ease-out}@keyframes serp{0%{transform:scale(1.35)}100%{transform:none}}@media(prefers-reduced-motion:reduce){#serie.puls b{animation:none}}
+body.ovl #serie,body.shd #serie{visibility:hidden}
+body.touch #serie{right:auto;left:calc(14px + var(--sl));top:92px;min-width:0;padding:4px 10px 6px}body.touch #serie b{font-size:26px}body.touch #serie span,body.touch #serie em{font-size:11px}
+/* Niederlage: was dich erwischt hat */
+#trf{clear:both;display:flex;gap:16px;align-items:center;text-align:left;background:#1d1629;border:2px solid #ff8fb070;border-radius:10px;padding:12px 14px;margin:10px 0}#trf[hidden]{display:none}
+#trf svg{flex:none;width:118px;height:90px;background:#2a3a2c;border-radius:8px}#trf h4{margin:0 0 3px;font:700 15px Fredoka,sans-serif;color:#ff9dbb}#trf b{font:600 19px Fredoka,sans-serif}#trf p{margin:4px 0 0;font-size:16px}
+#trf .r{fill:#ff4f8a90;stroke:#fff;stroke-width:1.5}#trf .g{fill:#4fd67a;stroke:#fff;stroke-width:1.5}#trf .d{fill:#7fe0ff;stroke:#fff;stroke-width:2}#trf .e{fill:#c0503a;stroke:#1a1020;stroke-width:2}#trf .w{fill:none;stroke:#ffe28a;stroke-width:4;marker-end:url(#tpf)}#trf .s{fill:none;stroke:#b8ff9a;stroke-width:4;stroke-dasharray:6 5}#trf marker path{fill:#ffe28a}
+body.touch #trf{padding:7px 10px;gap:10px;margin:6px 0}body.touch #trf svg{width:84px;height:64px}body.touch #trf b{font-size:16px}body.touch #trf p{font-size:14px;margin:2px 0 0}
+
+/* ---------- Selbst angreifen: Ring ums Fadenkreuz, Hinweis, Waffe auf dem rechten Joystick ---------- */
+#cross{transition:border-color .1s,transform .1s}#cross.z{border-color:#ffd23b;opacity:1;transform:scale(1.35)}
+#lad{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:conic-gradient(var(--lc,#fff) calc(var(--k,0)*1turn),#0006 0);-webkit-mask:radial-gradient(closest-side,transparent 76%,#000 80%);mask:radial-gradient(closest-side,transparent 76%,#000 80%);filter:drop-shadow(0 0 2px #000)}
+#lad.voll{--lc:#ffd23b;width:54px;height:54px;margin:-27px}#lad.gut{--lc:#fff3b0}#lad.nach{--lc:#9fd8ff}
+#atkh{position:absolute;left:50%;top:calc(50% + 40px);transform:translateX(-50%);padding:6px 14px;border-radius:999px;background:#120d1ae0;border:1.5px solid #ffd23b;color:#fff;font-size:17px;white-space:nowrap}
+body:has(#pick:not([hidden])) :is(#lad,#atkh){visibility:hidden}
+.sk.small#ska0{width:56px;height:56px;border-width:2.5px}.sk.small#ska0 .ab{font-size:23px}
+body.touch #skills .sk.small#ska0{display:none}
+#tr{border-color:#ffd23b90}#tr i{display:grid;place-items:center;font-style:normal;font-size:26px;background:radial-gradient(circle at 40% 35%,#3a2b52f0,#1a1226f0);border-color:#ffd23b}#tr i svg{width:32px;height:32px}
