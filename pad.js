@@ -3,7 +3,7 @@
    von Knopf zu Knopf, A klickt. game.js meldet sich mit PAD.api = {…} an und ruft padTick(dt) in jedem Bild auf. */
 const PAD={on:false,mx:0,my:0,lx:0,ly:0,held:{},api:null,el:null,sig:null,rect:null,st:'',wait:0,rep:0,old:[],typ:'xbox',id:''};
 /* Knopf → Aktion im Kampf (Standardbelegung der Browser, bei allen Herstellern gleich angeordnet) */
-const PADMAP={0:'jump',1:'dash',2:'flask',3:'inv',6:'act0',4:'act1',5:'act2',7:'act3',8:'map',9:'pause',10:'vor',12:'map',13:'craft',14:'kodex',15:'tree'};
+const PADMAP={0:'jump',1:'dash',2:'flask',3:'act3',6:'act0',4:'act1',5:'act2',7:'atk',8:'map',9:'pause',10:'vor',12:'inv',13:'craft',14:'kodex',15:'tree'};
 const PADN={xbox:['A','B','X','Y','LB','RB','LT','RT','Ansicht','Menü','L3','R3','↑','↓','←','→'],
   ps:['✕','○','□','△','L1','R1','L2','R2','Create','Options','L3','R3','↑','↓','←','→'],
   nin:['B','A','Y','X','L','R','ZL','ZR','−','+','L3','R3','↑','↓','←','→']};
@@ -27,7 +27,7 @@ function padFocus(e,quiet){if(!e)return;PAD.el=e;PAD.sig=padSig(e);
   if(!e.matches('textarea,input[type=text]'))try{e.focus({preventScroll:true,focusVisible:true})}catch(x){}
   if(!quiet){if(svg&&e.dataset.n&&PAD.api)PAD.api.node(e.dataset.n);const r=padBox(e);e.dispatchEvent(new MouseEvent('mouseover',{bubbles:true,clientX:r.left+r.width/2,clientY:r.top+r.height/2}))}}
 const PADSTART={menu:'[data-play]',char:'#goOn',pause:'#resume',dead:'#again',tree:'#tlanes~* .on,.an.learn',atlas:'[data-aact="go"],[data-n].sel,[data-n].open'};
-function padStart(L){const q=PADSTART[PAD.st];if(q)for(const s of q.split(',')){const e=L.find(x=>x.matches(s));if(e)return e}return L.find(e=>!e.closest('.whead,.thead,.tabs'))||L[0]}
+function padStart(L){const q=PADSTART[PAD.st];if(q)for(const s of q.split(',')){const e=L.find(x=>x.matches(s));if(e)return e}return L.find(e=>!e.closest('.whead,.thead,.tabs,.vor'))||L[0]}
 /* Nächster Knopf in Richtung dx/dy: kurzer Weg zählt, seitlicher Versatz zählt doppelt */
 function padMove(dx,dy){const L=padList(),cur=PAD.el;if(!L.length)return;if(!cur||!L.includes(cur))return padFocus(padStart(L));
   const a=padBox(cur),cs=padScroller(cur),ax=a.left+a.width/2,ay=a.top+a.height/2;let best=null,bd=1e9,fern=null,fd=1e9;
@@ -67,7 +67,7 @@ function padTick(dt){const A=PAD.api;if(!A||!navigator.getGamepads)return;let g=
   const st=A.state(),o=padOpt();
   /* Neues Fenster: Wer gerade springt oder ausweicht, soll nicht aus Versehen etwas anklicken */
   if(st!==PAD.st){PAD.st=st;PAD.wait=st==='pick'?.5:.18;PAD.el=PAD.sig=PAD.rect=null;PAD.rep=.3}
-  if(st==='play'){PAD.mx=mx;PAD.my=my;/* Blick: feine Mitte, am Gegner etwas langsamer */const k=Math.pow(ll,.9)*o.s*(ll>.05&&A.aim()?.62:1);PAD.lx=lx*k*3.6;PAD.ly=ly*k*2.3*(o.inv?-1:1);PAD.held={jump:B[0]};
+  if(st==='play'){PAD.mx=mx;PAD.my=my;/* Blick: feine Mitte, am Gegner etwas langsamer */const k=Math.pow(ll,.9)*o.s*(ll>.05&&A.aim()?.62:1);PAD.lx=lx*k*3.6;PAD.ly=ly*k*2.3*(o.inv?-1:1);PAD.held={jump:B[0],atk:B[7]};
     for(const i in PADMAP)if(neu[i]&&PADMAP[i]!=='jump')A.act(PADMAP[i]);
     if(A.state()==='play')return padRing()}
   PAD.mx=PAD.my=PAD.lx=PAD.ly=0;PAD.held={};if(st==='play')return;

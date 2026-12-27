@@ -117,7 +117,7 @@ const SKILLS={
   marke:{t:'u',r:'b',nd:1,n:'Debugger',ab:'DB',col:'#ff8a8a',cd:10,tags:['area'],noEcho:1,d:'Markiert alle Gegner dort, wo du hinsiehst. 6 Sekunden lang erleiden sie 25 % mehr Schaden.',minus:'Macht selbst keinen Schaden.',w:'Mit einem Debugger sieht man einem Programm Schritt für Schritt zu und findet so den Fehler.'},
   /* Auren wirken von selbst. Ohne aurK gelten nur Verstärker für Auren */
   satellit:{t:'a',r:'a',z:'für einen starken Gegner',aura:1,toggle:1,noEcho:1,n:'Satellit',ab:'SA',col:'#ffd23b',cd:1,tags:['chain','aura'],d:'Ein Satellit kreist über dir und schießt auf den stärksten Gegner in deiner Nähe.',minus:'Trifft immer nur einen Gegner.',w:'Satelliten übertragen Daten dorthin, wo keine Kabel liegen, zum Beispiel auf Schiffe.'},
-  takt:{t:'a',r:'a',z:'schnellere Auto-Angriffe',aura:1,toggle:1,noEcho:1,n:'Übertaktung',ab:'ÜT',col:'#ff8a5a',cd:1,tags:['aura'],pw:25,d:'Deine Auto-Angriffe sind 25 % schneller.',minus:'Macht selbst keinen Schaden.',w:'Beim Übertakten läuft ein Prozessor schneller, als der Hersteller es vorsieht. Er wird dabei heißer.'},
+  takt:{t:'a',r:'a',z:'schnellere Angriffe',aura:1,toggle:1,noEcho:1,n:'Übertaktung',ab:'ÜT',col:'#ff8a5a',cd:1,tags:['aura'],pw:25,d:'Deine Angriffe sind 25 % schneller.',minus:'Macht selbst keinen Schaden.',w:'Beim Übertakten läuft ein Prozessor schneller, als der Hersteller es vorsieht. Er wird dabei heißer.'},
   cache:{t:'a',r:'a',z:'schnellere Zauber',aura:1,toggle:1,noEcho:1,n:'Cache',ab:'CA',col:'#c58bff',cd:1,tags:['aura'],pw:30,d:'Deine Fähigkeiten auf den Tasten laden 30 % schneller.',minus:'Bringt nichts, wenn du nur Auren benutzt.',w:'Im Cache liegt bereit, was oft gebraucht wird. So muss der Prozessor nicht auf den langsameren Arbeitsspeicher warten.'},
   kuehl:{t:'a',r:'a',z:'bremst Gegner',aura:1,toggle:1,noEcho:1,n:'Kühlsystem',ab:'KS',col:'#9fe3ff',cd:1,tags:['area','aura'],pw:12,d:'Gegner im Umkreis von 7 Metern sind 25 % langsamer und erleiden 12 % mehr Schaden.',minus:'Macht selbst keinen Schaden.',w:'Prozessoren werden heiß. Ohne Kühlung schalten sie einen Gang zurück, damit sie nicht kaputtgehen.'},
   backup:{t:'a',r:'a',z:'Heilung',aura:1,toggle:1,noEcho:1,n:'Backup',ab:'BU',col:'#7dffb0',cd:1,tags:['aura'],pw:1.5,d:'Du bekommst jede Sekunde 1,5 % deines Lebens zurück.',minus:'Macht keinen Schaden.',w:'Ein Backup ist eine Sicherungskopie. Geht etwas verloren, stellt man es daraus wieder her.'},
@@ -178,11 +178,11 @@ const TROWS=[
   {w:'Bremse',q:'Wie hältst du Gegner auf?',n:['Wuchtiger Hieb',{wucht:.08}],g:['Festgenagelt',{nagel:.08}],m:['Kälteschauer',{kalt:2}],v:['Zäher Boden',{zaehb:3}],u:['Störfeld',{auN:.04}],a:['Fallensteller',{legt:1}]},
   {w:'Gruppe',q:'Was hilft gegen viele Gegner auf einmal?',n:['Durchzug',{durch:.12}],g:['Streuschuss',{streu:.15}],m:['Weite Kreise',{area:.1}],v:['Eingekesselt',{kessel:.03}],u:['Weites Feld',{auA:.12}],a:['Dominoeffekt',{domino:.2}]},
   {w:'Reserve',q:'Was passiert, wenn dein Leben unter die Hälfte fällt?',n:['Zähne zusammen',{rN:.2}],g:['Abstand gewinnen',{rG:.15}],m:['Notstrom',{rM:.25}],v:['Zweite Luft',{rV:.01}],u:['Notprogramm',{rU:.3}],a:['Ruhig bleiben',{rA:.1}]}];
-/* p: Wirkung, x: Nachteil, fit: worauf es wirkt (Art der Fähigkeit, act = aktive, auto = Auto-Angriffe), ic: Symbol */
+/* p: Wirkung, x: Nachteil, fit: worauf es wirkt (Art der Fähigkeit, act = aktive, auto = Angriffe), ic: Symbol */
 const TBIG=[
   {n:{id:'rund',n:'Wirbelklinge',ic:'area',p:'Deine Schwerthiebe und die Zählschleife treffen alles um dich herum, nicht nur vor dir.',fit:['#slash','#serie']},
    g:{id:'salve',n:'Salve',ic:'proj',p:'Du schießt immer auf zwei Ziele mehr (halber Schaden).',fx:{proj:2},fit:['proj']},
-   m:{id:'geduld',n:'Ruhige Hand',ic:'cdr',p:'Aktive Fähigkeiten sind 35 % schneller wieder bereit.',x:'Auto-Angriffe sind 25 % langsamer.',fx:{cdr:.35,as:-.25},fit:['act']},
+   m:{id:'geduld',n:'Ruhige Hand',ic:'cdr',p:'Aktive Fähigkeiten sind 35 % schneller wieder bereit.',x:'Angriffe sind 25 % langsamer.',fx:{cdr:.35,as:-.25},fit:['act']},
    v:{id:'schild',n:'Schutzblase',ic:'arm',p:'Alle 8 Sekunden fängt eine Blase einen Treffer komplett ab.'},
    u:{id:'schwarm',n:'Satellitenschwarm',ic:'proj',p:'Zwei kleine Satelliten begleiten dich und schießen von selbst. Jede eingesetzte Aura macht sie 25 % schneller.'},
    a:{id:'leicht',n:'Leichtes Gepäck',ic:'spd',p:'Du läufst 20 % schneller und kannst doppelt so oft ausweichen.',x:'Du kannst keinen Brustpanzer tragen.',fx:{spd:.2}}},
@@ -199,8 +199,8 @@ const TBIG=[
    u:{id:'vorber',n:'Gute Vorbereitung',ic:'dmg',p:'Nach jeder Unterstützungs-Fähigkeit machst du 8 Sekunden lang 50 % mehr Schaden.',fit:['hilfe']},
    a:{id:'golem',n:'Steinfreund',ic:'arm',p:'Ein Steingolem zieht mit dir und kämpft an deiner Seite.'}},
   {n:{id:'wut',n:'Trotzkopf',ic:'dmg',p:'Je weniger Leben du hast, desto härter triffst du: bis zu 120 % mehr Schaden.'},
-   g:{id:'pilot',n:'Autopilot',ic:'as',p:'Deine Auto-Angriffe sind doppelt so schnell und reichen 50 % weiter.',x:'Du kannst keine aktiven Fähigkeiten benutzen. Auren wirken weiter.',fit:['auto']},
-   m:{id:'hand',n:'Bloße Hände',ic:'fire',p:'Ohne Waffe machen deine aktiven Fähigkeiten 300 % mehr Schaden.',x:'Du musst deine Waffe ablegen und verlierst ihren Auto-Angriff.',fit:['act']},
+   g:{id:'pilot',n:'Dauerfeuer',ic:'as',p:'Deine Angriffe sind doppelt so schnell und reichen 50 % weiter.',x:'Du kannst keine aktiven Fähigkeiten benutzen. Auren wirken weiter.',fit:['auto']},
+   m:{id:'hand',n:'Bloße Hände',ic:'fire',p:'Ohne Waffe machen deine aktiven Fähigkeiten 300 % mehr Schaden.',x:'Du musst deine Waffe ablegen und verlierst ihren Angriff.',fit:['act']},
    v:{id:'fels',n:'Fels',ic:'arm',p:'Du hast 50 % mehr Leben und erleidest 40 % weniger Schaden.',x:'Du kannst nicht mehr ausweichen.',fx:{lifeMul:.5,taken:-.4}},
    u:{id:'zen',n:'Ruhe bewahren',ic:'aura',p:'Drückst du 4 Sekunden lang keine Fähigkeit, wirken deine Auren doppelt so stark, bis du wieder eine drückst.',fit:['aura']},
    a:{id:'gold',n:'Reich ist stark',ic:'dmg',p:'Je 100 Gold in deinem Beutel machst du 3 % mehr Schaden, höchstens 60 %.'}},
@@ -210,7 +210,7 @@ const TBIG=[
    v:{id:'panzer',n:'Angriff ist Rüstung',ic:'arm',p:'Je 10 Rüstung machst du 4 % mehr Schaden, höchstens 100 %.'},
    u:{id:'ueber',n:'Überheilung',ic:'life',p:'Was dich über dein volles Leben hinaus heilt, wird zu einem Schild. Es fängt bis zu 35 % deines Lebens ab.'},
    a:{id:'dash2',n:'Doppelsprung',ic:'spd',p:'Du kannst zweimal direkt hintereinander ausweichen.'}},
-  {n:{id:'doppel',n:'Doppelschwung',ic:'melee',p:'Deine Nahkampf-Auto-Angriffe schlagen zweimal zu.',x:'Du kannst keinen Schild tragen.',fit:['mauto']},
+  {n:{id:'doppel',n:'Doppelschwung',ic:'melee',p:'Deine Nahkampfangriffe schlagen zweimal zu.',x:'Du kannst keinen Schild tragen.',fit:['mauto']},
    g:{id:'rundum',n:'Rundumfeuer',ic:'area',p:'Jeder fünfte Schuss feuert zehn Geschosse in alle Richtungen.',fit:['pauto']},
    m:{id:'ernte',n:'Zeitgewinn',ic:'cdr',p:'Jeder besiegte Gegner verkürzt alle Abklingzeiten um eine halbe Sekunde.',fit:['act']},
    v:{id:'vampir',n:'Energiezapfer',ic:'life',p:'4 % deines gesamten Schadens heilen dich.',x:'Heiltränke wirken nicht mehr.'},
@@ -221,12 +221,12 @@ const TBIG=[
    m:{id:'blut',n:'Auf Pump',ic:'life',p:'Aktive Fähigkeiten sind doppelt so schnell wieder bereit.',x:'Jede kostet dich 6 % deines Lebens.',fit:['act']},
    v:{id:'zaeh',n:'Unzerstörbar',ic:'arm',p:'Kein Treffer nimmt dir mehr als 15 % deines Lebens.'},
    u:{id:'einzig',n:'Einzelstück',ic:'aura',p:'Hast du genau eine Aura eingesetzt, wirkt sie zweieinhalbmal so stark.',fit:['aura']},
-   a:{id:'dreimal',n:'Noch mal, bitte',ic:'as',p:'Jeder dritte Auto-Angriff löst sofort ein zweites Mal aus.',fit:['auto']}},
-  {n:{id:'riese',n:'Riese',ic:'melee',p:'Deine Nahkampf-Auto-Angriffe reichen doppelt so weit, und Nahkampf macht 50 % mehr Schaden.',x:'Du läufst 15 % langsamer.',fx:{'inc.melee':.5,spd:-.15},fit:['melee']},
+   a:{id:'dreimal',n:'Noch mal, bitte',ic:'as',p:'Jeder dritte Angriff löst sofort ein zweites Mal aus.',fit:['auto']}},
+  {n:{id:'riese',n:'Riese',ic:'melee',p:'Deine Nahkampfangriffe reichen doppelt so weit, und Nahkampf macht 50 % mehr Schaden.',x:'Du läufst 15 % langsamer.',fx:{'inc.melee':.5,spd:-.15},fit:['melee']},
    g:{id:'bumerang',n:'Bumerang',ic:'proj',p:'Deine Geschosse kehren zu dir zurück und treffen dabei noch einmal (halber Schaden).',fit:['bolt']},
    m:{id:'erz',n:'Erzmagie',ic:'fire',p:'Jede eingesetzte aktive Fähigkeit macht alle aktiven Fähigkeiten 30 % stärker. Auren zählen nicht mit.',fit:['act']},
    v:{id:'phoenix',n:'Phönix',ic:'regen',p:'Einmal pro Gebiet stehst du mit vollem Leben wieder auf, und eine Explosion fegt alles weg.'},
-   u:{id:'frei',n:'Freie Plätze',ic:'aura',p:'Auren dürfen auch auf Auto-Plätzen liegen. So kannst du bis zu sieben Auren tragen oder deine vier Tasten frei halten.',fit:['aura']},
+   u:{id:'frei',n:'Freie Plätze',ic:'aura',p:'Auren dürfen auch auf Angriffsplätzen liegen. So kannst du bis zu sieben Auren tragen oder deine vier Tasten frei halten.',fit:['aura']},
    a:{id:'glas',n:'Glaskanone',ic:'dmg',p:'Du machst doppelten Schaden.',x:'Du hast nur halb so viel Leben.',fx:{more:1}}},
   {n:{id:'walze',n:'Dampfwalze',ic:'spd',p:'Beim Ausweichen und beim Sprungbefehl überrollst du alle Gegner auf deinem Weg: viel Schaden, und sie taumeln.'},
    g:{id:'schleuder',n:'Virenschleuder',ic:'dot',p:'Deine Geschosse infizieren jeden, den sie treffen. Besiegst du ihn, springt der Virus auf zwei Gegner daneben über.',fit:['proj']},
@@ -247,7 +247,7 @@ const ASCMAX=3,ASCT=[
   {id:'storm',n:'Stromkreis',k:'Blitze',fit:['chain'],ic:'bolt',col:'#ffe27a',d:'Blitze, die von Gegner zu Gegner springen.',t:[
     [{id:'storm',n:'Funkenflug',ic:'bolt',p:'Treffer von Pfeil-Geschossen lösen mit 12 % Chance einen Kettenblitz aus.'},{id:'storm4',n:'Stromschlag',ic:'cold',p:'Jeder Kettenblitz lähmt die Getroffenen eine halbe Sekunde lang.'}],
     [{id:'storm2',n:'Hochspannung',ic:'bolt',p:'Kettenblitze springen zwei Gegner weiter.',fx:{chain:2}},{id:'storm5',n:'Dynamo',ic:'spd',p:'Laufen lädt dich auf: Alle 15 Meter springt ein Kettenblitz auf den nächsten Gegner.'}],
-    [{id:'storm3',n:'Sturmtempo',ic:'as',p:'Deine Auto-Angriffe sind 30 % schneller.',fx:{as:.3}},{id:'storm6',n:'Blitzstart',ic:'area',p:'Wo du ausweichst, schlägt ein Blitz ein. Er trifft und lähmt alle daneben.'}],
+    [{id:'storm3',n:'Sturmtempo',ic:'as',p:'Deine Angriffe sind 30 % schneller.',fx:{as:.3}},{id:'storm6',n:'Blitzstart',ic:'area',p:'Wo du ausweichst, schlägt ein Blitz ein. Er trifft und lähmt alle daneben.'}],
     [{id:'storm7',n:'Gewitterfront',ic:'bolt',p:'Ein Gewitter zieht mit dir: Jede Sekunde trifft ein Blitz einen Gegner in deiner Nähe und springt weiter.'},{id:'storm8',n:'Zündfunke',ic:'crit',p:'Jeder kritische Treffer löst einen Kettenblitz aus, höchstens dreimal pro Sekunde. Du triffst 10 % öfter kritisch.',fx:{crit:.1}}]]},
   {id:'frost',n:'Kältetechnik',k:'Kälte',fit:['cold'],ic:'cold',col:'#9fe3ff',d:'Gegner verlangsamen, einfrieren und das Eis sprengen.',t:[
     [{id:'frost2',n:'Sprödes Eis',ic:'dmg',p:'Verlangsamte Gegner erleiden 35 % mehr Schaden.'},{id:'frost4',n:'Eisiger Griff',ic:'cold',p:'Deine Treffer frieren einen Gegner mit 15 % Chance eine Sekunde lang ein. Bosse werden nur langsamer.'}],
@@ -268,7 +268,7 @@ const ASCMAX=3,ASCT=[
     [{id:'reaper',n:'Dazulernen',ic:'dmg',p:'Jeder zehnte besiegte Gegner heilt dich um 10 % und gibt dir für dieses Gebiet 2 % mehr Schaden, bis zu 40 %.'},{id:'reaper2',n:'Erfolgserlebnis',ic:'life',p:'Jeder besiegte Gegner heilt dich um 5 Leben.',fx:{kill:5}}],
     [{id:'reaper3',n:'Große Flasche',ic:'flask',p:'Ein Heiltrank mehr, und Tränke heilen 65 % statt 45 %.',fx:{flask:1}},{id:'reaper4',n:'Wissen ist Macht',ic:'dmg',p:'Jede richtige Antwort gibt dir 10 % mehr Schaden, bis du das Gebiet verlässt (höchstens 50 %).'}],
     [{id:'reaper5',n:'Aha-Moment',ic:'as',p:'Jede richtige Antwort heilt dich voll, füllt deine Tränke auf und lässt dich 15 Sekunden lang doppelt so schnell angreifen.'},{id:'reaper6',n:'Schnelle Auffassung',ic:'cdr',p:'Fähigkeiten sind 25 % schneller wieder bereit, und besiegte Gegner geben 20 % mehr Erfahrung.',fx:{cdr:.25}}],
-    [{id:'reaper7',n:'Automatisierung',ic:'as',p:'Deine erste aktive Fähigkeit löst sich von selbst aus, sobald sie bereit ist und ein Gegner nah genug steht.'},{id:'reaper8',n:'Geniestreich',ic:'cdr',p:'Alle 20 Sekunden sind sofort alle Fähigkeiten bereit und laden 6 Sekunden lang dreimal so schnell. Besiegte Gegner verkürzen die Wartezeit.'}]]},
+    [{id:'reaper7',n:'Doppelpack',ic:'as',p:'Greifst du an, löst deine erste aktive Fähigkeit mit aus, sobald sie bereit ist und ein Gegner nah genug steht.'},{id:'reaper8',n:'Geniestreich',ic:'cdr',p:'Alle 20 Sekunden sind sofort alle Fähigkeiten bereit und laden 6 Sekunden lang dreimal so schnell. Besiegte Gegner verkürzen die Wartezeit.'}]]},
   {id:'ziel',n:'Fernzugriff',k:'Geschosse',ic:'ziel',col:'#5fe6c8',d:'Geschosse, die ihr Ziel suchen, sich verdoppeln und nicht mehr aufhören.',fit:['proj'],t:[
     [{id:'ziel1',n:'Zielsuche',ic:'ziel',p:'Deine Geschosse machen 10 % mehr Schaden und drehen von selbst auf den nächsten Gegner ein.',fx:{'inc.proj':.1}},{id:'ziel2',n:'Eingeschossen',ic:'dmg',p:'Trifft ein Geschoss denselben Gegner noch einmal, macht es 6 % mehr Schaden, bis zu 60 %.'}],
     [{id:'ziel3',n:'Pfeilhagel',ic:'proj',p:'Alle 6 Sekunden regnet es zwei Sekunden lang Pfeile auf die Gegner vor dir.'},{id:'ziel4',n:'Fächerschuss',ic:'spd',p:'Nach dem Ausweichen schießt du einen Fächer aus neun Geschossen.'}],

@@ -33,13 +33,13 @@ const SCRI=Object.fromEntries(SCR.map(s=>[s.id,s])),hasS=id=>!!(C&&C.scr&&C.scr.
 const nextOf=tr=>SCR.find(s=>s.tr===tr&&!hasS(s.id));
 function nextScr(){if(grund())return null;const c=['filter','buddy'].map(nextOf).filter(Boolean);return c.length?pick(c).id:null}
 
-/* Waffen: Die Hauptwaffe bringt die erste Auto-Attacke mit. h:2 = zweihändig, q:1 = mit Köcher */
-const WPN={schwert:{n:'Schwert',sk:'slash',h:1,nm:['Eisenschwert','Glutklinge','Bitschneide']},
-  zweihand:{n:'Zweihandschwert',sk:'slash',h:2,m:{dmg:1.6,rate:.72,area:1.35},nm:['Großschwert','Aschenhammer','Torbrecher']},
-  zauberstab:{n:'Zauberstab',sk:'arcane',h:1,nm:['Funkenrute','Leuchtzweig','Eschenrute']},
-  stab:{n:'Stab',sk:'fireball',h:2,nm:['Wanderstab','Glutstab','Runenstab']},
-  bogen:{n:'Bogen',sk:'arrow',h:2,q:1,nm:['Kurzbogen','Eibenbogen','Sturmbogen']},
-  armbrust:{n:'Armbrust',sk:'xbow',h:2,q:1,nm:['Handarmbrust','Bolzenwerfer','Stahlarmbrust']}};
+/* Waffen: Die Hauptwaffe bringt die ersten Angriff mit. h:2 = zweihändig, q:1 = mit Köcher */
+const WPN={schwert:{n:'Schwert',sk:'slash',h:1,wie:'Halte gedrückt für drei Hiebe hintereinander. Der dritte ist der stärkste.',nm:['Eisenschwert','Glutklinge','Bitschneide']},
+  zweihand:{n:'Zweihandschwert',sk:'slash',h:2,wie:'Halten holt aus, Loslassen schlägt zu. Mit vollem Schwung triffst du rundherum.',m:{dmg:1.6,rate:.72,area:1.35},nm:['Großschwert','Aschenhammer','Torbrecher']},
+  zauberstab:{n:'Zauberstab',sk:'arcane',h:1,wie:'Halte gedrückt für viele schnelle Schüsse.',nm:['Funkenrute','Leuchtzweig','Eschenrute']},
+  stab:{n:'Stab',sk:'fireball',h:2,wie:'Halten lädt den Feuerball auf, Loslassen wirft ihn. Je länger, desto größer.',nm:['Wanderstab','Glutstab','Runenstab']},
+  bogen:{n:'Bogen',sk:'arrow',h:2,q:1,wie:'Halten spannt den Bogen, Loslassen schießt. Voll gespannt ist der Schuss am stärksten.',nm:['Kurzbogen','Eibenbogen','Sturmbogen']},
+  armbrust:{n:'Armbrust',sk:'xbow',h:2,q:1,wie:'Ein starker Schuss, danach lädt sie von allein nach. Ausweichen macht das Nachladen kürzer.',nm:['Handarmbrust','Bolzenwerfer','Stahlarmbrust']}};
 const OFF={schild:{n:'Schild',nm:['Holzschild','Turmschild','Runenschild'],base:[['arm',8,16],['life',6,14]]},koecher:{n:'Köcher',nm:['Lederköcher','Federköcher','Glutköcher'],base:[['dmg',4,8],['crit',1,3]]}};
 const offOk=(ot,w)=>!w||(ot==='schild'?WPN[w.wt].h===1:!!WPN[w.wt].q);
 const itype=it=>it.wt?(WPN[it.wt]||OFF[it.wt]).n:SLOTS[it.slot][0];
@@ -58,7 +58,7 @@ const save=()=>{try{keepStat();localStorage.setItem('aschenhain-v2',JSON.stringi
 /* ================= Tastenbelegung =================
    Jede Aktion hat bis zu zwei Tasten. Gespeichert wird e.code (unabhängig vom Tastaturlayout), dazu Mouse0–Mouse4 und WheelUp/WheelDown.
    M.keys enthält nur geänderte Aktionen, M.klab die Beschriftung selbst belegter Tasten. Alles im Spiel fragt kb()/kn()/ks() ab. */
-const ACTS=[['fwd','Vorwärts',['KeyW']],['back','Rückwärts',['KeyS']],['left','Nach links',['KeyA']],['right','Nach rechts',['KeyD']],['jump','Springen',['Space']],['dash','Dash (Ausweichen)',['ShiftLeft','ShiftRight']],
+const ACTS=[['fwd','Vorwärts',['KeyW']],['back','Rückwärts',['KeyS']],['left','Nach links',['KeyA']],['right','Nach rechts',['KeyD']],['jump','Springen',['Space']],['dash','Dash (Ausweichen)',['ShiftLeft','ShiftRight']],['atk','Angreifen (halten)',['Mouse0','KeyG']],
   ['act0','Aktive Fähigkeit 1',['KeyQ']],['act1','Aktive Fähigkeit 2',['KeyE']],['act2','Aktive Fähigkeit 3',['KeyR']],['act3','Aktive Fähigkeit 4',['Mouse2','KeyC']],['flask','Heiltrank',['KeyF']],
   ['inv','Inventar & Charakter',['KeyI','Tab']],['tree','Talentbaum',['KeyT']],['craft','Werkbank',['KeyK']],['kodex','Kodex',['KeyJ']],['labor','Python-Labor',['KeyL']],['map','Weltkarte',['KeyM']],['pause','Pause / Menü',['KeyP']],['vor','Vorlesen',['KeyV']],
   ['lookL','Umsehen: links',['ArrowLeft']],['lookR','Umsehen: rechts',['ArrowRight']],['lookU','Umsehen: hoch',['ArrowUp']],['lookD','Umsehen: runter',['ArrowDown']]];
@@ -70,7 +70,7 @@ const KNAME={Space:'Leertaste',ShiftLeft:'Shift links',ShiftRight:'Shift rechts'
   ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Mouse0:'Linksklick',Mouse1:'Mittelklick',Mouse2:'Rechtsklick',Mouse3:'Maus 4',Mouse4:'Maus 5',WheelUp:'Rad ↑',WheelDown:'Rad ↓',
   Insert:'Einfg',Delete:'Entf',Home:'Pos1',End:'Ende',PageUp:'Bild ↑',PageDown:'Bild ↓',NumpadAdd:'Num +',NumpadSubtract:'Num −',NumpadMultiply:'Num *',NumpadDivide:'Num /',NumpadEnter:'Num Enter',NumpadDecimal:'Num ,',
   Minus:'ß',Equal:'´',BracketLeft:'Ü',BracketRight:'+',Semicolon:'Ö',Quote:'Ä',Backslash:'#',Comma:',',Period:'.',Slash:'-',Backquote:'^',IntlBackslash:'<'};
-const KSHORT={Space:'Leer',ShiftLeft:'⇧',ShiftRight:'⇧',ControlLeft:'Strg',ControlRight:'Strg',AltLeft:'Alt',AltRight:'AltGr',Mouse0:'LM',Mouse1:'MM',Mouse2:'RM',Mouse3:'M4',Mouse4:'M5',WheelUp:'R↑',WheelDown:'R↓',Enter:'↵',Backspace:'⌫',CapsLock:'⇪'};
+const KSHORT={Space:'Leer',ShiftLeft:'⇧',ShiftRight:'⇧',ControlLeft:'Strg',ControlRight:'Strg',AltLeft:'Alt',AltRight:'AltGr',Mouse0:'Klick',Mouse1:'MM',Mouse2:'RM',Mouse3:'M4',Mouse4:'M5',WheelUp:'R↑',WheelDown:'R↓',Enter:'↵',Backspace:'⌫',CapsLock:'⇪'};
 const LAY={};try{navigator.keyboard?.getLayoutMap?.().then(m=>m.forEach((v,k)=>{if(/^Key|^Digit/.test(k)&&v.length===1)LAY[k]=v.toUpperCase()})).catch(()=>{})}catch(e){}
 function keyName(c){if(!c)return '–';let m;const L=M.klab&&M.klab[c]||LAY[c];
   return (m=/^Key(.)$/.exec(c))?L||m[1]:(m=/^Digit(.)$/.exec(c))?m[1]:(m=/^Numpad(\d)$/.exec(c))?'Num '+m[1]:KNAME[c]||L||c}
@@ -234,7 +234,7 @@ const rrCost=()=>(30+30*C.maxArea)*(1+(C.stock&&C.stock.rr||0)),UPC=()=>200*(C.m
 const SKG={whirl:'Wirbelwind',drain:'Kraftzapfer',tower:'Blitzturm',ping:'Schallring',wurm:'Leuchtwurm',wolke:'Nebelwolke',falle:'Frostfalle',wand:'Feuerwand',sprung:'Sprungschlag',funk:'Rundschuss',korb:'Strudel',flut:'Flutwelle',speer:'Lichtspeer',strahl:'Lichtstrahl',brute:'Dauerfeuer',hieb:'Wuchtschlag',stapel:'Stapelschlag',serie:'Schlagserie',unicast:'Zielschuss',multicast:'Fächerschuss',strom:'Pfeilstrom',puffer:'Schutzblase',turbo:'Turbo',marke:'Zielmarke',takt:'Schnelltakt',cache:'Zauberspeicher',kuehl:'Kältehauch',backup:'Heilquelle',viren:'Schutzschirm'};
 for(const k in SKG){const n=SKILLS[k].n;Object.defineProperty(SKILLS[k],'n',{get:()=>typeof PAKID!=='undefined'&&grund()?SKG[k]:n,enumerable:true})}
 const SKIC={ice:'🧊',wave:'💨',pause:'☕',tower:'🗼',arcane:'✦',fireball:'🔥',chainl:'⚡',arrow:'➶',xbow:'➹',slash:'⚔',nova:'❄',whirl:'🌀',meteor:'☄',aura:'♨',drain:'💧',rain:'☔',orb:'🔮',ping:'🏓',wurm:'🐛',wolke:'🦠',falle:'🛑',kreis:'🔋',klon:'👥',wand:'🧱',sprung:'🦘',funk:'📡',korb:'🗑️',flut:'🌊',spannung:'🌩️',speer:'🔱',strahl:'🔦',zaehler:'⏱️',brute:'🔨',satellit:'🛰️',takt:'⏫',cache:'📥',kuehl:'🌬️',backup:'💾',viren:'🛡️',hieb:'✂️',stapel:'🥞',serie:'🔢',unicast:'🎯',multicast:'🏹',strom:'🚿',puffer:'🧱',turbo:'🚀',marke:'🔎'};
-const wHint=x=>{if(x.slot==='weapon'&&C.gear.weapon&&x.wt!==C.gear.weapon.wt)return '<br><small style="color:#ffb35a">⚠ Andere Waffenart: Anlegen ändert deinen Auto-Angriff zu „'+esc(SKILLS[WPN[x.wt].sk].n)+'“.</small>';
+const wHint=x=>{if(x.slot==='weapon'&&C.gear.weapon&&x.wt!==C.gear.weapon.wt)return '<br><small style="color:#ffb35a">⚠ Andere Waffenart: Anlegen ändert deinen Angriff zu „'+esc(SKILLS[WPN[x.wt].sk].n)+'“. '+esc(WPN[x.wt].wie)+'</small>';
   if(equipErr(x))return '<br><small style="color:#ffb35a">⚠ '+esc(equipErr(x))+'</small>';return ''};
 const wkF=(ic,col,n,art,d,bt,roh)=>`<div class="wk"><span class="li ge" style="border-color:${col}">${ic}</span><h5 style="color:${col}">${esc(n)}</h5><i class="ty">${esc(art)}</i><p>${roh?d:esc(d)}</p>${bt}</div>`;
 function renderTrader(){const bk=Object.values(C.bossK||{}).reduce((s,n)=>s+n,0);if(!C.stock||C.stock.at!==stockKey())restock();const S=C.stock;C.bag=C.bag||[];
@@ -558,10 +558,26 @@ const addShake=a=>{padBuzz(a);shake=Math.min(.6,shake+a*(M.shake===false?0:1))};
 /* ---------- Stab in der Hand, Skill-Effekte am Spieler ---------- */
 /* Waffe in der Hand: Modell je Waffenart, Animationen für Angriff, Zaubern, Spannen und Blocken */
 const vm=new T.Group();cam.add(vm);
-let vmW=null,vmO=null,vmKey='',vmArt='',gem=null,gemGlow=null,kick=0,vmArrow=null,vmString=null,vmBolt=null,vmBlock=0;
+let vmW=null,vmO=null,vmKey='',vmArt='',gem=null,gemGlow=null,kick=0,vmArrow=null,vmString=null,vmBolt=null,vmHand=null,vmBlock=0;
 const VMA={t:9,d:.25,k:''};
 function vmGroup(par,pos,rot){const g=new T.Group();g.position.set(...pos);g.rotation.set(...rot);g.userData.p=pos;g.userData.r=rot;par.add(g);return g}
 function magicTip(g,y,s,col,lc){gem=box(s,s,s,col,0,y,0,g,1);gem.add(new T.PointLight(lc,.7,7));gemGlow=glow(col,s*4.4,.8);gemGlow.userData.s0=s*4.4;gem.add(gemGlow)}
+/* Bogen: Griff und Wurfarme sind mit der Sehne nach -z gebaut, die Gruppe dreht sie zum Spieler hin. Die Sehne besteht aus zwei Hälften von den Enden zum Pfeilende. */
+const BOH=[[.19,-.2,-.84],[.09,.15,-.46]];
+function bogenG(){const g=new T.Group();g.rotation.y=Math.PI;vmW.add(g);return g}
+function sehneG(g){vmString=new T.Group();g.add(vmString);for(const s of [1,-1])box(.005,1,.005,0xf4eedd,0,0,0,vmString,1).userData.s=s;sehneZ(0)}
+/* Pfeil: beginnt genau an der Sehne, Spitze nach vorn. Dazu zwei Hände: eine am Griff, eine an der Sehne. */
+/* Armbrust: die Sehne hängt an den Enden des Bügels und wird in der Mitte zurückgezogen */
+function sehneAG(){vmString=new T.Group();vmW.add(vmString);for(const s of [1,-1])box(1,.006,.006,0xf4eedd,0,0,0,vmString,1).userData.s=s;sehneA(0)}
+function sehneA(p){for(const m of vmString.children){const s=m.userData.s;m.scale.x=Math.hypot(.355,p);m.position.set(.1775*s,.05,-.2+p/2);m.rotation.y=Math.atan2(p,.355)*s}}
+/* Hand am Griff, Ärmel läuft zum unteren Bildrand */
+function faust(x,y,z,l){const F=0x234a68,H=0xc07a50,g=new T.Group();g.position.set(x,y,z);vmW.add(g);box(.1,.11,.1,H,0,0,0,g);for(let i=0;i<3;i++)box(.11,.03,.06,H,0,.036-i*.034,-.035,g);
+  const a=new T.Group();a.quaternion.copy(vmW.quaternion).invert();g.add(a);const d=new T.Group();d.rotation.set(l?.85:.7,l?-.25:.3,0);a.add(d);box(.1,.1,.42,F,0,0,.25,d);box(.11,.11,.05,0x18344c,0,0,.07,d)}
+function pfeilG(g){const F=0x234a68,H=0xc07a50;vmArrow=new T.Group();vmArrow.position.set(0,.03,-.2);g.add(vmArrow);box(.014,.014,.7,0xb08a5a,0,0,.35,vmArrow);box(.034,.034,.05,0xd3dae4,0,0,.7,vmArrow);box(.018,.018,.05,0xd3dae4,0,0,.74,vmArrow);
+  for(let i=0;i<3;i++){const h=new T.Group();h.rotation.z=i*2.094;vmArrow.add(h);box(.004,.024,.09,i?0xf0a63a:0xd8483a,0,.017,.085,h)}plainTip(vmArrow,0,0,.76);
+  const l=new T.Group();g.add(l);box(.085,.1,.1,H,0,-.045,.005,l);for(let i=0;i<3;i++)box(.095,.028,.06,H,0,-.012-i*.031,-.035,l);box(.09,.1,.3,F,.03,-.17,-.13,l).rotation.x=-.75;
+  vmHand=new T.Group();vmHand.position.set(0,.03,-.2);g.add(vmHand);box(.07,.075,.07,H,-.012,-.012,-.04,vmHand);box(.03,.022,.05,H,.018,.012,.005,vmHand);box(.03,.022,.05,H,.018,-.018,.005,vmHand);box(.09,.09,.3,F,-.06,-.07,-.19,vmHand).rotation.set(-.35,.35,0)}
+function sehneZ(p){for(const m of vmString.children){const l=Math.hypot(.51,p);m.scale.y=l;m.position.set(0,.255*m.userData.s+.015,-.2-p/2);m.rotation.x=Math.atan2(p,.51)*m.userData.s}}
 function plainTip(g,x,y,z){gem=new T.Object3D();gem.position.set(x,y,z);g.add(gem);gemGlow=null}
 function buildVM(){const wt=C&&C.gear&&C.gear.weapon?C.gear.weapon.wt:C&&hasT('hand')?'hand':'stab',ot=C&&C.gear&&C.gear.off?C.gear.off.wt:'',key=wt+'|'+ot,art=STIL.AUS?'':[C&&C.gear&&C.gear.weapon,C&&C.gear&&C.gear.off].map(x=>x?teilForm(x)+'.'+x.rar:'').join();if(key===vmKey&&art===vmArt)return;vmKey=key;vmArt=art;
   if(vmW)vm.remove(vmW);if(vmO)vm.remove(vmO);vmO=null;vmArrow=vmString=vmBolt=null;
@@ -571,19 +587,19 @@ function buildVM(){const wt=C&&C.gear&&C.gear.weapon?C.gear.weapon.wt:C&&hasT('h
   else if(wt==='zauberstab'){vmW=vmGroup(vm,[.36,-.36,-.62],[-.7,0,-.2]);box(.045,.5,.045,0x3a2a1e,0,0,0,vmW);box(.07,.08,.07,0xd8b04a,0,-.2,0,vmW);box(.06,.06,.06,0x7ad8ff,0,.24,0,vmW,1);magicTip(vmW,.3,.09,0x9fe8ff,0x7ad8ff)}
   else if(wt==='schwert'){vmW=vmGroup(vm,[.4,-.46,-.62],[-.35,.2,-.45]);box(.06,.2,.06,0x5a3a22,0,-.1,0,vmW);box(.26,.05,.08,0xd8b04a,0,.02,0,vmW);box(.08,.72,.025,0xdfe4ee,0,.4,0,vmW);box(.03,.72,.03,0xf5f7ff,0,.4,.005,vmW,1);box(.05,.06,.025,0xdfe4ee,0,.79,0,vmW);plainTip(vmW,0,.75,0)}
   else if(wt==='zweihand'){vmW=vmGroup(vm,[.32,-.55,-.7],[-.25,.35,-.75]);box(.07,.38,.07,0x4a2e1c,0,-.12,0,vmW);box(.4,.07,.1,0x8a8278,0,.1,0,vmW);box(.13,1.05,.035,0xc9ced8,0,.66,0,vmW);box(.04,1.05,.04,0xeef1f8,0,.66,.005,vmW,1);plainTip(vmW,0,1.15,0)}
-  else if(wt==='bogen'){vmW=vmGroup(vm,[-.04,-.24,-.62],[.05,.5,-.3]);box(.06,.22,.07,0x4a2e1c,0,0,0,vmW);
-    for(const s of [1,-1]){const l=box(.045,.42,.05,0x8a5a32,0,.3*s,-.06,vmW);l.rotation.x=.28*s;const tp=box(.04,.12,.04,0x6b4a2a,0,.52*s,-.16,vmW);tp.rotation.x=.6*s}
-    vmString=box(.008,1.02,.008,0xeee8d8,0,0,-.2,vmW,1);vmArrow=new T.Group();vmArrow.position.set(.03,0,-.2);vmW.add(vmArrow);box(.018,.018,.72,0x9a7a52,0,0,.3,vmArrow);box(.04,.04,.07,0xc9ced8,0,0,.66,vmArrow);box(.05,.006,.12,0x9dff8a,0,0,-.02,vmArrow,1);plainTip(vmArrow,0,0,.7)}
-  else if(wt==='armbrust'){vmW=vmGroup(vm,[.24,-.3,-.62],[-.05,.35,.05]);box(.09,.08,.62,0x5a3a22,0,0,0,vmW);box(.07,.12,.14,0x4a2e1c,0,-.08,.22,vmW);box(.66,.045,.05,0x6b6670,0,.02,-.28,vmW);
-    vmString=box(.6,.008,.008,0xeee8d8,0,.04,-.2,vmW,1);vmBolt=box(.02,.02,.4,0xe0c890,0,.07,-.12,vmW);plainTip(vmW,0,.07,-.35)}
+  else if(wt==='bogen'){vmW=vmGroup(vm,...BOH);const bo=bogenG();box(.06,.22,.07,0x4a2e1c,0,0,0,bo);
+    for(const s of [1,-1]){const l=box(.045,.42,.05,0x8a5a32,0,.3*s,-.06,bo);l.rotation.x=.28*s;const tp=box(.04,.12,.04,0x6b4a2a,0,.52*s,-.16,bo);tp.rotation.x=.6*s}
+    sehneG(bo);pfeilG(bo)}
+  else if(wt==='armbrust'){vmW=vmGroup(vm,[.24,-.3,-.62],[-.02,.2,.05]);box(.09,.08,.62,0x5a3a22,0,0,0,vmW);box(.07,.12,.14,0x4a2e1c,0,-.08,.22,vmW);box(.66,.045,.05,0x6b6670,0,.02,-.28,vmW);
+    sehneAG();vmBolt=box(.02,.02,.4,0xe0c890,0,.07,-.2,vmW);plainTip(vmW,0,.07,-.35)}
   if(ot==='schild'){vmO=vmGroup(vm,[-.64,-.6,-.74],[0,.55,.1]);box(.4,.5,.06,0x6b4a2a,0,0,0,vmO);box(.5,.06,.07,0x8a8278,0,.27,0,vmO);box(.5,.06,.07,0x8a8278,0,-.27,0,vmO);box(.13,.13,.05,0xd8b04a,0,0,.04,vmO,1)}
   else if(ot==='koecher'){vmO=vmGroup(vm,[-.62,-.62,-.5],[.3,0,.35]);box(.14,.42,.14,0x5a3a22,0,0,0,vmO);for(const x of [-.03,.03])box(.012,.14,.012,0x9a7a52,x,.27,0,vmO),box(.04,.05,.01,0x9dff8a,x,.36,0,vmO,1)}}
 /* Waffen im neuen Stil: gleiche Haltung und gleiche Bewegung wie bisher */
-function buildVMn(wt,ot){const gw=C&&C.gear&&C.gear.weapon,go=C&&C.gear&&C.gear.off,W_=(k,it)=>RUEST.modell(k,it?teilForm(it):0,it?it.rar:0),P_={hand:[[.4,-.4,-.68],[-.5,0,-.1]],stab:[[.42,-.44,-.75],[-.45,0,-.15]],zauberstab:[[.36,-.36,-.62],[-.7,0,-.2]],schwert:[[.4,-.46,-.62],[-.35,.2,-.45]],zweihand:[[.32,-.55,-.7],[-.25,.35,-.75]],bogen:[[-.04,-.24,-.62],[.05,.5,-.3]],armbrust:[[.24,-.3,-.62],[-.05,.35,.05]]}[wt];
-  vmW=vmGroup(vm,...P_);const add=(L,par=vmW)=>{const g=formG(L,TEILM);par.add(g);return g},kr=(y,s,c,lc)=>{gem=new T.Mesh(mergeForms([[s,s*1.5,s,c,0,0,0,{f:'o'}]],0),WGMAT);gem.position.y=y;gem.add(new T.PointLight(lc,.7,7));gemGlow=glow(c,s*4.4,.7);gemGlow.userData.s0=s*4.4;gem.add(gemGlow);vmW.add(gem)};add(W_(wt,gw&&gw.wt===wt?gw:null));
+function buildVMn(wt,ot){const gw=C&&C.gear&&C.gear.weapon,go=C&&C.gear&&C.gear.off,W_=(k,it)=>RUEST.modell(k,it?teilForm(it):0,it?it.rar:0),P_={hand:[[.4,-.4,-.68],[-.5,0,-.1]],stab:[[.42,-.44,-.75],[-.45,0,-.15]],zauberstab:[[.36,-.36,-.62],[-.7,0,-.2]],schwert:[[.4,-.46,-.62],[-.35,.2,-.45]],zweihand:[[.32,-.55,-.7],[-.25,.35,-.75]],bogen:BOH,armbrust:[[.24,-.3,-.62],[-.02,.2,.05]]}[wt];
+  vmW=vmGroup(vm,...P_);const add=(L,par=vmW)=>{const g=formG(L,TEILM);par.add(g);return g},kr=(y,s,c,lc)=>{gem=new T.Mesh(mergeForms([[s,s*1.5,s,c,0,0,0,{f:'o'}]],0),WGMAT);gem.position.y=y;gem.add(new T.PointLight(lc,.7,7));gemGlow=glow(c,s*4.4,.7);gemGlow.userData.s0=s*4.4;gem.add(gemGlow);vmW.add(gem)};const bo=wt==='bogen'?bogenG():vmW;if(wt==='schwert')faust(0,-.1,0);else if(wt==='zweihand'){faust(0,-.03,0);faust(0,-.22,0,1)}else if(wt==='zauberstab')faust(0,-.13,0);else if(wt==='stab')faust(0,-.02,0);else if(wt==='armbrust')faust(0,-.12,.2);add(W_(wt,gw&&gw.wt===wt?gw:null),bo);
   if(wt==='hand')kr(.26,.1,0xc58bff,0xb07bff);else if(wt==='stab')kr(.58,.16,0xc58bff,0xb07bff);else if(wt==='zauberstab')kr(.3,.1,0x9fe8ff,0x7ad8ff);else if(wt==='schwert')plainTip(vmW,0,.85,0);else if(wt==='zweihand')plainTip(vmW,0,1.3,0);
-  else if(wt==='bogen'){vmString=box(.008,1.02,.008,0xeee8d8,0,0,-.2,vmW,1);vmArrow=new T.Group();vmArrow.position.set(.03,0,-.2);vmW.add(vmArrow);add([[.02,.72,.02,0xd8b07a,0,0,.3,{f:'z',rx:1.57}],[.06,.14,.03,0xdfe8f2,0,0,.7,{f:'o',rx:1.57}],[.07,.16,.012,0x9dff8a,0,0,-.02,{f:'o',rx:1.57,g:.6}]],vmArrow);plainTip(vmArrow,0,0,.7)}
-  else if(wt==='armbrust'){vmString=box(.6,.008,.008,0xeee8d8,0,.04,-.2,vmW,1);vmBolt=add([[.025,.4,.025,0xe0c890,0,0,0,{f:'z',rx:1.57}],[.06,.12,.04,0xdfe8f2,0,0,-.22,{f:'o',rx:1.57}]]);vmBolt.position.set(0,.07,-.12);plainTip(vmW,0,.07,-.35)}
+  else if(wt==='bogen'){sehneG(bo);pfeilG(bo)}
+  else if(wt==='armbrust'){sehneAG();vmBolt=add([[.025,.4,.025,0xe0c890,0,0,0,{f:'z',rx:1.57}],[.06,.12,.04,0xdfe8f2,0,0,-.22,{f:'o',rx:1.57}]]);vmBolt.position.set(0,.07,-.2);plainTip(vmW,0,.07,-.35)}
   if(ot==='schild'){vmO=vmGroup(vm,[-.62,-.58,-.82],[0,.55,.1]);add(W_('schild',go),vmO).scale.setScalar(.86)}else if(ot==='koecher'){vmO=vmGroup(vm,[-.62,-.62,-.5],[.3,0,.35]);add(W_('koecher',go),vmO)}}
 function vmAnim(k,d){VMA.t=0;VMA.k=k;VMA.d=d}
 const ease=s=>s<0?0:s>1?1:s*s*(3-2*s);
@@ -597,9 +613,10 @@ function updVM(dt){if(!vmW)return;VMA.t+=dt;kick=Math.max(0,kick-dt*6);vmBlock=M
   else if((wt==='stab'||wt==='zauberstab')&&atk&&s<1){vmW.position.z=u.p[2]-sw*.16;vmW.rotation.x=u.r[0]-sw*(wt==='stab'?.25:.6)}
   else if(wt==='armbrust'&&atk&&s<1){vmW.position.z=u.p[2]+sw*.14;vmW.rotation.x=u.r[0]+sw*.25}
   else if(wt==='bogen'&&atk&&s<1){vmW.position.z=u.p[2]+sw*.05}
-  if(wt==='bogen'||wt==='armbrust'){const rt=RT.auto[0],cd=rt?rt.sk.cd/(rt.m.rate*AS()):1,dr=rt?clamp(1-rt.t/cd,0,1):1,rel=atk&&VMA.t<.14;
-    if(wt==='bogen'){const pull=rel?0:ease(dr)*.2;vmString.position.z=-.2+pull;vmString.scale.y=1.02-pull*.4;vmArrow.visible=!rel;vmArrow.position.z=-.2+pull}
-    else{vmBolt.visible=!rel&&dr>.35;vmString.position.z=-.2+(rel?-.08:ease(dr)*.18)}}
+  {const k=ATK.lad>0?ladK():0,q=ease(k),z=k>=1?Math.sin(tA*38)*.006:0;if(k&&wt==='zweihand'){vmW.rotation.x-=1.05*q;vmW.position.y+=.13*q+z}else if(k&&wt==='stab'){vmW.position.z+=.1*q;vmW.rotation.x-=.22*q;vmW.position.x+=z;if(R()<k*.8)spark(muzzle(),pick([0xff8a2a,0xffc04a]),1,.8+k,{grav:-1.5,life:.25,size:.06+.1*k})}else if(k&&wt==='bogen')vmW.position.x+=z*.6}
+  if(wt==='bogen'||wt==='armbrust'){const rt=RT.auto[0],dr=!rt?1:wt==='bogen'?ladK():clamp(1-rt.t/cd0(rt),0,1),rel=atk&&VMA.t<.14;
+    if(wt==='bogen'){const pull=rel?0:ease(dr)*.2;sehneZ(pull);vmArrow.visible=!rel;vmArrow.position.z=vmHand.position.z=-.2-pull}
+    else{vmBolt.visible=!rel&&dr>.8;sehneA(rel?-.02:Math.min(1,ease(dr)*1.15)*.2)}}
   if(gem&&gemGlow)gem.rotation.y+=dt*3;
   if(vmO){const o=vmO.userData,b=ease(Math.min(1,vmBlock*4));vmO.position.set(o.p[0]+bobX+(vmKey.endsWith('schild')?.22*b:0),o.p[1]+bobY+(vmKey.endsWith('schild')?.2*b:0),o.p[2]);vmO.rotation.set(o.r[0],o.r[1]-.3*b,o.r[2])}}
 const whirlM=new T.Group();whirlM.visible=false;scene.add(whirlM);
@@ -625,7 +642,7 @@ let NOISE=null;function hiss(f0,f1,t,d,v,Q=1.2){if(!sndOn())return;if(!NOISE){NO
 function sfx(t){if(!sndOn())return;const n=AC.currentTime;if(last[t]&&n-last[t]<.04)return;last[t]=n;
   const S={shot:['square',740,300,.05,.025],hit:['triangle',220,90,.07,.04],kill:['square',300,60,.12,.05],nova:['sine',900,120,.45,.12],fire:['sawtooth',180,60,.35,.08],
     zap:['sawtooth',1400,300,.2,.05],hurt:['square',140,60,.2,.1],lvl:['triangle',440,880,.4,.1],pick:['sine',1200,1600,.05,.03],dash:['triangle',300,900,.15,.06],
-    heal:['sine',500,1000,.3,.08],gold:['square',1600,2400,.08,.03],wrong:['sawtooth',200,80,.5,.08],item:['triangle',600,1500,.25,.07],slash:['triangle',500,150,.12,.06]}[t];
+    heal:['sine',500,1000,.3,.08],gold:['square',1600,2400,.08,.03],wrong:['sawtooth',200,80,.5,.08],item:['triangle',600,1500,.25,.07],voll:['sine',880,1320,.09,.045],genau:['triangle',1320,1980,.14,.06],laden:['square',160,240,.05,.03],slash:['triangle',500,150,.12,.06]}[t];
   const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);
   o.type=S[0];o.frequency.setValueAtTime(S[1],n);o.frequency.exponentialRampToValueAtTime(S[2],n+S[3]);
   g.gain.setValueAtTime(S[4],n);g.gain.exponentialRampToValueAtTime(.0001,n+S[3]);o.start(n);o.stop(n+S[3]+.02)}
@@ -702,8 +719,8 @@ const nAu=()=>P.AU?Object.keys(P.AU).length:0,hilfK=()=>1+P.X.auK+.03*(P.Q.lad||
 const auP=k=>{const v=P.AU&&P.AU[k];return v?v*hilfK()*auBig()*(SKILLS[k].pw?allK(P.AUr[k].m):1):0},supDef=()=>P.SG?(1-Math.min(.21,P.SG.hart))*(1+P.SG.weh)*(1-Math.min(.35,P.X.auS*nAu())):1;
 function renderBar(){
   const one=(id,key,g,small,lock)=>{const sk=g&&SKILLS[g.id];return `<div class="sk${small?' small':''}${lock?' lock':''}" id="${id}" title="${lock?'Wird ab Stufe '+lock+' frei':sk?esc(sk.n):'leer'}" style="${sk?'border-color:'+sk.col+'80':''}"><span class="ab" style="color:${sk?sk.col:'#fff6'}">${lock?'🔒<small>'+lock+'</small>':sk?(SKIC[g.id]||sk.ab):'–'}</span><div class="cd"></div><b>${key}</b></div>`};
-  $('skills').innerHTML=C.auto.map((g,i)=>one('ska'+i,g&&SKILLS[g.id].aura?'Aura':'auto',g,1,C.lvl<AUTO_UNLOCK[i]?AUTO_UNLOCK[i]:0)).join('')+'<span class="sep"></span>'+
-    one('skd',ks('dash'),null,0,0).replace('title="leer"','title="Dash (Ausweichen): kurzer Sprint, du bist dabei unverwundbar · Taste '+esc(kn('dash'))+'"').replace('–','<svg viewBox="0 0 30 30" width="26"><polyline points="4,16 14,16 14,8 26,16 14,24 14,16" fill="#c9a8ff"/></svg>')+
+  $('skills').innerHTML=C.auto.map((g,i)=>one('ska'+i,g&&SKILLS[g.id].aura?'Aura':i?'mit':ks('atk'),g,1,C.lvl<AUTO_UNLOCK[i]?AUTO_UNLOCK[i]:0)).join('')+'<span class="sep"></span>'+
+    /* Handy: Waffe auf dem rechten Joystick zeigen */(()=>{const q=document.querySelector('#tr i'),r=RT.auto[0];if(q)q.innerHTML=r?SKIC[r.id]||'⚔️':'👊';return ''})()+one('skd',ks('dash'),null,0,0).replace('title="leer"','title="Dash (Ausweichen): kurzer Sprint, du bist dabei unverwundbar · Taste '+esc(kn('dash'))+'"').replace('–','<svg viewBox="0 0 30 30" width="26"><polyline points="4,16 14,16 14,8 26,16 14,24 14,16" fill="#c9a8ff"/></svg>')+
     C.act.map((g,i)=>one('skq'+i,g&&SKILLS[g.id].aura?'Aura':ks('act'+i),g,0,0)).join('')+
     `<div class="sk" id="skf"><svg viewBox="0 0 30 30" width="28"><rect x="12" y="3" width="6" height="7" fill="#c9b89a"/><circle cx="15" cy="18" r="9" fill="#e0453a"/></svg><div class="cd"></div><b>${esc(ks('flask'))}</b><em></em></div>`;$('skf').title='Heiltrank · Taste '+kn('flask')}
 
@@ -711,7 +728,7 @@ function renderBar(){
    Ein Platz heißt w: 'auto:0' oder 'act:2' ist eine Fähigkeit, 'auto:0:1' die Fassung 1 darin. */
 function locked_(k){if(unl(k))return false;toast(UNLN[k]+' gibt es '+lockTxt(k)+'.','#c9a8ff');return true}
 const SUPI={kraftw:'⚙️',lern:'🎓',schwung:'🎢',schutzs:'🧥',spar:'🔌',leicht:'🪶',boss:'👑',streu:'🎊',multi:'🎇',brut:'💪',haste:'⏩',area:'⭕',pierce:'📌',fork:'🔗',burn:'🧨',chill:'🥶',leech:'🔋',echo:'🔁',konz:'🔍',salve:'🎆',eiskern:'💎',nachgl:'🕯️',wdh:'♻️',bohr:'🔩',hilfe:'💊',luck:'🍀',feld:'🔆',verbund:'🤝'};
-const GSL=['auto','act'].flatMap(t=>[0,1,2,3].map(i=>t+':'+i)),gKey=w=>{const [t,i]=w.split(':');return t==='auto'?'Auto '+(+i+1):kn('act'+i)};
+const GSL=['auto','act'].flatMap(t=>[0,1,2,3].map(i=>t+':'+i)),gKey=w=>{const [t,i]=w.split(':');return t==='auto'?'Angriff '+(+i+1):kn('act'+i)};
 const gemAt=w=>{const [t,i,j]=w.split(':'),g=C[t][i];return j===undefined?g:g&&g.sup[j]?{s:g.sup[j]}:null};
 const gemSet=(w,g)=>{const [t,i,j]=w.split(':');if(j===undefined)C[t][i]=g;else C[t][i].sup[j]=g?g.s:null};
 const gemSocks=()=>GSL.flatMap(w=>{const g=gemAt(w);return g?g.sup.map((s,j)=>w+':'+j):[]});
@@ -719,7 +736,7 @@ const gemSocks=()=>GSL.flatMap(w=>{const g=gemAt(w);return g?g.sup.map((s,j)=>w+
 function gemErr(g,w){const [t,i,j]=w.split(':'),cur=C[t][i];if(!unl('gems'))return 'Fähigkeiten wechseln kannst du '+lockTxt('gems')+'.';
   if(t==='auto'&&C.lvl<AUTO_UNLOCK[i])return 'Dieser Platz wird ab Stufe '+AUTO_UNLOCK[i]+' frei.';
   if(j===undefined)return g.s?'Verstärker kommen in die kleinen runden Fassungen unter einer Fähigkeit.':cur&&cur.wpn?'Dieser Platz gehört deiner Waffe. Mit einer anderen Waffe ändert sich auch der Angriff.'
-    :!!SKILLS[g.id].auto===(t==='auto')||t==='auto'&&SKILLS[g.id].aura&&hasT('frei')?'':SKILLS[g.id].auto?SKILLS[g.id].n+' greift von selbst an und gehört auf einen Auto-Platz.':SKILLS[g.id].n+(SKILLS[g.id].aura?' ist eine Aura. Sie gehört auf ':' löst du per Taste aus. Die Fähigkeit gehört auf ')+[0,1,2,3].map(n=>kn('act'+n)).join(', ')+'.';
+    :!!SKILLS[g.id].auto===(t==='auto')||t==='auto'&&SKILLS[g.id].aura&&hasT('frei')?'':SKILLS[g.id].auto?SKILLS[g.id].n+' ist ein Angriff und gehört auf einen Angriffsplatz.':SKILLS[g.id].n+(SKILLS[g.id].aura?' ist eine Aura. Sie gehört auf ':' löst du per Taste aus. Die Fähigkeit gehört auf ')+[0,1,2,3].map(n=>kn('act'+n)).join(', ')+'.';
   if(!g.s)return 'Fähigkeiten kommen auf die großen Plätze, nicht in eine Fassung.';
   return fitWhy(g.s,cur.id)||(cur.sup[j]!==g.s&&cur.sup.includes(g.s)?SUPS[g.s].n+' steckt schon in '+SKILLS[cur.id].n+'.':'')}
 const gemSay=(g,w)=>g.s?SUPS[g.s].n+' verstärkt jetzt '+SKILLS[gemAt(w.split(':').slice(0,2).join(':')).id].n+'.':SKILLS[g.id].n+' liegt jetzt auf '+gKey(w)+'.';
@@ -739,20 +756,20 @@ function supArt(s){const L=Object.entries(ART).map(([t,a])=>{const K=Object.keys
 function gemHtml(g){const vl=t=>'<div class="vl">'+t+'</div>';if(g.s){const S=SUPS[g.s],f=GSL.map(gemAt).filter(x=>x&&fits(g.s,x.id)).map(x=>SKILLS[x.id].n);
     return `<b class="tn" style="color:#8ab0e8">${esc(S.n)}</b><i>Verstärker${S.tag?' · braucht '+S.tag.split('|').map(t=>TAGN[t]).join(' oder '):''}</i>${supArt(g.s)}<div class="up">${esc(S.p)}</div><div class="down">${esc(S.m)}</div>`+vl(f.length?'Passt bei dir zu: '+esc([...new Set(f)].join(', ')):'Passt zu keiner Fähigkeit, die du gerade benutzt.')}
   const K=SKILLS[g.id],on=g.sup.filter(Boolean),fr=g.sup.length-on.length;
-  return `<b class="tn" style="color:${K.col}">${esc(K.n)}</b><i>${K.auto?'Auto-Attacke · greift von selbst an':K.aura?'Aura · wirkt von selbst, solange sie auf einem Tasten-Platz liegt':'Aktive Fähigkeit · löst du per Taste aus'}</i><div>${rolH(K)}</div><div>${esc(K.d)}</div>${K.minus?`<div class="ux">⚠ ${esc(K.minus)}</div>`:''}${K.w&&!grund()?`<div class="wis">📘 ${esc(K.w)}</div>`:''}`+
+  return `<b class="tn" style="color:${K.col}">${esc(K.n)}</b><i>${K.auto?'Angriff · greift mit an, solange du angreifst':K.aura?'Aura · wirkt von selbst, solange sie auf einem Tasten-Platz liegt':'Aktive Fähigkeit · löst du per Taste aus'}</i><div>${rolH(K)}</div><div>${esc(K.d)}</div>${K.minus?`<div class="ux">⚠ ${esc(K.minus)}</div>`:''}${K.w&&!grund()?`<div class="wis">📘 ${esc(K.w)}</div>`:''}`+
     on.map(s=>`<div class="af">${SUPI[s]} ${esc(SUPS[s].n)}: ${esc(SUPS[s].p)} <span class="down">(${esc(SUPS[s].m)})</span></div>`).join('')+vl(fr?fr+(fr>1?' freie Fassungen':' freie Fassung')+' für Verstärker':'Alle Fassungen belegt. Mehr gibt es mit der Fassungskugel.')}
 const gemIco=g=>g.s?SUPI[g.s]:SKIC[g.id]||SKILLS[g.id].ab;
 /* Links die Plätze, rechts der Vorrat. Ist etwas ausgewählt, leuchten die passenden Plätze oder die passenden Teile im Vorrat. */
 function renderGems(){const on=invSel&&invSel.gem!==undefined?C.inv[invSel.gem]:null,at=invSel&&invSel.w,mark=w=>(on?gemErr(on,w)?' dim':' tgt':'')+(at===w?' sel':'');
   $('igtip').innerHTML=!unl('gems')?'🔒 Wechseln kannst du Fähigkeiten '+esc(lockTxt('gems'))+'.':on?`Tippe auf einen <b>leuchtenden Platz</b>. Dort passt „${esc((on.s?SUPS[on.s]:SKILLS[on.id]).n)}“.`:at?gemAt(at)?'Rechts siehst du, was hier auch passt. Antippen tauscht.':'Wähle rechts aus, was <b>hierher</b> soll.':'Tippe auf einen Platz oder auf etwas im Vorrat.';
-  const slot=w=>{const [t,i]=w.split(':'),g=C[t][i],lk=t==='auto'&&C.lvl<AUTO_UNLOCK[i],k=`<b>${g&&SKILLS[g.id].aura?'Aura':t==='auto'?'Auto':esc(ks('act'+i))}</b>`;
+  const slot=w=>{const [t,i]=w.split(':'),g=C[t][i],lk=t==='auto'&&C.lvl<AUTO_UNLOCK[i],k=`<b>${g&&SKILLS[g.id].aura?'Aura':t==='auto'?+i?'mit':esc(ks('atk'))||'⚔️':esc(ks('act'+i))}</b>`;
     if(lk)return `<div class="gs zu"><button class="it empty" disabled title="Wird ab Stufe ${AUTO_UNLOCK[i]} frei"><span>🔒</span></button><div class="gx"><small>Freier Platz ab Stufe ${AUTO_UNLOCK[i]}</small></div></div>`;
     const S=g&&SKILLS[g.id];return `<div class="gs${g?'':' frei'}"><button class="it${g?'':' empty'}${mark(w)}" data-w="${w}" ${g?`style="border-color:${S.col}"`:''} aria-label="${esc(gKey(w))}: ${g?esc(S.n):'leer'}"><span ${g?`style="color:${S.col}"`:''}>${g?gemIco(g):'+'}</span>${k}</button><div class="gx">`+
-      (g?`<h5 style="color:${S.col}">${esc(S.n)}</h5><small>${g.wpn?'Angriff deiner Waffe':esc(S.d)}</small>`:`<h5>Noch frei</h5><small>${unl('gems')?'Antippen und rechts etwas aussuchen':'Nutzbar '+esc(lockTxt('gems'))}</small>`)+'</div>'+
+      (g?`<h5 style="color:${S.col}">${esc(S.n)}</h5><small>${g.wpn&&C.gear.weapon?esc(WPN[C.gear.weapon.wt].wie):esc(S.d)}</small>`:`<h5>Noch frei</h5><small>${unl('gems')?'Antippen und rechts etwas aussuchen':'Nutzbar '+esc(lockTxt('gems'))}</small>`)+'</div>'+
       (g?`<div class="gf">${g.sup.map((s,j)=>`<button class="so${s?' on':''}${mark(w+':'+j)}" data-w="${w}:${j}" aria-label="${esc(S.n)}, Fassung ${j+1}: ${s?esc(SUPS[s].n):'leer'}"><i>${s?SUPI[s]:'＋'}</i>${s?esc(SUPS[s].n):'Verstärker'}</button>`).join('')}</div>`:'')+'</div>'};
-  $('igems').innerHTML=`<div><h4>Greift von selbst an</h4><div class="gr">${GSL.slice(0,4).map(slot).join('')}</div></div><div><h4>Auf Tastendruck <small>Auren wirken hier von selbst</small></h4><div class="gr">${GSL.slice(4).map(slot).join('')}</div></div>`;
+  $('igems').innerHTML=`<div><h4>Angriff <small>Deine Waffe. Die Plätze darunter greifen mit an</small></h4><div class="gr">${GSL.slice(0,4).map(slot).join('')}</div></div><div><h4>Auf Tastendruck <small>Auren wirken hier von selbst</small></h4><div class="gr">${GSL.slice(4).map(slot).join('')}</div></div>`;
   const seen={};C.inv.forEach((g,i)=>{const k=g.s||'#'+i;(seen[k]=seen[k]||{g,i:[],nw:0}).i.push(i);if(g.nw)seen[k].nw=1});const pas=g=>!at||!gemErr(g,at),L=Object.values(seen).sort((a,b)=>pas(b.g)-pas(a.g)),
-    kar=({g,i,nw})=>{const S=g.s?SUPS[g.s]:SKILLS[g.id];return `<button class="it gk ${g.s?'sup':'skl'}${on&&i.includes(invSel.gem)?' sel':''}${pas(g)?at?' tgt':'':' dim'}" data-gem="${i[0]}" ${g.s?'':`style="border-color:${S.col}"`} aria-label="${esc(gemName(g))}"><span ${g.s?'':`style="color:${S.col}"`}>${gemIco(g)}</span><div><h5>${esc(S.n)}${i.length>1?' ×'+i.length:''}${nw?'<em class="nw">Neu</em>':''}</h5><small>${esc(g.s?S.p+' · '+S.m:(S.auto?'Greift von selbst an. ':S.aura?'Aura. ':'')+S.d)}</small></div></button>`};
+    kar=({g,i,nw})=>{const S=g.s?SUPS[g.s]:SKILLS[g.id];return `<button class="it gk ${g.s?'sup':'skl'}${on&&i.includes(invSel.gem)?' sel':''}${pas(g)?at?' tgt':'':' dim'}" data-gem="${i[0]}" ${g.s?'':`style="border-color:${S.col}"`} aria-label="${esc(gemName(g))}"><span ${g.s?'':`style="color:${S.col}"`}>${gemIco(g)}</span><div><h5>${esc(S.n)}${i.length>1?' ×'+i.length:''}${nw?'<em class="nw">Neu</em>':''}</h5><small>${esc(g.s?S.p+' · '+S.m:(S.auto?'Greift mit an. ':S.aura?'Aura. ':'')+S.d)}</small></div></button>`};
   $('istashn').textContent=C.inv.length||'';
   $('istash').innerHTML=L.length?[['Fähigkeiten',x=>!x.g.s],['Verstärker',x=>x.g.s]].sort((a,b)=>at?L.some(x=>b[1](x)&&pas(x.g))-L.some(x=>a[1](x)&&pas(x.g)):0).map(([n,f])=>{const M=L.filter(f);return M.length?`<h4>${n}</h4>`+M.map(kar).join(''):''}).join('')
     :`<p class="hintp">Noch leer. ${unl('gems')?'Neue gibt es von Schreinen, Wächtern, seltenen Gegnern und beim Händler.':'Neue Fähigkeiten gibt es '+esc(lockTxt('gems'))+'.'}</p>`}
@@ -844,15 +861,15 @@ function startArea(ai,short,node,zi){
   ['menu','char','dead','pause','pick','tree','craft','mapov'].forEach(i=>$(i).hidden=true);$('hud').hidden=false;clearLoot();
   enterArea(ai,node?0:zi!==undefined?zi:short?0:ai===C.maxArea?C.zone:0);state='play';tryLock()}
 const INTRO={
-  start:['Willkommen im Aschenhain','{gehen} Du greifst von selbst an.\n\nFolge dem blauen Lichtstrahl zum Wissensschrein und beantworte die Frage. Sind alle Schreine eines Gebiets gereinigt, erscheint am Ende der Wächter. Hinter ihm öffnet sich das Portal ins nächste Gebiet.\n\nJeder Akt hat fünf kleine Gebiete und am Schluss einen Boss. Zum Kämpfen hast du außerdem Spezialangriff ({act0}), Ausweichen ({dash}) und Heiltrank ({flask}). {tasten}'],
-  gems:['Neu: Fähigkeiten (Taste {inv})','Auto-Fähigkeiten feuern von selbst, aktive Fähigkeiten löst du mit {act0}, {act1}, {act2} oder {act3} aus. Auren liegen auf denselben Plätzen, wirken aber von selbst.\n\nEin Verstärker ist ein Zusatz, der eine Fähigkeit verändert (zum Beispiel mehr Geschosse). Jede Fähigkeit hat dafür freie Steckplätze, die „Fassungen“.\n\nBeides liegt im Inventar: links deine Plätze, rechts dein Vorrat. Zieh ein Symbol auf einen leuchtenden Platz oder klick doppelt darauf. Jeder Akt-Boss lässt dich eine neue Fähigkeit oder einen Verstärker wählen.'],
+  start:['Willkommen im Aschenhain','{gehen}\n\nAngreifen: {atk}. {waffe}\n\nFolge dem blauen Lichtstrahl zum Wissensschrein und beantworte die Frage. Sind alle Schreine eines Gebiets gereinigt, erscheint am Ende der Wächter. Hinter ihm öffnet sich das Portal ins nächste Gebiet.\n\nJeder Akt hat fünf kleine Gebiete und am Schluss einen Boss. Zum Kämpfen hast du außerdem Spezialangriff ({act0}), Ausweichen ({dash}) und Heiltrank ({flask}). {tasten}'],
+  gems:['Neu: Fähigkeiten (Taste {inv})','Angriffe feuern mit, solange du angreifst. Aktive Fähigkeiten löst du mit {act0}, {act1}, {act2} oder {act3} aus. Auren liegen auf denselben Plätzen, wirken aber von selbst.\n\nEin Verstärker ist ein Zusatz, der eine Fähigkeit verändert (zum Beispiel mehr Geschosse). Jede Fähigkeit hat dafür freie Steckplätze, die „Fassungen“.\n\nBeides liegt im Inventar: links deine Plätze, rechts dein Vorrat. Zieh ein Symbol auf einen leuchtenden Platz oder klick doppelt darauf. Jeder Akt-Boss lässt dich eine neue Fähigkeit oder einen Verstärker wählen.'],
   tree:['Neu: Talentbaum (Taste {tree})','Jede Stufe bringt einen Talentpunkt. Dafür wählst du eins von sechs Talenten: Nahkampf, Geschosse, Magie, Verteidigung, Auren und Hilfe oder eins, das allen hilft. 💡 zeigt dir, was gut zu deinen Fähigkeiten passt.\n\nDas gewählte Talent rastet ein. Später kannst du es gegen Gold wechseln.'],
   labor:['Neu: Python-Labor (Taste {labor})','Deine erste Schriftrolle! Im Python-Labor programmierst du dein Spiel selbst, zum Beispiel einen Beutefilter oder einen Begleiter-Golem. Jede Schriftrolle schaltet ein neues Python-Werkzeug frei und erklärt es. Was noch gesperrt ist, kann dein Code noch nicht benutzen.'],
   craft:['Neu: Werkbank (Taste {craft})','Kugeln verändern Ausrüstung, Fähigkeiten und Karten. Bevor eine Kugel wirkt, beantwortest du eine Frage. Ist die Antwort falsch, ist die Kugel verbraucht.']};
 /* Am Handy Daumen statt Tasten */
-const ktxt=s=>(TOU.on&&!PAD.on?s.replace('{gehen}','Linker Daumen: laufen. Rechter Daumen: schauen.').replace('{tasten}','Größe und Seite der Knöpfe änderst du im Pause-Menü.').replace(' (Taste {inv})',' ({inv})').replace(/ \(Taste \{(\w+)\}\)/,' ({$1})'):s.replace('{gehen}',klein()?'Laufen: {fwd}, {left}, {back}, {right}':'{fwd}{left}{back}{right}: laufen. Maus: schauen.').replace('{tasten}','Alle Tasten kannst du im Pause-Menü unter „Tastenbelegung“ ändern.')).replace(/\{(\w+)\}/g,(m,a)=>KDEF[a]?kn(a):m);
+const ktxt=s=>(s=s.replace(TOU.on&&!PAD.on?'Angreifen: {atk}':'§','Angreifen: rechter Daumen auf der Waffe').replace('{waffe}',C&&C.gear.weapon?WPN[C.gear.weapon.wt].wie:''),TOU.on&&!PAD.on?s.replace('{gehen}','Linker Daumen: laufen. Rechter Daumen: ziehen zum Schauen.').replace('{tasten}','Größe und Seite der Knöpfe änderst du im Pause-Menü.').replace(' (Taste {inv})',' ({inv})').replace(/ \(Taste \{(\w+)\}\)/,' ({$1})'):s.replace('{gehen}',klein()?'Laufen: {fwd}, {left}, {back}, {right}':'{fwd}{left}{back}{right}: laufen. Maus: schauen.').replace('Angreifen: {atk}','Angreifen: '+(kn('atk')==='Linksklick'?'linke Maustaste':kn('atk'))).replace('{tasten}','Alle Tasten kannst du im Pause-Menü unter „Tastenbelegung“ ändern.')).replace(/\{(\w+)\}/g,(m,a)=>KDEF[a]?kn(a):m).replace(/\(dem /g,'(');
 const INTROK={
-  start:['Willkommen!','Lauf zum blauen Licht. Dort wartet eine Aufgabe.\n\nDu kämpfst von selbst. Du musst nur laufen und schauen.\n\n{gehen}\nAusweichen: {dash}\nHeilen: {flask}'],
+  start:['Willkommen!','Lauf zum blauen Licht. Dort wartet eine Aufgabe.\n\n{gehen}\nAngreifen: {atk}. {waffe}\nAusweichen: {dash}\nHeilen: {flask}'],
   gems:['Neue Kräfte!','Du hast neue Kräfte. Sie liegen in deinem Rucksack.\n\nZieh eine Kraft auf einen freien Platz. Dann kannst du sie benutzen.'],
   tree:['Du bist stärker!','Such dir etwas aus, das du besser können willst.\n\nDas Zeichen 💡 zeigt dir, was gut passt.'],
   craft:['Die Werkbank','Hier machst du deine Sachen besser. Vorher löst du eine Aufgabe.']};
@@ -1646,7 +1663,7 @@ function rollAff(sc,not=[]){const k=pick(Object.keys(AFF).filter(k=>!not.include
 const UNIQ={
   zuse:{n:'Zuses Relaispanzer',slot:'chest',lb:0,base:{arm:30,life:20},fx:{proj:1},e:'+1 Geschoss für alle Geschoss-Fähigkeiten',lore:'Konrad Zuse stellte 1941 in Berlin die Z3 vor, den ersten funktionsfähigen, frei programmierbaren Rechner.'},
   shannon:{n:'Shannons Bit',slot:'ring',lb:0,base:{dmg:8},fx:{crit:.1},e:'+10 % kritische Trefferchance',lore:'Claude Shannon begründete 1948 die Informationstheorie und machte das Bit zur Einheit der Information.'},
-  lovelace:{n:'Lovelaces Notenring',slot:'ring',lb:1,base:{dmg:10},u:1,e:'Auto-Attacken feuern mit 25 % Chance ein zweites Mal',lore:'Ada Lovelace schrieb 1843 das erste veröffentlichte Programm, für eine Rechenmaschine, die nie fertig gebaut wurde.'},
+  lovelace:{n:'Lovelaces Notenring',slot:'ring',lb:1,base:{dmg:10},u:1,e:'Angriffe lösen mit 25 % Chance ein zweites Mal aus',lore:'Ada Lovelace schrieb 1843 das erste veröffentlichte Programm, für eine Rechenmaschine, die nie fertig gebaut wurde.'},
   turing:{n:'Turings Band',slot:'ring',lb:1,base:{dmg:6,crit:3},u:1,e:'Treffer halten Gegner mit 8 % Chance 1,5 s lang an',lore:'Alan Turing bewies 1936: Kein Programm kann für jedes andere Programm entscheiden, ob es jemals anhält.'},
   dijkstra:{n:'Dijkstras Wegfinder',slot:'boots',lb:2,base:{arm:10,spd:6},fx:{spd:.12},u:1,e:'+12 % Tempo, Dash lädt 40 % schneller',lore:'Edsger Dijkstra fand 1956 einen Algorithmus für kürzeste Wege in Graphen, nach eigener Aussage in zwanzig Minuten.'},
   hopper:{n:'Hoppers Motte',slot:'helm',lb:3,base:{arm:12,life:15},u:1,e:'Treffer verbuggen Gegner: 3 s lang 20 % mehr Schaden',lore:'Grace Hoppers Team fand 1947 eine Motte im Relais des Mark II und klebte sie als „ersten echten Bug“ ins Logbuch.'},
@@ -1659,10 +1676,10 @@ const UNIQ={
   weizenbaum:{n:'Weizenbaums Spiegel',slot:'ring',lb:8,base:{dmg:8,regen:1},u:1,e:'3 % des Schadens heilen dich',lore:'Joseph Weizenbaum schrieb 1966 das Chatprogramm ELIZA und warnte danach davor, Computern menschliches Urteilen zu überlassen.'},
   neumann:{n:'Von Neumanns Speicherhelm',slot:'helm',lb:0,base:{arm:14,life:15},fx:{cdr:.12},e:'−12 % Abklingzeit',lore:'John von Neumann beschrieb 1945 einen Rechner, der Programm und Daten im selben Speicher ablegt. So sind die meisten Computer bis heute gebaut.'},
   knuth:{n:'Knuths Kunstreif',slot:'ring',lb:1,base:{dmg:8},fx:{'inc.all':.12},e:'+12 % Schaden für alles',lore:'Donald Knuth schreibt seit 1968 an „The Art of Computer Programming“, dem Standardwerk über Algorithmen.'},
-  hoare:{n:'Hoares Sortierstiefel',slot:'boots',lb:2,base:{arm:8,spd:5},fx:{spd:.08,as:.1},e:'+8 % Tempo, +10 % Tempo der Auto-Attacken',lore:'Tony Hoare erfand 1959 Quicksort: Ein Pivotelement teilt die Liste, dann sortiert man beide Teile rekursiv.'},
+  hoare:{n:'Hoares Sortierstiefel',slot:'boots',lb:2,base:{arm:8,spd:5},fx:{spd:.08,as:.1},e:'+8 % Tempo, +10 % Angriffstempo',lore:'Tony Hoare erfand 1959 Quicksort: Ein Pivotelement teilt die Liste, dann sortiert man beide Teile rekursiv.'},
   goldberg:{n:'Goldbergs Objektmantel',slot:'chest',lb:3,base:{arm:26,life:20},fx:{regen:2,lifeMul:.06},e:'+2 Leben pro Sekunde, +6 % mehr Leben',lore:'Adele Goldberg entwickelte in den 1970ern mit Alan Kay die objektorientierte Sprache Smalltalk.'},
   backus:{n:'Backus’ Notationsreif',slot:'ring',lb:4,base:{dmg:6,life:8},fx:{chain:1,'inc.chain':.2},e:'Ketten springen 1-mal öfter, +20 % Kettenschaden',lore:'John Backus leitete 1957 die Entwicklung von Fortran und beschrieb 1959 Grammatiken in der heutigen Backus-Naur-Form.'},
-  lamarr:{n:'Lamarrs Frequenzring',slot:'ring',lb:5,base:{dmg:6,spd:3},fx:{as:.12},e:'+12 % Tempo der Auto-Attacken',lore:'Hedy Lamarr ließ sich 1942 mit George Antheil das Frequenzsprungverfahren patentieren, eine Grundlage späterer Funktechnik.'},
+  lamarr:{n:'Lamarrs Frequenzring',slot:'ring',lb:5,base:{dmg:6,spd:3},fx:{as:.12},e:'+12 % Angriffstempo',lore:'Hedy Lamarr ließ sich 1942 mit George Antheil das Frequenzsprungverfahren patentieren, eine Grundlage späterer Funktechnik.'},
   rsa:{n:'RSA-Siegel',slot:'helm',lb:6,base:{arm:12,life:12},fx:{crit:.06,'inc.all':.06},e:'+6 % Krit-Chance, +6 % Schaden für alles',lore:'Ron Rivest, Adi Shamir und Leonard Adleman veröffentlichten 1977 das RSA-Verfahren mit öffentlichem und privatem Schlüssel.'},
   chen:{n:'Chens Beziehungsharnisch',slot:'chest',lb:7,base:{arm:30,life:15},fx:{arm:30,regen:1},u:1,e:'+30 Rüstung, +1 Leben pro Sekunde. Jeder Gegner in deiner Nähe senkt erlittenen Schaden um 4 % (höchstens 20 %).',lore:'Peter Chen stellte 1976 das Entity-Relationship-Modell vor, mit dem man Datenbanken grafisch plant.'},
   sparck:{n:'Spärck Jones’ Suchstiefel',slot:'boots',lb:8,base:{arm:8,spd:6},fx:{area:.15,spd:.06},u:1,e:'+15 % Wirkungsbereich, +6 % Tempo. Seltene Gegner (Elite) erleiden 20 % mehr Schaden.',lore:'Karen Spärck Jones zeigte 1972, dass seltene Wörter bei der Suche mehr zählen sollten. Die Idee steckt bis heute in Suchmaschinen.'},
@@ -1675,7 +1692,7 @@ const UNIQ={
   karazuba:{n:'Karazubas Rechenhandschuhe',slot:'gloves',lb:1,base:{arm:6,crit:5},u:1,e:'Kritische Treffer machen doppelt so viel Schaden wie sonst.',x:'Treffer ohne Krit machen 30 % weniger Schaden.',lore:'Anatoli Karazuba fand 1960 einen Weg, große Zahlen mit weniger Rechenschritten malzunehmen: Er zerlegt sie in Hälften.'},
   huffman:{n:'Huffmans Packhandschuhe',slot:'gloves',lb:2,base:{arm:6,dproj:12},u:1,e:'Alle zusätzlichen Geschosse werden in eines gepackt. Es macht je gepacktem Geschoss 70 % mehr Schaden.',x:'Jeder Schuss besteht nur noch aus einem Geschoss.',lore:'David Huffman fand 1952 als Student ein Verfahren, das häufige Zeichen kurz und seltene lang codiert. Es steckt in ZIP und JPEG.'},
   engelbart:{n:'Engelbarts Zeigehandschuhe',slot:'gloves',lb:3,base:{arm:7,as:4},u:1,e:'Der Gegner in deinem Fadenkreuz erleidet 60 % mehr Schaden.',x:'Alle anderen Gegner erleiden 15 % weniger.',lore:'Douglas Engelbart führte 1968 die Computermaus öffentlich vor, dazu Hypertext und Videokonferenz, alles in einem Vortrag.'},
-  johnson:{n:'Johnsons Bahnhandschuhe',slot:'gloves',lb:8,base:{arm:7,dmg:8},fx:{as:.4,cdr:-.3},e:'+40 % Tempo der Auto-Attacken',x:'Aktive Fähigkeiten laden 30 % langsamer.',lore:'Katherine Johnson berechnete bei der NASA Flugbahnen von Hand. John Glenn startete 1962 erst, als sie die Zahlen des Computers geprüft hatte.'},
+  johnson:{n:'Johnsons Bahnhandschuhe',slot:'gloves',lb:8,base:{arm:7,dmg:8},fx:{as:.4,cdr:-.3},e:'+40 % Angriffstempo',x:'Aktive Fähigkeiten laden 30 % langsamer.',lore:'Katherine Johnson berechnete bei der NASA Flugbahnen von Hand. John Glenn startete 1962 erst, als sie die Zahlen des Computers geprüft hatte.'},
   thompson:{n:'Thompson-Ritchies Einzweck-Amulett',slot:'amulet',lb:3,base:{cdr:5,life:10},u:1,e:'Eine Sache, aber richtig: Deine erste aktive Fähigkeit macht 150 % mehr Schaden und lädt doppelt so schnell.',x:'Alle anderen aktiven Fähigkeiten sind gesperrt. Auren wirken weiter.',lore:'Ken Thompson und Dennis Ritchie entwickelten ab 1969 Unix. Ein Leitsatz daraus: Jedes Programm soll eine Sache tun, die aber gut.'},
   rabin:{n:'Rabins Würfelamulett',slot:'amulet',lb:4,base:{crit:4},u:1,e:'Jeder Treffer würfelt seinen Schaden: irgendwo zwischen 40 % und 260 %.',x:'Verlassen kannst du dich auf keinen Treffer.',lore:'Michael Rabin machte 1980 den Zufall zum Werkzeug: Sein Primzahltest irrt sich fast nie und ist dafür sehr schnell.'},
   goedel:{n:'Gödels Unvollständigkeit',slot:'amulet',lb:4,base:{dmg:10},fx:{more:.6,lifeMul:-.35},e:'+60 % Schaden für alles',x:'Dein Leben bleibt unvollständig: 35 % weniger Leben.',lore:'Kurt Gödel bewies 1931: In jedem widerspruchsfreien System, das rechnen kann, gibt es wahre Sätze, die sich darin nicht beweisen lassen.'},
@@ -1693,7 +1710,7 @@ const UNIQ={
   bresenham:{n:'Bresenhams Linienläufer',slot:'boots',lb:1,base:{arm:9,spd:6},u:1,e:'Flammenspur: Beim Laufen hinterlässt du eine Feuerspur, die Gegnern 2,5 s lang schadet.',lore:'Jack Bresenham fand 1962 ein Verfahren, das gerade Linien nur mit ganzen Zahlen Pixel für Pixel aufs Raster zeichnet.'},
   boole:{n:'Booles Dreiklang',slot:'weapon',wt:'zweihand',lb:0,base:{dmg:30},u:1,e:'Jeder 3. Schwerthieb löst eine starke Schockwelle rund um dich aus (doppelter Schaden eines Hiebs).',lore:'George Boole zeigte 1854, dass sich logisches Schließen mit UND, ODER und NICHT wie Rechnen betreiben lässt.'},
   mandelbrot:{n:'Mandelbrots Splitterbogen',slot:'weapon',wt:'bogen',lb:1,base:{dmg:22},u:1,e:'Splitterpfeile: Pfeile zerspringen beim ersten Treffer in 3 Splitter (je 40 % Schaden).',lore:'Benoît Mandelbrot prägte 1975 das Wort Fraktal für Formen, die im Kleinen so aussehen wie im Großen. Am Computer wurden sie sichtbar.'},
-  erlang:{n:'Erlangs Warteschlangenköcher',slot:'off',wt:'koecher',lb:2,base:{dmg:12,crit:4},fx:{as:.1},u:1,e:'+10 % Tempo der Auto-Attacken. Jeder besiegte Gegner löst mit 35 % Chance sofort eine Extra-Salve deiner Waffe aus.',lore:'Agner Krarup Erlang berechnete ab 1909, wie viele Leitungen eine Telefonvermittlung braucht. Daraus entstand die Warteschlangentheorie.'},
+  erlang:{n:'Erlangs Warteschlangenköcher',slot:'off',wt:'koecher',lb:2,base:{dmg:12,crit:4},fx:{as:.1},u:1,e:'+10 % Angriffstempo. Jeder besiegte Gegner löst mit 35 % Chance sofort eine Extra-Salve deiner Waffe aus.',lore:'Agner Krarup Erlang berechnete ab 1909, wie viele Leitungen eine Telefonvermittlung braucht. Daraus entstand die Warteschlangentheorie.'},
   coffman:{n:'Coffmans Verklemmungshelm',slot:'helm',lb:3,base:{arm:14,life:18},u:1,e:'Fällt dein Leben unter 35 %, erstarren alle Gegner in der Nähe für 3 s (alle 30 s).',lore:'Edward Coffman nannte 1971 vier Bedingungen, unter denen sich Prozesse gegenseitig blockieren. Fehlt eine, gibt es keine Verklemmung.'},
   sutherland:{n:'Sutherlands Lichtklinge',slot:'weapon',wt:'schwert',lb:3,base:{dmg:17},u:1,e:'Jeder Schwerthieb, der trifft, schickt eine Lichtklinge los. Sie durchschlägt alle Gegner (50 % Schaden).',lore:'Ivan Sutherland schrieb 1963 Sketchpad. Mit einem Lichtgriffel zeichnete man direkt auf den Bildschirm, der Anfang der Computergrafik.'},
   mccarthy:{n:'McCarthys Rekursionsarmbrust',slot:'weapon',wt:'armbrust',lb:4,base:{dmg:24},u:1,e:'Bolzen kehren am Ende ihrer Bahn zu dir zurück und treffen noch einmal.',lore:'John McCarthy entwarf 1958 die Sprache Lisp, in der Funktionen sich selbst aufrufen. 1955 prägte er den Begriff „künstliche Intelligenz“.'},
@@ -1769,7 +1786,7 @@ function gainItem(it){const cur=curOf(it),ct=wTab(it),bes=cur&&fitsGear(it)&&sco
 function equip(it){const s=slotOf(it),cur=C.gear[s];C.gear[s]=it;if(cur)toBag(cur);
   if(it.slot==='weapon'){const o=C.gear.off;if(o&&!offOk(o.wt,it)){delete C.gear.off;toBag(o)}syncWeapon()}buildVM()}
 /* Gegenstand i aus dem Rucksack anlegen. Gibt die Meldung für das jeweilige Fenster zurück. */
-function bagEquip(i){const x=C.bag[i],er=x?equipErr(x):'';if(!x||er)return er;C.bag.splice(i,1);delete x.nw;equip(x);if(P&&state!=='char'||P&&!$('inv').hidden)refreshP();return 'Angelegt: '+x.name+(x.slot==='weapon'?' · Auto-Attacke: '+SKILLS[WPN[x.wt].sk].n:'')}
+function bagEquip(i){const x=C.bag[i],er=x?equipErr(x):'';if(!x||er)return er;C.bag.splice(i,1);delete x.nw;equip(x);if(P&&state!=='char'||P&&!$('inv').hidden)refreshP();return 'Angelegt: '+x.name+(x.slot==='weapon'?' · Angriff: '+SKILLS[WPN[x.wt].sk].n:'')}
 const equipErr=it=>it.slot==='chest'&&hasT('leicht')?'Dein Talent „Leichtes Gepäck“ erlaubt keinen Brustpanzer.':it.wt==='schild'&&hasT('doppel')?'Dein Talent „Doppelschwung“ erlaubt keinen Schild.':it.slot==='off'&&!offOk(it.wt,C.gear.weapon)?(it.wt==='schild'?'Ein Schild passt nur zu Einhandwaffen.':'Ein Köcher passt nur zu Bogen oder Armbrust.'):'';
 function syncWeapon(){const w=C.gear.weapon;if(!w)return;const sk=WPN[w.wt].sk,a=C.auto[0];if(a&&a.wpn&&a.id===sk)return;
   let sup=[null];if(a&&a.wpn){sup=a.sup.map(s=>{if(s&&!fits(s,sk)){C.inv.push({s});return null}return s})}else if(a)C.inv.push(a);
@@ -1814,7 +1831,7 @@ function openInv(from,tab){if(from==='play'&&state!=='play'&&state!=='pause')ret
 function closeInv(){for(const x of [...(C.bag||[]),...C.inv])delete x.nw;$('inv').hidden=true;$('itip').hidden=true;save();if(invFrom==='char'){renderChar();$('char').hidden=false}else{refreshP();state='play';tryLock()}}
 function statRows(){const G=P.G,pc=v=>(v<0?'−':'+')+Math.abs(Math.round(v*100))+' %',rt=RT.auto[0],n1=v=>String(Math.round(v*10)/10).replace('.',','),typ={fire:'Feuerschaden',cold:'Kälteschaden',chain:'Blitz- und Kettenschaden',melee:'Nahkampfschaden',proj:'Geschossschaden',area:'Flächenschaden',dot:'Schaden über Zeit'};
   const at=[['Schaden für alles',pc(DM()*(1+P.inc.all)-1)],...Object.entries(typ).map(([t,n])=>[n,(P.inc[t]||0)+(G['d'+t]||0)/100]).filter(x=>x[1]).map(([n,v])=>[n,pc(v)]),
-    ['Angriffstempo',pc(AS()-1)],...(rt?[[rt.sk.n,n1(rt.m.rate*AS()/rt.sk.cd)+' pro Sekunde']]:[]),['Krit-Chance',Math.round(critP()*100)+' %'],['Krit-Schaden','×'+n1(2+G.critd/100+critX())],['Abklingzeit',pc(CDR()-1)],['Wirkungsbereich',pc(AR()-1)],...(durK()>1?[['Wirkdauer',pc(durK()-1)]]:[])];
+    ['Angriffstempo',pc(AS()-1)],...(rt?[[rt.sk.n,n1(1/(waf()&&waf().l?cd0(rt)*(waf().l+waf().r):cd0(rt)*(waf()?waf().k.reduce((a,k)=>a+k[0],0)/waf().k.length:1)))+' pro Sekunde']]:[]),['Krit-Chance',Math.round(critP()*100)+' %'],['Krit-Schaden','×'+n1(2+G.critd/100+critX())],['Abklingzeit',pc(CDR()-1)],['Wirkungsbereich',pc(AR()-1)],...(durK()>1?[['Wirkdauer',pc(durK()-1)]]:[])];
   if(P.proj)at.push(['Zusätzliche Geschosse',(P.proj>0?'+':'')+P.proj]);if(P.chain)at.push(['Zusätzliche Kettensprünge','+'+P.chain]);
   const df=[['Leben',Math.ceil(Math.min(P.hp,MX()))+' / '+MX()],['Rüstung',ARM()],['Schutz ('+armWhere()+')','−'+Math.round(armRed()*100)+' % Schaden'],['Regeneration',n1(REG())+' pro Sekunde'],['Heiltränke',P.flaskMax+' Ladungen']];
   if(P.onKill+G.lpk)df.push(['Leben pro Sieg','+'+n1(P.onKill+G.lpk)]);if(petOn('kroete'))df.push(['Schutz durch Schildkröte','−'+n1(PETV.kroete(petOn('kroete')))+' %']);if(Math.abs(P.taken-1)>.001)df.push(['Erlittener Schaden',pc(P.taken-1)]);if(C.easy)df.push(['Entspannter Modus',pc(easyK()-1)+' Schaden']);
@@ -1918,7 +1935,7 @@ function invTip(e){const b=e.target.closest&&e.target.closest('#inv .it,#inv .so
   if(d.sell){const x=d.sell[0]==='b'?C.bag[+d.sell.slice(1)]:C.inv[+d.sell.slice(1)];h=x?x.slot?itemHtml(x,true):gemHtml(x):''}
   else if(d.bag!==undefined&&C.bag[+d.bag])h=itemHtml(C.bag[+d.bag],true);else if(d.gear)h=C.gear[d.gear]?itemHtml(C.gear[d.gear])+'<div class="vl">Angelegt</div>':`<b class="tn">${slotN(d.gear)}</b><i>Leerer Platz</i>`;
   /* Karten im Vorrat zeigen schon alles, Einzelheiten kommen beim Antippen */else if(d.gem!==undefined)h='';
-  else if(d.w){const g=gemAt(d.w);h=g?gemHtml(g):`<b class="tn">${d.w.split(':').length>2?'Fassung':esc(gKey(d.w))}</b><i>${d.w.split(':').length>2?'Hier passt ein Verstärker hinein.':d.w[1]==='u'?'Freier Platz für eine Auto-Attacke':'Freier Platz für eine aktive Fähigkeit'}</i>`}
+  else if(d.w){const g=gemAt(d.w);h=g?gemHtml(g):`<b class="tn">${d.w.split(':').length>2?'Fassung':esc(gKey(d.w))}</b><i>${d.w.split(':').length>2?'Hier passt ein Verstärker hinein.':d.w[1]==='u'?'Freier Platz für einen Angriff':'Freier Platz für eine aktive Fähigkeit'}</i>`}
   else if(d.orb==='stones')h='<b class="tn" style="color:#3fe0b0">Wissenssteine</b><i>'+C.stones.length+' im Vorrat</i><div>Sie kommen in die Sockel des Talentbaums (einer je fertigem Kapitel) und geben dort feste Boni. Es gibt sie von Akt-Bossen und Code-Schreinen.</div>'+C.stones.slice(0,4).map(s=>'<div class="af">'+esc(s.t)+'</div>').join('');
   else if(d.orb){const o=ORBS[d.orb];h=`<b class="tn" style="color:${o.col}">${esc(o.n)}</b><i>Kugel · ${C.orbs[d.orb]} im Vorrat</i><div>${esc(o.d)}</div><div class="vl">Anwenden in der Werkbank${unl('craft')?' ('+esc(kn('craft'))+')':' · '+esc(lockTxt('craft'))}. Vorher kommt eine Frage: Bei einer falschen Antwort ist die Kugel verbraucht.</div>`}
   if(!h){tip.hidden=true;return}tip.innerHTML=h;tip.hidden=false;const r=b.getBoundingClientRect(),w=tip.offsetWidth,hh=tip.offsetHeight;
@@ -1956,7 +1973,7 @@ function fwd2(){return {x:-Math.sin(P.yaw),z:-Math.cos(P.yaw)}}
 function muzzle(){return gem.getWorldPosition(new V3())}
 function chest(e){const p=e.g.position;return new V3(p.x,p.y+e.h*.6,p.z)}
 const fewLeft=()=>!!(enc&&enc.active&&!enc.wa&&enc.mobs.filter(m=>!m.dead).length<=3);
-function targets(n,range){if(P.T.pilot)range*=1.5;const f=fwd(),list=[],few=fewLeft();
+function targets(n,range){if(P.T.pilot)range*=1.5;if(ZI)return zielen(n,range);const f=fwd(),list=[],few=fewLeft();
   for(const e of enemies){if(e.dead||e.nt)continue;const dx=e.g.position.x-P.x,dz=e.g.position.z-P.z,d=Math.hypot(dx,dz);if(d>range)continue;list.push([d*((dx*f.x+dz*f.z)/(d||1)>.35?1:1.8)*(e.boss?.45:few&&e.st?.3:1),e])}
   return list.sort((a,b)=>a[0]-b[0]).slice(0,n).map(a=>a[1])}
 function aimPoint(){const f=fwd(),c=cam.position;let d=20;if(f.y<-.04)d=Math.min(25/Math.max(.2,Math.hypot(f.x,f.z)),(c.y-P.gy)/-f.y);
@@ -2103,7 +2120,7 @@ const TRBILD={kreis:'<circle cx="34" cy="44" r="24" class="r"/><circle cx="34" c
 const TFORM={stampf:'kreis',nova:'kreis',ring:'ring',wellen:'ring',automat:'ring',topologie:'ring',kegel:'faecher',erben:'faecher',hydra:'faecher',regen:'lauf',punkte:'lauf',stapel:'lauf',schichten:'lauf',ruf:'nah'};
 function erwischt(){const L=(P.trf||[]).filter(x=>tA-x.t<9);if(!L.length)return null;const S={};for(const x of L){const s=S[x.k]||(S[x.k]={k:x.k,d:0,id:new Set(),n:''});s.d+=x.d;s.id.add(x.id);s.n=x.n||s.n}
   const b=Object.values(S).sort((a,b)=>b.d-a.d)[0],q=b.k.slice(2),gr=s=>s[0].toUpperCase()+s.slice(1),fern=/bogen|armbrust|stab/.test(C.gear&&C.gear.weapon?C.gear.weapon.wt:'');
-  if(b.k==='nah')return b.id.size>2?['nah','Zu viele Gegner waren direkt bei dir','Lauf im Bogen um sie herum, deine Waffe greift von selbst an. Wird es eng, weiche mit '+kn('dash')+' aus.']:
+  if(b.k==='nah')return b.id.size>2?['nah','Zu viele Gegner waren direkt bei dir','Lauf im Bogen um sie herum, halte dabei den Angriff gedrückt. Wird es eng, weiche mit '+kn('dash')+' aus.']:
     ['nah',(b.n?'„'+b.n+'“':'Ein Gegner')+' stand direkt vor dir',fern?'Halte Abstand. Deine Waffe trifft auch von weitem.':'Schlag zu und geh dann wieder ein paar Schritte weg.'];
   if(b.k==='schuss')return ['schuss','Geschosse von weitem haben dich getroffen','Geh zur Seite, sobald ein Geschoss auf dich zufliegt. Besiege die Schützen zuerst.'];
   if(b.k==='feld')return ['kreis','Du standest auf einem Boden, der weh tut','Geh gleich von der leuchtenden Fläche herunter.'];
@@ -2212,16 +2229,16 @@ const SKF={
     if(P.U.moore)for(const a of [-.3,.3]){const d=chest(ts[0]).sub(muzzle()).setY(0).normalize(),c=Math.cos(a),s=Math.sin(a);bolt(g,null,10.5,'fire',null,new V3(d.x*c-d.z*s,.02,d.x*s+d.z*c))}},
   chainl(g){const t=targets(1,22)[0];if(!t)return false;chainFrom(t,3+P.chain+g.m.chain,muzzle(),g,26);kick=1},
   slash(g){const f=fwd2(),r=(3.4*g.m.area*AR()+P.X.rng)*(P.T.riese?2:1)*(P.T.pilot?1.5:1),rd=!!P.T.rund;let any=false;
-    for(const e of enemies){const dx=e.g.position.x-P.x,dz=e.g.position.z-P.z,d=Math.hypot(dx,dz)||1;if(d<reach(e,r)&&(rd||(dx*f.x+dz*f.z)/d>.2)){hit(e,dmgOf(g,30),'#fff',g);spark(chest(e),0xffffff,4,4,{life:.2,size:.1});any=true}}
-    if(!any&&!(P.K.blade4&&shotNear()))return false;sfx('slash');
+    for(const e of enemies){const dx=e.g.position.x-P.x,dz=e.g.position.z-P.z,d=Math.hypot(dx,dz)||1;if(d<reach(e,r)+(ZI&&zStark()?.5:0)&&(rd||(dx*f.x+dz*f.z)/d>(ZI&&zStark()?-.1:.2))){hit(e,dmgOf(g,30),'#fff',g);spark(chest(e),0xffffff,4,4,{life:.2,size:.1});any=true}}
+    if(!any&&!ZI&&!(P.K.blade4&&shotNear()))return false;sfx('slash');
     mlBig(g);
     if(rd)ring(P.x,P.z,r,0xe8eeff,.22,true);
     if(P.U.sutherland&&g===RT.auto[0]){const b=bolt(g,null,15,'arcane',new V3(P.x,P.gy+1.1,P.z),dirAt(0));b.pierce=99;b.chain=0;mkBlade(b,1.1)}
     if(P.U.boole&&g===RT.auto[0]&&(P.boN=(P.boN||0)+1)%3===0){const rr=6.5*AR();for(const e of nearList(P.x,P.z,rr+2))if(Math.hypot(e.g.position.x-P.x,e.g.position.z-P.z)<reach(e,rr))hit(e,dmgOf(g,60),'#ffe9a0',g);ring(P.x,P.z,rr,0xffe9a0,.45,true);ring(P.x,P.z,rr*.6,0xffffff,.3,true);addShake(.15);sfx('nova')}
     /* Sichel in Waffenfarbe, abwechselnd von rechts und links, leicht gekippt */
-    const big=vmKey.startsWith('zweihand'),sd=P.slD=-(P.slD||-1),m=hiebU(new T.Mesh(SLASHG,ADDV(big?0xffd9a0:0xcfe0ff,1)),big?0xff7a1a:0x2f6bff);m.position.set(P.x,P.gy+1.05,P.z);m.rotation.order='YXZ';m.scale.set(r*sd,1,r);
+    const big=vmKey.startsWith('zweihand')||ATK.fin,sd=P.slD=-(P.slD||-1),m=hiebU(new T.Mesh(SLASHG,ADDV(big?0xffd9a0:0xcfe0ff,1)),big?0xff7a1a:0x2f6bff);m.position.set(P.x,P.gy+1.05,P.z);m.rotation.order='YXZ';m.scale.set(r*sd,1,r);
     addFx(m,big?.3:.22,(o,k)=>{const q=1-k;o.position.set(P.x,P.gy+1.05,P.z);o.rotation.set(.1,P.yaw+(.75-q*1.35)*sd,.16*sd);o.material.opacity=Math.min(1,k*1.7)},'mat');
-    {const y0=P.yaw;for(let i=0;i<7;i++){const a=y0+(i/6-.5)*2;spark(new V3(P.x-Math.sin(a)*r*.92,P.gy+1,P.z-Math.cos(a)*r*.92),big?0xffd08a:0xbfd4ff,1,1.6,{grav:2,life:.25,size:.07})}}},
+    {const y0=P.yaw;for(let i=0;i<7;i++){const a=y0+(i/6-.5)*2;spark(new V3(P.x-Math.sin(a)*r*.92,P.gy+1,P.z-Math.cos(a)*r*.92),big?0xffd08a:0xbfd4ff,1,1.6,{grav:2,life:.25,size:.07})}}if(!any)return 'luft'},
   nova(g){sfx('nova');const r=6*g.m.area*AR();
     for(const e of enemies){const dx=e.g.position.x-P.x,dz=e.g.position.z-P.z,d=Math.hypot(dx,dz);if(d<r+e.r){e.slowT=3.5;hit(e,dmgOf(g,42),'#9fe3ff',g);if(d>.01&&!e.boss){e.g.position.x+=dx/d*2;e.g.position.z+=dz/d*2}}}
     ring(P.x,P.z,r,0x9fe3ff,.5,true);{const m=new T.Mesh(ICEG,new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.9}));m.position.set(P.x,P.gy-.05,P.z);addFx(m,.75,(o,k)=>{const q=Math.min(1,(1-k)*5);o.scale.set(r*(.55+.45*q),r*q*1.6,r*(.55+.45*q));o.material.opacity=Math.min(.9,k*2)},'mat')}const c0=new V3(P.x,P.gy+.3,P.z);for(let i=0;i<36;i++){const a=i/36*TAU,q=new V3(P.x+Math.cos(a)*1.6,P.gy+.3,P.z+Math.sin(a)*1.6);SPK.a.length<SPK.n*pmax()&&SPK.a.push({x:q.x,y:q.y,z:q.z,vx:Math.cos(a)*r*2.4,vy:.5,vz:Math.sin(a)*r*2.4,life:.4,max:0,s:.14,g:0,c:0xbfefff})}puff(c0,0x9fe3ff,r*1.4,.35,.5);flash(c0,0x9fe3ff,2.5,.3);addShake(.06)},
@@ -2384,18 +2401,66 @@ function leapTick(dt){const L=P.leap;L.t+=dt;const k=Math.min(1,L.t/L.d);P.x=L.x
   P.leap=null;P.y=0;if(L.kom)return kometEnd();const g=L.g,r=3.8*g.m.area*AR(),q=new V3(P.x,ht(P.x,P.z)+.2,P.z);for(const e of nearList(P.x,P.z,r+2.5))if(!e.dead&&Math.hypot(e.g.position.x-P.x,e.g.position.z-P.z)<reach(e,r)){hit(e,dmgOf(g,65),'#ffb35a',g);if(!e.boss)e.stopT=Math.max(e.stopT||0,.8)}
   ring(P.x,P.z,r,0xffb35a,.45,true);debris(q,0x6a5a4a,16,7);spark(q,0xffd08a,20,6,{grav:6,life:.4,size:.14});flash(q,0xffb35a,2.5,.25);addShake(.25);sfx('fire')}
 const VMD={schwert:.24,zweihand:.5,stab:.3,zauberstab:.22,bogen:.3,armbrust:.35};
-function fire(rt,isAct){const ml=rt.sk.tags.includes('melee')&&!rt.sk.noEcho;if(ml&&P.K.blade5&&P.Q.aus>0)P.Q.ausM=1;const r=SKF[rt.id](rt);if(P.Q.ausM){P.Q.ausM=0;if(r!==false)P.Q.aus=0}if(r===false)return false;if(ml&&P.K.blade4)ascParry(rt);if(isAct&&rt.sk.tags.includes('melee'))mlBig(rt);
+function fire(rt,isAct){const ml=rt.sk.tags.includes('melee')&&!rt.sk.noEcho;if(ml&&P.K.blade5&&P.Q.aus>0)P.Q.ausM=1;const r=SKF[rt.id](rt);if(P.Q.ausM){P.Q.ausM=0;if(r!==false&&r!=='luft')P.Q.aus=0}if(r===false)return false;if(ml&&P.K.blade4)ascParry(rt);if(isAct&&rt.sk.tags.includes('melee'))mlBig(rt);
+  const mm=rt.m,noch=()=>{const a=rt.m;rt.m=mm;SKF[rt.id](rt);rt.m=a};
   if(isAct)vmAnim('cast',.35);else if(rt===RT.auto[0]){const wt=vmKey.split('|')[0];vmAnim('atk',VMD[wt]||.25)}
-  if(!isAct){const T=P.T,pj=rt.sk.tags.includes('proj');rt.n=(rt.n||0)+1;talShot(rt);if(T.doppel&&rt.sk.tags.includes('melee')||T.dreimal&&rt.n%3===0)later.push({t:.16,f:()=>SKF[rt.id](rt)});
+  if(!isAct){const T=P.T,pj=rt.sk.tags.includes('proj');rt.n=(rt.n||0)+1;talShot(rt);if(T.doppel&&rt.sk.tags.includes('melee')||T.dreimal&&rt.n%3===0)later.push({t:.16,f:noch});
     if(T.rundum&&pj&&rt.n%5===0){const k={arrow:'arrow',xbow:'xbow',fireball:'fire'}[rt.id]||'arcane';for(let i=0;i<10;i++)bolt(rt,null,k==='fire'?20:14,k,null,dirAt(i/10*TAU+.3));sfx('fire')}}
-  if((rt.m.echo||isAct&&P.T.echo)&&!rt.sk.noEcho||!isAct&&P.U.lovelace&&R()<.25*P.U.lovelace)later.push({t:isAct?.35:.25,f:()=>SKF[rt.id](rt)});return true}
-function castAct(i){const rt=RT.act[i];if(!rt||state!=='play'||rt.t>0)return;if(P.T.pilot&&!rt.sk.aura){toast('Mit „Autopilot“ kannst du keine aktiven Fähigkeiten benutzen.','#ffb35a');return}
+  if((rt.m.echo||isAct&&P.T.echo)&&!rt.sk.noEcho||!isAct&&P.U.lovelace&&R()<.25*P.U.lovelace)later.push({t:isAct?.35:.25,f:noch});return true}
+function castAct(i){const rt=RT.act[i];if(!rt||state!=='play'||rt.t>0)return;if(P.T.pilot&&!rt.sk.aura){toast('Mit „Dauerfeuer“ kannst du keine aktiven Fähigkeiten benutzen.','#ffb35a');return}
   if(rt.sk.aura){toast(rt.sk.n+' ist eine Aura und wirkt von selbst.',rt.sk.col);return}
   if(P.U.thompson&&!rt.one){toast('Dein Einzweck-Amulett erlaubt nur '+RT.act.find(r=>r&&r.one).sk.n+'.','#ffb35a');return}
   if(fire(rt,true)){rt.cdMax=rt.sk.cd*CDR()/rt.m.rate*(P.T.echo?1.3:1)*(P.T.blut?.5:1)*(rt.one?.5:1);rt.t=rt.cdMax;onCast(rt);if(P.U.wilkes&&R()<.3*P.U.wilkes){rt.t=.3;toast('Aus dem Zwischenspeicher: sofort wieder bereit','#7ad8ff')}}}
+/* ---------- Selbst angreifen ----------
+   Nichts feuert allein: Angriffe laufen nur, solange die Angriffstaste gehalten wird. Jede Waffe fühlt sich anders an.
+   k: Folge beim Halten, je [Pause, Schaden, Größe]. l: Aufladen beim Halten, Loslassen löst aus; r = Pause danach (beides mal Grundtempo),
+   lo/hi = Schaden angetippt/voll, a = Größe und p = Durchschläge bei voller Ladung, rund = trifft dann rundherum. */
+const ATK={lad:0,tip:0,st:0,stT:0,fin:0,los:0,z:''};let ZI=0;
+const WAF={schwert:{k:[[.62,.8,1],[.62,.8,1],[.9,1.5,1.25]]},zauberstab:{k:[[.85,1.2,1]]},armbrust:{k:[[1,1.4,1]]},
+  bogen:{l:1.3,r:.4,lo:.4,hi:2.2,a:1,p:1},stab:{l:.75,r:.3,lo:.4,hi:1.5,a:1.35,p:0},zweihand:{l:.7,r:.6,lo:.8,hi:1.8,a:1.2,p:0,rund:1}};
+const waf=()=>RT.auto[0]&&C.auto[0]&&C.auto[0].wpn&&C.gear.weapon?WAF[C.gear.weapon.wt]:null;
+const cd0=rt=>rt.sk.cd/(rt.m.rate*AS())*(P.T.scharf&&rt.sk.tags.includes('proj')?2:1);
+/* Ladung der Waffe von 0 bis 1 */
+const ladK=()=>{const w=waf();return w&&w.l?Math.min(1,ATK.lad/(cd0(RT.auto[0])*w.l)):0};
+/* Zielhilfe: Wer ungefähr in Blickrichtung steht, wird getroffen, sonst fliegt der Schuss geradeaus. Weitere Geschosse suchen sich Gegner daneben.
+   „stark“ (Standard) hat einen breiten Fangbereich, dreht beim Angreifen den Blick mit und lässt Schüsse nachlenken. „leicht“ verzeiht nur knappes Danebenzielen. */
+const zStark=()=>M.ziel!=='leicht',zBreit=()=>!zStark()?.17:TOU.on||PAD.on||klein()?.85:.6;let ZL=[];
+const winkel=(e,a0)=>{const x=e.g.position.x-P.x,z=e.g.position.z-P.z,d=Math.hypot(x,z);let w=Math.atan2(x,z)-a0;w=Math.atan2(Math.sin(w),Math.cos(w));return [Math.max(0,Math.abs(w)-Math.atan2(e.r+.2,d)),d,w]};
+function zielListe(range){const f=fwd(),a0=Math.atan2(f.x,f.z),L=[];for(const e of enemies){if(e.dead||e.nt)continue;const [w,d]=winkel(e,a0);if(d<=range&&w<1.1)/* Das bisherige Ziel behält einen kleinen Vorsprung, damit es nicht hin und her springt */L.push([w*3+d/14-(e===ATK.e?.35:0)-(e.boss?.3:0),w,e])}return L.sort((a,b)=>a[0]-b[0])}
+function zielen(n,range){const L=zielListe(range),lim=zBreit(),i=L.findIndex(q=>q[1]<lim),o=i<0?[]:[L.splice(i,1)[0][2]],f=fwd(),c=cam.position,luft=w=>{const x=f.x*Math.cos(w)-f.z*Math.sin(w),z=f.x*Math.sin(w)+f.z*Math.cos(w);return {luft:1,g:{position:new V3(c.x+x*22,c.y+f.y*22,c.z+z*22)},h:0,r:0}};
+  if(!o.length)o.push(luft(0));for(let j=1;j<n;j++)o.push(L.length&&!o[0].luft?L.shift()[2]:luft((j%2?1:-1)*.11*Math.ceil(j/2)));return ZL=o}
+/* Ziel dieses Bildes merken, markieren und beim Angreifen den Blick sanft hindrehen (nicht gegen die eigene Maus) */
+const zielM=new T.Mesh(new T.RingGeometry(.8,1,40),ADD(0xffd23b,.85));zielM.rotation.x=-Math.PI/2;zielM.visible=false;zielM.renderOrder=2;zielM.material.depthTest=false;scene.add(zielM);
+/* Dazu ein goldener Pfeil über dem Kopf, den man auch von vorn gut sieht */
+const zielP=new T.Mesh(new T.ConeGeometry(.24,.42,4),new T.MeshBasicMaterial({color:0xffb400,fog:false,toneMapped:false}));zielP.rotation.x=Math.PI;zielP.visible=false;scene.add(zielP);
+function zielTick(dt){const L=zielListe(P.T.pilot?36:24),q=L.find(x=>x[1]<zBreit()),e=ATK.e=q?q[2]:null;zielM.visible=zielP.visible=!!e&&zStark();if(!e)return;
+  const p=e.g.position,k=P.anT>0;zielP.position.set(p.x,p.y+e.h+(e.hop||0)+.75+Math.sin(tA*5)*.07,p.z);zielP.rotation.y=tA*2;zielP.scale.setScalar(e.boss?2:1);zielM.position.set(p.x,p.y+.13,p.z);zielM.scale.setScalar((e.r+.45)*(k?1+.06*Math.sin(tA*14):1));zielM.material.opacity=k?.9:.45;
+  if(!k||!zStark()||e.sleep&&winkel(e,0)[1]>18||tA-(ATK.maus||-9)<.1||PAD.lx||PAD.ly)return;const f=fwd(),[,d,w]=winkel(e,Math.atan2(f.x,f.z)),z=(v,m)=>Math.abs(v)<.02?0:clamp(v*5,-m,m)*dt;P.yaw+=z(w,2.6);P.pitch=clamp(P.pitch+z(Math.atan2(p.y+e.h*.55+(e.hop||0)*.5-cam.position.y,Math.max(1.5,d))-P.pitch,1.2),-1.45,1.45)}
+function schlag(rt,f,a,p,rund){const m=rt.m,T0=P.T.rund;let n=bolts.length,ok;rt.m={...m,dmg:m.dmg*f,area:m.area*a,pierce:m.pierce+p};ZI=1;ZL=[];if(rund)P.T.rund=1;
+  try{ok=fire(rt,false)}finally{rt.m=m;ZI=0;if(rund&&!T0)delete P.T.rund}
+  for(let i=0;n<bolts.length;n++,i++){const b=bolts[n];b.fl=a;if(ZL[i]&&!ZL[i].luft&&zStark())b.zi=ZL[i];b.life=Math.min(b.life,32/b.sp);if(a>1||p)b.m.scale.setScalar(a>1?a*1.25:1.4)}return ok}
+function atkTick(dt){/* nur für Tests */if(ATK.fn)return ATK.fn(dt);P.anT=Math.max(0,(P.anT||0)-dt);zielTick(dt);ATK.tip-=dt;if((ATK.stT-=dt)<=0)ATK.st=0;
+  /* Handy: Der rechte Daumen schaut auch um. Ist kein Gegner da, bleibt die Waffe still. */const rt=RT.auto[0]&&!RT.auto[0].sk.aura?RT.auto[0]:null,w=rt&&waf(),ruhig=TOU.on&&!PAD.on&&!closest(24),h=!ruhig&&held('atk');if(ruhig)ATK.tip=0;
+  if(h||ATK.tip>0)P.anT=.5;
+  if(rt){const vor=rt.t;rt.t-=dt;if(vor>0&&rt.t<=0&&C.gear.weapon&&C.gear.weapon.wt==='armbrust')sfx('laden')}
+  if(rt&&rt.t<=0){
+    if(w&&w.l){const T=cd0(rt)*w.l,vor=ATK.lad;
+      if(h){ATK.tip=0;ATK.lad+=dt;if(vor<T&&ATK.lad>=T){sfx('voll');ring(P.x,P.z,1.2,0xffd98a,.2,true)}}
+      else if(vor>0||ATK.tip>0){const k=Math.min(1,vor/T),v=k>=1,gut=v&&vor<T+.28;schlag(rt,(v?w.hi:w.lo+(w.hi*.72-w.lo)*k)*(gut?1.25:1),v?w.a:1,v?w.p:0,v&&w.rund);
+        if(v){C.seen.los=(C.seen.los||0)+1;kick=1;addShake(.05)}if(gut){sfx('genau');spark(muzzle(),0xffe9a0,12,3,{grav:0,life:.3,size:.1});ATK.gut=tA+.35}rt.t=cd0(rt)*w.r;ATK.lad=ATK.tip=0;angr()}}
+    else if(h||ATK.tip>0){const K=w?w.k:[[1,1,1]],i=ATK.st%K.length,q=K[i];ATK.fin=K.length>1&&i===K.length-1;schlag(rt,q[1],q[2],0,0);if(ATK.fin)addShake(.06);ATK.fin=0;rt.t=cd0(rt)*q[0];ATK.st++;ATK.stT=rt.t+.6;ATK.tip=0;angr()}}
+  /* Weitere Angriffe feuern mit, solange man selbst angreift */
+  RT.auto.forEach((r,i)=>{if(!i||!r||r.sk.aura)return;if((r.t-=dt)<=0&&P.anT>0&&fire(r,false))r.t=cd0(r)})}
+const angr=()=>{if((C.seen.atk||0)<99)C.seen.atk=(C.seen.atk||0)+1};
+/* Rund ums Fadenkreuz: Ladung oder Nachladen, Ziel in Gold und am Anfang ein kurzer Hinweis */
+function atkAnz(){const rt=RT.auto[0],w=waf(),arm=w&&C.gear.weapon.wt==='armbrust',k=!w?0:w.l?ladK():arm&&rt.t>0?1-rt.t/cd0(rt):0,v=w&&w.l&&k>=1,l=$('lad'),s=Math.round(k*50);
+  if(l.dataset.s!==s+(v?'v':'')){l.dataset.s=s+(v?'v':'');l.hidden=!s;l.style.setProperty('--k',k);l.classList.toggle('voll',!!v);l.classList.toggle('nach',!!arm)}l.classList.toggle('gut',ATK.gut>tA);
+  const t=ATK.e?1:0;if(ATK.zi!==t){ATK.zi=t;$('cross').classList.toggle('z',!!t)}
+  const T=TOU.on&&!PAD.on,n=kn('atk')==='Linksklick'?'Linke Maustaste':T?'Rechter Daumen':kn('atk'),z=!rt||!w?'':v&&(C.seen.los||0)<4?'Jetzt loslassen!':(C.seen.atk||0)<4&&!(P.anT>0)&&closest(14)?n+(w.l?' halten, dann loslassen':' gedrückt halten: angreifen'):'';
+  if(ATK.z!==z){ATK.z=z;const h=$('atkh');h.textContent=z;h.hidden=!z}}
 function dash(){if(P.K.grav8&&P.y>.25&&!P.leap&&!(P.Q.komT>0))return komet();if(P.T.fels){toast('Ein Fels weicht nicht aus.','#ffb35a');return}if(DASH.t>0&&!(P.T.dash2&&DASH.x))return;vmBlock=.45;DASH.x=DASH.t>0?0:1;DASH.t=DASH.m=3*CDR()*(P.U.dijkstra?.6:1)*(P.T.leicht?.5:1)*Math.pow(1-.12,P.X.dA/.12);const f=laufF(),r=laufR();let mx=-Math.sin(P.yaw),mz=-Math.cos(P.yaw);
   if(f||r){mx=-Math.sin(P.yaw)*f+Math.cos(P.yaw)*r;mz=-Math.cos(P.yaw)*f-Math.sin(P.yaw)*r}
-  const l=Math.hypot(mx,mz);P.dx=mx/l*42;P.dz=mz/l*42;P.dashT=.17;P.inv=.35;onDash();sfx('dash');spark(new V3(P.x,P.gy+.25,P.z),0xc58bff,16,3,{grav:0,life:.35,size:.1});
+  const l=Math.hypot(mx,mz);P.dx=mx/l*42;P.dz=mz/l*42;P.dashT=.17;P.inv=.35;onDash();{const r=RT.auto[0];if(r&&r.t>0&&C.gear.weapon&&C.gear.weapon.wt==='armbrust')r.t*=.4}sfx('dash');spark(new V3(P.x,P.gy+.25,P.z),0xc58bff,16,3,{grav:0,life:.35,size:.1});
   if(P.K.blade3){for(const e of enemies)if(Math.hypot(e.g.position.x-P.x,e.g.position.z-P.z)<3.5+e.r)hit(e,dmgOf({m:DEFG.m,sk:{tags:['melee','area']}},40),'#fff',null);ring(P.x,P.z,3.5,0xe8e8ff,.3,true)}}
 function flask(){if(P.flask>0&&P.hp<MX())C.seen.flk=(C.seen.flk||0)+1;if(P.T.vampir){toast('Mit „Energiezapfer“ wirken Heiltränke nicht.','#ffb35a');return}if(FL.t>0||P.flask<=0||P.hp>=MX())return;FL.t=1;P.flask--;if(P.X.trank)P.Q.teeT=6;P.hp=Math.min(MX(),P.hp+MX()*((P.K.reaper3?.65:.45)+(P.U.liskov?.15:0))*P.healK);sfx('heal');spark(new V3(P.x,P.gy+.3,P.z),0x9dff8a,24,1.5,{up:4,grav:0,life:.7,size:.12})}
 /* ---------- Aufstiegswege im Kampf ---------- */
@@ -2459,7 +2524,7 @@ function ascTick(dt,moving){const K=P.K,Q=P.Q;for(const k of ['cz','spur','aus',
   if(K.storm7&&(Q.gew=(Q.gew??1)-dt)<=0){const L=nearList(P.x,P.z,15).filter(e=>!e.dead&&Math.hypot(e.g.position.x-P.x,e.g.position.z-P.z)<14);if(L.length){Q.gew=1;const e=pick(L),p=e.g.position;chainFrom(e,1+P.chain,new V3(p.x+rand(-2,2),p.y+15,p.z+rand(-2,2)),UG.chain,28)}else Q.gew=.3}
   if(K.frost7){inR(9,e=>{e.slowT=Math.max(e.slowT,.4)});if((Q.eis=(Q.eis??5)-dt)<=0){let n=0;inR(9,e=>{n++;if(!e.boss)e.stopT=Math.max(e.stopT||0,1.5);spark(chest(e),0x9fe3ff,6,2,{life:.5,size:.13})});if(n){Q.eis=5;ring(P.x,P.z,9,0x9fe3ff,.6,true);sfx('nova')}else Q.eis=.5}}
   if(K.blade7&&(Q.kst=(Q.kst??3)-dt)<=0){const ts=targets(8,18);Q.kst=ts.length?6:.5;if(ts.length){sfx('slash');for(let i=0;i<8;i++)later.push({t:.02+i*.05,f:()=>{const e=ts[i%ts.length],o=e.dead?closest(18):e;if(!o)return;const b=bolt(ascG('melee'),o,46,'arcane',new V3(P.x+rand(-1.2,1.2),P.gy+rand(1.2,2.2),P.z+rand(-1.2,1.2)));b.chain=0;b.ret=0;mkBlade(b,.8)}})}}
-  if(K.reaper7&&!P.T.pilot&&!(Q.autoT>0)){Q.autoT=.3;const rt=RT.act.find(r=>r&&!r.sk.aura);if(rt&&!rt.sk.toggle&&rt.t<=0&&!(P.U.thompson&&!rt.one)&&(rt.id==='pause'||rt.id==='kreis'?P.hp<MX()*.6:closest(rt.id==='nova'||rt.id==='whirl'?5:14)))castAct(RT.act.indexOf(rt))}
+  if(K.reaper7&&P.anT>0&&!P.T.pilot&&!(Q.autoT>0)){Q.autoT=.3;const rt=RT.act.find(r=>r&&!r.sk.aura);if(rt&&!rt.sk.toggle&&rt.t<=0&&!(P.U.thompson&&!rt.one)&&(rt.id==='pause'||rt.id==='kreis'?P.hp<MX()*.6:closest(rt.id==='nova'||rt.id==='whirl'?5:14)))castAct(RT.act.indexOf(rt))}
   if(K.reaper8&&!(Q.gen>0)&&(Q.genW=(Q.genW??5)-dt)<=0&&closest(20)){Q.gen=6;Q.genW=20;for(const rt of RT.act)if(rt)rt.t=0;sfx('lvl');toast('Geniestreich: Alle Fähigkeiten sind bereit','#c58bff');ring(P.x,P.z,3,0xc58bff,.6,true)}
   if(K.iron8)Q.sh=(Q.sh||[0,0,0]).map(t=>Math.max(0,t-dt));shieldM.forEach((m,i)=>{m.visible=!!K.iron8&&Q.sh[i]<=0;if(m.visible){const a=tA*1.4+i/3*TAU;m.position.set(P.x+Math.cos(a)*1.9,P.gy+1.05+Math.sin(tA*2+i)*.08,P.z+Math.sin(a)*1.9);m.rotation.y=-a+Math.PI/2}});weTick(dt,moving)}
 /* ---------- Die Wege Fernzugriff, Netzwerk, Roboterwerkstatt, Schwerkraft, Zeitreise und Zufallsgenerator ----------
@@ -2587,7 +2652,7 @@ function choose(i){if(state==='pick'&&offer[i]&&!(performance.now()-offer.t0<450
 $('cards').addEventListener('click',e=>{const b=e.target.closest('.card');if(b)choose(+b.dataset.i)});
 function levelUp(){C.xp-=nextXp(C.lvl);C.lvl++;sfx('lvl');{const q=new V3(P.x,P.gy+.2,P.z);spark(q,0xf2c14e,40,1.2,{up:7,grav:2,life:1,size:.14});flash(q,0xf2c14e,3,.5)}save();
   if(C.lvl===10)syncMins();
-  if(AUTO_UNLOCK.includes(C.lvl)){applyGems();toast('Stufe '+C.lvl+'! '+(klein()?'':'+1 Talentpunkt ('+kn('tree')+') und ')+(unl('gems')?'neuer Auto-Platz frei ('+kn('inv')+')':'ein zweiter Auto-Platz, nutzbar '+lockTxt('gems')),'#3fe0b0')}
+  if(AUTO_UNLOCK.includes(C.lvl)){applyGems();toast('Stufe '+C.lvl+'! '+(klein()?'':'+1 Talentpunkt ('+kn('tree')+') und ')+(unl('gems')?'neuer Angriffsplatz frei ('+kn('inv')+')':'ein zweiter Angriffsplatz, nutzbar '+lockTxt('gems')),'#3fe0b0')}
   else if(!klein())toast('Stufe '+C.lvl+'! Neue Talent-Wahl: '+tWahl(C.tal.length)[0]+' · '+kn('tree'),'#f2c14e');
   /* Klasse 1: nach dem Gebiet aussuchen (rastKl), sonst wählt das Spiel das empfohlene Talent */if(klein()&&rastAn())toast('Stufe '+C.lvl+'! Nach dem Gebiet darfst du dir etwas aussuchen.','#f2c14e');else if(klein()){const o=[];while(treePts()>0){const i=C.tal.length,k=tRec(i);C.tal.push(k);o.push(talOf(i,k).n)}gearFix();save();if(!AUTO_UNLOCK.includes(C.lvl))toast('Stufe '+C.lvl+'! Du kannst jetzt mehr'+(o.length?': '+o.join(', '):''),'#f2c14e')}
   else if(!C.seen.tree)soon('tree')}
@@ -2596,7 +2661,7 @@ function pickSk(n){const own=owned(),L=shuffle(GEMSK().filter(k=>!own.includes(k
   /* bei der ersten Wahl passt eine Karte sicher zur eigenen Waffe */W=L.some(k=>SKILLS[k].t==='n')&&RT.auto[0]&&RT.auto[0].sk.tags.includes('melee')?'n':'g',at=()=>out.map(k=>SKILLS[k].t);
   for(const r of G_){const ok=k=>SKILLS[k].r===r,q=n>2&&'fe'.includes(r)&&!at().includes(W)?L.findIndex(k=>ok(k)&&SKILLS[k].t===W):-1;let i=q>=0?q:L.findIndex(k=>ok(k)&&!at().includes(SKILLS[k].t));if(i<0)i=L.findIndex(ok);if(i>=0)out.push(L.splice(i,1)[0])}while(out.length<n&&L.length)out.push(L.shift());return out}
 const pillH=(o,x='')=>`<span class="rolle" style="--rc:${o.col||'#d8cfe6'}">${o.ic} ${o.n}${x}</span>`,rolH=K=>K.aura?pillH(ROLLE.a,' · '+K.z):pillH(ART[K.t])+' '+pillH(ROLLE[K.r]);
-const skOpt=(id,f,r)=>{const K=SKILLS[id];return {n:K.n,cls:'skc '+RN[r||0],t:rolH(K)+`<small class="wie">${K.auto?'Greift von selbst an':K.aura?'Wirkt von selbst':TOU.on?'Per Knopf':'Per Taste'}</small>`,d:K.d,h:K.minus?`<p class="minus">⚠ ${esc(K.minus)}</p>`:'',r,f}};
+const skOpt=(id,f,r)=>{const K=SKILLS[id];return {n:K.n,cls:'skc '+RN[r||0],t:rolH(K)+`<small class="wie">${K.auto?'Greift mit an':K.aura?'Wirkt von selbst':TOU.on?'Per Knopf':'Per Taste'}</small>`,d:K.d,h:K.minus?`<p class="minus">⚠ ${esc(K.minus)}</p>`:'',r,f}};
 function offerGem(first){if(state!=='play'||enc){later.push({t:1,f:()=>offerGem(first)});return}const ids=pickSk(first?3:2),sup=first?[]:[pickSup()];
   if(!ids.length&&!sup.length)return;
   openPick(first?'Wähle eine neue Fähigkeit':'Beute des Akt-Bosses: wähle eins','Du darfst eins behalten und setzt es gleich mit '+kn('inv')+' ein. Die anderen findest du später oder kaufst sie beim Händler.',
@@ -2655,7 +2720,7 @@ function actDone(ok){const L=[],first=!!run.gemFirst;
   else{C.exam[A]=-1;L.push((klein()?'Das üben wir noch!':'✘ Aufstiegsprüfung noch nicht bestanden.')+' Der Punkt ist nicht verloren: Schaff ein weiteres Gebiet, dann darfst du sie wiederholen (Talentbaum '+kn('tree')+', „Aufstieg“).')}
   if(run.stone)L.push('Dazu ein Wissensstein: '+run.stone.t.split('.')[0]+'.');
   const ids=pickSk(first?3:2),sup=first?[]:[pickSup()],fin=()=>{closePick();openPortal();save()};
-  if(ids.length)L.push(first?'Wähle deine erste neue Fähigkeit. „Auto“ feuert von selbst, „aktiv“ löst du mit einer Taste aus. Eine Aura belegt einen Tasten-Platz und wirkt dort ohne Tastendruck.'
+  if(ids.length)L.push(first?'Wähle deine erste neue Fähigkeit. Angriffe feuern mit, wenn du angreifst, „aktiv“ löst du mit einer Taste aus. Eine Aura belegt einen Tasten-Platz und wirkt dort ohne Tastendruck.'
     :'Wähle eins davon. Ein Verstärker verändert eine Fähigkeit, die du schon hast.');C.seen.gems=1;run.gemFirst=0;save();
   const opts=ids.map(id=>skOpt(id,()=>{const w=skNeu(id);fin();toast('Neue Fähigkeit: '+SKILLS[id].n+(w||' · '+kn('inv')+' zum Einsetzen'),'#3fe0b0')},1))
     .concat(ids.length?sup.map(s=>({n:SUPS[s].n+' · Verstärker',d:SUPS[s].p+'. Nachteil: '+SUPS[s].m+'.',f:()=>{newGem({s});fin();toast('Neuer Verstärker: '+SUPS[s].n+' · '+kn('inv')+' zum Einsetzen','#8aa0c8')}})):[]);
@@ -3400,7 +3465,7 @@ const treePts=()=>C?Math.max(0,C.lvl-1-C.tal.length):0,ascPts=()=>C?exN(C)+C.asc
 const talFx=f=>C.tal.forEach((k,i)=>f(talOf(i,k).fx,i));
 /* Wissenssteine: Jedes fertige Kapitel öffnet einen Sockel (C.sock[Kapitel]) */
 const sockOpen=c=>C.tal.length>=(c+1)*5;
-const SFX=[['inc.all',.04,.08,'% Schaden für alles',100],['life',10,22,' maximales Leben',1],['crit',.02,.04,'% Krit-Chance',100],['as',.03,.06,'% Tempo der Auto-Attacken',100],['cdr',.03,.05,'% kürzere Abklingzeit',100],['spd',.03,.05,'% Laufgeschwindigkeit',100],['arm',10,25,' Rüstung',1],['regen',.8,1.6,' Leben pro Sekunde',1]];
+const SFX=[['inc.all',.04,.08,'% Schaden für alles',100],['life',10,22,' maximales Leben',1],['crit',.02,.04,'% Krit-Chance',100],['as',.03,.06,'% Angriffstempo',100],['cdr',.03,.05,'% kürzere Abklingzeit',100],['spd',.03,.05,'% Laufgeschwindigkeit',100],['arm',10,25,' Rüstung',1],['regen',.8,1.6,' Leben pro Sekunde',1]];
 const AMPT='Dazu +8 % Schaden für alles.';
 function genStone(lb){const q=1+(C.maxArea||0)*.12,ks=shuffle(SFX.slice()).slice(0,2),fx={},t=[];
   for(const [k,lo,hi,txt,m] of ks){const v=Math.round(rand(lo,hi)*q*m)/m;fx[k]=v;t.push('+'+(m===100?Math.round(v*100):Math.round(v*10)/10)+txt)}
@@ -3475,7 +3540,7 @@ const pz=v=>Math.round(v*100)+'\u00a0%',kz=v=>String(Math.round(v*10)/10).replac
   zaehb:['Zäher Boden',v=>`Gegner im Umkreis von ${kz(v)} Metern laufen langsamer.`,v=>kz(v)+' m'],
   legt:['Fallensteller',v=>`Alle ${kz(12/v)} Sekunden legst du von selbst einen Haltepunkt: Wer drauftritt, löst einen Kettenblitz aus.`,v=>'Stärke '+kz(v)],
   durch:['Durchzug',v=>`Nahkampftreffer geben ${pz(v)} ihres Schadens an alle Gegner daneben weiter.`,pz,['melee']],
-  streu:['Streuschuss',v=>`${pz(v)} Chance: Dein Auto-Angriff feuert drei Geschosse extra im Fächer.`,pz,['auto']],
+  streu:['Streuschuss',v=>`${pz(v)} Chance: Dein Angriff feuert drei Geschosse extra im Fächer.`,pz,['auto']],
   kessel:['Eingekesselt',v=>`Jeder Gegner in deiner Nähe senkt deinen erlittenen Schaden um ${pz(v)} (höchstens 5 Gegner).`,pz],
   domino:['Dominoeffekt',v=>`${pz(v)} Chance: Ein besiegter Gegner reißt den nächsten mit. Der erleidet Schaden und taumelt.`,pz],
   rN:['Zähne zusammen',v=>`Unter halbem Leben machst du ${pz(v)} mehr Schaden.`,v=>'+'+pz(v)],
@@ -3612,7 +3677,7 @@ function viewBuild(code){let d;try{d=JSON.parse(b64d(code.trim().replace(/^AH1-/
   const gl=a=>(a||[]).filter(Boolean).map(([id,...sp])=>SKILLS[id]?`<li><b style="color:${SKILLS[id].col}">${esc(SKILLS[id].n)}</b>${sp.filter(Boolean).length?' + '+sp.filter(Boolean).map(x=>esc(SUPS[x]?SUPS[x].n:x)).join(', '):''}</li>`:'').join('');
   const asc=ASCT.map(w=>[w,w.t.flat().filter(n=>(d.a||[]).includes(n.id))]).filter(x=>x[1].length).map(([w,L])=>`<li><b style="color:${w.col}">Aufstieg ${esc(w.n)}:</b> ${esc(L.map(n=>n.n).join(', '))}</li>`).join('');
   return `<h4>${esc(d.n||'Build')} · Stufe ${d.l||'?'}</h4><p>${d.t&&!d.p?'Dieser Code stammt aus dem alten Talentbaum. Seine Talente gibt es nicht mehr.':tal.length+' Talente'+(tal.length?': ':'')}${secs.map(([S,n])=>`<span style="color:${S.col}">${esc(S.n)} ${n}</span>`).join(', ')}</p>`+
-    (big.length?`<p>Große Talente: ${big.map(esc).join(', ')}</p>`:'')+(asc?`<ul>${asc}</ul>`:'')+`<p>Auto-Attacken:</p><ul>${gl(d.au)}</ul><p>Aktive Fähigkeiten:</p><ul>${gl(d.ac)}</ul>`+
+    (big.length?`<p>Große Talente: ${big.map(esc).join(', ')}</p>`:'')+(asc?`<ul>${asc}</ul>`:'')+`<p>Angriffe:</p><ul>${gl(d.au)}</ul><p>Aktive Fähigkeiten:</p><ul>${gl(d.ac)}</ul>`+
     ((d.u||[]).length?`<p>Einzigartig: ${d.u.map(k=>UNIQ[k]?esc(UNIQ[k].n):'').join(', ')}</p>`:'')}
 $('bcopy').onclick=async()=>{const c=buildCode();$('bcode').value=c;try{await navigator.clipboard.writeText(c);$('bview').innerHTML='<p>Build-Code kopiert. Andere können ihn hier einfügen und ansehen.</p>'}catch(e){$('bcode').select();$('bview').innerHTML='<p>Kopieren blockiert: Der Code steht im Feld und ist markiert (Strg+C).</p>'}};
 $('bshow').onclick=()=>{$('bview').innerHTML=viewBuild($('bcode').value)};
@@ -3675,7 +3740,7 @@ function renderNav(){document.body.classList.toggle('nospr',!sprOk());const on=!
 $('wtabs').addEventListener('click',e=>{const b=e.target.closest('[data-win]');if(!b)return;const k=b.dataset.win,t={inv:'char',gem:'gem',pet:'pet'}[k];if(!t)return switchWin(k);if(state==='inv'||switchWin('inv'))invGo(t)});
 $('wback').onclick=()=>{if(WIN[state])WIN[state][1]()};
 /* Eine Taste, Maustaste oder das Mausrad wurde gedrückt. Gibt true zurück, wenn das Spiel etwas damit gemacht hat. */
-function aktion(a){if(a.startsWith('act'))castAct(+a[3]);else if(a==='dash')dash();else if(a==='flask')flask();else if(a==='pause')pause();else if(a==='vor')sprKnopf();else if(WIN[a])WIN[a][0]();else return false;return true}
+function aktion(a){if(a==='atk')ATK.tip=.25;else if(a.startsWith('act'))castAct(+a[3]);else if(a==='dash')dash();else if(a==='flask')flask();else if(a==='pause')pause();else if(a==='vor')sprKnopf();else if(WIN[a])WIN[a][0]();else return false;return true}
 function press(c){const a=actOf(c);
   if(state==='play')return aktion(c==='Escape'&&!locked?'pause':a)||!!a;
   /* nicht beim Tippen und nicht beim Belegen der Tasten */if(a==='vor'&&state!=='keys'&&!(document.activeElement&&document.activeElement.matches('textarea,input[type=text]'))){sprKnopf();return true}
@@ -3691,10 +3756,10 @@ addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('textarea,i
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===canvas;/* Die Maus darf nur im laufenden Spiel gefangen sein: Kommt die Erlaubnis verspätet (z. B. erst im Tod-Bildschirm), sofort wieder freigeben */if(locked&&state!=='play'){document.exitPointerLock();return}if(locked)lockOk=true;else if(state==='play'&&lockOk)pause();$('hint').hidden=locked||state!=='play'});
-addEventListener('mousemove',e=>{if(state!=='play'||!(locked||drag)||Math.abs(e.movementX)>250||Math.abs(e.movementY)>250)return;P.yaw-=e.movementX*sens;P.pitch=clamp(P.pitch-e.movementY*sens,-1.45,1.45)});
+addEventListener('mousemove',e=>{if(state!=='play'||!(locked||drag)||Math.abs(e.movementX)>250||Math.abs(e.movementY)>250)return;if(Math.abs(e.movementX)+Math.abs(e.movementY)>1)ATK.maus=tA;P.yaw-=e.movementX*sens;P.pitch=clamp(P.pitch-e.movementY*sens,-1.45,1.45)});
 /* Maustasten und Mausrad zählen nur im Spiel mit gefangener Maus als Aktionen. Ohne gefangene Maus dient die linke Taste zum Umsehen. */
 const wheelT={};
-canvas.addEventListener('mousedown',e=>{if(state!=='play')return;if(!locked){if(e.button===0){drag=true;tryLock()}return}const c='Mouse'+e.button;keys[c]=true;if(press(c))e.preventDefault()});
+canvas.addEventListener('mousedown',e=>{if(state!=='play')return;if(!locked){if(e.button===0){drag=true;tryLock();/* Lässt sich die Maus nicht fangen, greift der Klick trotzdem an */if(!lockOk&&actOf('Mouse0')==='atk'){keys.Mouse0=true;press('Mouse0')}}return}const c='Mouse'+e.button;keys[c]=true;if(press(c))e.preventDefault()});
 addEventListener('mouseup',e=>{drag=false;keys['Mouse'+e.button]=false;if(e.button>2&&state==='play')e.preventDefault()});
 canvas.addEventListener('wheel',e=>{if(state!=='play')return;e.preventDefault();const c=e.deltaY<0?'WheelUp':'WheelDown';keys[c]=true;clearTimeout(wheelT[c]);wheelT[c]=setTimeout(()=>keys[c]=false,160);press(c)},{passive:false});
 addEventListener('contextmenu',e=>{if(state==='play'||rebind||e.target===canvas)e.preventDefault()});
@@ -3737,7 +3802,7 @@ function blick(a,b){P.yaw-=a;P.pitch=clamp(P.pitch-b,-1.45,1.45)}
 /* Zielhilfe fürs Handy: sanft zum nächsten Gegner im Blickfeld drehen */
 function zielhilfe(dt){let b=null,bd=17;for(const e of enemies){if(e.dead||e.sleep||e.tarn||e.nt)continue;const x=e.g.position.x-P.x,z=e.g.position.z-P.z,d=Math.hypot(x,z);if(d>bd||d<.6)continue;let w=Math.atan2(-x,-z)-P.yaw;w=Math.atan2(Math.sin(w),Math.cos(w));if(Math.abs(w)>.85)continue;bd=d;b=[w,Math.atan2(e.g.position.y+e.h*.55+(e.hop||0)*.5-cam.position.y,d)-P.pitch]}
   if(b){const q=(v,m)=>Math.abs(v)<.03?0:clamp(v*3.2,-m,m)*dt;P.yaw+=q(b[0],1.7);P.pitch=clamp(P.pitch+q(b[1],.9),-1.45,1.45)}}
-function padHelp(){const n=i=>`<kbd>${esc(padN(i))}</kbd>`,k=s=>`<kbd>${s}</kbd>`;return [['Laufen',k('linker Stick')],['Umsehen',k('rechter Stick')],['Fähigkeiten einsetzen',[6,4,5,7].map(n).join(' ')],['Springen',n(0)],['Ausweichen',n(1)],['Heiltrank',n(2)],['Inventar',n(3)],['Karte',n(12)+' '+n(8)],['Talente',n(15)],['Werkbank',n(13)],['Kodex',n(14)],['Pause',n(9)]].map(([a,b])=>`<div class="w"><span>${a}</span><span>${b}</span></div>`).join('')}
+function padHelp(){const n=i=>`<kbd>${esc(padN(i))}</kbd>`,k=s=>`<kbd>${s}</kbd>`;return [['Laufen',k('linker Stick')],['Umsehen',k('rechter Stick')],['Angreifen (halten)',n(7)],['Fähigkeiten einsetzen',[6,4,5,3].map(n).join(' ')],['Springen',n(0)],['Ausweichen',n(1)],['Heiltrank',n(2)],['Inventar',n(12)],['Karte',n(8)],['Talente',n(15)],['Werkbank',n(13)],['Kodex',n(14)],['Pause',n(9)]].map(([a,b])=>`<div class="w"><span>${a}</span><span>${b}</span></div>`).join('')}
 function renderTou(){const o=touOpt();document.body.classList.toggle('tgr',o.gr>1);$('kbtou').hidden=!TOU.on;$('keysov').querySelector('h2').textContent=TOU.on?'Steuerung':'Tastenbelegung';$('kbtou').innerHTML=`<div class="keys">${touHelp()}</div>
   <label class="opt">Umsehen: <select id="tspd" aria-label="Tempo beim Umsehen"><option value="0.65">langsam</option><option value="1">normal</option><option value="1.45">schnell</option></select></label>
   <label class="opt"><input type="checkbox" id="thilf"${o.hilf?' checked':''}> Zielhilfe: Der Blick dreht sich sanft zum nächsten Gegner</label><label class="opt"><input type="checkbox" id="tgr"${o.gr>1?' checked':''}> Größere Knöpfe</label>`;$('tspd').value=String(o.s)}
@@ -3749,11 +3814,11 @@ function renderPad(){renderTou();const o=padOpt();$('kbpad').innerHTML=`<h3>Cont
 $('kbpad').addEventListener('change',()=>{M.pad={s:+$('pspd').value,inv:$('pinvy').checked?1:0,buzz:$('pbuzz').checked?1:0};save()});
 /* Tastenhilfe auf dem Startbildschirm, immer mit der aktuellen Belegung */
 function renderKeyHelp(){$('mkeys').textContent=TOU.on?'⚙ Steuerung einstellen':'⌨ Tastenbelegung ändern';$('pkeys').textContent=TOU.on?'Steuerung':'Tasten';if(TOU.on&&!PAD.on){$('keyhelp').innerHTML=touHelp();return}if(PAD.on){$('keyhelp').innerHTML=padHelp();return}const k=a=>'<kbd>'+esc(kn(a))+'</kbd>';const row=(n,...a)=>`<div${a.length>1?' class="w"':''}><span>${n}</span><span>${a.join(' ')}</span></div>`;
-  $('keyhelp').innerHTML=row('Laufen',k('fwd'),k('left'),k('back'),k('right'))+row('Umsehen','<kbd>Maus</kbd>')+row('Ausweichen',k('dash'))+row('Springen',k('jump'))+row('Heiltrank',k('flask'))+row('Fähigkeiten einsetzen',k('act0'),k('act1'),k('act2'),k('act3'))+
+  $('keyhelp').innerHTML=row('Laufen',k('fwd'),k('left'),k('back'),k('right'))+row('Angreifen (halten)',k('atk'))+row('Umsehen','<kbd>Maus</kbd>')+row('Ausweichen',k('dash'))+row('Springen',k('jump'))+row('Heiltrank',k('flask'))+row('Fähigkeiten einsetzen',k('act0'),k('act1'),k('act2'),k('act3'))+
     `<details class="mehrk w"><summary>Alle Tasten</summary>${row('Inventar und Fähigkeiten',k('inv'))+row('Weltkarte',k('map'))+row('Talentbaum',k('tree'))+row('Werkbank',k('craft'))+row('Kodex',k('kodex'))+row('Python-Labor',k('labor'))+row('Pause','<kbd>Esc</kbd>',k('pause'))}</details>`}
 function tryLock(){if(noLock||TOU.on)return;try{const p=canvas.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
-function pause(){state='pause';document.exitPointerLock?.();for(const [b,k,n] of [['ptree','tree','Talente'],['pcraft','craft','Werkbank'],['plabor','labor','Labor']]){const ok=unl(k);$(b).disabled=!ok;$(b).textContent=(ok?'':'🔒 ')+n;$(b).title=ok?'':UNLN[k]+' gibt es '+lockTxt(k)+'.'}$('plabor').hidden=grund();$('pmus').textContent='Musik: '+(musAn()?'an':'aus');$('phalt').textContent='Nach dem Gebiet: '+HALTN[haltG()];$('pvor').hidden=!sprOk();$('pvor').textContent='Vorlesen: '+(vorAn()?'an':'aus');$('pause').hidden=false}
-$('pmus').onclick=()=>{const an=!musAn();M.mus=an;if(an)M.snd=true;save();$('pmus').textContent='Musik: '+(an?'an':'aus')};$('pmap').onclick=()=>openMap();$('pinv').onclick=()=>{$('pause').hidden=true;state='play';openInv('play')};$('pkeys').onclick=()=>openKeys('play');$('mkeys').onclick=()=>openKeys('menu');
+function pause(){state='pause';document.exitPointerLock?.();for(const [b,k,n] of [['ptree','tree','Talente'],['pcraft','craft','Werkbank'],['plabor','labor','Labor']]){const ok=unl(k);$(b).disabled=!ok;$(b).textContent=(ok?'':'🔒 ')+n;$(b).title=ok?'':UNLN[k]+' gibt es '+lockTxt(k)+'.'}$('plabor').hidden=grund();$('pmus').textContent='Musik: '+(musAn()?'an':'aus');zielTxt();$('phalt').textContent='Nach dem Gebiet: '+HALTN[haltG()];$('pvor').hidden=!sprOk();$('pvor').textContent='Vorlesen: '+(vorAn()?'an':'aus');$('pause').hidden=false}
+const zielTxt=()=>$('pziel').textContent='Zielhilfe: '+(zStark()?'stark':'leicht');$('pziel').onclick=()=>{M.ziel=zStark()?'leicht':'stark';save();zielTxt()};$('pmus').onclick=()=>{const an=!musAn();M.mus=an;if(an)M.snd=true;save();$('pmus').textContent='Musik: '+(an?'an':'aus')};$('pmap').onclick=()=>openMap();$('pinv').onclick=()=>{$('pause').hidden=true;state='play';openInv('play')};$('pkeys').onclick=()=>openKeys('play');$('mkeys').onclick=()=>openKeys('menu');
 function toMenu(){state='menu';clearArea();['dead','pause','pick','char','tree','craft','code','kodex','atlas','labor','mapov'].forEach(i=>$(i).hidden=true);$('hud').hidden=true;C=null;renderMenu();$('menu').hidden=false;document.exitPointerLock?.()}
 $('again').onclick=()=>{if(run&&run.atlas){$('dead').hidden=true;clearArea();openAtlas()}else startArea(A,run&&run.short,undefined,Z)};
 $('tochar').onclick=()=>{clearArea();openChar(C.id)};
@@ -4175,7 +4240,8 @@ function hud(){antRand();document.body.classList.toggle('antw',!!antwL().length)
   $('goal').classList.toggle('warn',phase==='boss'&&!!bossHint&&tA<bossHint.t);
   /* Die drei Schritte eines Gebiets, damit immer klar ist, was als Nächstes kommt */
   {const st=zone.arena||enc&&enc.active?-1:phase==='zone'?0:phase==='boss'?1:phase==='portal'?2:-1,h=st<0?'':[`Schreine ${done}/${zone.shr.length}`,'Wächter','Portal'].map((t,i)=>`<span class="${i<st?'fe':i===st?'on':''}">${i<st?'✓':i+1} ${t}</span>`).join('')+(st>=0&&evt?`<span class="ev${evt.on?' on':''}">◆ ${evN(evt.k)}</span>`:'');if(h!==hud.s)$('steps').innerHTML=hud.s=h}
-  RT.auto.forEach((rt,i)=>{if(rt)$('ska'+i).classList.toggle('au',!!rt.sk.aura);if(rt&&rt.sk.aura)return setCd('ska'+i,rt.id==='viren'?(P.viT||0)/12:0);if(rt)setCd('ska'+i,rt.t/(rt.sk.cd/(rt.m.rate*AS())*(P.T.scharf&&rt.sk.tags.includes('proj')?2:1)))});
+  atkAnz();
+  RT.auto.forEach((rt,i)=>{if(rt)$('ska'+i).classList.toggle('au',!!rt.sk.aura);if(rt&&rt.sk.aura)return setCd('ska'+i,rt.id==='viren'?(P.viT||0)/12:0);if(rt)setCd('ska'+i,rt.t/cd0(rt))});
   RT.act.forEach((rt,i)=>{if(!rt)return;setCd('skq'+i,rt.t/rt.cdMax);if(rt.id==='viren')setCd('skq'+i,(P.viT||0)/12);$('skq'+i).classList.toggle('au',!!rt.sk.aura);$('skq'+i).classList.toggle('on',rt.id==='whirl'&&P.whirlT>0||rt.id==='strahl'&&P.strT>0||rt.id==='strom'&&P.dsT>0||rt.id==='turbo'&&P.tuT>0||rt.id==='puffer'&&P.abT>0||rt.id==='spannung'&&P.spT>0)});
   /* Fenster-Tasten links unten, mit Zähler für Neues. Nur neu schreiben, wenn sich etwas ändert. */
   {const nw=[...(C.bag||[]),...C.inv].filter(x=>x.nw).length,pt=treePts()+ascPts(),h=NAVW.filter(([k])=>WIN[k]&&navOk(k)).map(([k,n])=>{const c=k==='inv'&&nw?nw+' neu':k==='tree'&&pt>0?pt+' frei':'';return `<div${c?' class="hot"':''}><kbd>${esc(ks(k))}</kbd> ${n}${c?` <em>${c}</em>`:''}</div>`}).join('');if(h!==hud.k)$('tabh').innerHTML=hud.k=h}
@@ -4219,7 +4285,7 @@ function update(dt){
   cam.position.set(P.x+(R()-.5)*sk,P.gy+1.6+P.y+Math.sin(P.bob)*.05+(R()-.5)*sk*.8,P.z+(R()-.5)*sk);cam.rotation.set(P.pitch+(R()-.5)*sk*.05,P.yaw,0);cam.updateMatrixWorld();updView();
   P.hp=Math.min(MX(),P.hp+REG()*dt);P.inv-=dt;DASH.t-=dt;FL.t-=dt;
   // Skills
-  for(const rt of RT.auto)if(rt&&!rt.sk.aura&&(rt.t-=dt)<=0&&fire(rt,false))rt.t=rt.sk.cd/(rt.m.rate*AS())*(P.T.scharf&&rt.sk.tags.includes('proj')?2:1);talTick(dt);ascTick(dt,ml>0||P.dashT>0);
+  atkTick(dt);talTick(dt);ascTick(dt,ml>0||P.dashT>0);
   for(const rt of RT.act)if(rt)rt.t-=dt*(P.Q.gen>0?3:1)*weTempo()*(1+.3*auP('cache'));
   if(P.K.frost&&(P.frostT-=dt)<=0){P.frostT=4;SKF.nova(DEFG)}
   if(P.whirlT>0){P.whirlT-=dt;whirlM.visible=true;whirlM.position.set(P.x,P.gy+.45,P.z);whirlM.rotation.y+=dt*18;{const a=whirlM.rotation.y;for(const sg of [1,-1])spark(new V3(P.x+Math.cos(a)*1.4*sg,P.gy+.45,P.z-Math.sin(a)*1.4*sg),0xdfe6ff,1,.5,{grav:0,life:.22,size:.07})}
@@ -4297,9 +4363,9 @@ function update(dt){
   blades.forEach((b,i)=>{const a=tA*3.2+i/blades.length*TAU;const gr=P.K.blade6?2:1,br=gr>1?3:2.4;b.scale.set(.9*gr,.12*gr,.25*gr);b.position.set(P.x+Math.cos(a)*br,P.gy+1,P.z+Math.sin(a)*br);b.rotation.y=-a;
     for(const e of enemies)if(!e.dead&&e.bladeT<=0&&Math.hypot(e.g.position.x-b.position.x,e.g.position.z-b.position.z)<e.r+.6*gr){e.bladeT=.35;damage(e,dmgOf({m:DEFG.m,sk:{tags:['melee']}},14)*1.5*gr,'#e8e8ff')}});
   // Geschosse
-  for(const b of bolts){b.m.position.addScaledVector(b.v,dt);b.life-=dt;if(!b.blade)b.m.rotateZ(dt*9);const p=b.m.position;if(R()<(b.ar?.35:.75))spark(p,b.k==='fire'?pick([0xff8a2a,0xffc04a]):b.ar?0xd9ffc8:b.k==='wurm'?0xc6ff4a:0xb07bff,1,.5,{grav:b.k==='fire'?-2:0,life:.3,size:b.k==='fire'?.17:.1});
+  for(const b of bolts){let bt=dt;/* Zielhilfe: selbst geschossene Pfeile und Zauber lenken zum anvisierten Gegner nach und fliegen nicht über ihn hinweg */if(b.zi){const w=chest(b.zi).sub(b.m.position);bt=Math.min(dt,w.length()/b.sp);if(b.zi.dead||b.hit.has(b.zi)||w.dot(b.v)<=0)b.zi=null;else{const nh=8+70/Math.max(1,w.length());b.v.lerp(w.normalize().multiplyScalar(b.sp),Math.min(1,dt*nh)).normalize().multiplyScalar(b.sp);aimB(b)}}b.m.position.addScaledVector(b.v,bt);b.life-=dt;if(!b.blade)b.m.rotateZ(dt*9);const p=b.m.position;if(R()<(b.ar?.35:.75))spark(p,b.k==='fire'?pick([0xff8a2a,0xffc04a]):b.ar?0xd9ffc8:b.k==='wurm'?0xc6ff4a:0xb07bff,1,.5,{grav:b.k==='fire'?-2:0,life:.3,size:b.k==='fire'?.17:.1});
     if(b.k==='fire'){let boom=p.y<ht(p.x,p.z)+.15||b.life<=0;if(!boom)for(const e of nearList(p.x,p.z,3))if(!e.dead&&p.y-e.g.position.y<e.h+.3&&Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z)<e.r+.4){boom=true;break}
-      if(boom){explodeAt(p.clone(),2.6*b.g.m.area*AR(),b.dmg,b.g,true);b.life=0}continue}
+      if(boom){explodeAt(p.clone(),2.6*b.g.m.area*(b.fl||1)*AR(),b.dmg,b.g,true);b.life=0}continue}
     for(const e of nearList(p.x,p.z,3)){if(e.dead||b.hit.has(e))continue;if(p.y-e.g.position.y<e.h+.2&&Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z)<e.r+.3){b.hit.add(e);if(b.fern){b.dmg*=1+Math.min(1,Math.hypot(p.x-P.x,p.z-P.z)/16);b.fern=0}/* erst anstecken, dann treffen: So springt der Wurm auch weiter, wenn schon der Treffer tötet */if(b.k==='wurm')infect(e,b.g,0,b.dmg*2.75);hit(e,b.dmg*(b.own&&b.hit.size>b.own&&!P.K.ziel6?XTRA:1),b.k==='wurm'?'#c6ff4a':'#e0c8ff',b.g);burst(p,b.k==='wurm'?0xc6ff4a:0xc58bff,3,2);
       if(b.split){b.split=0;const y=Math.atan2(-b.v.x,-b.v.z);for(const a of [-.5,0,.5]){const s=bolt(b.g,null,1,'arrow',p.clone(),new V3(-Math.sin(y+a),0,-Math.cos(y+a)));s.dmg=b.dmg*.4;s.hit.add(e);s.life=.45;s.m.scale.multiplyScalar(.7)}}
       if(P.K.storm&&R()<.12)chainFrom(e,3,p.clone(),DEFG,20);
@@ -4448,13 +4514,14 @@ function frame(now){let dt=Math.min(.05,(now-prev)/1000);prev=now;clock+=dt;padT
   if(!ps)for(const k in TMR)if((TMR[k].t-=dt)<=0){const f=TMR[k].f;delete TMR[k];f()}
   if(!ps&&loots.length)lootTick(dt);
   if(hstop>0){hstop-=dt;dt*=.15}
+  if(state!=='play')ATK.lad=ATK.tip=0;
   if(state==='play')update(dt);
   else if(state==='menu'||state==='char'){cam.position.set(Math.sin(clock*.05)*16,2.6,Math.cos(clock*.05)*16);cam.lookAt(0,1.5,0)}
   common(state==='play'||state==='menu'||state==='char'?dt:0,clock);
   sky.position.copy(cam.position);stars.position.copy(cam.position);sunDisc.position.copy(cam.position).addScaledVector(SUND,200);
   renderer.render(scene,cam);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-window.__aschenhain={SER,PO,teilBild,teilIco,teilForm,warum,skNeu,denk,muster,learn,againQ,weakQs,pzStart,pzEnd,get AX(){return AX},get AZ(){return AZ},NEU,neuGo,neuPk,thSet,thFoc,thAlle,thTxt,PAK,phLa,phFrage,warum,zeigWie,get wie(){return wieAn},set wie(v){wieAn=v},get tA(){return tA},batN,artN,paarL,paarT,maHilf,ortN,PAKETE,PAKID,pakNimm,pakVonUrl,vorText,vorAn,lbAkt,aktThema,pzArt,evArt,grund,stQs,evN,focusQs,spawnArt,GART,ARTN,ARTF,artK,artPlatz,get obs(){return obs},PAD,padTick,bolt,get bots(){return bots},get lochs(){return lochs},weLand,komet,weUndo,ladung,nAu,hilfK,auP,heal,onKill,talOf,fitOf,tRec,myLane,gemErr,gearFix,fits,fitWhy,stk,allK,pickSup,pickSk,offerGem,get raid(){return raid},openAtlas,aGo,aAll,get acam(){return acam},sqlFrage,RAID,REKF,rekOpt,gatFrage,gW,GAT,gT,sortFrage,heapFrage,EL,polyFrage,autoFrage,klaFrage,netzFrage,ipFrage,nWeg,dij,aufWeg,knnFrage,gradFrage,neuFrage,raidOn,ATLAS,boom,roar,set AC(v){AC=v},BSIG,BATKN,BHINT,BORD,POSE,BSND,ATKC,inTele,tone,set pzForce(v){pzForce=v},SAM,kurzQ,liveOn,adV,adEval,bossHelp,AREAS,kamZ,kamNode,kamNote,kamDrop,kamOn,masterStart,exN,gl:renderer,sc:scene,cam,cm:common,get P(){return P},ASCT,ascRight,explodeAt,chainFrom,get blades(){return blades},get C(){return C},get enc(){return enc},get shrines(){return shrines},get state(){return state},get enemies(){return enemies},QS,TASKS,WEGE,TKN,openTask,wegStep,wegOn,obs,tkKind,tkAll,get tk(){return tk},set tkForce(v){tkForce=v},SKF,RT,startArea,openCode,loadNatter,runCode,CODE,qH,openQuiz,startEnc,get kc(){return kc},get shd(){return shd},get zone(){return zone},BTASK,heatUp,drawQ,learn,adj,weakQs,score,affW,deErr,noneTip,spawnShrine,spawn,poolType,get done(){return done},ATLAS,openAtlas,openLabor,labTest,get buddy(){return buddy},PETS,petSpawn,petSet,petFeed,petCur,petOffer,petDue,petPic,critP,petRec,foodOf,drop,grab_:grab,flushFilter,get drops(){return drops},get run(){return run},UNIQ,genUnique,gainItem,openKodex,buildCode,viewBuild,end,get fps(){return fpsA},choose,startEnc,deErr,kill,renderChar,newChar,equip,get mins(){return mins},get offer(){return offer},wave:startWave,cleared:waveCleared,lootTrio,offerLoot,gainOf,lootOpt,evSpawn,evBits,EVS,get evt(){return evt},get later(){return later},get lootQ(){return lootQ},get phase(){return phase},get tA(){return tA},get portal(){return portal},castAct,get towers(){return towers},get fields(){return fields},get lure(){return lure},get eproj(){return eproj},applyGems,get later(){return later},get A(){return A},get Z(){return Z},get zone(){return zone},get hz(){return hz},unl,keys,BATK,BOSSKIT,bossAct,ZONES_PER_ACT,fixChar,usePortal,openPortal,shrPreis,rast,wTab,nextStop,grab,
+window.__aschenhain={ATK,WAF,fire,cd0,ladK,zielen,SER,PO,teilBild,teilIco,teilForm,warum,skNeu,denk,muster,learn,againQ,weakQs,pzStart,pzEnd,get AX(){return AX},get AZ(){return AZ},NEU,neuGo,neuPk,thSet,thFoc,thAlle,thTxt,PAK,phLa,phFrage,warum,zeigWie,get wie(){return wieAn},set wie(v){wieAn=v},get tA(){return tA},batN,artN,paarL,paarT,maHilf,ortN,PAKETE,PAKID,pakNimm,pakVonUrl,vorText,vorAn,lbAkt,aktThema,pzArt,evArt,grund,stQs,evN,focusQs,spawnArt,GART,ARTN,ARTF,artK,artPlatz,get obs(){return obs},PAD,padTick,bolt,get bots(){return bots},get lochs(){return lochs},weLand,komet,weUndo,ladung,nAu,hilfK,auP,heal,onKill,talOf,fitOf,tRec,myLane,gemErr,gearFix,fits,fitWhy,stk,allK,pickSup,pickSk,offerGem,get raid(){return raid},openAtlas,aGo,aAll,get acam(){return acam},sqlFrage,RAID,REKF,rekOpt,gatFrage,gW,GAT,gT,sortFrage,heapFrage,EL,polyFrage,autoFrage,klaFrage,netzFrage,ipFrage,nWeg,dij,aufWeg,knnFrage,gradFrage,neuFrage,raidOn,ATLAS,boom,roar,set AC(v){AC=v},BSIG,BATKN,BHINT,BORD,POSE,BSND,ATKC,inTele,tone,set pzForce(v){pzForce=v},SAM,kurzQ,liveOn,adV,adEval,bossHelp,AREAS,kamZ,kamNode,kamNote,kamDrop,kamOn,masterStart,exN,gl:renderer,sc:scene,cam,cm:common,get P(){return P},ASCT,ascRight,explodeAt,chainFrom,get blades(){return blades},get C(){return C},get enc(){return enc},get shrines(){return shrines},get state(){return state},get enemies(){return enemies},QS,TASKS,WEGE,TKN,openTask,wegStep,wegOn,obs,tkKind,tkAll,get tk(){return tk},set tkForce(v){tkForce=v},SKF,RT,startArea,openCode,loadNatter,runCode,CODE,qH,openQuiz,startEnc,get kc(){return kc},get shd(){return shd},get zone(){return zone},BTASK,heatUp,drawQ,learn,adj,weakQs,score,affW,deErr,noneTip,spawnShrine,spawn,poolType,get done(){return done},ATLAS,openAtlas,openLabor,labTest,get buddy(){return buddy},PETS,petSpawn,petSet,petFeed,petCur,petOffer,petDue,petPic,critP,petRec,foodOf,drop,grab_:grab,flushFilter,get drops(){return drops},get run(){return run},UNIQ,genUnique,gainItem,openKodex,buildCode,viewBuild,end,get fps(){return fpsA},choose,startEnc,deErr,kill,renderChar,newChar,equip,get mins(){return mins},get offer(){return offer},wave:startWave,cleared:waveCleared,lootTrio,offerLoot,gainOf,lootOpt,evSpawn,evBits,EVS,get evt(){return evt},get later(){return later},get lootQ(){return lootQ},get phase(){return phase},get tA(){return tA},get portal(){return portal},castAct,get towers(){return towers},get fields(){return fields},get lure(){return lure},get eproj(){return eproj},applyGems,get later(){return later},get A(){return A},get Z(){return Z},get zone(){return zone},get hz(){return hz},unl,keys,BATK,BOSSKIT,bossAct,ZONES_PER_ACT,fixChar,usePortal,openPortal,shrPreis,rast,wTab,nextStop,grab,
   openMap,closeMap,renderMap,switchWin,get loots(){return loots},get msel(){return msel},startZone:(a,z,short)=>startArea(a,short,undefined,z),openInv,closeInv,renderInv,openKeys,closeKeys,press,kb,kn,ks,TMR,toast,openPick,closePick,pause,openCraft,openTree,paused,bagEquip,SLOTORD,slotOf,uBuf,castFree:()=>{for(const r of RT.act)if(r)r.t=0},toBag,get M(){return M},get locked(){return locked},set locked(v){locked=v},
   /* Für Tests: das offene Fenster schließen */
   closeAll:()=>{({inv:closeInv,tree:closeTree,craft:closeCraft,kodex:closeKodex,labor:closeLabor,map:closeMap,pick:closePick,pause:()=>$('resume').click(),keys:()=>{closeKeys();$('resume').click()},code:()=>{closeCode();state='play'}}[state]||(()=>0))()},
