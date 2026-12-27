@@ -2,7 +2,7 @@
 
 > **Work in Progress** – das Spiel ist noch mitten in der Entwicklung. Rückmeldungen sind willkommen.
 
-Ein Lernspiel im Browser für Informatik, Physik und Mathematik: ein Action-Rollenspiel aus der Ich-Perspektive mit einfacher Würfelgrafik.
+Ein Lernspiel im Browser für Informatik, Physik und Mathematik: ein Action-Rollenspiel aus der Ich-Perspektive.
 Die Angriffe feuern von selbst, du läufst, weichst aus und setzt Fähigkeiten mit Abklingzeit ein.
 
 **Spielen:** https://svo-rene.github.io/aschenhain/
@@ -52,6 +52,9 @@ Die Angriffe feuern von selbst, du läufst, weichst aus und setzt Fähigkeiten m
 - **Geheime Kammern im Atlas:** Drei Orte stehen nicht auf der Karte. Bosse ab Stufe 1, 3 und 5 hinterlassen Zettel mit einem Rätsel (Binärzahlen, Caesar-Chiffre, SQL-Abfrage), das Akt und Stufe des Verstecks nennt. Wer dort auf einem gemeisterten Knoten sucht, findet die Kammer. Nach der ersten vergeblichen Suche steht ein Tipp auf dem Zettel, nach der dritten die Lösung. In der Kammer warten ein Boss und die Meisterprüfung: fünf Fragen aus mehreren Themenbereichen, vier müssen stimmen, beliebig oft wiederholbar. Jede Kammer bringt einen Aufstiegspunkt, zusammen mit den neun Akten also zwölf. Die Verstecke sind bei jeder Figur anders (`KAMMER` in `data.js`).
 - **Werkbank (ab Akt 2):** Kugeln verändern Gegenstände, Fähigkeiten und Karten, wirken aber nur nach einer richtig beantworteten Frage. Einzigartige Gegenstände wachsen mit dem Akt, in dem sie gefunden wurden, und lassen sich an der Werkbank für Gold und eine Kugel auf den aktuellen Akt aufwerten.
 - **Spielstand** als JSON sichern und laden.
+- **Halt nach jedem Gebiet:** besseres Neues anziehen, Talentpunkte verteilen, eine neue Fähigkeit einsetzen. Drei Einstellungen (im Lager und in der Pause): *Ich wähle selbst*, *Das Spiel macht das*, *Nicht fragen*. In Klasse 1 kommt eine Sache nach der anderen, mit großem Bild und vorgelesen.
+- **Antworten in der Spielwelt** (Platten am Boss, Versuche) haben je eine Farbe und ein Zeichen (▲ ◆ ● ■ …). Dasselbe Zeichen steht auf dem Schild über der Platte, in der Aufgabe, auf der kleinen Karte und als Pfeil am Bildrand, wenn die Antwort gerade nicht im Bild ist. Grün und Rot kommen dabei nicht vor, sie bedeuten richtig und falsch.
+- **Neue Grafik in Akt 1** (`stil.js`): geschliffene Formen, Teiche, helle Landschaft, neue Gegner, Waffen und Beute zum Anfassen. Die übrigen Akte haben noch die Würfelgrafik. Zum Vergleichen schaltet `?alt=1` in der Adresse den alten Stil ein. „Schnelle Grafik“ nimmt einfachere Rundungen und lässt Schatten und Gras weg.
 - **Pause:** Solange ein Fenster offen ist (Inventar, Talente, Händler, Fragen …), steht das Spiel vollständig still. Oben erscheint dann eine Leiste, mit der man direkt zwischen Inventar, Karte, Talenten und den anderen Fenstern wechselt.
 
 ## Steuerung
