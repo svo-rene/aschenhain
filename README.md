@@ -40,7 +40,7 @@ Die Angriffe feuern von selbst, du läufst, weichst aus und setzt Fähigkeiten m
 - **Beute-Karten:** Was du aufhebst oder auswählst, erscheint rechts kurz mit Werten, Vergleich und dem Hinweis, ob es angelegt wurde oder im Rucksack liegt.
 - **Gegenstände:** zehn Plätze (Waffe, Nebenhand, Helm, Amulett, Brust, Handschuhe, Hose, Stiefel und zwei Ringe) mit vielen Zusatzwerten (Angriffstempo, Abklingzeit, Krit, Elementarschaden, Leben pro Sieg …). Legendäre Gegenstände tragen die Namen von Informatik-Pionierinnen und -Pionieren und haben eine eigene Mechanik, zum Beispiel eine Flammenspur, zusätzliche Feuerbälle oder eine Dornen-Aura.
 - **Fenster mit einer Sache je Reiter:**
-  - **Inventar:** Figur, drei große Werte (alle anderen auf Wunsch) und Rucksack. Ein grünes ▲ heißt „besser als das, was du trägst“, ein Knopf zieht alles Bessere auf einmal an.
+  - **Inventar:** Figur, drei große Werte mit kurzer Erklärung (alle anderen auf Wunsch) und Rucksack. Am Rechner liegt beim Öffnen schon das erste bessere Teil mit Vergleich bereit. Ein grünes ▲ heißt „besser als das, was du trägst“, ein Knopf zieht alles Bessere auf einmal an.
   - **Fähigkeiten:** Links die Plätze mit Namen, rechts der Vorrat mit Erklärung. Erst den Platz antippen und dann das Teil, oder umgekehrt. Was passt, leuchtet. Ziehen mit der Maus geht auch.
   - **Kaufen und Verkaufen** (nur im Lager): Ware als Karten mit Bild und Vergleich. Beim Verkaufen ist Schwächeres schon ausgewählt, ★ ist geschützt, und der letzte Verkauf lässt sich zurücknehmen.
   - **Talente:** Die nächste Wahl steht groß als sechs Karten da, alles Weitere klein darunter.
@@ -61,6 +61,7 @@ Die Angriffe feuern von selbst, du läufst, weichst aus und setzt Fähigkeiten m
 - **Neue Grafik in allen neun Akten** (`stil.js`, `stil2.js`): geschliffene Formen, Teiche, eine eigene Landschaft je Akt (Blumenwiese, Herbstwald, Wurzelwald, Burgland, Leuchtgrotte, Schneepass, Ruinen am Abend, Wüste, Nebelwiesen), Gegner mit eigenen Farben und Kopfschmuck je Akt, neun eigene Boss-Figuren, neue Sondergegner, Waffen und Beute zum Anfassen. Zum Vergleichen schaltet `?alt=1` in der Adresse den alten Stil ein. „Schnelle Grafik“ nimmt einfachere Rundungen und lässt Schatten und Gras weg.
 - **Ausrüstung zum Anfassen** (`ruest.js`): Jede Art hat drei Formen, passend zum Namen (Glutklinge, Aschenhammer, Rabenmaske …). Seltene Teile haben edleres Metall und einen leuchtenden Stein, bei Ringen und Amuletten zeigt der Stein den Wert. Das Bild im Rucksack ist ein Foto desselben Modells, das am Boden liegt und in der Hand steckt.
 - **Schrift:** Fredoka (Lizenz OFL) liegt in `schrift/`. Das Spiel lädt nichts mehr von Google.
+- **Anzeige im Spiel:** Ziel, Schritte und Tasten stehen auf dunklen Feldern, damit man sie auch auf Schnee und Sand lesen kann.
 - **Pause:** Solange ein Fenster offen ist (Inventar, Talente, Händler, Fragen …), steht das Spiel vollständig still. Oben erscheint dann eine Leiste, mit der man direkt zwischen Inventar, Karte, Talenten und den anderen Fenstern wechselt.
 
 ## Steuerung

@@ -811,3 +811,26 @@ body.touch #inv[data-tab=gem] #iright #idet{flex:none!important;overflow:visible
 @media(min-height:561px) and (min-width:901px){.gs{grid-template-columns:48px minmax(0,1fr) auto;padding:4px 10px 4px 5px}#igems .it{width:46px;height:46px}#igems .it span{height:30px}.gs>.gf{grid-column:3;grid-row:1/3;max-width:215px;justify-content:flex-end}#igems{gap:8px}#igems h4{margin-bottom:4px}.gr{gap:5px}#igemp .wtip{margin-bottom:7px;padding:6px 12px}}
 .mzb.dran small{white-space:nowrap}.mzb{gap:7px;padding:5px 7px}
 .wkh[hidden]{display:none}
+
+/* --- Bedienung, zweiter Durchgang --- */
+/* Anzeige im Spiel: alles auf dunklen Feldern, damit es auch auf Schnee und Sand lesbar ist */
+#tk{display:flex;flex-direction:column;align-items:flex-start;gap:5px;max-width:100%;box-sizing:border-box;background:#0d0a16c4;border-radius:12px;padding:8px 14px 9px}
+#tk #top{font-size:15px;gap:3px 16px;color:#d9cfe6;text-shadow:none}#tk #top>span:first-child{color:#fff}#tk #top span:has(#kl){display:none}
+#tk #goal{font-size:18px;font-weight:700;color:#9fe9ff;text-shadow:none}#tk #goal.warn{color:#ffd0f2}#tk #steps span{color:#ffffffb8}#tk #steps .on{color:#fff}#tk #steps .fe{color:#8fe8bd}#tk #steps .ev{color:#dcb8ff}
+#radar{background:#0d0a16b8;border-color:#ffffff45}
+#tabh div{opacity:1;justify-self:start;color:#ece5f5;background:#0d0a16c4;border-radius:8px;padding:2px 9px 2px 3px;text-shadow:none}
+body:not(.touch) .sk[title="leer"]{border-style:dashed;opacity:.6}
+.bar{box-shadow:0 0 0 1px #0d0a16c4}
+body.touch #tk{padding:4px 9px 5px;gap:2px;border-radius:9px;background:#0d0a16a8}body.touch #tk #top{font-size:12.5px;gap:1px 11px}body.touch #tk #goal{font-size:13.5px}
+body.shd #tk #steps:empty{display:none}
+/* Lager */
+#cinfo{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}#cinfo span{background:#1d1629d9;border-radius:9px;padding:3px 11px;font-size:15px}#cinfo b{color:var(--gold)}.shh{margin:2px 0 6px 32px;font-size:14px;opacity:.85}.shh[hidden]{display:none}
+/* Inventar: Figur und Rucksack nutzen den ganzen Platz */
+.wgr small{display:block;margin:0;font:500 12.5px/1.3 system-ui,sans-serif;opacity:.7}
+@media(min-width:1150px) and (min-height:690px){body:not(.touch) #inv .dollrow{grid-template-columns:auto minmax(0,1fr);gap:18px}body:not(.touch) #idoll{width:236px;zoom:1.38}body:not(.touch) #ibag{grid-template-columns:repeat(auto-fill,62px);gap:7px;max-height:290px}body:not(.touch) #ibag .it{width:62px;height:62px}body:not(.touch) #idet .dkopf .row{flex-wrap:nowrap;justify-content:flex-start;gap:7px}body:not(.touch) #idet .dkopf .mini{white-space:nowrap}body:not(.touch) #idet .dkopf .mini.ghost{padding-left:9px;padding-right:9px;font-size:14px}}
+body.touch .wgr small{display:none}
+/* Startbildschirm */
+.intro{font-size:18px;line-height:1.45}.keys details.mehrk{display:block;grid-column:1/-1;margin:6px 0 0;padding:4px 10px}.mehrk summary{font:600 15px system-ui,sans-serif}.mehrk>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:2px 0;border-bottom:1px dotted #352c44}
+#clsp .clsb{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;align-content:center}#clsp .clsi{grid-row:1/3;display:flex;width:84px;justify-content:center;align-self:center}#clsp .clsi img,#clsp .clsi svg{width:58px;height:58px;margin:0 -8px;filter:drop-shadow(0 3px 4px #000a)}#clsp .clsb b{align-self:end}
+@media(max-height:560px){#clsp .clsi{width:56px}#clsp .clsi img,#clsp .clsi svg{width:40px;height:40px;margin:0 -7px}.intro{font-size:15px}}
+.clsb span,.clsb.gr span{font-family:system-ui,sans-serif;font-weight:500}#clsp .clsb span{font-size:14px;line-height:1.35}
