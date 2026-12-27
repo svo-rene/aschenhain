@@ -33,6 +33,7 @@
   <div id="lootside" aria-live="polite"><div id="lootgold"></div><div id="loots"></div></div>
   <canvas id="radar" width="260" height="260"></canvas><div id="arand" aria-hidden="true"></div>
   <div id="toast"></div>
+  <div id="serie" hidden aria-hidden="true"><b></b><span>Siegesserie</span><i><u></u></i><em></em></div>
   <div id="banner"><h2 id="bt"></h2><div id="bs"></div></div>
   <div id="flh" hidden></div>
   <div id="hint" hidden>Ins Bild klicken, um die Maus zu fangen<br>(oder mit gedrückter Maustaste umsehen)</div>
@@ -68,7 +69,8 @@
       <summary>Grafik und Code-Schreine</summary>
       <label><input type="checkbox" id="gfxLow"> Schnelle Grafik für ältere Rechner (ohne Schatten und Gras, weniger Funken)</label>
       <label><input type="checkbox" id="shakeOff"> Bildschirm-Wackeln aus</label>
-      <label><input type="checkbox" id="sndOff"> Töne aus</label>
+      <label><input type="checkbox" id="musOff"> Musik aus</label>
+      <label><input type="checkbox" id="sndOff"> Ton ganz aus (auch Musik)</label>
       <label><input type="checkbox" id="codeOn"> Code-Schreine mit echtem Python (einmal pro Akt)</label>
     </details>
     <details id="pakbox">
@@ -227,7 +229,7 @@
 
 <div class="ov center" id="pause" hidden>
   <div class="panel"><h2>Pausiert</h2><p style="margin-inline:auto">Die Gegner warten. Beute und Erfahrung sind schon gespeichert.</p>
-    <div class="row"><button id="resume">Weiter</button><button class="ghost" id="pinv">Inventar</button><button class="ghost" id="pmap">Karte</button><button class="ghost" id="ptree">Talente</button><button class="ghost" id="pcraft">Werkbank</button><button class="ghost" id="plabor">Labor</button><button class="ghost" id="pkodex">Kodex</button><button class="ghost" id="pkeys">Tastenbelegung</button><button class="ghost" id="phalt">Nach dem Gebiet</button><button class="ghost" id="pvor">Vorlesen: aus</button><button class="ghost" id="quit">Ins Lager (Händler)</button></div></div>
+    <div class="row"><button id="resume">Weiter</button><button class="ghost" id="pinv">Inventar</button><button class="ghost" id="pmap">Karte</button><button class="ghost" id="ptree">Talente</button><button class="ghost" id="pcraft">Werkbank</button><button class="ghost" id="plabor">Labor</button><button class="ghost" id="pkodex">Kodex</button><button class="ghost" id="pkeys">Tastenbelegung</button><button class="ghost" id="phalt">Nach dem Gebiet</button><button class="ghost" id="pmus">Musik: an</button><button class="ghost" id="pvor">Vorlesen: aus</button><button class="ghost" id="quit">Ins Lager (Händler)</button></div></div>
 </div>
 
 <div class="ov" id="inv" hidden>
@@ -281,6 +283,7 @@
 
 <div class="ov center" id="dead" hidden>
   <div class="panel"><h2 id="dt">Diesmal nicht geschafft</h2>
+    <div id="trf" hidden></div>
     <div id="mentor" hidden><div class="mface" aria-hidden="true"><i></i><i></i></div><div><h4>Archivarin Lumen</h4><div id="mtext"></div></div></div>
     <div class="stats" id="final"></div>
     <div class="row"><button id="again">Gebiet neu starten</button><button class="ghost" id="tochar">Ins Lager</button><button class="ghost" id="easyOn" hidden>Entspannten Modus einschalten</button></div><small id="best2"></small></div>
@@ -306,6 +309,7 @@
 <script src="atlas.js"></script>
 <script src="pad.js"></script>
 <script src="touch.js"></script>
+<script src="musik.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

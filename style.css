@@ -834,3 +834,16 @@ body.touch .wgr small{display:none}
 #clsp .clsb{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;align-content:center}#clsp .clsi{grid-row:1/3;display:flex;width:84px;justify-content:center;align-self:center}#clsp .clsi img,#clsp .clsi svg{width:58px;height:58px;margin:0 -8px;filter:drop-shadow(0 3px 4px #000a)}#clsp .clsb b{align-self:end}
 @media(max-height:560px){#clsp .clsi{width:56px}#clsp .clsi img,#clsp .clsi svg{width:40px;height:40px;margin:0 -7px}.intro{font-size:15px}}
 .clsb span,.clsb.gr span{font-family:system-ui,sans-serif;font-weight:500}#clsp .clsb span{font-size:14px;line-height:1.35}
+
+/* Siegesserie */
+#serie{--c:#7fe0ff;position:absolute;right:26px;top:44%;display:grid;justify-items:center;gap:2px;min-width:96px;padding:6px 12px 8px;border-radius:14px;background:#120d1ab8;color:#fff;text-align:center;pointer-events:none}#serie[hidden]{display:none}
+#serie b{font:700 40px/1 Fredoka,sans-serif;color:var(--c);text-shadow:0 3px 0 #0008}#serie span{font:600 13px Fredoka,sans-serif}#serie em{font:600 13px system-ui,sans-serif;color:var(--c)}#serie em:empty{display:none}
+#serie i{display:block;width:100%;height:5px;border-radius:3px;background:#ffffff26;overflow:hidden}#serie u{display:block;height:100%;background:var(--c);transform-origin:0 0}
+#serie.puls b{animation:serp .22s ease-out}@keyframes serp{0%{transform:scale(1.35)}100%{transform:none}}@media(prefers-reduced-motion:reduce){#serie.puls b{animation:none}}
+body.ovl #serie,body.shd #serie{visibility:hidden}
+body.touch #serie{right:auto;left:calc(14px + var(--sl));top:92px;min-width:0;padding:4px 10px 6px}body.touch #serie b{font-size:26px}body.touch #serie span,body.touch #serie em{font-size:11px}
+/* Niederlage: was dich erwischt hat */
+#trf{clear:both;display:flex;gap:16px;align-items:center;text-align:left;background:#1d1629;border:2px solid #ff8fb070;border-radius:10px;padding:12px 14px;margin:10px 0}#trf[hidden]{display:none}
+#trf svg{flex:none;width:118px;height:90px;background:#2a3a2c;border-radius:8px}#trf h4{margin:0 0 3px;font:700 15px Fredoka,sans-serif;color:#ff9dbb}#trf b{font:600 19px Fredoka,sans-serif}#trf p{margin:4px 0 0;font-size:16px}
+#trf .r{fill:#ff4f8a90;stroke:#fff;stroke-width:1.5}#trf .g{fill:#4fd67a;stroke:#fff;stroke-width:1.5}#trf .d{fill:#7fe0ff;stroke:#fff;stroke-width:2}#trf .e{fill:#c0503a;stroke:#1a1020;stroke-width:2}#trf .w{fill:none;stroke:#ffe28a;stroke-width:4;marker-end:url(#tpf)}#trf .s{fill:none;stroke:#b8ff9a;stroke-width:4;stroke-dasharray:6 5}#trf marker path{fill:#ffe28a}
+body.touch #trf{padding:7px 10px;gap:10px;margin:6px 0}body.touch #trf svg{width:84px;height:64px}body.touch #trf b{font-size:16px}body.touch #trf p{font-size:14px;margin:2px 0 0}
