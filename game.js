@@ -2703,7 +2703,7 @@ function pickSk(n){const own=owned(),L=shuffle(GEMSK().filter(k=>!own.includes(k
   /* bei der ersten Wahl passt eine Karte sicher zur eigenen Waffe */W=L.some(k=>SKILLS[k].t==='n')&&RT.auto[0]&&RT.auto[0].sk.tags.includes('melee')?'n':'g',at=()=>out.map(k=>SKILLS[k].t);
   for(const r of G_){const ok=k=>SKILLS[k].r===r,q=n>2&&'fe'.includes(r)&&!at().includes(W)?L.findIndex(k=>ok(k)&&SKILLS[k].t===W):-1;let i=q>=0?q:L.findIndex(k=>ok(k)&&!at().includes(SKILLS[k].t));if(i<0)i=L.findIndex(ok);if(i>=0)out.push(L.splice(i,1)[0])}while(out.length<n&&L.length)out.push(L.shift());
   /* Solange noch keine zwei Elemente miteinander reagieren, ist sicher eine Karte dabei, die mit einer eigenen Fähigkeit reagiert */
-  if(!klein()&&out.length){const E=new Set(own.map(elK).filter(Boolean)),re=k=>elK(k)&&!E.has(elK(k));if(E.size===1&&!out.some(re)){const i=L.findIndex(k=>re(k)&&SKILLS[k].r===SKILLS[out[out.length-1]].r),j=i<0?L.findIndex(re):i;if(j>=0)out[out.length-1]=L[j]}}
+  if(!klein()&&out.length){const E=new Set(own.map(elK).filter(Boolean)),re=k=>elK(k)&&!E.has(elK(k));if(E.size===1&&!out.some(re)){/* gleiche Rolle tauschen, damit die Auswahl bunt bleibt */const T_=[];out.forEach((o,i)=>{for(const k of L)if(re(k)){const A_=out.filter((_,j)=>j!==i),K=SKILLS[k];T_.push([(K.r===SKILLS[o].r?0:2)+(A_.some(x=>SKILLS[x].t===K.t)?4:0)+(A_.some(x=>SKILLS[x].r===K.r)?4:0)+(SKILLS[o].t===W?1:0),i,k])}});T_.sort((a,b)=>a[0]-b[0]);if(T_.length)out[T_[0][1]]=T_[0][2]}}
   return out}
 const pillH=(o,x='')=>`<span class="rolle" style="--rc:${o.col||'#d8cfe6'}">${o.ic} ${o.n}${x}</span>`,rolH=K=>K.aura?pillH(ROLLE.a,' · '+K.z):pillH(ART[K.t])+' '+pillH(ROLLE[K.r]);
 /* Klasse 1: nur der erste Satz und keine Prozente */
