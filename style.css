@@ -866,7 +866,7 @@ body.shd #lootside{visibility:hidden}
 /* Handy: Meldungen stehen links zwischen Ziel und Bannertitel, die Beute rechts. Läuft eine Aufgabe, stehen sie unten über der Lebensleiste. */
 body.touch #toast{left:calc(116px + var(--sl));right:calc(322px + var(--sr));width:auto;transform:none;top:94px;font-size:14px;line-height:1.25;text-align:left}
 body.touch.shd #toast,body.touch:has(#ptask:not([hidden])) #toast{left:50%;right:auto;top:auto;bottom:92px;width:min(330px,40vw);transform:translateX(-50%);text-align:center}
-body.touch #lootside{top:60px}body.touch #banner{top:45%}body.touch #arand span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:104px}
+body.touch #lootside{top:60px}body.touch #banner{top:45%}body.touch #arand span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:126px}body.touch #arand .anl span{max-width:165px}
 @media(max-height:560px){#ptask .pzr:has(.plus) p{font-size:18px}#ptask .pzr:has(.plus){gap:8px}#ptask .pzr .plus{width:112px}}
 
 /* Fähigkeitskarten: Reaktion mit einer Fähigkeit, die man schon einsetzt */
@@ -879,3 +879,8 @@ body.touch #lootside{top:60px}body.touch #banner{top:45%}body.touch #arand span{
 @media(min-height:561px){.card.loot.unique .li{width:68px;height:68px}.card.loot.unique .li .tb{width:100%;height:100%}}
 @media(max-height:560px){.card.loot.unique .li{position:absolute}.card.loot.unique::before{left:auto;right:-30px;top:-70px}}
 @media(prefers-reduced-motion:reduce){.card.loot.unique::before{animation:none}}
+/* Fähigkeitskarten am Handy: alle drei passen ohne Schieben ins Bild */
+@media(max-height:560px){#pick:has(.skc) h2{font-size:22px;margin:0 0 2px}#pick:has(.skc) #pq{font-size:13.5px;line-height:1.3;margin:0 auto 6px;max-width:calc(100% - 150px);white-space:normal}.card.skc{padding:7px 10px;min-height:0}.card.skc h3{font-size:17px;margin:0;padding-right:0}.card.skc p{font-size:13px;line-height:1.3}.card.skc .minus{font-size:12.5px;margin-top:3px}.card.skc .wie{font-size:11.5px;margin:0 0 2px}.card.skc .rolle{font-size:11px;padding:1px 7px;margin:2px 0 0}}
+/* Laptop: die Beutekarten samt „Weitermachen“ passen auch mit langen Texten ins Bild */
+@media(max-height:800px) and (min-height:561px){#pick:has(.lootc) h2{margin:0 0 4px}#pick:has(.lootc) #pq{margin:0 0 8px;font-size:17px}.lootc .card.loot{padding:9px 12px 8px;gap:2px}.lootc .card.loot p{font-size:13.5px;line-height:1.3}.lootc .wag{padding:9px 14px}.lootc .wag p{font-size:13.5px;line-height:1.3;margin-bottom:2px}.lootc .card.no{padding:9px 14px}}
+@media(max-height:560px){#pick:has(.lootc) h2{font-size:22px;margin:0 0 2px}#pick:has(.lootc) #pq{margin:0 0 5px;line-height:1.25}.lootc{gap:7px}.lootc .card.no,.lootc .wag{padding:6px 10px}}

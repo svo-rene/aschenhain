@@ -451,7 +451,10 @@ function formG(L,m){const g=new T.Group(),a=L.filter(q=>!(q[7]&&q[7].g)),b=L.fil
 const FMAT=new T.MeshPhongMaterial({vertexColors:true,specular:0x55585f,shininess:48});
 /* Ausrüstung in der Welt: etwas dunkler und wärmer, sonst überstrahlt das Tageslicht Gold und Leder */
 const TEILM=FMAT.clone();TEILM.color.setRGB(.74,.6,.55);
-const WMAT=calm(new T.MeshLambertMaterial({vertexColors:true,map:PIXT})),WGMAT=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}),FARMAT=new T.MeshBasicMaterial({vertexColors:true,fog:false});
+/* Bäume und Felsen direkt vor der Kamera lösen sich auf, damit sie nie die Sicht versperren. Alles unter Hüfthöhe bleibt stehen. */
+const nahWeg=m=>{const o=m.onBeforeCompile;m.onBeforeCompile=s=>{o(s);s.vertexShader='varying vec3 vNah;varying float vHoe;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvNah=mvPosition.xyz;vHoe=(modelMatrix*vec4(transformed,1.)).y-cameraPosition.y;');
+  s.fragmentShader='varying vec3 vNah;varying float vHoe;\n'+s.fragmentShader.replace('void main() {','void main() {\nif(vHoe>-.8){float nd=length(vNah);if(nd<3.4){vec2 q=mod(floor(gl_FragCoord.xy),4.);float b=mod(q.x*5.+q.y*3.+mod(q.x*q.y,2.)*2.,8.)/8.;if((nd-1.6)/1.8<b+.06)discard;}}')};m.customProgramCacheKey=()=>'nahweg';return m},
+  WMAT=nahWeg(calm(new T.MeshLambertMaterial({vertexColors:true,map:PIXT}))),WGMAT=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}),FARMAT=new T.MeshBasicMaterial({vertexColors:true,fog:false});
 /* Gras als Instanzen */
 const WIND={value:0},GRASSG=(()=>{const g=new T.BufferGeometry(),p=[],n=[];for(let i=0;i<3;i++){const a=i/3*TAU,b=(i+1)/3*TAU,m=(a+b)/2;p.push(Math.sin(a)*.6,-.5,Math.cos(a)*.6,Math.sin(b)*.6,-.5,Math.cos(b)*.6,0,.5,0);for(let k=0;k<3;k++)n.push(Math.sin(m)*.5,.85,Math.cos(m)*.5)}
   g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));return g})(),GRASSM=new T.MeshLambertMaterial();
@@ -1236,7 +1239,7 @@ const CRG={};function crackG(sh,a,b,w){const key=[sh,a.toFixed(1),(b||0).toFixed
   if(sh==='c')for(let i=0;i<7;i++)zig(0,0,i/7*TAU+rand(-.2,.2),a*.95,3);else if(sh==='o')for(let i=0;i<14;i++){const r=i/14*TAU;zig(Math.sin(r)*b,Math.cos(r)*b,r,Math.min(6,a-b),3)}else if(sh==='k')for(let i=-2;i<3;i++)zig(0,0,i/2*b*.85,a*.95,6);else{zig(0,-b/2,0,b,Math.max(3,Math.round(b/3)));zig(a*.2,-b/2,0,b*.7,Math.max(2,Math.round(b/4)))}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P_,3));g.setIndex(I);return CRG[key]=g}
 /* Brocken, die aus dem Boden brechen und wieder versinken */
-let SPN=0;function spikes(L,col){const n=gfxHi()?1:2,g=new T.Group(),st=mat(AREAS[A].rock[0]),gl=mat(col,1);/* nichts direkt vor der Kamera */L=L.filter(([x,z],i)=>i%n===0&&Math.hypot(x-P.x,z-P.z)>3.2).slice(0,Math.max(0,110-SPN));if(!L.length)return;for(const [i,[x,z,hh]] of L.entries()){const s=rand(.35,.6),m=new T.Mesh(NST?KRU:BOX,i%3?st:gl);m.scale.set(NST?s*1.5:s,NST?hh*1.3:hh,NST?s*1.5:s);m.position.set(x,ht(x,z)+hh*.3,z);m.rotation.set(rand(-.35,.35),R()*3,rand(-.35,.35));g.add(m)}
+let SPN=0;function spikes(L,col){const n=gfxHi()?1:2,g=new T.Group(),st=mat(AREAS[A].rock[0]),gl=mat(col,1);/* nichts direkt vor der Kamera */L=L.filter(([x,z],i)=>i%n===0&&Math.hypot(x-P.x,z-P.z)>4.5).slice(0,Math.max(0,60-SPN));if(!L.length)return;for(const [i,[x,z,hh]] of L.entries()){const s=rand(.35,.6),m=new T.Mesh(NST?KRU:BOX,i%3?st:gl);m.scale.set(NST?s*1.5:s,NST?hh*1.3:hh,NST?s*1.5:s);m.position.set(x,ht(x,z)+hh*.3,z);m.rotation.set(rand(-.35,.35),R()*3,rand(-.35,.35));g.add(m)}
   SPN+=L.length;addFx(g,.95,(o,k)=>{const t=1-k;o.position.y=t<.1?-1.8*(1-t/.1):t>.55?-2.2*((t-.55)/.45):0},true);later.push({t:.9,f:()=>SPN-=L.length})}
 function bossHit(h){const col=atkC(h.k),low=!FLAT,W=(lx,lz)=>[h.x+lx*Math.cos(h.rot)+lz*Math.sin(h.rot),h.z-lx*Math.sin(h.rot)+lz*Math.cos(h.rot)],L=[];
   for(const [w,cc,op,y] of [[.34,0x0a0608,.75,.05],[.13,col,.95,.07]]){const m=new T.Mesh(crackG(h.shape,h.a,h.b,w),TMAT(cc,op));m.material.depthTest=!low;m.renderOrder=1;m.position.set(h.x,ht(h.x,h.z)+y,h.z);m.rotation.y=h.rot;addFx(m,2.2,(o,k)=>{o.material.opacity=op*Math.min(1,k*1.6)},'geo')}
@@ -1817,7 +1820,7 @@ function gainItem(it){const cur=curOf(it),ct=wTab(it),bes=cur&&fitsGear(it)&&sco
   else if(it.rar<2&&!it.uid){lootCard({ic:teilIco(it),n:it.name,col:RC[it.rar],sub:itype(it)+' → Rucksack',t:2.5});toBag(it)}
   else{lootItem(it,'→ Rucksack ('+kn('inv')+')'+(misfit(it)?' · passt nicht zu deiner Waffe':uX(it)?' · hat einen Nachteil, du entscheidest':bes&&rastAn()?' · Nach dem Gebiet kannst du es anziehen':''),0,misfit(it)||!cur?'':ct);toBag(it)}
   if(cur&&!Object.values(C.gear).includes(cur)&&!C.bag.includes(cur))toBag(cur)}
-function equip(it){const s=slotOf(it),cur=C.gear[s];C.gear[s]=it;if(cur)toBag(cur);
+function equip(it){const s=slotOf(it),cur=C.gear[s];C.gear[s]=it;it.nw=0;if(cur){toBag(cur);cur.nw=0/* das alte Teil kennt man schon */}
   if(it.slot==='weapon'){const o=C.gear.off;if(o&&!offOk(o.wt,it)){delete C.gear.off;toBag(o)}syncWeapon()}buildVM()}
 /* Gegenstand i aus dem Rucksack anlegen. Gibt die Meldung für das jeweilige Fenster zurück. */
 function bagEquip(i){const x=C.bag[i],er=x?equipErr(x):'';if(!x||er)return er;C.bag.splice(i,1);delete x.nw;equip(x);if(P&&state!=='char'||P&&!$('inv').hidden)refreshP();return 'Angelegt: '+x.name+(x.slot==='weapon'?' · Angriff: '+SKILLS[WPN[x.wt].sk].n:'')}
@@ -2025,7 +2028,9 @@ function applyFx(fx){for(const [k,v] of Object.entries(fx)){if(k.startsWith('inc
     proj:()=>P.proj+=v,pierce:()=>P.pierce+=v,chain:()=>P.chain+=v,area:()=>P.area*=1+v,more:()=>P.dmg*=1+v,taken:()=>P.taken*=1+v,halfHeal:()=>P.healK=.5,kill:()=>P.onKill+=v,
     flask:()=>P.flaskMax+=v,mleech:()=>P.mleech+=v}[k]||(()=>{if(k in P.X)P.X[k]+=v}))()}}
 function damage(e,a,col='#fff'){if(e.dead)return 0;if(e.immT>0){if(R()<.12)dmgNum(chest(e).setY(e.g.position.y+e.h+.2),'immun','#c9c9d6',14);return 0}if(mothNear(e))a*=1+PETV.motte(petOn('motte'))/100;const crit=!!(P.X.acht&&(P.Q.acN=(P.Q.acN||0)+1)>=Math.max(3,9-P.X.acht)&&((P.Q.acN=0),1))||R()<critP();if(crit)a*=(2+P.G.critd/100+P.X.cA+critX())*(P.U.karazuba?2:1);else if(P.U.karazuba)a*=.7;if(e.armored)a*=.5;if(e.art||e.lnk>tA)a*=artK(e);if(e.bugT>0)a*=1.2;if(e.kuT>tA)a*=1+.12*auP('kuehl');if(e.mkT>tA)a*=1+e.mkK;if(e.stunT>0)a*=1.5;a=gate(e,Math.max(1,Math.round(a)));if(!a)return 0;if(e.t1===undefined)e.t1=tA;e.hp-=a;if(e.cnt)e.cnt.sum+=a;e.hitT=.1;if(crit)spark(chest(e),0xffd23b,5,5,{life:.25,size:.12});
-  dmgNum(chest(e).setY(e.g.position.y+e.h+.2),a+(crit?'!':''),crit?'#ffd23b':col);sfx('hit');if(crit)onCrit(e,a);if(e.hp<=0&&!e.dead)kill(e);return a}
+  /* Schnelle Treffer auf denselben Gegner zählen in einer Zahl hoch, statt sich zu überdecken */
+  {const D=e.dnL;if(!crit&&D&&D.life>.5&&D.n<6&&dns.includes(D)){D.n++;D.v+=a;D.life=.8;D.el.textContent=D.v}else{dmgNum(chest(e).setY(e.g.position.y+e.h+.2),a+(crit?'!':''),crit?'#ffd23b':col);if(!crit){e.dnL=dns[dns.length-1];e.dnL.v=a;e.dnL.n=1}}}
+  sfx('hit');if(crit)onCrit(e,a);if(e.hp<=0&&!e.dead)kill(e);return a}
 function hit(e,a,col,g){if(e.dead)return;if(P.U.engelbart)a*=e===P.aimE?1.6:.85;if(P.U.rabin)a*=rand(.4,2.6);if(P.U.hopper)e.bugT=3;if(P.U.sparck&&e.elite)a*=1.2;if(P.U.turing&&!e.boss&&R()<.08*P.U.turing)e.stopT=1.5;if(g){if(P.X.auN&&g.sk&&g.sk.aura&&R()<P.X.auN){halt(e,1);spark(chest(e),0xff9ad8,6,2,{life:.4,size:.11})}if(g.m.luck)e.luck=1;if(g.m.shatter&&e.slowT>0)a*=1+g.m.shatter;if(g.m.boss)a*=e.boss||e.elite?1+g.m.boss:.9;if(g.m.chill||g.sk&&g.sk.tags.includes('cold'))e.slowT=Math.max(e.slowT,2)}if(g&&P.U.noether&&(P.Q.u_no>0||P.Q.u_nE>tA)){if(P.Q.u_no>0){P.Q.u_no=0;P.Q.u_nE=tA+.15;addShake(.12);sfx('zap')}a*=3;puff(chest(e),0xffd23b,1.8,.25)}if(g&&g.id==='ice'&&e.elI2>tA)a*=1.4;if(g&&g.id==='ice')e.elI2=tA+2;a=ascHit(e,a,g);if(e.dead)return;
   if(P.T.fern)a*=Math.hypot(e.g.position.x-P.x,e.g.position.z-P.z)>8?1.7:.75;if(P.T.zehn&&(P.zeN=(P.zeN||0)+1)%10===0){a*=5;burst(chest(e),0xf2c14e,12,4)}
   const pj=!!g&&g.sk&&g.sk.tags.includes('proj'),ml=!!g&&g.sk&&g.sk.tags.includes('melee');e.pj=pj;if(pj&&P.X.gslow)e.slowT=Math.max(e.slowT,P.X.gslow);if(ml&&P.X.hheal)heal(P.X.hheal);
@@ -2696,7 +2701,10 @@ function levelUp(){C.xp-=nextXp(C.lvl);C.lvl++;sfx('lvl');{const q=new V3(P.x,P.
 /* Fähigkeiten zur Wahl: jede mit einer anderen Rolle, damit für jeden Spielstil etwas dabei ist */
 function pickSk(n){const own=owned(),L=shuffle(GEMSK().filter(k=>!own.includes(k))),out=[],G_=shuffle(n>2?['f','e',R()<.6?'a':pick(['s','b'])]:R()<.4?[pick(['f','e']),pick(['a','s','b'])]:shuffle(['f','e','s','k','b','a']).slice(0,2)),
   /* bei der ersten Wahl passt eine Karte sicher zur eigenen Waffe */W=L.some(k=>SKILLS[k].t==='n')&&RT.auto[0]&&RT.auto[0].sk.tags.includes('melee')?'n':'g',at=()=>out.map(k=>SKILLS[k].t);
-  for(const r of G_){const ok=k=>SKILLS[k].r===r,q=n>2&&'fe'.includes(r)&&!at().includes(W)?L.findIndex(k=>ok(k)&&SKILLS[k].t===W):-1;let i=q>=0?q:L.findIndex(k=>ok(k)&&!at().includes(SKILLS[k].t));if(i<0)i=L.findIndex(ok);if(i>=0)out.push(L.splice(i,1)[0])}while(out.length<n&&L.length)out.push(L.shift());return out}
+  for(const r of G_){const ok=k=>SKILLS[k].r===r,q=n>2&&'fe'.includes(r)&&!at().includes(W)?L.findIndex(k=>ok(k)&&SKILLS[k].t===W):-1;let i=q>=0?q:L.findIndex(k=>ok(k)&&!at().includes(SKILLS[k].t));if(i<0)i=L.findIndex(ok);if(i>=0)out.push(L.splice(i,1)[0])}while(out.length<n&&L.length)out.push(L.shift());
+  /* Solange noch keine zwei Elemente miteinander reagieren, ist sicher eine Karte dabei, die mit einer eigenen Fähigkeit reagiert */
+  if(!klein()&&out.length){const E=new Set(own.map(elK).filter(Boolean)),re=k=>elK(k)&&!E.has(elK(k));if(E.size===1&&!out.some(re)){/* gleiche Rolle tauschen, damit die Auswahl bunt bleibt */const T_=[];out.forEach((o,i)=>{for(const k of L)if(re(k)){const A_=out.filter((_,j)=>j!==i),K=SKILLS[k];T_.push([(K.r===SKILLS[o].r?0:2)+(A_.some(x=>SKILLS[x].t===K.t)?4:0)+(A_.some(x=>SKILLS[x].r===K.r)?4:0)+(SKILLS[o].t===W?1:0),i,k])}});T_.sort((a,b)=>a[0]-b[0]);if(T_.length)out[T_[0][1]]=T_[0][2]}}
+  return out}
 const pillH=(o,x='')=>`<span class="rolle" style="--rc:${o.col||'#d8cfe6'}">${o.ic} ${o.n}${x}</span>`,rolH=K=>K.aura?pillH(ROLLE.a,' · '+K.z):pillH(ART[K.t])+' '+pillH(ROLLE[K.r]);
 /* Klasse 1: nur der erste Satz und keine Prozente */
 const kinD=d=>d.split(/(?<=[.!]) /)[0].replace(/,? (um|bis zu) \d+(,\d+)?[ \u00a0]%.*/,'.').replace(/\d+(,\d+)?[ \u00a0]% deines Lebens/,'etwas Leben').replace(/\d+[ \u00a0]% /g,'');
@@ -2754,7 +2762,7 @@ function shrFail(){const {x,z,si}=enc;endEnc();return ()=>{closePick();for(let i
 /* Ergebnis nach dem Akt-Boss in einem einzigen Fenster: Aufstiegsprüfung, Beute und die Wahl einer Fähigkeit. Danach öffnet sich das Portal ins Lager. */
 function actDone(ok){const L=[],first=!!run.gemFirst;
   if(ok&&C.exam[A]===1){C.gold+=150;L.push('✔ Aufstiegsprüfung bestanden: +150 Gold. Den Punkt für Akt '+(A+1)+' hattest du schon.')}
-  else if(ok){C.exam[A]=1;L.push(kurzT('✔ Aufstiegsprüfung bestanden: +1 Aufstiegspunkt für ein besonders starkes Talent ('+kn('tree')+', „Aufstieg“).','Super! Du hast einen Extra-Punkt für deine Talente.'))}
+  else if(ok){C.exam[A]=1;L.push(kurzT('✔ Prüfung bestanden: Du darfst dir ein besonders starkes Talent aussuchen ('+kn('tree')+', „Aufstieg“).','Super! Du hast einen Extra-Punkt für deine Talente.'))}
   else if(C.exam[A]===1)L.push(klein()?'Das üben wir noch.':'✘ Diesmal nicht bestanden. Deinen Aufstiegspunkt für Akt '+(A+1)+' behältst du natürlich.');
   else{C.exam[A]=-1;L.push(kurzT('Aufstiegsprüfung noch nicht bestanden. Nach dem nächsten Gebiet darfst du sie wiederholen ('+kn('tree')+', „Aufstieg“).','Die Aufgabe üben wir noch.'))}
   if(run.stone&&!klein())L.push('Dazu ein Wissensstein: '+run.stone.t.split('.')[0]+'.');
@@ -4290,7 +4298,7 @@ function hud(){antRand();document.body.classList.toggle('antw',!!antwL().length)
   RT.auto.forEach((rt,i)=>{if(rt)$('ska'+i).classList.toggle('au',!!rt.sk.aura);if(rt&&rt.sk.aura)return setCd('ska'+i,rt.id==='viren'?(P.viT||0)/12:0);if(rt)setCd('ska'+i,rt.t/cd0(rt))});
   RT.act.forEach((rt,i)=>{if(!rt)return;setCd('skq'+i,rt.t/rt.cdMax);if(rt.id==='viren')setCd('skq'+i,(P.viT||0)/12);$('skq'+i).classList.toggle('au',!!rt.sk.aura);$('skq'+i).classList.toggle('on',rt.id==='whirl'&&P.whirlT>0||rt.id==='strahl'&&P.strT>0||rt.id==='strom'&&P.dsT>0||rt.id==='turbo'&&P.tuT>0||rt.id==='puffer'&&P.abT>0||rt.id==='spannung'&&P.spT>0)});
   /* Fenster-Tasten links unten, mit Zähler für Neues. Nur neu schreiben, wenn sich etwas ändert. */
-  {const nw=[...(C.bag||[]),...C.inv].filter(x=>x.nw).length,pt=treePts()+ascPts(),h=NAVW.filter(([k])=>WIN[k]&&navOk(k)).map(([k,n])=>{const c=k==='inv'&&nw?nw+' neu':k==='tree'&&pt>0?pt+' frei':'';return `<div${c?' class="hot"':''}><kbd>${esc(ks(k))}</kbd> ${n}${c?` <em>${c}</em>`:''}</div>`}).join('');if(h!==hud.k)$('tabh').innerHTML=hud.k=h}
+  {/* Nur melden, was sich lohnt: bessere Teile und neue Fähigkeiten, nicht jedes Stück im Rucksack */if(!(hud.bt>tA&&hud.bt<tA+1)){hud.bt=tA+.8;hud.bz=bestTeile().length}const nw=C.inv.filter(x=>x&&x.nw).length,pt=treePts()+ascPts(),h=NAVW.filter(([k])=>WIN[k]&&navOk(k)).map(([k,n])=>{const c=k==='inv'&&(hud.bz||nw)?(hud.bz?hud.bz+' besser':nw+' neu'):k==='tree'&&pt>0?pt+' frei':'';return `<div${c?' class="hot"':''}><kbd>${esc(ks(k))}</kbd> ${n}${c?` <em>${c}</em>`:''}</div>`}).join('');if(h!==hud.k)$('tabh').innerHTML=hud.k=h}
   setCd('skd',DASH.t/(DASH.m||3));setCd('skf',P.flask?FL.t:1);{const nt=P.hp>0&&P.hp<MX()*.32&&P.flask>0&&FL.t<=0&&!P.T.vampir&&state==='play',h=$('flh');$('skf').classList.toggle('not',nt);h.hidden=!nt||(C.seen.flk||0)>=8;if(!h.hidden)h.textContent=kurzT('❤ Wenig Leben! Heiltrank trinken','❤ Trink etwas!')+(TOU.on&&!PAD.on?'':': '+kn('flask'))}$('skf').querySelector('em').textContent=P.flask}
 
 /* ================= Spiel-Update ================= */
