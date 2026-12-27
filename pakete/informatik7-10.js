@@ -212,7 +212,7 @@ const INFWIE={robo:{n:'Programm-Roboter',s:['Oben links steht ein Programm. Der 
   at(0,4);q(2,'In D2 bis D4 steht jeweils Preis mal Anzahl. Welches Ergebnis hat =SUMME(D2:D4)?','32',['18','25','7'],'Erst die Produkte: 2 · 5 = 10, 1 · 10 = 10 und 4 · 3 = 12. Dann die Summe: 10 + 10 + 12 = 32.',{zw:1,svg:tabSvg(T1)});
   at(2,1);q(2,'Eine Figur geht 3-mal je 2 Schritte vor und danach 1 Schritt zurück. Wie weit ist sie vom Start entfernt?','5 Schritte',['6 Schritte','7 Schritte','3 Schritte'],'Erst die Wiederholung: 3 · 2 = 6 Schritte. Dann zurück: 6 − 1 = 5 Schritte.',{zw:1});
   paket({id:'inf7',k:'Klasse 7',f:'Informatik',d:'Daten, Informatiksysteme und erste Algorithmen',
-    mech:{versuch:q=>!!q.v,wie:INFWIE,bit:[[0,1]],folge:['versuch','plat','sam','ord','','versuch','err','plat'],schild:['plat','sam','ord','plat','sam','ord'],stein:[[0,2,'Datenmengen',INFGR.map(x=>[...x])]]},EVN:INFEV,
+    mech:{versuch:q=>!!q.v,wie:INFWIE,bit:[[0,1]],schild:['plat','sam','ord','plat','sam','ord'],stein:[[0,2,'Datenmengen',INFGR.map(x=>[...x])]]},EVN:INFEV,
     orte:['Bitwiesen','Hardwarewald','Ablaufnebel','Zeichengrotten','Ordnerpass','Blockburg','Tabellenfeste','Dateitiefen','Roboterwerk'],
     bosse:['Der Nullenwächter','Der Prozessorkönig','Der Schrittzähler','Der Zeichendreher','Der Ordnermeister','Die Blockhydra','Die Tabellenkönigin','Der Dateiriese','Der Robotermeister'],LB:lb([
     ['Informationen und Daten',['Information und Daten','Binärzahlen','Datenmengen und Einheiten','Klasse, Objekt, Attribut','Tabellenkalkulation','Texte und Präsentationen']],['Informatiksysteme',['Hardware','Eingabe, Verarbeitung, Ausgabe','Betriebssystem und Dateien']],['Algorithmen',['Algorithmen im Alltag','Programme aus Blöcken']]])})}
@@ -357,7 +357,7 @@ const INFWIE={robo:{n:'Programm-Roboter',s:['Oben links steht ein Programm. Der 
   at(0,2);q(2,'Welchen Wert hat punkte am Ende?\npunkte = 0\nwiederhole 4-mal:\n  punkte = punkte + 10\nfalls punkte > 30: punkte = punkte + 5','45',['40','60','35'],'Erst die Schleife: 4 · 10 = 40. Dann die Bedingung: 40 > 30 ist wahr, also 40 + 5 = 45.',{zw:1});
   at(1,2);q(2,'Eine PIN hat 3 Ziffern. Ein Programm probiert 100 PINs je Sekunde. Wie lange braucht es für alle?','10 s',['1000 s','100 s','30 s'],'Erst die Möglichkeiten: 10 · 10 · 10 = 1000. Dann die Zeit: 1000 : 100 = 10 s. Darum sind kurze PINs unsicher.',{zw:1});
   paket({id:'inf8',k:'Klasse 8',f:'Informatik',d:'Algorithmen und vernetzte Systeme',
-    mech:{versuch:q=>!!q.v,wie:{robo:INFWIE.robo},folge:['versuch','plat','sam','ord','','versuch','err','plat'],schild:['plat','sam','ord','plat','sam','ord']},EVN:INFEV,
+    mech:{versuch:q=>!!q.v,wie:{robo:INFWIE.robo},schild:['plat','sam','ord','plat','sam','ord']},EVN:INFEV,
     orte:['Schleifenwiesen','Adresswald','Entscheidungsnebel','Postgrotten','Suchpass','Passwortburg','Zählerfeste','Netztiefen','Programmwerk'],
     bosse:['Der Endlosläufer','Der Adresswächter','Der Zweigmeister','Der Postriese','Der Suchmeister','Die Netzhydra','Die Zählkönigin','Der Fälscher','Der Programmwächter'],LB:lb([
     ['Algorithmen',['Eigenschaften von Algorithmen','Sequenz und Wiederholung','Verzweigung','Algorithmen im Alltag']],['Vernetzte Systeme',['Suchen im Internet','E-Mail und Zusammenarbeit','Passwörter und Phishing','Web- und E-Mail-Adressen','Informationen prüfen']]])})}
@@ -559,7 +559,7 @@ const DB9=[['nr','name','klasse','punkte'],[1,'Mia','9a',12],[2,'Ben','9b',7],[3
   at(1,2);q(2,'Ein Modell hat bei 200 Bildern eine Trefferquote von 90 %. Wie viele Bilder erkennt es falsch?','20',['180','10','110'],'Erst die richtigen: 0,9 · 200 = 180. Dann der Rest: 200 − 180 = 20.',{zw:1});
   at(2,1);q(2,'Eine Datei wird in 4 Pakete geteilt. Jedes Paket hat 1000 Byte Daten und 20 Byte Kopf. Wie viele Byte werden gesendet?','4080 Byte',['4000 Byte','4020 Byte','1020 Byte'],'Erst ein Paket: 1000 + 20 = 1020 Byte. Dann alle: 4 · 1020 = 4080 Byte.',{zw:1});
   paket({id:'inf9',k:'Klasse 9',f:'Informatik',d:'Datenbanken, künstliche Intelligenz und Netzwerke',
-    mech:{wege:[['w50',2,1,2],['w81',1,1,1]],folge:['plat','sam','weg','ord','','plat','err','weg','sam'],schild:['plat','sam','ord','plat','sam','ord']},EVN:INFEV,
+    mech:{wege:[['w50',2,1,2],['w81',1,1,1]],schild:['plat','sam','ord','plat','sam','ord']},EVN:INFEV,
     orte:['Tabellenwiesen','Lernwald','Routernebel','Schlüsselgrotten','Musterpass','Serverburg','Abfragefeste','Trainingstiefen','Paketwerk'],
     bosse:['Der Tabellenwächter','Der Datenriese','Der Paketjäger','Der Schlüsselhüter','Der Mustersucher','Die Netzhydra','Die Abfragekönigin','Der Trainingsriese','Der Verschlüssler'],LB:lb([
     ['Informationen und Daten',['Datenbanksysteme','Tabellen und Schlüssel','Abfragen mit SQL','Auswerten und verbinden','Datenschutz und Big Data']],['Künstliche Intelligenz',['KI im Alltag','Maschinelles Lernen','Ergebnisse bewerten']],['Netzwerke',['Geräte und Netze','Pakete, Protokolle, Adressen','Verschlüsselung','Datensicherheit']]])})}
@@ -737,7 +737,7 @@ const DB9=[['nr','name','klasse','punkte'],[1,'Mia','9a',12],[2,'Ben','9b',7],[3
   at(0,2);q(2,'Was gibt das Programm aus?\nx = 20\nn = 0\nwhile x > 5:\n    x = x - 5\n    n = n + 1\nprint(n)','3',['4','5','2'],'Erst x verfolgen: 20, 15, 10, 5. Bei 5 endet die Schleife. Dann die Durchläufe zählen: 1 + 1 + 1 = 3.',{zw:1,py:1});
   at(0,3);q(2,'Was gibt das Programm aus?\ndef doppelt(x):\n    return x * 2\nprint(doppelt(3) + doppelt(4))','14',['7','48','10'],'Erst die Aufrufe: 3 · 2 = 6 und 4 · 2 = 8. Dann addieren: 6 + 8 = 14.',{zw:1,py:1});
   paket({id:'inf10',k:'Klasse 10',f:'Informatik',d:'Programmieren in Python und Sprachen',
-    mech:{versuch:q=>!!q.v,wie:{robo:{...INFWIE.robo,s:['Oben links steht ein Python-Programm. Der Roboter führt es Zeile für Zeile aus.',...INFWIE.robo.s.slice(1)],m:'vor(2) sind zwei Schritte. rechts() und links() drehen den Roboter auf der Stelle.',b:'„for i in range(3): vor(1)“ sind drei Schritte.'}},folge:['versuch','plat','sam','ord','','versuch','err','plat','ord'],schild:['plat','sam','ord','plat','sam','ord']},EVN:INFEV,
+    mech:{versuch:q=>!!q.v,wie:{robo:{...INFWIE.robo,s:['Oben links steht ein Python-Programm. Der Roboter führt es Zeile für Zeile aus.',...INFWIE.robo.s.slice(1)],m:'vor(2) sind zwei Schritte. rechts() und links() drehen den Roboter auf der Stelle.',b:'„for i in range(3): vor(1)“ sind drei Schritte.'}},schild:['plat','sam','ord','plat','sam','ord']},EVN:INFEV,
     orte:['Variablenwiesen','Musterwald','Bedingungsnebel','Syntaxgrotten','Schleifenpass','Regexburg','Funktionsfeste','Tagtiefen','Programmwerk'],
     bosse:['Der Variablendieb','Der Mustersucher','Der Bedingungswächter','Der Syntaxriese','Der Endlosdreher','Die Klammerhydra','Die Funktionskönigin','Der Tagriese','Der Codemeister'],LB:lb([
     ['Algorithmen',['Variablen und Datentypen','Bedingungen und Verzweigungen','Schleifen','Unterprogramme und Bibliotheken','Maschinelle Entscheidungen'],CODE10],['Sprachen',['Syntax und Semantik','Reguläre Ausdrücke','HTML und Markdown','Verweise und Ausgabe']]])})}
